@@ -233,6 +233,15 @@ android {
         debug {
             // Debug builds use the Android toolchain's dedicated debug key. Never
             // reuse the release keystore for a testable artifact.
+            val mediaTekSmokeActivityEnabled = providers.gradleProperty("mcaMediaTekSmokeActivityEnabled")
+                .map { it.toBooleanStrict() }
+                .getOrElse(true)
+            manifestPlaceholders["mcaMediaTekSmokeActivityEnabled"] = mediaTekSmokeActivityEnabled
+            manifestPlaceholders["mcaMediaTekSmokeActivityCategory"] = if (mediaTekSmokeActivityEnabled) {
+                "android.intent.category.LAUNCHER"
+            } else {
+                "com.muyuchat.mca.category.MEDIATEK_SMOKE_TEST"
+            }
         }
         release {
             isMinifyEnabled = true
