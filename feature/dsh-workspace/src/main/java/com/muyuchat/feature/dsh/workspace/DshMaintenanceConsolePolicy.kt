@@ -177,7 +177,7 @@ object DshMaintenanceConsolePolicy {
         DshMaintenanceConsoleRefusal.UNAVAILABLE -> "Maintenance interface is not currently available."
         DshMaintenanceConsoleRefusal.BUSY -> "Maintenance operations are in progress and please wait for completion."
         DshMaintenanceConsoleRefusal.CONFIRMATION_REQUIRED -> "This operation needs to be confirmed first."
-        DshMaintenanceConsoleRefusal.NOT_FOUND -> "Could not close temporary folder: %s"
+        DshMaintenanceConsoleRefusal.NOT_FOUND -> "This item no longer exists. Refresh the list."
         DshMaintenanceConsoleRefusal.NOT_ELIGIBLE -> "This maintenance is not supported in the current construction or state."
         DshMaintenanceConsoleRefusal.SAFE_MODE_ACTIVE -> "Security mode enabled."
         DshMaintenanceConsoleRefusal.UPGRADE_IN_PROGRESS -> "The upgrade is under way."

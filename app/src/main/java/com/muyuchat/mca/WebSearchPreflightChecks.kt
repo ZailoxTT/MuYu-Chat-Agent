@@ -104,7 +104,7 @@ internal fun buildWebSearchPreflightReport(
         when {
             backupUrl == null -> warn("The alternate address of ${index + 1}Z${backup.providerLabel} is invalid or empty.")
             else -> {
-                pass("Stand by. ${index + 1} ${backup.providerLabel} Cannot initialise Evolution's mail component. ${backupUrl.scheme} :// ${backupUrl.host}")
+                pass("Backup ${index + 1} ${backup.providerLabel} has a valid URL: ${backupUrl.scheme}://${backupUrl.host}")
                 if (backupRawEndpoint.isNotBlank() && backupRawEndpoint != backupEndpoint) {
                     pass("Stand by. ${index + 1} ${backup.providerLabel} Auto-completed interface path: ${backupEndpoint}")
                 }

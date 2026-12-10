@@ -30,7 +30,7 @@ internal fun ImageEditorLoadFailure(message: String, onBack: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Could not close temporary folder: %s", style = MaterialTheme.typography.titleMedium)
+        Text("Could not edit this image", style = MaterialTheme.typography.titleMedium)
         Text(
             message,
             modifier = Modifier.padding(top = 8.dp),

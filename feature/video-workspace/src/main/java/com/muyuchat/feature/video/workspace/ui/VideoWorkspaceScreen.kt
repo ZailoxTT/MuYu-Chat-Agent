@@ -117,7 +117,7 @@ internal fun VideoWorkspaceScreen(
                 if (failure is CancellationException) throw failure
                 viewModel.failImportedFile(
                     fileName,
-                    "Could not close temporary folder: %s: ${failure.message ?: failure.javaClass.simpleName}",
+                    "Could not read the import file: ${failure.message ?: failure.javaClass.simpleName}",
                 )
             }
         }
@@ -220,7 +220,7 @@ internal fun VideoWorkspaceScreen(
                             submitNotice = when (result) {
                                 is VideoSubmitResult.Admitted -> "Mandate submitted"
                                 is VideoSubmitResult.Rejected ->
-                                    "Could not close temporary folder: %s: ${result.code.name} — ${result.detail}"
+                                    "Could not submit the video: ${result.code.name} — ${result.detail}"
                             }
                         }
                     }
@@ -313,7 +313,7 @@ internal fun VideoWorkspaceScreen(
                     viewModel.submitRemote(baseUrl, apiKey, targetedCancel) { result ->
                         submitNotice = when (result) {
                             is VideoSubmitResult.Admitted -> "A remote task has been submitted"
-                            is VideoSubmitResult.Rejected -> "Could not close temporary folder: %s: ${result.code.name} ${result.detail}"
+                            is VideoSubmitResult.Rejected -> "Could not submit the remote job: ${result.code.name} ${result.detail}"
                         }
                     }
                 },

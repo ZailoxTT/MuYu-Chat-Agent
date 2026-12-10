@@ -75,7 +75,7 @@ internal suspend fun runProviderDocumentCollection(
         if (stopAfterFirstWithDocuments && merged.documents.isNotEmpty()) return merged
     }
     if (merged.documents.isEmpty() && merged.warnings.isNotEmpty() && !hasDirectDocuments) {
-        error("Could not close temporary folder: %s ${merged.warnings.joinToString("；").limitForPrompt(280)}")
+        error("All search providers failed: ${merged.warnings.joinToString("；").limitForPrompt(280)}")
     }
     return merged
 }
@@ -102,7 +102,7 @@ internal suspend fun collectSingleProviderDocuments(
         .filter { it.documents.isEmpty() && it.failure == null }
         .map { it.query }
     if (documents.isEmpty() && failures.isNotEmpty() && !hasDirectDocuments) {
-        error("Could not close temporary folder: %s ${failures.joinToString("；").limitForPrompt(280)}")
+        error("All search providers failed: ${failures.joinToString("；").limitForPrompt(280)}")
     }
     val warnings = buildList {
         addAll(failures.take(5))

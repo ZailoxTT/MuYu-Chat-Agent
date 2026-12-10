@@ -28,7 +28,7 @@ internal data class ManagedModelImportRequest(
 
     fun save(filesDir: File) {
         val file = requestFile(filesDir, id)
-        require(file.parentFile!!.isDirectory || file.parentFile!!.mkdirs()) { "Could not close temporary folder: %s" }
+        require(file.parentFile!!.isDirectory || file.parentFile!!.mkdirs()) { "Could not save the import job. Check available storage." }
         val bytes = toJson().toByteArray(Charsets.UTF_8)
         require(bytes.size <= MAX_REQUEST_BYTES) { "Please change to the model directory or ZIP." }
         val pending = File(file.parentFile, "${file.name}.pending")

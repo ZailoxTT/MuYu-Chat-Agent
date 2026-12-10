@@ -88,7 +88,7 @@ object DshFailureProjectionMapper {
         DshFailureCode.LOADER_NOT_READY ->
             "DSH Official Loader is not ready within the time limit and the page is not yet available."
         DshFailureCode.AUTH_ENTRY_MISSING ->
-            "Could not close temporary folder: %s"
+            "Could not reach the official DSH sign-in page, or the page rejected this browser session."
         DshFailureCode.GATEWAY_UNAVAILABLE ->
             "MCA model gateway is not currently available and DSH cannot be started. Please confirm that the machine has a usable model and try again."
         DshFailureCode.PROCESS_EXITED ->

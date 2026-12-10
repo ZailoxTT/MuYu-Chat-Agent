@@ -110,7 +110,7 @@ internal class DiagnosticsOperations(
                 val report = buildDiagnosticReport()
                 application.contentResolver.openOutputStream(uri)?.use { stream ->
                     stream.write(report.toByteArray(Charsets.UTF_8))
-                } ?: error("Could not close temporary folder: %s")
+                } ?: error("Could not write to the selected location.")
                 report
             }.onSuccess { report ->
                 updateUiState {

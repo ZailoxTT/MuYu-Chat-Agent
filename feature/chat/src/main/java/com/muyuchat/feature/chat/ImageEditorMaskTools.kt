@@ -186,7 +186,7 @@ internal fun MaskEditor(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (saveError: Exception) {
-                    error = saveError.userFacingEditingMessage("Could not close temporary folder: %s")
+                    error = saveError.userFacingEditingMessage("Could not save the source image and mask.")
                     saving = false
                 }
             }

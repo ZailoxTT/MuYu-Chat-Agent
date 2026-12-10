@@ -56,7 +56,7 @@ class AssistantDraftSaveContractTest {
         assertTrue(successClose > failureBranch)
         assertTrue(submit.contains("saveError = ASSISTANT_SAVE_DRAFT_PRESERVED_MESSAGE"))
         assertTrue(submit.substring(failureBranch, successClose).contains("return"))
-        assertTrue(source.contains("var saveError by rememberSaveable(assistant?.id) { mutableStateOf<String?>(null) }"))
+        assertTrue(source.contains("var saveError by rememberSaveable(assistantId) { mutableStateOf<String?>(null) }"))
         assertTrue(source.contains("saveError?.let { message ->"))
         assertTrue(source.contains("color = MaterialTheme.colorScheme.error"))
         assertTrue(source.contains("草稿已保留，请结束后重试"))

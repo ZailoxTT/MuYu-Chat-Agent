@@ -111,7 +111,7 @@ internal class AppUpdateOwner(
                 resolution.state
             }
         }.getOrElse { error ->
-            base.copy(status = AppUpdateStatus.ERROR, message = "Could not close temporary folder: %s ${error.message.orEmpty()}")
+            base.copy(status = AppUpdateStatus.ERROR, message = "Could not read cached update information: ${error.message.orEmpty()}")
         }
     }
 
@@ -384,7 +384,7 @@ internal class AppUpdateOwner(
                 port.updateUiState { state ->
                     state.copy(appUpdate = state.appUpdate.copy(
                         status = AppUpdateStatus.ERROR,
-                        message = error.message ?: "Could not close temporary folder: %s"
+                        message = error.message ?: "Could not install the update APK."
                     ))
                 }
             }
@@ -403,7 +403,7 @@ internal class AppUpdateOwner(
                 Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
         }.onFailure { error ->
-            port.updateUiState { state -> state.copy(appUpdate = state.appUpdate.copy(status = AppUpdateStatus.ERROR, message = error.message ?: "Could not close temporary folder: %s")) }
+            port.updateUiState { state -> state.copy(appUpdate = state.appUpdate.copy(status = AppUpdateStatus.ERROR, message = error.message ?: "Could not open the GitHub release page.")) }
         }
     }
 }

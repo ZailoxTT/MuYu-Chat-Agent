@@ -115,7 +115,7 @@ internal fun runDurableLocalApiControlFor(
         com.muyuchat.api.local.LocalApiControlResult.Rejected(
             httpStatus = 500,
             code = "control_plane_failure",
-            message = "Could not close temporary folder: %s"
+            message = "The local runtime control operation failed."
         )
     }
     val completed = encodeDurableLocalApiResult(idempotency.requestFingerprint, result)

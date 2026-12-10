@@ -95,7 +95,7 @@ class AgentSkillAdminService(
             ?: throw AgentSkillException(
                 com.muyuchat.mca.agent.extensions.skills.AgentSkillError(
                     com.muyuchat.mca.agent.extensions.skills.AgentSkillErrorCode.STORE_FAILURE,
-                    "Could not close temporary folder: %s"
+                    "Could not read the selected skill package."
                 )
             )
         input.use { source ->
@@ -143,6 +143,6 @@ class AgentSkillAdminService(
         if (failure is AgentSkillException) {
             AgentSkillAdminListResult.Rejected(failure.error.code.name, failure.error.message)
         } else {
-            AgentSkillAdminListResult.Rejected("SKILL_ADMIN_FAILED", "Could not close temporary folder: %s")
+            AgentSkillAdminListResult.Rejected("SKILL_ADMIN_FAILED", "Could not load the skills list.")
         }
 }

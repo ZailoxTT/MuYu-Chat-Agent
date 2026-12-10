@@ -14,11 +14,11 @@ import java.security.MessageDigest
 
 internal fun LocalImageModelStore.inputStreamFor(uri: Uri): InputStream {
         if (uri.scheme.equals("file", ignoreCase = true)) {
-            val path = uri.path ?: error("Could not close temporary folder: %s")
+            val path = uri.path ?: error("Could not read the image generation engine file.")
             return File(path).inputStream()
         }
         return requireNotNull(appContext.contentResolver.openInputStream(uri)) {
-            "Could not close temporary folder: %s"
+            "Could not read the image generation engine file."
         }
     }
 

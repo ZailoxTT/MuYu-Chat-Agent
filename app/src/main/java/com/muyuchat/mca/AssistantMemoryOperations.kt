@@ -189,7 +189,7 @@ internal fun launchAssistantMemoryPersistence(
     } catch (error: CancellationException) {
         throw error
     } catch (error: Exception) {
-        showStatus("Could not close temporary folder: %s ${error.message?: "Storage Error"}")
+        showStatus("Could not save the assistant memory: ${error.message?: "Storage Error"}")
         false
     }
 }
@@ -219,7 +219,7 @@ internal fun deleteAssistantMemoryFor(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            showStatus("Could not close temporary folder: %s ${error.message?: "Storage Error"}")
+            showStatus("Could not delete the assistant memory: ${error.message?: "Storage Error"}")
         }
     }
 }

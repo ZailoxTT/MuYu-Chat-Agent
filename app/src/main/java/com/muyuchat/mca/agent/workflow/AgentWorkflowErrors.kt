@@ -85,7 +85,7 @@ object AgentWorkflowSafeMessages {
         AgentWorkflowErrorCodes.TASK_ANCHOR_MISSING ->
             "If a task has been submitted but the task cannot be identified, please check the task list."
         AgentWorkflowErrorCodes.RUN_START_REJECTED -> "The task was created, but the start-up was refused."
-        AgentWorkflowErrorCodes.LAUNCH_FAILED -> "Could not close temporary folder: %s"
+        AgentWorkflowErrorCodes.LAUNCH_FAILED -> "Could not start the task template. Try again later."
         AgentWorkflowErrorCodes.ADMIN_UNAVAILABLE -> "The task template management has not yet been accessed."
         else -> "The task template operation failed. Please try again later."
     }

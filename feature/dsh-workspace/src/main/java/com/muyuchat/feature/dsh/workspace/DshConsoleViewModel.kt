@@ -152,7 +152,7 @@ class DshConsoleViewModel(private val port: DshConsolePort) : ViewModel() {
             } catch (error: Throwable) {
                 if (previous != null) {
                     _state.value = previous.copy(refreshing = false)
-                    postNotice("Could not close temporary folder: %s")
+                    postNotice("Could not refresh the console.")
                 } else {
                     _state.value = DshConsoleUiState.Failure("SNAPSHOT_UNAVAILABLE", retryable = true)
                 }

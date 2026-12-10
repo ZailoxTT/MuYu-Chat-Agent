@@ -169,7 +169,7 @@ object DshDownloadPolicy {
 
     /** User-facing explanation for a refused download; never contains the URL/token. */
     fun messageFor(reason: DshDownloadRejection): String = when (reason) {
-        DshDownloadRejection.MALFORMED_URL -> "Could not close temporary folder: %s"
+        DshDownloadRejection.MALFORMED_URL -> "Download canceled because the URL is invalid."
         DshDownloadRejection.UNSUPPORTED_SCHEME ->
             "This download type (e.g. blob links generated on the web page) is not supported at this time and has been cancelled."
         DshDownloadRejection.CREDENTIALS_IN_URL -> "The downloading address contains documented information and has been refused."

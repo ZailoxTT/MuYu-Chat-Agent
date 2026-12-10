@@ -396,7 +396,7 @@ internal class GitHubReleaseClient(
         client.newCall(request).execute().use { response ->
             require(response.isSuccessful) { "Failed to read update check file: HTTP ${response.code}" }
             return readUtf8Body(
-                requireNotNull(response.body) { "Could not close temporary folder: %s" },
+                requireNotNull(response.body) { "The update checksum file is empty." },
                 MAX_CHECKSUM_BYTES,
                 "Updates the verification file too large."
             )
@@ -422,7 +422,7 @@ internal class AppUpdateDownloader(
         require(SAFE_ASSET_NAME.matches(asset.name)) { "It's not safe to update AAPK filenames." }
         require(isTrustedGitHubDownloadUrl(asset.downloadUrl)) { "Updates the AAPK address is not a trusted GitHub address." }
         val sha256 = requireNotNull(normalizeSha256OrNull(expectedSha256)) { "Updating APK lacks effective SHA-256." }
-        require(updatesDirectory.isDirectory || updatesDirectory.mkdirs()) { "Could not close temporary folder: %s" }
+        require(updatesDirectory.isDirectory || updatesDirectory.mkdirs()) { "Could not create the update folder." }
         val finalFile = File(updatesDirectory, asset.name).canonicalFile
         require(finalFile.parentFile == updatesDirectory.canonicalFile) { "Update the APK path to cross the border." }
         if (finalFile.isFile && finalFile.length() == asset.sizeBytes && sha256File(finalFile) == sha256) {

@@ -263,7 +263,7 @@ internal fun localApiCreateTuningJobFor(
         return localApiTuningRejected(
             httpStatus = 409,
             code = "tuning_state_unavailable",
-            message = error.message ?: "Could not close temporary folder: %s"
+            message = error.message ?: "Could not read the current tuning job status."
         )
     }
     if (existing != null) {
@@ -443,7 +443,7 @@ internal fun localApiRollbackTuningFor(
     val runtimeState = runCatching {
         runBlocking(Dispatchers.IO) { currentRuntimeState(identity.identityHash) }
     }.getOrElse { error ->
-        return localApiTuningRejected(409, "rollback_state_unavailable", error.message ?: "Could not close temporary folder: %s")
+        return localApiTuningRejected(409, "rollback_state_unavailable", error.message ?: "Could not read the rollback state.")
     } ?: return localApiTuningRejected(409, "rollback_not_available", "The current operating configuration is not sustainable.")
     runtimeState.activeJob?.let { activeJob ->
         return localApiTuningConflict(

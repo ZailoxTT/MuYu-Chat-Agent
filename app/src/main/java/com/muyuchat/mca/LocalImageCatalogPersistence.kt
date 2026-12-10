@@ -100,7 +100,7 @@ internal fun LocalImageModelStore.importFromSource(
         if (extension == "zip") return@synchronized importBundleFromSource(fileName, openSource, checkCancelled, source)
         val catalogBefore = captureCatalogSnapshot()
         val workspace = File(managedDir, ".image-import-" + UUID.randomUUID())
-        check(workspace.mkdirs()) { "Could not close temporary folder: %s" }
+        check(workspace.mkdirs()) { "Could not create the image model import staging folder." }
         var promoted: File? = null
         try {
             val staged = File(workspace, "model." + extension)

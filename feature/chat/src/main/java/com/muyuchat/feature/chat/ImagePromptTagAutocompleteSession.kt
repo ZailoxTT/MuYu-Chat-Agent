@@ -212,7 +212,7 @@ internal class ImagePromptTagAutocompleteUiSession(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            notice = ImagePromptTagUiNotice.Error("Could not close temporary folder: %s")
+            notice = ImagePromptTagUiNotice.Error("Could not clear the dictionary. Try again.")
         } finally {
             busy = false
         }

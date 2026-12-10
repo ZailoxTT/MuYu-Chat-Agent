@@ -227,7 +227,7 @@ internal fun continueAssistantImageToolTurnFor(
                     toolOutputJson = outputJson,
                     toolContinuationStatus = ChatImageToolContinuationStatus.FAILED,
                     toolContinuationStarted = false,
-                    message = "Could not close temporary folder: %s"
+                    message = "Could not find the tool-call record, so the assistant reply could not resume."
                 )
             )
             return

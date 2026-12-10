@@ -105,7 +105,7 @@ class ModelHubStatusAccessibilityContractTest {
     @Test
     fun cloudModelSwitchesExposeTheirVisibleActionName() {
         val cloud = sourceFile("CloudModelsSection.kt")
-        listOf("Enable cloud-based models", "Support tool calls", "Logic Model", "Streaming", "Support for image input").forEach { name ->
+        listOf("Enable cloud model", "Tool calling", "Reasoning model", "Streaming", "Image input").forEach { name ->
             assertTrue("cloud model switch must be named: $name", cloud.contains("contentDescription = \"$name\""))
         }
     }

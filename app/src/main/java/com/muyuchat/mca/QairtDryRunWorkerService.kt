@@ -295,7 +295,7 @@ class QairtDryRunWorkerService : Service() {
             val inset = VISUAL_IMAGE_SIZE / 4f
             canvas.drawRect(inset, inset, VISUAL_IMAGE_SIZE - inset, VISUAL_IMAGE_SIZE - inset, paint)
             file.outputStream().use { output ->
-                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) { "Could not close temporary folder: %s" }
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) { "Could not write the QAIRT vision preflight image." }
             }
         } finally {
             bitmap.recycle()

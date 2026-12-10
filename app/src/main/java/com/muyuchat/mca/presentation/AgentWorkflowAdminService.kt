@@ -286,7 +286,7 @@ class AgentWorkflowAdminService(
             recipeId,
             version,
             "WORKFLOW_RECIPE_NOT_FOUND",
-            "Could not close temporary folder: %s"
+            "Could not find the workflow to run."
         )
         if (!record.active || record.recipe.version != version) {
             return@withContext rejectedReceipt(

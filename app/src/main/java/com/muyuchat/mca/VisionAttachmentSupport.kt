@@ -289,7 +289,7 @@ internal fun ChatImageAttachment.compressedForLocalVision(
     try {
         outputFile.outputStream().use { output ->
             check(prepared.compress(Bitmap.CompressFormat.JPEG, 88, output)) {
-                "Could not close temporary folder: %s ${name.ifBlank { "image" }}"
+                "Could not compress the image: ${name.ifBlank { "image" }}"
             }
         }
     } catch (error: Throwable) {
@@ -376,7 +376,7 @@ internal fun ChatImageAttachment.compressedInlineForCloud(port: VisionAttachment
     val bytes = try {
         ByteArrayOutputStream().use { output ->
             check(prepared.compress(Bitmap.CompressFormat.JPEG, 86, output)) {
-                "Could not close temporary folder: %s ${name.ifBlank { "image" }}"
+                "Could not compress the image: ${name.ifBlank { "image" }}"
             }
             output.toByteArray()
         }

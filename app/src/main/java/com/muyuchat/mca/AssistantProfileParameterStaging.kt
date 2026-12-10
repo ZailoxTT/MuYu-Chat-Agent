@@ -147,7 +147,7 @@ internal fun stageDirectParameterProfileFor(
                         it.copy(
                             pendingProfile = null,
                             reloadRequired = true,
-                            statusMessage = "Could not close temporary folder: %s ${error.message?: "Unknown error"}"
+                            statusMessage = "Could not stage custom settings: ${error.message?: "Unknown error"}"
                         )
                     }
                 }

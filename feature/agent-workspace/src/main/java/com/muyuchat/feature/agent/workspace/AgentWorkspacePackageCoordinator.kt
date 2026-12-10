@@ -32,7 +32,7 @@ internal class AgentWorkspacePackageCoordinator(
     fun requestExport(taskId: String) {
         if (mutableState.value.busy) return
         if (findTask(taskId) == null) {
-            onNotice("Could not close temporary folder: %s")
+            onNotice("Could not find the task to export.")
             return
         }
         documents.createDocument(exportPackageFileName(taskId)) { target ->
@@ -48,7 +48,7 @@ internal class AgentWorkspacePackageCoordinator(
     fun requestExportToDownloads(taskId: String) {
         if (mutableState.value.busy) return
         if (findTask(taskId) == null) {
-            onNotice("Could not close temporary folder: %s")
+            onNotice("Could not find the task to export.")
             return
         }
         start(AgentPackageOperationKind.EXPORT, taskId) { exportToDownloads(taskId) }
@@ -70,7 +70,7 @@ internal class AgentWorkspacePackageCoordinator(
         if (mutableState.value.busy) return
         val task = findTask(taskId)
         if (task == null) {
-            onNotice("Could not close temporary folder: %s")
+            onNotice("Could not find the task to delete.")
             return
         }
         mutableState.update {

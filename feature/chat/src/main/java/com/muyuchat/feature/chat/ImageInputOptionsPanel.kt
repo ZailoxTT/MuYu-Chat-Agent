@@ -200,7 +200,7 @@ internal fun ImageInputOptionsPanel(
                 )
             }
             .onFailure { error ->
-                notify(error.message?.takeIf(String::isNotBlank) ?: "Could not close temporary folder: %s")
+                notify(error.message?.takeIf(String::isNotBlank) ?: "Could not read image settings from the clipboard.")
             }
     }
     fun applyParameterImport(application: ImageGenerationParameterImportApplication) {

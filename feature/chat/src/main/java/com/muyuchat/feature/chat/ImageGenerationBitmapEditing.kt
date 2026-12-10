@@ -108,7 +108,7 @@ internal object ImageGenerationBitmapEditing {
         val appContext = context.applicationContext
         val snapshotDirectory = File(appContext.cacheDir, "image_generation_editor")
         snapshotDirectory.mkdirs()
-        check(snapshotDirectory.isDirectory) { "Could not close temporary folder: %s" }
+        check(snapshotDirectory.isDirectory) { "Could not create the image editing staging folder." }
         val snapshot = File.createTempFile("probe-", ".image", snapshotDirectory)
         try {
             checkCancelled()
@@ -123,7 +123,7 @@ internal object ImageGenerationBitmapEditing {
                     output.fd.sync()
                     copied
                 }
-            } ?: error("Could not close temporary folder: %s")
+            } ?: error("Could not read the image.")
             require(isGenerationImageEncodedFileSizeAllowed(copiedBytes)) {
                 "The photo file must be 1 byte to 32 MiB."
             }
@@ -131,7 +131,7 @@ internal object ImageGenerationBitmapEditing {
             checkCancelled()
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(snapshot.absolutePath, bounds)
-            require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Could not close temporary folder: %s" }
+            require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Could not determine image dimensions." }
             val orientation = try {
                 ExifInterface(snapshot.absolutePath).getAttributeInt(
                     ExifInterface.TAG_ORIENTATION,
@@ -160,7 +160,7 @@ internal object ImageGenerationBitmapEditing {
         val appContext = context.applicationContext
         val snapshotDirectory = File(appContext.cacheDir, "image_generation_editor")
         snapshotDirectory.mkdirs()
-        check(snapshotDirectory.isDirectory) { "Could not close temporary folder: %s" }
+        check(snapshotDirectory.isDirectory) { "Could not create the image editing staging folder." }
         val snapshot = File.createTempFile("source-", ".image", snapshotDirectory)
         var ownedBitmap: Bitmap? = null
         try {
@@ -176,7 +176,7 @@ internal object ImageGenerationBitmapEditing {
                     output.fd.sync()
                     copied
                 }
-            } ?: error("Could not close temporary folder: %s")
+            } ?: error("Could not read the image.")
             require(isGenerationImageEncodedFileSizeAllowed(copiedBytes)) {
                 "The photo file must be 1 byte to 32 MiB."
             }
@@ -184,7 +184,7 @@ internal object ImageGenerationBitmapEditing {
             checkCancelled()
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(snapshot.absolutePath, bounds)
-            require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Could not close temporary folder: %s" }
+            require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Could not determine image dimensions." }
             val sampleSize = boundedSampleSize(bounds.outWidth, bounds.outHeight)
             val options = BitmapFactory.Options().apply {
                 inSampleSize = sampleSize
@@ -193,7 +193,7 @@ internal object ImageGenerationBitmapEditing {
             }
             checkCancelled()
             val decoded = BitmapFactory.decodeFile(snapshot.absolutePath, options)
-                ?: error("Could not close temporary folder: %s")
+                ?: error("Could not decode the image.")
             ownedBitmap = decoded
             checkCancelled()
             val orientation = try {
@@ -324,7 +324,7 @@ internal class GenerationImageOwnedInputStore(context: Context) {
     fun writeBitmap(bitmap: Bitmap): String {
         require(bitmap.width > 0 && bitmap.height > 0) { "The size of the picture must be positive." }
         root.mkdirs()
-        check(root.isDirectory) { "Could not close temporary folder: %s" }
+        check(root.isDirectory) { "Could not create the image editing folder." }
         val finalFile = File(root, UUID.randomUUID().toString() + ".png")
         val temporaryFile = File(root, finalFile.name + ".tmp")
         var completed = false

@@ -132,7 +132,7 @@ class VideoMediaPublisher(
             return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "The generated media ID does not conform to the contract")
         }
         val sha = sha256(staged)
-            ?: return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Could not close temporary folder: %s")
+            ?: return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Could not calculate the media checksum")
         val record = VideoMediaRecord(
             mediaId = mediaId,
             runId = runId,
@@ -177,11 +177,11 @@ class VideoMediaPublisher(
             return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Atom renaming failed")
         }
         if (!fsyncDirectory(mediaRoot) || !writeJournal(runDir, journal.copy(phase = PHASE_RENAMED))) {
-            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Could not close temporary folder: %s")
+            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Could not persist the published media")
         }
         if (shouldAbort()) {
             if (!quarantine(finalFile)) {
-                return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Could not close temporary folder: %s")
+                return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Could not isolate canceled files. The recovery journal was kept.")
             }
             cleanupRunDirectory(runDir)
             return@withContext PublishResult.Cancelled

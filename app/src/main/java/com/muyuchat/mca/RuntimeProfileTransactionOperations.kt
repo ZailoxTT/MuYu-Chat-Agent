@@ -222,7 +222,7 @@ internal suspend fun applyPendingRuntimeTransaction(
                     tuningJobState = AgentTuningJobState.FAILED,
                     tuningPhase = "Sending application failed",
                     pendingProfile = null,
-                    statusMessage = "Could not close temporary folder: %s ${error.message?: "Unknown error"}"
+                    statusMessage = "Could not apply the pending profile: ${error.message?: "Unknown error"}"
                 )
             }
         } finally {

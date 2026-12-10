@@ -225,7 +225,7 @@ internal class ImageLibraryBackup(
 
         val stageDir = File(imageRoot, ".backup-import-${UUID.randomUUID()}").canonicalFile
         if (stageDir.parentFile != imageRoot || !stageDir.mkdirs()) {
-            throw IOException("Could not close temporary folder: %s")
+            throw IOException("Could not create the image recovery staging folder")
         }
         val prepared = mutableListOf<PreparedImageImport>()
         val seenArchiveEntries = mutableSetOf<String>()

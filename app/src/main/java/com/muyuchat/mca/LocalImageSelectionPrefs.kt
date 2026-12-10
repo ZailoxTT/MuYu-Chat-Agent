@@ -42,7 +42,7 @@ internal fun LocalImageModelStore.importBundleFromSource(
         val catalogBefore = captureCatalogSnapshot()
         val workspace = File(managedDir, ".image-import-" + UUID.randomUUID())
         val stagedRoot = File(workspace, "content")
-        check(stagedRoot.mkdirs()) { "Could not close temporary folder: %s" }
+        check(stagedRoot.mkdirs()) { "Could not create the image engine import staging folder." }
         var promoted: File? = null
         try {
             val extraction = openSource().use { input ->

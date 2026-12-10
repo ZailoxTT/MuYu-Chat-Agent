@@ -100,7 +100,7 @@ internal suspend fun translateImagePromptTextPreview(
                 translated
             }
             is OfflinePromptTranslationResolution.Fallback -> {
-                val failureMessage = "Could not close temporary folder: %s ${resolution.message} ;the original hint was retained."
+                val failureMessage = "Hy-MT2 translation failed: ${resolution.message}. The original prompt was kept."
                 port.updateUiState {
                     it.copy(
                         offlineTranslationStatus = failureMessage,

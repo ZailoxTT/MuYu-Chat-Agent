@@ -66,7 +66,7 @@ import com.muyuchat.core.designsystem.McaIconSize
 
 private const val MAX_ASSISTANT_SYSTEM_PROMPT_CHARS = 12_000
 private const val ASSISTANT_SAVE_DRAFT_PRESERVED_MESSAGE =
-    "Current role request or photo assignment in progress, draft retained, please try again after completion"
+    "Your draft was kept. Wait for the current chat or image request to finish, then try saving again."
 
 @Composable
 internal fun AssistantEditorPage(
@@ -108,40 +108,41 @@ internal fun AssistantEditorPage(
             item.generationOverrideFields
         ).copy(systemPrompt = item.systemPrompt)
     } ?: modelGenerationPreset
-    var name by remember(assistant?.id) { mutableStateOf(assistant?.name ?: "") }
-    var avatar by remember(assistant?.id) { mutableStateOf(assistant?.avatar ?: "") }
-    var tag by remember(assistant?.id) { mutableStateOf(assistant?.tag ?: "") }
-    var prompt by remember(assistant?.id) {
+    val assistantId = assistant?.id
+    var name by remember(assistantId) { mutableStateOf(assistant?.name ?: "") }
+    var avatar by remember(assistantId) { mutableStateOf(assistant?.avatar ?: "") }
+    var tag by remember(assistantId) { mutableStateOf(assistant?.tag ?: "") }
+    var prompt by remember(assistantId) {
         mutableStateOf((assistant?.systemPrompt ?: "").take(MAX_ASSISTANT_SYSTEM_PROMPT_CHARS))
     }
-    var roleplayPresetId by remember(assistant?.id) {
+    var roleplayPresetId by remember(assistantId) {
         mutableStateOf(assistant?.let { RoleplayStylePresets.selectedPresetId(it.systemPrompt) })
     }
-    var defaultModelMode by remember(assistant?.id) { mutableStateOf(assistant?.defaultModelMode ?: "follow_current") }
-    var defaultModelId by remember(assistant?.id) { mutableStateOf(assistant?.defaultModelId) }
-    var temperatureText by remember(assistant?.id) { mutableStateOf(effectiveGenerationParams.temperature.cleanParamText()) }
-    var topPText by remember(assistant?.id) { mutableStateOf(effectiveGenerationParams.topP.cleanParamText()) }
-    var topKText by remember(assistant?.id) { mutableStateOf(effectiveGenerationParams.topK.toString()) }
-    var minPText by remember(assistant?.id) { mutableStateOf(effectiveGenerationParams.minP.cleanParamText()) }
-    var repeatPenaltyText by remember(assistant?.id) { mutableStateOf(effectiveGenerationParams.repeatPenalty.cleanParamText()) }
-    var presencePenaltyText by remember(assistant?.id) { mutableStateOf(effectiveGenerationParams.presencePenalty.cleanParamText()) }
-    var frequencyPenaltyText by remember(assistant?.id) { mutableStateOf(effectiveGenerationParams.frequencyPenalty.cleanParamText()) }
-    var nPredictText by remember(assistant?.id) { mutableStateOf(effectiveGenerationParams.nPredict.toString()) }
-    var stopWordsText by remember(assistant?.id) { mutableStateOf(JSONArray(effectiveGenerationParams.stopWords).toString()) }
-    var reasoningMode by remember(assistant?.id) { mutableStateOf(effectiveGenerationParams.reasoningMode) }
-    var memoryEnabled by remember(assistant?.id) { mutableStateOf(assistant?.memoryEnabled ?: false) }
-    var memorySummaryIntervalText by remember(assistant?.id) {
+    var defaultModelMode by remember(assistantId) { mutableStateOf(assistant?.defaultModelMode ?: "follow_current") }
+    var defaultModelId by remember(assistantId) { mutableStateOf(assistant?.defaultModelId) }
+    var temperatureText by remember(assistantId) { mutableStateOf(effectiveGenerationParams.temperature.cleanParamText()) }
+    var topPText by remember(assistantId) { mutableStateOf(effectiveGenerationParams.topP.cleanParamText()) }
+    var topKText by remember(assistantId) { mutableStateOf(effectiveGenerationParams.topK.toString()) }
+    var minPText by remember(assistantId) { mutableStateOf(effectiveGenerationParams.minP.cleanParamText()) }
+    var repeatPenaltyText by remember(assistantId) { mutableStateOf(effectiveGenerationParams.repeatPenalty.cleanParamText()) }
+    var presencePenaltyText by remember(assistantId) { mutableStateOf(effectiveGenerationParams.presencePenalty.cleanParamText()) }
+    var frequencyPenaltyText by remember(assistantId) { mutableStateOf(effectiveGenerationParams.frequencyPenalty.cleanParamText()) }
+    var nPredictText by remember(assistantId) { mutableStateOf(effectiveGenerationParams.nPredict.toString()) }
+    var stopWordsText by remember(assistantId) { mutableStateOf(JSONArray(effectiveGenerationParams.stopWords).toString()) }
+    var reasoningMode by remember(assistantId) { mutableStateOf(effectiveGenerationParams.reasoningMode) }
+    var memoryEnabled by remember(assistantId) { mutableStateOf(assistant?.memoryEnabled ?: false) }
+    var memorySummaryIntervalText by remember(assistantId) {
         mutableStateOf((assistant?.memorySummaryInterval ?: 12).coerceIn(2, 100).toString())
     }
-    var showMemoryManager by remember(assistant?.id) { mutableStateOf(false) }
-    var webSearchEnabled by remember(assistant?.id) { mutableStateOf(assistant?.webSearchEnabled ?: false) }
-    var fileContextEnabled by remember(assistant?.id) { mutableStateOf(assistant?.fileContextEnabled ?: true) }
+    var showMemoryManager by remember(assistantId) { mutableStateOf(false) }
+    var webSearchEnabled by remember(assistantId) { mutableStateOf(assistant?.webSearchEnabled ?: false) }
+    var fileContextEnabled by remember(assistantId) { mutableStateOf(assistant?.fileContextEnabled ?: true) }
     var roleplayPresetMenuExpanded by rememberSaveable { mutableStateOf(false) }
-    var modelPickerOpen by rememberSaveable(assistant?.id) { mutableStateOf(false) }
-    var presetImportMessage by rememberSaveable(assistant?.id) { mutableStateOf<String?>(null) }
-    var presetImporting by rememberSaveable(assistant?.id) { mutableStateOf(false) }
-    var advancedSamplingExpanded by rememberSaveable(assistant?.id) { mutableStateOf(false) }
-    var saveError by rememberSaveable(assistant?.id) { mutableStateOf<String?>(null) }
+    var modelPickerOpen by rememberSaveable(assistantId) { mutableStateOf(false) }
+    var presetImportMessage by rememberSaveable(assistantId) { mutableStateOf<String?>(null) }
+    var presetImporting by rememberSaveable(assistantId) { mutableStateOf(false) }
+    var advancedSamplingExpanded by rememberSaveable(assistantId) { mutableStateOf(false) }
+    var saveError by rememberSaveable(assistantId) { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val presetImportScope = rememberCoroutineScope()
     val presetPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -152,7 +153,7 @@ internal fun AssistantEditorPage(
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
                         val json = requireNotNull(context.contentResolver.openInputStream(uri)) {
-                            "Could not close temporary folder: %s"
+                            "Could not open the selected preset file."
                         }.use { stream -> readSillyTavernPresetJson(stream) }
                         SillyTavernPresetCodec.parse(
                             rawJson = json,
@@ -161,14 +162,14 @@ internal fun AssistantEditorPage(
                     }
                 }
                 result.onSuccess { preset ->
-                    preset.temperature?.let { temperatureText = it.cleanParamText() }
-                    preset.topP?.let { topPText = it.cleanParamText() }
-                    preset.topK?.let { topKText = it.toString() }
-                    preset.minP?.let { minPText = it.cleanParamText() }
-                    preset.repeatPenalty?.let { repeatPenaltyText = it.cleanParamText() }
-                    preset.presencePenalty?.let { presencePenaltyText = it.cleanParamText() }
-                    preset.frequencyPenalty?.let { frequencyPenaltyText = it.cleanParamText() }
-                    preset.maxTokens?.let { nPredictText = it.coerceIn(16, 65_536).toString() }
+                    temperatureText = preset.temperature?.cleanParamText() ?: temperatureText
+                    topPText = preset.topP?.cleanParamText() ?: topPText
+                    topKText = preset.topK?.toString() ?: topKText
+                    minPText = preset.minP?.cleanParamText() ?: minPText
+                    repeatPenaltyText = preset.repeatPenalty?.cleanParamText() ?: repeatPenaltyText
+                    presencePenaltyText = preset.presencePenalty?.cleanParamText() ?: presencePenaltyText
+                    frequencyPenaltyText = preset.frequencyPenalty?.cleanParamText() ?: frequencyPenaltyText
+                    nPredictText = preset.maxTokens?.coerceIn(16, 65_536)?.toString() ?: nPredictText
                     preset.stopWords?.let { stopWordsText = JSONArray(it).toString() }
                     preset.promptAppendix?.let { appendix ->
                         prompt = SillyTavernPresetCodec.mergePromptAppendix(prompt, appendix)
@@ -177,9 +178,9 @@ internal fun AssistantEditorPage(
                     presetImportMessage = buildString {
                         append("Imported Tavern sampling parameters: ").append(preset.name)
                         if (preset.promptAppendix != null) {
-                            append(";consolidated plain text hints")
+                            append(". Added the plain-text prompt instructions.")
                         } else if (preset.ignoredPromptFields.isNotEmpty()) {
-                            append("; template fields are not applied, continue using model raw chat templates")
+                            append(". Kept the model’s original chat template.")
                         }
                     }
                 }.onFailure { error ->
@@ -281,7 +282,7 @@ internal fun AssistantEditorPage(
                 Icon(McaIcons.Back, contentDescription = null)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(if (assistant == null) "New Assistant" else "Editorial Assistant", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(if (assistant == null) "New assistant" else "Edit assistant", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text("Character card, prompt, default model, and generation parameters", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -297,7 +298,7 @@ internal fun AssistantEditorPage(
                         OutlinedTextField(
                             value = avatar,
                             onValueChange = { avatar = it.take(4) },
-                            label = { Text("Heads") },
+                            label = { Text("Avatar") },
                             singleLine = true,
                             modifier = Modifier.weight(0.72f)
                         )
@@ -321,7 +322,7 @@ internal fun AssistantEditorPage(
                 item {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Rolestyle", style = MaterialTheme.typography.labelMedium)
+                            Text("Roleplay style", style = MaterialTheme.typography.labelMedium)
                             Text(
                                 "Style description adds editable hints and sets a shorter upper limit for moving-end output.",
                                 style = MaterialTheme.typography.bodySmall,
@@ -371,7 +372,7 @@ internal fun AssistantEditorPage(
                             prompt = it.take(MAX_ASSISTANT_SYSTEM_PROMPT_CHARS)
                             roleplayPresetId = RoleplayStylePresets.selectedPresetId(prompt)
                         },
-                        label = { Text("System Hints") },
+                        label = { Text("System prompt") },
                         minLines = 6,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -432,7 +433,7 @@ internal fun AssistantEditorPage(
                     }
                 }
                 item {
-                    Text("Capacity", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Capabilities", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         McaChip(selected = memoryEnabled, onClick = { memoryEnabled = !memoryEnabled }, label = { Text("Memory") })
                         McaChip(selected = webSearchEnabled, onClick = { webSearchEnabled = !webSearchEnabled }, label = { Text("Web search") })

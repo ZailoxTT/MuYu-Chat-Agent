@@ -142,7 +142,7 @@ internal fun downloadOfflinePromptTranslationBundleFor(
             throw cancelled
         } catch (error: Exception) {
             store.update { it.copy(
-                offlineTranslationStatus = "Could not close temporary folder: %s ${error.message?: "Please try again."}"
+                offlineTranslationStatus = "Hy-MT2 download failed: ${error.message?: "Please try again."}"
             ) }
         } finally {
             store.update { it.copy(offlineTranslationDownloading = false) }

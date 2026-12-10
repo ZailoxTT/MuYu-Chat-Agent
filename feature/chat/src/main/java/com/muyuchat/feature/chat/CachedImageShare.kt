@@ -36,7 +36,7 @@ internal fun createCachedImageShareIntent(
     val mimeType = resolveSharedImageMimeType(appContext, sourceUri, image.name)
     val extension = sharedImageExtension(mimeType, image.name, sourceUri)
     val shareRoot = File(appContext.cacheDir, SHARED_IMAGE_DIRECTORY)
-    require(shareRoot.isDirectory || shareRoot.mkdirs()) { "Could not close temporary folder: %s" }
+    require(shareRoot.isDirectory || shareRoot.mkdirs()) { "Could not create the temporary sharing folder" }
 
     val canonicalCacheRoot = appContext.cacheDir.canonicalFile
     val canonicalShareRoot = shareRoot.canonicalFile

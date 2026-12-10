@@ -61,11 +61,11 @@ internal fun runAgentStabilitySmokeFor(
                 engine.stopGeneration()
                 val preflight = modelStore.validateForLoad(requestedModel.id)
                 val validatedCatalog = publishChatCatalogSnapshot(readinessPort)
-                if (!preflight.canLoad) error("Could not close temporary folder: %s ${preflight.message}")
+                if (!preflight.canLoad) error("Model load preflight failed: ${preflight.message}")
                 val model = validatedCatalog.models.firstOrNull { it.id == requestedModel.id }
                     ?: requestedModel
                 LocalModelMemoryAdmissionPolicy.evaluate(model, deviceReader.read()).blocker
-                    ?.let { error("Could not close temporary folder: %s ${it}") }
+                    ?.let { error("Model load memory check failed: ${it}") }
 
                 val runtime = model.runtime.toLocalChatRuntime()
                 val loadParams = model.buildLoadParamsFor(initialState.params)

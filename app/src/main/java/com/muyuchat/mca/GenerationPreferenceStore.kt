@@ -212,9 +212,9 @@ internal data class CloudProviderPreset(
  * the user supplies the endpoint.
  */
 internal val builtInCloudProviderPresets = listOf(
-    CloudProviderPreset("openai", "OpenAI-compatible", "Custom Logic Engine", CloudApiFormat.OPENAI_COMPATIBLE, "", ""),
-    CloudProviderPreset("responses", "OpenAI Responses", "Custom Logic Engine", CloudApiFormat.OPENAI_RESPONSES, "", ""),
-    CloudProviderPreset("anthropic", "Anthropic Messages", "Custom Logic Engine", CloudApiFormat.ANTHROPIC, "", "")
+    CloudProviderPreset("openai", "OpenAI-compatible", "Custom inference engine", CloudApiFormat.OPENAI_COMPATIBLE, "", ""),
+    CloudProviderPreset("responses", "OpenAI Responses", "Custom inference engine", CloudApiFormat.OPENAI_RESPONSES, "", ""),
+    CloudProviderPreset("anthropic", "Anthropic Messages", "Custom inference engine", CloudApiFormat.ANTHROPIC, "", "")
 )
 
 /**

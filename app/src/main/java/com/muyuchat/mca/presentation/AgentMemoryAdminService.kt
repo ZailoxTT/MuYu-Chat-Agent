@@ -865,7 +865,7 @@ class AgentMemoryAdminService(
         internal const val FAILURE_CODE: String = "MEMORY_ADMIN_FAILED"
         internal const val FAILURE_MESSAGE: String = "The list of memory spaces cannot be loaded for the time being. Please try again later."
         internal const val CREATE_FAILURE_MESSAGE: String = "Memory space creation failed, please try again later."
-        internal const val INGEST_FAILURE_MESSAGE: String = "Could not close temporary folder: %s"
+        internal const val INGEST_FAILURE_MESSAGE: String = "Could not import the memory text. Try again later."
         internal const val EXPORT_EMPTY_CODE: String = "MEMORY_EXPORT_EMPTY"
         internal const val EXPORT_LIMIT_CODE: String = "MEMORY_EXPORT_LIMIT"
         internal const val EXPORT_FAILED_CODE: String = "MEMORY_EXPORT_FAILED"
@@ -878,9 +878,9 @@ class AgentMemoryAdminService(
         internal const val MAX_IMPORT_SPACES: Int = 32
         internal const val MAX_IMPORT_ITEMS_PER_SPACE: Int = 200
         internal const val EXPORT_PAGE_SIZE: Int = 100
-        internal const val UPDATE_FAILURE_MESSAGE: String = "Could not close temporary folder: %s"
+        internal const val UPDATE_FAILURE_MESSAGE: String = "Could not save the memory entry. Try again later."
         internal const val ITEMS_FAILURE_MESSAGE: String = "The list of memory entries cannot be loaded for the time being. Please try again later."
-        internal const val ACTION_FAILURE_MESSAGE: String = "Could not close temporary folder: %s"
+        internal const val ACTION_FAILURE_MESSAGE: String = "The memory action failed. Try again later."
         internal const val EXTRACTION_FAILURE_MESSAGE: String = "Memory extraction failed. Please try again later."
         internal const val READ_FAILURE_MESSAGE: String = "Full memory reading failed. Please try again later."
 

@@ -80,7 +80,7 @@ internal class ChatAppearanceCoordinator(
                     cleanupUnusedChatBackgrounds()
                 }.onFailure { error ->
                     uiStateStore.update {
-                        it.copy(statusMessage = "Could not close temporary folder: %s ${error.message?: "Storage Error"}")
+                        it.copy(statusMessage = "Could not save chat appearance: ${error.message?: "Storage Error"}")
                     }
                 }
             }

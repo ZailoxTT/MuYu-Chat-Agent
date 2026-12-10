@@ -125,7 +125,7 @@ class DshOverlayService : Service() {
         } catch (_: SecurityException) {
             reject(DshOverlayFailure.of(DshOverlayFailureCode.WINDOW_REJECTED, "The system rejected the suspension window (authorities)"))
         } catch (_: RuntimeException) {
-            reject(DshOverlayFailure.of(DshOverlayFailureCode.WINDOW_REJECTED, "Could not close temporary folder: %s"))
+            reject(DshOverlayFailure.of(DshOverlayFailureCode.WINDOW_REJECTED, "Could not attach the overlay window (window token)."))
         }
     }
 

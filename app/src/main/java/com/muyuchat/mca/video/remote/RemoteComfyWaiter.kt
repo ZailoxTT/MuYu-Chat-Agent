@@ -296,7 +296,7 @@ internal class RemoteComfyWaiter(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            return failed(VideoErrorCode.PUBLISH_FAILED, "Could not close temporary folder: %s")
+            return failed(VideoErrorCode.PUBLISH_FAILED, "Could not create the job staging folder")
         }
         val finalFile = publisher.stagedOutput(request.runId.value)
         val part = File(finalFile.absolutePath + ".part")

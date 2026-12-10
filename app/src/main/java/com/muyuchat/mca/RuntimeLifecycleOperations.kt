@@ -245,7 +245,7 @@ internal fun deleteModelFor(
                     lifecycleWarning?.let { append("；").append(it) }
                 }
             } else {
-                "Could not close temporary folder: %s ${error.message?: "Check file permissions or storage status"}"
+                "Could not delete the model: ${error.message?: "Check file permissions or storage status"}"
             }
             val stats = engine.stats.value
             readinessGate.invalidate()

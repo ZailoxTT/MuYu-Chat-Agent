@@ -196,7 +196,7 @@ internal fun ChatImagesWorkspaceOverlay(
         uri?.let { selectedUri ->
             val selected = persistGenerationImageUri(context, selectedUri)
             if (selected == null) {
-                notify("Could not close temporary folder: %s")
+                notify("Could not keep read access to this image. Select it again.")
                 return@rememberLauncherForActivityResult
             }
             when (pendingGenerationImageRole) {

@@ -118,7 +118,7 @@ internal suspend fun CoroutineScope.runLoadModelBody(
             "preflight_failed modelId=${requestedModel.id} runtime=${requestedModel.runtime.storageValue} " +
                 "title=${preflight.title} details=${preflight.details.take(512)}"
         )
-        failBeforeNativeReplacement("Could not close temporary folder: %s ${preflight.message}")
+        failBeforeNativeReplacement("Model load preflight failed: ${preflight.message}")
         return
     }
     // Resolve the semantic profile before any isolated bootstrap/load work.  A model
@@ -143,7 +143,7 @@ internal suspend fun CoroutineScope.runLoadModelBody(
     val device = deviceReader.read()
     val memoryAdmission = LocalModelMemoryAdmissionPolicy.evaluate(model, device)
     memoryAdmission.blocker?.let { message ->
-        failBeforeNativeReplacement("Could not close temporary folder: %s ${message}")
+        failBeforeNativeReplacement("Model load memory check failed: ${message}")
         return
     }
     var nativeReplacementOccurred = false

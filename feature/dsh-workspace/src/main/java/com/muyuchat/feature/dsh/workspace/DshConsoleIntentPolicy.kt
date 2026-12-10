@@ -157,5 +157,5 @@ fun DshConsoleRejection.messageFor(): String = when (this) {
     DshConsoleRejection.SCREEN_CAPTURE_ALREADY_GRANTED -> "Screen capture is authorized."
     DshConsoleRejection.SCREEN_CAPTURE_PENDING -> "A request for permission to capture the screen is in progress."
     DshConsoleRejection.USER_PRESENCE_REQUIRED -> "This operation needs to be done on the visible page."
-    DshConsoleRejection.UNKNOWN_INTENT -> "Could not close temporary folder: %s"
+    DshConsoleRejection.UNKNOWN_INTENT -> "Unsupported console action."
 }

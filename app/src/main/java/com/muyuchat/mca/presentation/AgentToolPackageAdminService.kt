@@ -494,8 +494,8 @@ class AgentToolPackageAdminService(
         AgentToolPackageErrorCode.MANIFEST_RESOURCE_HASH_MISMATCH -> "Toolkit resources are not consistent with the Hashi inventory."
         AgentToolPackageErrorCode.DUPLICATE_PACKAGE_ID -> "There is already a different preview of the same ID, which is not covered."
         AgentToolPackageErrorCode.PACKAGE_CORRUPT -> "The tool kit preview snapshot has been damaged."
-        AgentToolPackageErrorCode.INVALID_SOURCE -> "Could not close temporary folder: %s"
-        AgentToolPackageErrorCode.STORE_FAILURE -> "Cannot initialise Evolution's mail component."
+        AgentToolPackageErrorCode.INVALID_SOURCE -> "The selected file source is invalid."
+        AgentToolPackageErrorCode.STORE_FAILURE -> "Could not save the tool package preview."
         else -> "The toolkit was not validated ( ${code.name} ）。"
     }
 
@@ -570,13 +570,13 @@ private fun copyContentUri(
     val uri = try {
         Uri.parse(source.value)
     } catch (_: Exception) {
-        throw AgentToolPackageAdminRejection("INVALID_SOURCE", "Could not close temporary folder: %s")
+        throw AgentToolPackageAdminRejection("INVALID_SOURCE", "The selected file source is invalid.")
     }
     val input = try {
         context.contentResolver.openInputStream(uri)
     } catch (_: Exception) {
         null
-    } ?: throw AgentToolPackageAdminRejection("INVALID_SOURCE", "Could not close temporary folder: %s")
+    } ?: throw AgentToolPackageAdminRejection("INVALID_SOURCE", "Could not read the selected ZIP file.")
     try {
         input.use { sourceStream ->
             FileOutputStream(destination).use { output ->

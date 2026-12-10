@@ -450,7 +450,7 @@ internal fun exportChatSessionFor(
             val markdown = session.toMarkdown()
             application.contentResolver.openOutputStream(uri)?.use { stream ->
                 stream.write(markdown.toByteArray(Charsets.UTF_8))
-            } ?: error("Could not close temporary folder: %s")
+            } ?: error("Could not write to the selected location.")
             session
         }.onSuccess { session ->
             store.showStatus("_Other Organiser ${session.title}")

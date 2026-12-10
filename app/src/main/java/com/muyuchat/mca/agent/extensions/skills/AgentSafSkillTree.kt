@@ -78,7 +78,7 @@ class AgentSafSkillTree(
             } catch (failure: Exception) {
                 skillFailure(
                     AgentSkillErrorCode.INVALID_PATH,
-                    "Could not close temporary folder: %s"
+                    "Could not read the selected skills folder."
                 )
             }
             return children
@@ -92,7 +92,7 @@ class AgentSafSkillTree(
             } catch (failure: AgentSkillException) {
                 throw failure
             } catch (failure: Exception) {
-                skillFailure(AgentSkillErrorCode.STORE_FAILURE, "Could not close temporary folder: %s")
+                skillFailure(AgentSkillErrorCode.STORE_FAILURE, "Could not read the skill file.")
             }
         }
     }

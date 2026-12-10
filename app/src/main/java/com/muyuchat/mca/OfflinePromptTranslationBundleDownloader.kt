@@ -69,10 +69,10 @@ internal class OfflinePromptTranslationBundleDownloader(
             val stageRoot = File(filesDir, STAGING_DIRECTORY)
             val translation = File(stageRoot, OfflinePromptTranslationContract.TRANSLATION_DIRECTORY)
             check(translation.isDirectory || translation.mkdirs()) {
-                "Could not close temporary folder: %s"
+                "Could not create the Hy-MT2 download staging folder."
             }
             val partials = File(filesDir, PARTIALS_DIRECTORY)
-            check(partials.isDirectory || partials.mkdirs()) { "Could not close temporary folder: %s" }
+            check(partials.isDirectory || partials.mkdirs()) { "Could not create the Hy-MT2 download resume folder." }
 
             val artifacts = listOf(
                 pinnedFile(

@@ -332,7 +332,7 @@ internal suspend fun finishCharacterCardImportFor(
             else -> "Please try again after using the standard PNG/JSON role card."
         }
         store.update {
-            it.copy(statusMessage = "Could not close temporary folder: %s ${failure.error.message} Next steps: ${nextStep}")
+            it.copy(statusMessage = "Could not import the character card: ${failure.error.message} Next steps: ${nextStep}")
         }
         return false
     }
@@ -359,7 +359,7 @@ internal suspend fun finishCharacterCardImportFor(
     } catch (error: Throwable) {
         if (error is CancellationException) throw error
         store.update {
-            it.copy(statusMessage = "Could not close temporary folder: %s ${error.message?: "Could not Save Role"}")
+            it.copy(statusMessage = "Could not import the character card: ${error.message?: "Could not Save Role"}")
         }
         return false
     }

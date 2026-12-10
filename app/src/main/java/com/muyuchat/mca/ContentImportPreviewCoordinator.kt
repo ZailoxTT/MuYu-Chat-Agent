@@ -48,7 +48,7 @@ internal class ContentImportPreviewCoordinator(
                     store.update { it.copy(contentImportPreview = null) }
                 } catch (error: Throwable) {
                     if (error is CancellationException) throw error
-                    showStatus("Could not close temporary folder: %s ${error.message}")
+                    showStatus("Could not close the import preview: ${error.message}")
                 }
             }
         }

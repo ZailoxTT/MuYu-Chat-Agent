@@ -462,7 +462,7 @@ internal suspend fun ChatGenerationExecutionPort.runChatGeneration(
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Throwable) {
-                    continuationFailureMessage = "Could not close temporary folder: %s ${error.message?: "Unknown error"}"
+                    continuationFailureMessage = "Could not finish the assistant reply: ${error.message?: "Unknown error"}"
                     settleGenerationUi(
                         event.stats,
                         "Generate completed, but terminal processing failed: ${error.message?: "Unknown error"}"
@@ -502,7 +502,7 @@ internal suspend fun ChatGenerationExecutionPort.runChatGeneration(
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Throwable) {
-                    continuationFailureMessage = "Could not close temporary folder: %s ${error.message?: "Unknown error"}"
+                    continuationFailureMessage = "Could not finish the assistant reply: ${error.message?: "Unknown error"}"
                     settleGenerationUi(
                         event.stats,
                         "${event.message} ;producing end-of-life failure: ${error.message?: "Unknown error"}"
@@ -522,15 +522,15 @@ internal suspend fun ChatGenerationExecutionPort.runChatGeneration(
         terminalEventSeen = true
         val message = error.message?.takeIf { it.isNotBlank() }
             ?: error::class.java.simpleName
-        continuationFailureMessage = "Could not close temporary folder: %s ${message}"
+        continuationFailureMessage = "Assistant reply failed: ${message}"
         val stats = engine.stats.value.copy(lastError = message)
-        settleGenerationUi(stats, "Could not close temporary folder: %s ${message}")
+        settleGenerationUi(stats, "Generation failed: ${message}")
         if (!generationStillOwnsUi()) return
         try {
             flushPendingAssistantOutput(generationRunId)
             if (!generationStillOwnsUi()) return
             appendAssistant(
-                "\n Could not close temporary folder: %s ${message}",
+                "\nGeneration failed: ${message}",
                 forcePublish = true,
                 generationRunId = generationRunId
             )

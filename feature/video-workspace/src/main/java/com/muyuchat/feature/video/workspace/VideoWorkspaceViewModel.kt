@@ -462,7 +462,7 @@ class VideoWorkspaceViewModel(
             val result = runCatching { target.retry(runId) }.getOrElse {
                 VideoSubmitResult.Rejected(
                     VideoErrorCode.NATIVE_EXECUTION_FAILED,
-                    "Could not close temporary folder: %s: ${it.message ?: it.javaClass.simpleName}",
+                    "Could not retry the request: ${it.message ?: it.javaClass.simpleName}",
                 )
             }
             when (result) {

@@ -475,7 +475,7 @@ internal fun TuningOwner.startAgentTuning(
                 engine.commitDeferredPendingExecutionProfile(authorization, lease ?: error("Modified please released"))
                 admission.activeAdaptiveRecommendation = recommendation.copy(executionProfile = candidateProfile)
                 val signatures = engine.parameterSignatureSnapshot()
-                    ?: error("Could not close temporary folder: %s")
+                    ?: error("The submitted candidate has no signature snapshot")
                 runtimeProfileStore.commitCandidate(
                     transactionId = transactionId,
                     verificationLevel = PersistedProfileVerificationLevel.COMPATIBLE,

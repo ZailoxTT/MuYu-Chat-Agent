@@ -126,7 +126,7 @@ interface DshWebHostCallbacks {
 /** Human text for a refused navigation. The blocked URL itself is never echoed. */
 fun DshBlockReason.messageFor(): String = when (this) {
     DshBlockReason.NON_HTTP_SCHEME -> "Non-http(s) link stopped."
-    DshBlockReason.CREDENTIALS_IN_URL -> "Could not close temporary folder: %s"
+    DshBlockReason.CREDENTIALS_IN_URL -> "Blocked a link containing a username or password."
     DshBlockReason.URL_TOO_LONG -> "Long links have been stopped."
     DshBlockReason.INVALID_URL -> "Invalid link is blocked."
 }

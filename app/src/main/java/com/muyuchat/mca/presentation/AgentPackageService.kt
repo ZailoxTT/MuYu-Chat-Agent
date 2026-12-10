@@ -42,7 +42,7 @@ class AgentPackageService(
         val uri = Uri.parse(destination.value)
         try {
             val descriptor = resolver.openFileDescriptor(uri, "wt")
-                ?: return@withContext failure("PACKAGE_DESTINATION_UNAVAILABLE", "Could not close temporary folder: %s")
+                ?: return@withContext failure("PACKAGE_DESTINATION_UNAVAILABLE", "Could not write to the selected location.")
             FileOutputStream(descriptor.fileDescriptor).use { output ->
                 when (val result = runtime.exportTaskPackage(taskId, output)) {
                     is AgentPackageResult.Success -> Unit
@@ -81,7 +81,7 @@ class AgentPackageService(
                 resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
             }.getOrNull() ?: return@withContext failure(
                 "PACKAGE_DOWNLOAD_EXPORT_FAILED",
-                "Could not close temporary folder: %s"
+                "Could not create the task package in Downloads."
             )
             try {
                 val output = resolver.openOutputStream(uri, "w")
@@ -89,7 +89,7 @@ class AgentPackageService(
                         discardDocument(uri)
                         return@withContext failure(
                             "PACKAGE_DOWNLOAD_EXPORT_FAILED",
-                            "Could not close temporary folder: %s"
+                            "Could not write to Downloads."
                         )
                     }
                 output.use { stream ->
@@ -110,7 +110,7 @@ class AgentPackageService(
                 Result.success(AgentExportOutcome.Saved)
             } catch (failure: Exception) {
                 discardDocument(uri)
-                failure("PACKAGE_DOWNLOAD_EXPORT_FAILED", "Could not close temporary folder: %s")
+                failure("PACKAGE_DOWNLOAD_EXPORT_FAILED", "Could not export the task package to Downloads. Try again.")
             }
         }
 
@@ -119,7 +119,7 @@ class AgentPackageService(
             val uri = Uri.parse(source.value)
             try {
                 val input = resolver.openInputStream(uri)
-                    ?: return@withContext failure("PACKAGE_SOURCE_UNAVAILABLE", "Could not close temporary folder: %s")
+                    ?: return@withContext failure("PACKAGE_SOURCE_UNAVAILABLE", "Could not read the selected file.")
                 input.use { stream ->
                     when (val result = runtime.importTaskPackage(stream)) {
                         is AgentPackageResult.Success -> Result.success(
@@ -132,7 +132,7 @@ class AgentPackageService(
                     }
                 }
             } catch (failure: Exception) {
-                failure("PACKAGE_IMPORT_FAILED", "Could not close temporary folder: %s")
+                failure("PACKAGE_IMPORT_FAILED", "Could not import the task package. Check that the file is complete and retry.")
             }
         }
 
@@ -143,7 +143,7 @@ class AgentPackageService(
                     Result.success(AgentDeleteOutcome(result.taskId))
                 is AgentTaskDeletionResult.CancellationRequested -> failure(
                     "PACKAGE_DELETE_CANCELING",
-                    "Could not close temporary folder: %s"
+                    "The task is stopping. Try deleting it again shortly."
                 )
                 is AgentTaskDeletionResult.AwaitingStop -> failure(
                     "PACKAGE_DELETE_AWAITING_STOP",

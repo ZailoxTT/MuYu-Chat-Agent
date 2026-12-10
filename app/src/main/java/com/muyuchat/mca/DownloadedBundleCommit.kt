@@ -20,19 +20,19 @@ internal fun promoteImageBundleCandidate(candidateDir: File, bundleDir: File): F
     val backup = File(parent, ".${destination.name}.backup")
     if (backup.exists()) {
         if (!destination.exists()) {
-            check(backup.renameTo(destination)) { "Could not close temporary folder: %s ${backup}" }
+            check(backup.renameTo(destination)) { "Could not restore the model from the interrupted update: ${backup}" }
         } else {
             // An interrupted older transaction may own this backup. Keep it until
             // the user can inspect it; never destroy the only known previous copy.
             val retained = File(parent, ".${destination.name}.recovery-${UUID.randomUUID()}")
-            check(backup.renameTo(retained)) { "Could not close temporary folder: %s ${backup}" }
+            check(backup.renameTo(retained)) { "Could not retain the previous model backup: ${backup}" }
         }
     }
     val hadDestination = destination.exists()
-    if (hadDestination && !destination.renameTo(backup)) throw IOException("Could not close temporary folder: %s ${destination}")
+    if (hadDestination && !destination.renameTo(backup)) throw IOException("Could not back up the existing model: ${destination}")
     if (!candidate.renameTo(destination)) {
         if (hadDestination && !backup.renameTo(destination)) throw IOException("None of the submissions and reinstatements were completed, and the original model was retained at: ${backup}")
-        throw IOException("Could not close temporary folder: %s ${candidate}")
+        throw IOException("Could not commit the staged model folder: ${candidate}")
     }
     return backup.takeIf { hadDestination }
 }
@@ -43,7 +43,7 @@ internal fun restoreImageBundleBackup(bundleDir: File, backup: File?) {
     if (destination.exists()) {
         val retained = if (!candidate.exists()) candidate
             else File(destination.parentFile, ".${destination.name}.recovery-${UUID.randomUUID()}")
-        check(destination.renameTo(retained)) { "Could not close temporary folder: %s ${destination}" }
+        check(destination.renameTo(retained)) { "Could not keep the model files for retry: ${destination}" }
     }
     if (backup != null && backup.exists() && !backup.renameTo(destination)) {
         throw IOException("Could not restore old models, the file remains: ${backup}")

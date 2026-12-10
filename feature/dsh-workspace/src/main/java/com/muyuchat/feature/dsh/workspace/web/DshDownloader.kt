@@ -52,7 +52,7 @@ internal class DshDownloader(context: Context) {
                 return DshDownloadOutcome.Started(downloadMessage(download, publicDestination = false))
             }
         }
-        return DshDownloadOutcome.Failed("Could not close temporary folder: %s")
+        return DshDownloadOutcome.Failed("The download could not start. Try again later.")
     }
 
     private fun buildRequest(

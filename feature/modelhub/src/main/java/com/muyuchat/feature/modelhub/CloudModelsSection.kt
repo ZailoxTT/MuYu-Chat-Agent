@@ -63,14 +63,14 @@ internal fun CloudModelsSection(
     LazyColumn(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             CloudModelGroupCard(
-                title = "Cloud Logic Engine",
-                subtitle = "Accessed ${chatModels.size} A cloud-based reasoning engine",
-                emptyTitle = "There's no cloud-based reasoning engine",
-                emptyBody = "Click the bottom button to select the OpenAI or Anthropic protocol, then fill in the custom Base URL, model name and API Key.",
+                title = "Cloud chat models",
+                subtitle = "Configured models: ${chatModels.size}",
+                emptyTitle = "No cloud chat models yet",
+                emptyBody = "Add a model, choose the OpenAI or Anthropic protocol, and enter the base URL, model name, and API key.",
                 models = chatModels,
                 enabled = enabled,
                 primaryAction = "Load",
-                addAction = "+ access more reason engines",
+                addAction = "Add cloud chat model",
                 onAdd = { onBeginAddCloudModel("CHAT") },
                 onPrimaryAction = onSelectCloudChat,
                 onEdit = onEditCloudModel,
@@ -79,14 +79,14 @@ internal fun CloudModelsSection(
         }
         item {
             CloudModelGroupCard(
-                title = "Image Generation Engine",
-                subtitle = "The image page will use the selected image generation engine",
-                emptyTitle = "No image generation engine yet",
-                emptyBody = "Image generation engine and cloud reasoning engine are kept separately to support OpenAI Images, DashScope Image and subsequent custom paths.",
+                title = "Cloud image models",
+                subtitle = "The Images workspace uses the selected model.",
+                emptyTitle = "No cloud image models yet",
+                emptyBody = "Configure image models separately using OpenAI Images, DashScope Image, or a custom endpoint.",
                 models = imageModels,
                 enabled = enabled,
-                primaryAction = "Set Current",
-                addAction = "+ Access more image generation engines",
+                primaryAction = "Set as active",
+                addAction = "Add cloud image model",
                 onAdd = { onBeginAddCloudModel("IMAGE") },
                 onPrimaryAction = onSelectCloudImage,
                 onEdit = onEditCloudModel,
@@ -121,16 +121,16 @@ internal fun CloudModelEditorPage(
     onSaveImage: () -> Unit,
     onTest: () -> Unit,
     onFetchModels: suspend () -> Result<List<String>> = {
-        Result.failure(UnsupportedOperationException("Fetching model list not plugged in"))
+        Result.failure(UnsupportedOperationException("Model discovery is unavailable"))
     },
     modifier: Modifier = Modifier
 ) {
     val isImage = kind == "IMAGE"
-    val title = if (isImage) "Access image generation engine" else "Access to cloud reasoning engine"
+    val title = if (isImage) "Configure cloud image model" else "Configure cloud chat model"
     val subtitle = if (isImage) {
-        "Image generation engine is independent and is used for photo pages."
+        "This model is used in the Images workspace."
     } else {
-        "The cloud reasoning engine is used for regular chat pages."
+        "This model is used in chat."
     }
     val fetchScope = rememberCoroutineScope()
     var fetchingModels by rememberSaveable { mutableStateOf(false) }
@@ -149,7 +149,7 @@ internal fun CloudModelEditorPage(
                     modelsDialogOpen = true
                 }
                 .onFailure { error ->
-                    fetchModelsError = error.message ?: "Request Failed"
+                    fetchModelsError = error.message ?: "Request failed"
                 }
             fetchingModels = false
         }
@@ -170,7 +170,7 @@ internal fun CloudModelEditorPage(
             // 2.0x 大字号下给标题列限宽，长副标题省略而不是越界裁切
             Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 McaIconButton(
-                    contentDescription = "Return cloud model",
+                    contentDescription = "Back to cloud models",
                     onClick = onBack,
                     glyphSize = McaIconSize.L,
                 ) {
@@ -207,12 +207,12 @@ internal fun CloudModelEditorPage(
                         Column(modifier = Modifier.weight(1f)) {
                             Text("Basic information", fontWeight = FontWeight.Bold)
                             Text(
-                                if (isImage) "Fill in the image model name and optional display name." else "Fills out chat model and optional display names.",
+                                if (isImage) "Enter the image model name and an optional display name." else "Enter the chat model name and an optional display name.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        McaSwitch(checked = cloud.enabled, onCheckedChange = onEnabledChange, enabled = enabled, contentDescription = "Enable cloud-based models")
+                        McaSwitch(checked = cloud.enabled, onCheckedChange = onEnabledChange, enabled = enabled, contentDescription = "Enable cloud model")
                     }
                     OutlinedTextField(
                         value = cloud.displayName,
@@ -220,8 +220,8 @@ internal fun CloudModelEditorPage(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         enabled = enabled,
-                        label = { Text("Show Name") },
-                        placeholder = { Text("Optional, not filled in, use model name") }
+                        label = { Text("Display name") },
+                        placeholder = { Text("Optional. Defaults to the model name.") }
                     )
                     OutlinedTextField(
                         value = if (isImage) cloud.imageModel else cloud.chatModel,
@@ -229,7 +229,7 @@ internal fun CloudModelEditorPage(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         enabled = enabled && (!isImage || cloud.imageSupported),
-                        label = { Text(if (isImage) "Image Model Name" else "Logic Model Name") },
+                        label = { Text(if (isImage) "Image model name" else "Chat model name") },
                         placeholder = {
                             Text(
                                 if (isImage) {
@@ -255,10 +255,10 @@ internal fun CloudModelEditorPage(
                                     CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                                     Spacer(Modifier.width(6.dp))
                                 }
-                                Text(if (fetchingModels) "Fetching" else "Get Model List")
+                                Text(if (fetchingModels) "Fetching" else "Fetch model list")
                             }
                             Text(
-                                "Use the current Base URL and API Key to pull available models.",
+                                "Fetch available models using the base URL and API key.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f)
@@ -266,7 +266,7 @@ internal fun CloudModelEditorPage(
                         }
                         fetchModelsError?.let { error ->
                             Text(
-                                "Could not close temporary folder: %s: $error",
+                                "Could not fetch models: $error",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
                             )
@@ -276,9 +276,9 @@ internal fun CloudModelEditorPage(
                         if (cloud.apiFormat == "OPENAI_RESPONSES") {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Support tool calls", fontWeight = FontWeight.SemiBold)
+                                    Text("Tool calling", fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        "Only when this model and service end actually supports the call for the Responses tool. The role can be asked for a living chart; it is confirmed to you before each call.",
+                                        "Enable this if the model and endpoint support Responses tool calls. The assistant can then request image generation, with your confirmation before each call.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -286,25 +286,25 @@ internal fun CloudModelEditorPage(
                                 McaSwitch(
                                     checked = cloud.supportsTools,
                                     onCheckedChange = onSupportsToolsChange,
-                                    contentDescription = "Support tool calls",
+                                    contentDescription = "Tool calling",
                                     enabled = enabled
                                 )
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Logic Model", fontWeight = FontWeight.SemiBold)
-                                    Text("Opens only for models that support resoning. After opening, request a summary of reasoning and disables temperature and TopP parameters.",
+                                    Text("Reasoning model", fontWeight = FontWeight.SemiBold)
+                                    Text("Enable this for models that support reasoning summaries. MCA requests a summary and omits the temperature and top-p parameters.",
                                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 McaSwitch(checked = cloud.responsesReasoningEnabled,
-                                    onCheckedChange = onResponsesReasoningChange, enabled = enabled, contentDescription = "Logic Model")
+                                    onCheckedChange = onResponsesReasoningChange, enabled = enabled, contentDescription = "Reasoning model")
                             }
                         }
 Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("Streaming", fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        "After closing, the request returns only one full segment of the result for a gateway whose SSE flow will not end normally; please keep the normal gateway open.",
+                                        "Turn streaming off if your gateway fails to close its event stream. MCA will request the full response at once.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -328,9 +328,9 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Support for image input", fontWeight = FontWeight.SemiBold)
+                                    Text("Image input", fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        "Only when the current cloud-based model does support a multi-modular mapping.",
+                                        "Enable this if the model accepts images.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -338,7 +338,7 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                                 McaSwitch(
                                     checked = cloud.supportsVision,
                                     onCheckedChange = onSupportsVisionChange,
-                                    contentDescription = "Support for image input",
+                                    contentDescription = "Image input",
                                     enabled = enabled
                                 )
                             }
@@ -349,9 +349,9 @@ Row(verticalAlignment = Alignment.CenterVertically) {
 
             item {
                 CardBox {
-                    Text("Agreements", fontWeight = FontWeight.Bold)
+                    Text("API protocol", fontWeight = FontWeight.Bold)
                     Text(
-                        if (isImage) "Select the image generation interface protocol." else "Select the chat and reasoning interface protocol.",
+                        if (isImage) "Choose the image generation protocol." else "Choose the chat protocol.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -381,9 +381,9 @@ Row(verticalAlignment = Alignment.CenterVertically) {
 
             item {
                 CardBox {
-                    Text("Interface Information", fontWeight = FontWeight.Bold)
+                    Text("Connection details", fontWeight = FontWeight.Bold)
                     Text(
-                        "Base URL, API Key and path information will be saved on this machine.",
+                        "MCA stores the base URL, API key, and endpoint path on this device.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -409,7 +409,7 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                             enabled = enabled && cloud.imageSupported,
                             label = { Text("Image Path") },
                             placeholder = { Text(imageEndpointPlaceholder(cloud.imageApiFormat)) },
-                            supportingText = { Text("You can leave a blank, MCA fills the default path with the current protocol.") }
+                            supportingText = { Text("Leave blank to use the default path for this protocol.") }
                         )
                         OutlinedTextField(
                             value = cloud.imageSize,
@@ -417,9 +417,9 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             enabled = enabled && cloud.imageSupported,
-                            label = { Text("Picture Dimensions") },
+                            label = { Text("Image size") },
                             placeholder = { Text(imageSizePlaceholder(cloud.imageApiFormat)) },
-                            supportingText = { Text("You can leave a blank, use 1024x1024 by default.") }
+                            supportingText = { Text("Leave blank to use 1024 × 1024.") }
                         )
                     }
                     OutlinedTextField(
@@ -430,7 +430,7 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                         enabled = enabled,
                         visualTransformation = PasswordVisualTransformation(),
                         label = { Text("API Key") },
-                        placeholder = { Text("Local forwarding service without key can be left empty") }
+                        placeholder = { Text("Leave blank if the endpoint does not require a key.") }
                     )
                 }
             }
@@ -442,12 +442,12 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                     StatusMessageCard(message = status, isError = modelHubStatusMessageIsError(status))
                 } else {
                     CardBox {
-                        Text("Status Feedback", fontWeight = FontWeight.Bold)
+                        Text("Connection status", fontWeight = FontWeight.Bold)
                         Text(
                             if (isImage) {
-                                "Saved on the photo page, you can verify the real living map with short hints. Image generation will give rise to actual requests and costs and will not be tested silently."
+                                "After saving, try a short prompt in the Images workspace. That sends a real request and may incur charges."
                             } else {
-                                "It is recommended that the connection be tested before saving. The test results will show here and will no longer be blocked by a bullet window."
+                                "Use Test to verify the connection before saving. The result appears here."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -486,7 +486,7 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                         modifier = Modifier.weight(1.45f).heightIn(min = 48.dp),
                         shape = RoundedCornerShape(999.dp)
                     ) {
-                        Text("Save and set as Current", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Save and use", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 } else {
                     McaButton(style = McaButtonStyle.Outlined,
@@ -503,7 +503,7 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                         modifier = Modifier.weight(1.45f).heightIn(min = 48.dp),
                         shape = RoundedCornerShape(999.dp)
                     ) {
-                        Text("Save & Load", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Save and use", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -511,7 +511,7 @@ Row(verticalAlignment = Alignment.CenterVertically) {
         if (!isImage && modelsDialogOpen && fetchedModels.isNotEmpty()) {
             McaDialog(
                 onDismissRequest = { modelsDialogOpen = false },
-                title = { Text("Select Logic Model", fontWeight = FontWeight.Bold) },
+                title = { Text("Select chat model", fontWeight = FontWeight.Bold) },
                 text = {
                     LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
                         items(fetchedModels) { modelId ->
@@ -624,7 +624,7 @@ private fun CloudModelRow(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Models: ${model.modelName}",
+                        "Model: ${model.modelName}",
                         modifier = Modifier.weight(1f),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -638,9 +638,9 @@ private fun CloudModelRow(
                     }
                 }
                 val meta = buildString {
-                    append("Agreements: ").append(model.protocolLabel)
+                    append("Protocol: ").append(model.protocolLabel)
                     if (model.imageSize.isNotBlank()) append(" • Dimensions: ").append(model.imageSize)
-                    if (model.kind == "CHAT" && model.supportsVision) append(" :: Picture input")
+                    if (model.kind == "CHAT" && model.supportsVision) append(" · Image input")
                     if (model.kind == "CHAT" && model.protocolLabel == "OpenAI Responses" && model.supportsTools) {
                         append(" • Tool calls")
                     }
@@ -702,9 +702,9 @@ private fun CloudModelRow(
     if (confirmDelete) {
         McaDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Remove Cloud Model", fontWeight = FontWeight.Bold) },
+            title = { Text("Remove cloud model", fontWeight = FontWeight.Bold) },
             text = {
-                Text("Confirm Delete ${model.modelName}. This will only remove the access configuration saved in MCA and will not affect the cloud service provider account.")
+                Text("Remove the saved configuration for ${model.modelName} from MCA? Your provider account will remain active.")
             },
             confirmButton = {
                 McaButton(style = McaButtonStyle.Text,

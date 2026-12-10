@@ -100,7 +100,7 @@ internal fun GenerationImageEditorScreen(
             throw cancelled
         } catch (error: Exception) {
             candidate?.bitmap?.takeUnless(Bitmap::isRecycled)?.recycle()
-            loadError = error.userFacingEditingMessage("Could not close temporary folder: %s")
+            loadError = error.userFacingEditingMessage("Could not open the image.")
         }
     }
     DisposableEffect(decoded) {
@@ -233,7 +233,7 @@ private fun CropEditor(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (saveError: Exception) {
-                    error = saveError.userFacingEditingMessage("Could not close temporary folder: %s")
+                    error = saveError.userFacingEditingMessage("Could not save the cropped image.")
                     saving = false
                 }
             }

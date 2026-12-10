@@ -125,7 +125,7 @@ internal class QairtDryRunWorkerClient(context: Context) {
                 connection,
                 qairtDryRunBindingFlags()
             )
-            check(bound) { "Could not close temporary folder: %s" }
+            check(bound) { "Could not connect to the isolated QAIRT startup check." }
             val service = withTimeout(CONNECTION_TIMEOUT_MS) { connected.await() }
             val accepted = try {
                 service.start(

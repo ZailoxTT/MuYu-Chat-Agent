@@ -220,6 +220,6 @@ internal fun openModelScopePageFor(
         }
         application.startActivity(intent)
     }.onFailure { error ->
-        fail("Could not close temporary folder: %s ${error.message}")
+        fail("Could not open the browser: ${error.message}")
     }
 }

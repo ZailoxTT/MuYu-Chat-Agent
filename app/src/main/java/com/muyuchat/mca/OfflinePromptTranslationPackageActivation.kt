@@ -27,11 +27,11 @@ internal fun <T> activateOfflinePromptTranslationPackage(
     val parent = requireNotNull(activeRoot.parentFile)
     val preserved = if (activeRoot.exists()) {
         File(parent, "${activeRoot.name}.invalid-${UUID.randomUUID()}").also {
-            check(activeRoot.renameTo(it)) { "Could not close temporary folder: %s" }
+            check(activeRoot.renameTo(it)) { "Could not keep the previous offline translation bundle." }
         }
     } else null
     try {
-        check(stageRoot.renameTo(activeRoot)) { "Could not close temporary folder: %s" }
+        check(stageRoot.renameTo(activeRoot)) { "Could not activate the verified offline translation bundle." }
         return verify(activeRoot)
     } catch (error: Throwable) {
         if (activeRoot.exists()) {

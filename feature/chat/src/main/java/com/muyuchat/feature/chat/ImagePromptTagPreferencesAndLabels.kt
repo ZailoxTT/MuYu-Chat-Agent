@@ -95,7 +95,7 @@ internal fun imagePromptTagDictionaryStateText(state: ImagePromptTagDictionarySt
 
 internal fun imagePromptTagStoreIssueMessage(issue: ImagePromptTagStoreIssue): String = when (issue) {
     ImagePromptTagStoreIssue.UNSUPPORTED_URI -> "Please select the CSV file from the System File Selector."
-    ImagePromptTagStoreIssue.SOURCE_UNREADABLE -> "Could not close temporary folder: %s"
+    ImagePromptTagStoreIssue.SOURCE_UNREADABLE -> "Could not read the selected file. Check its access permissions."
     ImagePromptTagStoreIssue.FILE_TOO_LARGE -> "The file exceeds the limit."
     ImagePromptTagStoreIssue.TOO_MANY_LINES -> "Dictionary lines exceed the maximum."
     ImagePromptTagStoreIssue.EMPTY_DICTIONARY -> "No records are available in the dictionary."

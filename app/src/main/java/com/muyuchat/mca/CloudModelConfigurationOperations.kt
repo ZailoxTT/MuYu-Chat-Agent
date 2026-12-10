@@ -120,7 +120,7 @@ internal fun List<CloudModelRecord>.upsertCloudModel(model: CloudModelRecord): L
 internal fun CloudApiConfig.normalized(): CloudApiConfig =
         copy(
             providerName = providerName.trim().ifBlank { apiFormat.label },
-            displayName = displayName.trim().ifBlank { chatModel.trim().ifBlank { "Custom Logic Engine" } },
+            displayName = displayName.trim().ifBlank { chatModel.trim().ifBlank { "Custom inference engine" } },
             baseUrl = baseUrl.trim().trimEnd('/'),
             chatModel = chatModel.trim(),
             imageModel = imageModel.trim(),
@@ -410,7 +410,8 @@ internal fun applyCloudApiFormat(
                 apiFormat = format,
                 providerName = format.label,
                 displayName = current.displayName.takeUnless {
-                    it == current.apiFormat.label || it == current.chatModel || it == "Custom Logic Engine"
+                    it == current.apiFormat.label || it == current.chatModel ||
+                        it == "Custom inference engine" || it == "自定义推理引擎"
                 }.orEmpty(),
                 baseUrl = current.baseUrl.takeUnless { it in defaultBaseUrls }.orEmpty(),
                 chatModel = current.chatModel.takeUnless { it in defaultChatModels }.orEmpty()

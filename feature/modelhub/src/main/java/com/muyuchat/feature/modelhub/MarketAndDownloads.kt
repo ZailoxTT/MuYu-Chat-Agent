@@ -370,7 +370,7 @@ internal fun DownloadProgressPanel(
             ) {
                 val failureText = remember(state.downloadFailureSource, state.statusMessage) {
                     listOfNotNull(state.downloadFailureSource?.label, state.statusMessage)
-                        .joinToString("：").ifBlank { "Could not close temporary folder: %s" }
+                        .joinToString("：").ifBlank { "Download failed. Check the details and try again." }
                 }
                 Text(
                     failureText,

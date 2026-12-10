@@ -112,7 +112,7 @@ internal fun cancelChatImageGenerationFor(
         }
         val jobId = request.currentJobId
         if (jobId.isNullOrBlank()) {
-            store.showStatus("Could not close temporary folder: %s")
+            store.showStatus("Could not find the image job ID. Refresh the chat and retry.")
             return
         }
         cancelGenerationForJob(jobId)

@@ -112,7 +112,7 @@ data class CloudApiConfig(
     val enabled: Boolean = false,
     val apiFormat: CloudApiFormat = CloudApiFormat.OPENAI_COMPATIBLE,
     val providerName: String = CloudApiFormat.OPENAI_COMPATIBLE.label,
-    val displayName: String = "Custom Logic Engine",
+    val displayName: String = "Custom inference engine",
     val baseUrl: String = "",
     val apiKey: String = "",
     val chatModel: String = "",

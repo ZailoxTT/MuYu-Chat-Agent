@@ -245,7 +245,7 @@ internal suspend fun prepareLocalImagePromptExecution(
                 val failureMessage = "Hy-MT2 Offline translation failed (in thousands of years) ${resolution.reason.name} ), the original hint has been retained," +
                     "The image generation has not yet been started. Please check the translation model and try again."
                 port.publishTranslationStatus(
-                    status = "Could not close temporary folder: %s ${resolution.reason.name}",
+                    status = "Hy-MT2 translation failed: ${resolution.reason.name}",
                     taskMessage = failureMessage
                 )
                 throw LocalImageProductContractException(

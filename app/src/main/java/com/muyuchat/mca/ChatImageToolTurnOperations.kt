@@ -68,7 +68,7 @@ internal fun setAssistantImageToolAutoApprovalFor(
                             "Changed to every query; subsequent call for role drawings will await your confirmation."
                         }
                     } else {
-                        "Could not close temporary folder: %s"
+                        "Could not save the permission settings. Try again later."
                     }
                 )
             }

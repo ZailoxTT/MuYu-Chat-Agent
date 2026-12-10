@@ -266,7 +266,7 @@ internal fun describeRunStatus(
 
             approval?.status == AgentApprovalStatus.DENIED -> "The call for the tool has been denied."
             approval?.status == AgentApprovalStatus.EXPIRED -> "The authorization has expired."
-            else -> "Could not close temporary folder: %s"
+            else -> "Tool call denied."
         }
 
         AgentWorkspaceStatus.BUDGET_LIMIT -> when {
