@@ -163,6 +163,7 @@ private fun ChatMessageEntity.serializedByteCount(): Long =
         .saturatingAdd(generatedImageJson.nullableSerializedFieldByteCount())
         .saturatingAdd(1L)
         .saturatingAdd(contextAssemblyTraceJson.nullableSerializedFieldByteCount())
+        .saturatingAdd(agentTraceJson.nullableSerializedFieldByteCount())
 
 private fun String.serializedFieldByteCount(): Long =
     SERIALIZED_STRING_LENGTH_BYTES.saturatingAdd(serializedUtf8ByteCount())
@@ -329,7 +330,8 @@ internal fun ChatMessage.toEntity(sessionId: String, position: Int): ChatMessage
         generationMetricsJson = generationMetrics?.toJson()?.toString(),
         generatedImageJson = generatedImageRequest?.toJson()?.toString(),
         pinned = pinned,
-        contextAssemblyTraceJson = contextAssemblyTraceJson
+        contextAssemblyTraceJson = contextAssemblyTraceJson,
+        agentTraceJson = agentTraceJson
     )
 
 internal fun ChatMessageEntity.toChatMessage(): ChatMessage =
@@ -355,7 +357,8 @@ internal fun ChatMessageEntity.toChatMessage(): ChatMessage =
             generatedImageJson?.let { ChatGeneratedImageRequest.fromJsonOrNull(JSONObject(it)) }
         }.getOrNull(),
         pinned = pinned,
-        contextAssemblyTraceJson = contextAssemblyTraceJson
+        contextAssemblyTraceJson = contextAssemblyTraceJson,
+        agentTraceJson = agentTraceJson
     )
 
 internal fun ImageAssetEntity.toImageAssetRecord(): ImageAssetRecord =

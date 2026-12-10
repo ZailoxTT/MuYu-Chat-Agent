@@ -119,7 +119,7 @@ import com.muyuchat.mca.video.data.VideoWorkflowRevisionEntity
         VideoRunEventEntity::class,
         VideoMediaAssetEntity::class
     ],
-    version = 35,
+    version = 36,
     // Exported so the migration chain can be checked against the exact structure Room
     // validates at runtime; see the room.schemaLocation argument in app/build.gradle.kts.
     exportSchema = true
@@ -203,7 +203,8 @@ abstract class McaRoomDatabase : RoomDatabase() {
                         // 33 -> 34 adds the durable approved-dispatch outbox row. Additive only.
                         AgentDispatchOutboxSchema.MIGRATION_33_34,
                         // 34 -> 35 moves workflow frames from the file CAS store into Room.
-                        AgentWorkflowCheckpointSchema.MIGRATION_34_35
+                        AgentWorkflowCheckpointSchema.MIGRATION_34_35,
+                        MIGRATION_35_36
                     )
                     .build()
                     .also { instance = it }
@@ -224,6 +225,12 @@ abstract class McaRoomDatabase : RoomDatabase() {
                         db.endTransaction()
                     }
                 }
+            }
+        }
+
+        private val MIGRATION_35_36 = object : Migration(35, 36) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE chat_messages ADD COLUMN agentTraceJson TEXT")
             }
         }
 

@@ -20,7 +20,9 @@ data class ChatMessage(
     val pinned: Boolean = false,
     /** Exact local retrieval snapshot used for this message; absent in legacy records. */
     val contextAssemblyTraceJson: String? = null,
-    val id: String = java.util.UUID.randomUUID().toString()
+    val id: String = java.util.UUID.randomUUID().toString(),
+    /** Agent trace persisted by newer MCA builds. Keep it when saving chat history. */
+    val agentTraceJson: String? = null
 )
 
 data class ChatSourceReference(

@@ -202,7 +202,7 @@ class AppStartupViewModel(application: Application) : AndroidViewModel(applicati
                     StartupDiagnostics.record(getApplication(), false, error)
                 }
                 mutableState.value = AppStartupState(loading = false,
-                    problem = "Startup failed: ${error.message.orEmpty().take(300)}. Free up storage and retry, or continue without scanning models.",
+                    problem = "Startup failed: ${error.message.orEmpty().take(300)}. Retry, or continue without scanning models.",
                     diagnostic = diagnostic)
             } finally {
                 if (!published) {

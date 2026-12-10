@@ -240,6 +240,7 @@ data class ChatMessageEntity(
     @ColumnInfo(defaultValue = "0")
     val pinned: Boolean = false,
     val contextAssemblyTraceJson: String? = null,
+    val agentTraceJson: String? = null,
     @ColumnInfo(defaultValue = "''")
     val messageId: String = ""
 )

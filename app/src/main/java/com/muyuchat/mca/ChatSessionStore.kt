@@ -425,7 +425,9 @@ class ChatSessionStore(context: Context) {
                 ),
                 pinned = json.optBoolean("pinned", false),
                 contextAssemblyTraceJson = json.optJSONObject("contextAssemblyTrace")?.toString()
-                    ?: json.optString("contextAssemblyTraceJson").takeIf { it.isNotBlank() }
+                    ?: json.optString("contextAssemblyTraceJson").takeIf { it.isNotBlank() },
+                agentTraceJson = json.optJSONObject("agentTrace")?.toString()
+                    ?: json.optString("agentTraceJson").takeIf { it.isNotBlank() && it != "null" }
             )
         }
     }
