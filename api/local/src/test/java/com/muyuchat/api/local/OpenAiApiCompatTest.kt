@@ -266,7 +266,7 @@ class OpenAiApiCompatTest {
         )
         val rendered = JSONArray(request.messagesJson())
 
-        assertEquals("你是用户在 MCA 中保存的角色设定。\n\n请直接回答，不展示思考过程。", rendered.getJSONObject(0).getString("content"))
+        assertEquals("你是用户在 MCA 中保存的角色设定。\n\nAnswer directly without showing your reasoning.", rendered.getJSONObject(0).getString("content"))
         assertEquals(0.25f, request.params.temperature)
         assertEquals(1234, request.params.nPredict)
     }

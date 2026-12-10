@@ -65,8 +65,8 @@ internal fun List<WebSearchDocument>.selectRelevantForQuestion(
     val selected = selectedRanked.map { it.document }
     val filteredCount = (size - selected.size).coerceAtLeast(0)
     val warnings = buildList {
-        if (filteredCount > 0 && selected.isNotEmpty()) add("已过滤 $filteredCount 个低相关来源")
-        if (usesWeakSingleSourceFallback) add("唯一来源相关性较弱，已保留供参考")
+        if (filteredCount > 0 && selected.isNotEmpty()) add("Filtered $filteredCount low relevance sources")
+        if (usesWeakSingleSourceFallback) add("The only source has weak relevance and was kept for reference")
         if (
             profile.wantsFreshness &&
             selectedRanked.isNotEmpty() &&
@@ -75,7 +75,7 @@ internal fun List<WebSearchDocument>.selectRelevantForQuestion(
                 rankedDocument.detectedYear?.let { year -> year < Calendar.getInstance().get(Calendar.YEAR) - 1 } == true
             }
         ) {
-            add("未检索到近期强匹配来源，已保留较早资料")
+            add("No strong recent matches. Kept older sources for reference.")
         }
     }
     return WebSearchRelevanceSelection(
@@ -270,12 +270,12 @@ internal fun WebSearchDocument.webSearchSourceTrustClass(): WebSearchSourceTrust
     webSearchSourceTrustClass(url = url, provider = provider)
 
 private fun webSearchSourceTrustClass(url: String, provider: String): WebSearchSourceTrustClass {
-    if (provider == "安全拦截") {
-        return WebSearchSourceTrustClass("安全拦截", "受限地址未读取")
+    if (provider.isWebSearchSafetyBlock()) {
+        return WebSearchSourceTrustClass("Blocked for safety", "Restricted address was skipped")
     }
     val host = url.webSearchHost()
     if (host.isBlank()) {
-        return WebSearchSourceTrustClass("未知来源", "无法识别站点")
+        return WebSearchSourceTrustClass("Unknown source", "Could not identify the site")
     }
     val normalizedHost = host.removePrefix("www.")
     fun hostMatches(candidates: Set<String>): Boolean =
@@ -283,27 +283,27 @@ private fun webSearchSourceTrustClass(url: String, provider: String): WebSearchS
 
     return when {
         normalizedHost == "github.com" || normalizedHost.endsWith(".github.com") ->
-            WebSearchSourceTrustClass("代码仓库", "GitHub 或开发者仓库")
+            WebSearchSourceTrustClass("Code repository", "GitHub or a developer repository")
         normalizedHost == "huggingface.co" || normalizedHost == "modelscope.cn" ->
-            WebSearchSourceTrustClass("模型社区", "模型托管与下载站点")
+            WebSearchSourceTrustClass("Model community", "Model hosting or download site")
         normalizedHost == "arxiv.org" || normalizedHost.endsWith(".arxiv.org") ->
-            WebSearchSourceTrustClass("学术论文", "论文或预印本来源")
+            WebSearchSourceTrustClass("Research paper", "Paper or preprint")
         hostMatches(trustedFirstPartyWebSearchHosts) ->
-            WebSearchSourceTrustClass("官方/一手", "品牌、平台或官方站点")
+            WebSearchSourceTrustClass("Official or primary source", "Official brand or platform website")
         hostMatches(trustedDeveloperWebSearchHosts) || url.contains("/docs", ignoreCase = true) || url.contains("/developer", ignoreCase = true) ->
-            WebSearchSourceTrustClass("开发者文档", "文档、指南或开发者资料")
+            WebSearchSourceTrustClass("Developer docs", "Documentation, guides, or developer resources")
         hostMatches(communityWebSearchHosts) ->
-            WebSearchSourceTrustClass("社区讨论", "论坛、问答或社交讨论")
+            WebSearchSourceTrustClass("Community discussion", "Forum, Q&A, or social media discussion")
         hostMatches(mediaWebSearchHosts) ->
-            WebSearchSourceTrustClass("媒体报道", "新闻、评测或媒体文章")
+            WebSearchSourceTrustClass("Media coverage", "News, reviews, or media articles")
         else ->
-            WebSearchSourceTrustClass("普通网页", "未命中官方、开发者或社区分类")
+            WebSearchSourceTrustClass("Web page", "General web source")
     }
 }
 
 // P7/S2: shared with WebSearchDiagnosticConversion.kt.
 internal fun List<WebSearchDocument>.toWebSearchSourceTrustSummary(): List<String> =
-    filterNot { it.provider == "安全拦截" }
+    filterNot { it.provider.isWebSearchSafetyBlock() }
         .groupingBy { it.webSearchSourceTrustClass().label }
         .eachCount()
         .entries
@@ -311,4 +311,4 @@ internal fun List<WebSearchDocument>.toWebSearchSourceTrustSummary(): List<Strin
             compareByDescending<Map.Entry<String, Int>> { it.value }
                 .thenBy { it.key }
         )
-        .map { (label, count) -> "$label $count 个" }
+        .map { (label, count) -> "${label}ZZZ${count}" }

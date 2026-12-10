@@ -144,20 +144,20 @@ data class DshAndroidActionFailure(
         }
 
         private fun defaultMessage(code: DshAndroidActionErrorCode): String = when (code) {
-            DshAndroidActionErrorCode.INVALID_REQUEST -> "请求格式不正确"
-            DshAndroidActionErrorCode.METHOD_NOT_ALLOWED -> "该端点不接受此 HTTP 方法"
-            DshAndroidActionErrorCode.UNEXPECTED_QUERY -> "该端点不读取查询参数"
-            DshAndroidActionErrorCode.PERMISSION_DENIED -> "缺少所需的系统权限"
-            DshAndroidActionErrorCode.NOT_ENABLED -> "平台服务未启用"
-            DshAndroidActionErrorCode.CAPABILITY_UNAVAILABLE -> "该能力当前不可用"
-            DshAndroidActionErrorCode.CONSENT_DENIED -> "用户拒绝了本次操作"
-            DshAndroidActionErrorCode.CONSENT_TIMEOUT -> "等待用户确认超时"
-            DshAndroidActionErrorCode.TIMEOUT -> "执行超时"
-            DshAndroidActionErrorCode.CANCELLED -> "操作已取消"
-            DshAndroidActionErrorCode.TOO_LARGE -> "内容超过上限"
-            DshAndroidActionErrorCode.BUSY -> "已有特权命令在执行"
-            DshAndroidActionErrorCode.NOT_FOUND -> "目标不存在"
-            DshAndroidActionErrorCode.INTERNAL -> "平台适配器内部错误"
+            DshAndroidActionErrorCode.INVALID_REQUEST -> "Invalid request format"
+            DshAndroidActionErrorCode.METHOD_NOT_ALLOWED -> "This endpoint does not accept that HTTP method"
+            DshAndroidActionErrorCode.UNEXPECTED_QUERY -> "This endpoint does not accept query parameters"
+            DshAndroidActionErrorCode.PERMISSION_DENIED -> "Required Android permission missing"
+            DshAndroidActionErrorCode.NOT_ENABLED -> "The platform service is disabled"
+            DshAndroidActionErrorCode.CAPABILITY_UNAVAILABLE -> "This capability is currently unavailable"
+            DshAndroidActionErrorCode.CONSENT_DENIED -> "The user denied this action"
+            DshAndroidActionErrorCode.CONSENT_TIMEOUT -> "Timed out waiting for user confirmation"
+            DshAndroidActionErrorCode.TIMEOUT -> "Operation timed out"
+            DshAndroidActionErrorCode.CANCELLED -> "Operation canceled"
+            DshAndroidActionErrorCode.TOO_LARGE -> "Content exceeds the size limit"
+            DshAndroidActionErrorCode.BUSY -> "A privileged command is already running"
+            DshAndroidActionErrorCode.NOT_FOUND -> "Target not found"
+            DshAndroidActionErrorCode.INTERNAL -> "Internal platform adapter error"
         }
     }
 }

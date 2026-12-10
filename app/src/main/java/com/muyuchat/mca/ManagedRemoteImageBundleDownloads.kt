@@ -32,7 +32,7 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedRemoteImag
     )
     val descriptorFinal = File(context.cacheDir, "anima-${managedRemoteIdentity(descriptorRemote)}.download.json")
     val descriptorPart = File(descriptorFinal.parentFile, ".${descriptorFinal.name}.part")
-    busy("正在读取 v4 下载清单与非商业许可声明…")
+    busy("Reading v4 download list and non-commercial licence statements...")
     downloadVerifiedOrResume(descriptorRemote, descriptorPart, descriptorFinal) { snapshot ->
         _uiState.update {
             it.copy(
@@ -43,7 +43,7 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedRemoteImag
                 downloadSpeedBytesPerSecond = 0L,
                 downloadRemainingSeconds = null,
                 downloadStatus = DownloadStatus.RUNNING,
-                statusMessage = "正在校验 v4 下载清单…"
+                statusMessage = "Verifying v4 download list..."
             )
         }
     }
@@ -51,15 +51,15 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedRemoteImag
     val descriptor = runCatching { JSONObject(descriptorFinal.readText()) }
         .getOrElse { error ->
             descriptorFinal.delete()
-            throw IllegalStateException("v4 下载清单无法解析：${error.message}", error)
+            throw IllegalStateException("V4 download list cannot be parsed: ${error.message}", error)
         }
     require(descriptor.optString("schema") == "mca.anima.npug-dla.download/1") {
-        "v4 下载清单 schema 不受支持。"
+        "v4 download list is not supported."
     }
     require(descriptor.optString("repository") == model.repoId) {
-        "v4 下载清单仓库与推荐卡片不一致。"
+        "v4 Download list warehouse does not match the recommended card."
     }
-    val descriptorVariants = descriptor.optJSONArray("variants") ?: error("v4 下载清单缺少 variants。")
+    val descriptorVariants = descriptor.optJSONArray("variants") ?: error("The v4 download list is missing varians.")
     val remoteById = buildMap {
         for (index in 0 until descriptorVariants.length()) {
             val item = descriptorVariants.getJSONObject(index)
@@ -67,11 +67,11 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedRemoteImag
         }
     }
     spec.variants.forEach { expected ->
-        val remote = remoteById[expected.id] ?: error("v4 下载清单缺少变体 ${expected.id}。")
-        require(remote.getString("url") == expected.url) { "v4 下载清单 ${expected.id} URL 与应用内 pin 不一致。" }
-        require(remote.getLong("bytes") == expected.sizeBytes) { "v4 下载清单 ${expected.id} 大小与应用内 pin 不一致。" }
-        require(remote.getString("sha256") == expected.sha256) { "v4 下载清单 ${expected.id} SHA-256 与应用内 pin 不一致。" }
-        require(remote.optString("file") == expected.file) { "v4 下载清单 ${expected.id} 文件与应用内 pin 不一致。" }
+        val remote = remoteById[expected.id] ?: error("V4 Download List Missing Variables ${expected.id} 。")
+        require(remote.getString("url") == expected.url) { "v4 Download List ${expected.id} URL does not match the application pin." }
+        require(remote.getLong("bytes") == expected.sizeBytes) { "v4 Download List ${expected.id} Size does not match the application pin." }
+        require(remote.getString("sha256") == expected.sha256) { "v4 Download List ${expected.id} SHA-256 does not match the pin in the application." }
+        require(remote.optString("file") == expected.file) { "v4 Download List ${expected.id} The file does not match the application pin." }
     }
     descriptorFinal.delete()
 
@@ -91,7 +91,7 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedRemoteImag
     val finalFile = localImageModelStore.managedBundleFileFor(bundleDir, bundleRemote.name)
     val partFile = File(finalFile.parentFile, ".${managedRemoteIdentity(bundleRemote)}.part")
     val totalBytes = selected.sizeBytes
-    busy("正在下载 ${model.title}（${selected.id}）…")
+    busy("Downloading ${model.title} （ ${selected.id} ）…")
     downloadVerifiedOrResume(bundleRemote, partFile, finalFile) { snapshot ->
         _uiState.update {
             it.copy(
@@ -102,13 +102,13 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedRemoteImag
                 downloadSpeedBytesPerSecond = snapshot.speedBytesPerSecond,
                 downloadRemainingSeconds = snapshot.remainingSeconds,
                 downloadStatus = if (snapshot.status == DownloadStatus.DONE) DownloadStatus.RUNNING else snapshot.status,
-                statusMessage = snapshot.errorMessage ?: "正在下载 v4 bundle（${selected.id}）"
+                statusMessage = snapshot.errorMessage ?: "Downloading v4 bookle (%1) ${selected.id} ）"
             )
         }
     }
-    busy("下载完成，正在校验并导入本地生图模型…")
-    integrityPassed("v4 bundle ${selected.id} 已通过大小和 SHA-256 校验。")
+    busy("Download complete. Validating and importing local drawing models...")
+    integrityPassed("v4 bookle ${selected.id} has been verified by size and SHA-256.")
     val installed = localImageModelStore.registerDownloadedModel(finalFile, bundleRemote)
-    executionResult("PENDING", "已导入；首次加载时由 Neuron 运行时确认本机兼容性。")
+    executionResult("PENDING", "Imported; this is confirmed when first loaded by Neuron running.")
     return installed
 }

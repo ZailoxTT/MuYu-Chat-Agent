@@ -9,17 +9,17 @@ internal fun resolveCurrentLocalImageTextualInversionIdsFor(
     records: List<TextualInversionArtifact>
 ): List<String> {
     require(ids.size <= TextualInversionContract.MAX_COUNT) {
-        "单次最多使用 ${TextualInversionContract.MAX_COUNT} 个 Textual Inversion。"
+        "${TextualInversionContract.MAX_COUNT} is the maximum single-time use of TEXTUAL Inversion."
     }
     val normalizedIds = ids.map { id -> UUID.fromString(id.trim()).toString() }
     require(normalizedIds.distinct().size == normalizedIds.size) {
-        "同一个 Textual Inversion 不能重复选择。"
+        "The same Textual Inversion cannot repeat the selection."
     }
     val availableIds = records.mapTo(mutableSetOf(), TextualInversionArtifact::id)
     normalizedIds.firstOrNull { it !in availableIds }?.let { missingId ->
         throw LocalImageProductContractException(
             "image_textual_inversion_not_found",
-            "所选 Textual Inversion 已删除或不可用：$missingId"
+            "Selected Input deleted or not available: ${missingId}"
         )
     }
     return normalizedIds

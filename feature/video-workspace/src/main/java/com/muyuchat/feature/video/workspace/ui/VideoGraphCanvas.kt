@@ -128,29 +128,29 @@ internal fun VideoGraphCanvas(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                "节点图",
+                "Node Chart",
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f),
             )
             A11yLabeledControl(
-                contentDescription = "节点列表：打开节点与连接列表",
+                contentDescription = "Node List: Open Node & Connection List",
                 onClick = { showNodeList = true },
             ) {
                 McaButton(
                     onClick = { showNodeList = true },
                     style = McaButtonStyle.Text,
                     modifier = Modifier.heightIn(min = 40.dp).testTag("video.canvas_node_list"),
-                ) { Text("节点列表") }
+                ) { Text("Node List") }
             }
             A11yLabeledControl(
-                contentDescription = "添加节点",
+                contentDescription = "Add Node",
                 onClick = { addMenuOpen = true },
             ) {
                 McaButton(
                     onClick = { addMenuOpen = true },
                     style = McaButtonStyle.Outlined,
                     modifier = Modifier.heightIn(min = 40.dp),
-                ) { Text("添加节点") }
+                ) { Text("Add Node") }
             }
             DropdownMenu(expanded = addMenuOpen, onDismissRequest = { addMenuOpen = false }) {
                 VideoNodeTypeId.entries.forEach { type ->
@@ -190,7 +190,7 @@ internal fun VideoGraphCanvas(
                     }
                 }
                 .testTag("video.canvas")
-                .semantics { contentDescription = "节点图画布" }
+                .semantics { contentDescription = "Nodal canvas" }
                 .transformable(transformState)
                 .pointerInput(Unit) {
                     detectTapGestures(onTap = { pendingFrom = null })
@@ -254,7 +254,7 @@ internal fun VideoGraphCanvas(
             }
             if (pendingFrom != null) {
                 Text(
-                    "已选择输出端口，点击目标输入端口完成连线",
+                    "Output port selected, access completed by clicking on target input port",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
@@ -262,7 +262,7 @@ internal fun VideoGraphCanvas(
                         .padding(6.dp)
                         .semantics {
                             liveRegion = LiveRegionMode.Polite
-                            contentDescription = "已选择输出端口，点击目标输入端口完成连线"
+                            contentDescription = "Output port selected, access completed by clicking on target input port"
                         },
                 )
             }
@@ -270,17 +270,17 @@ internal fun VideoGraphCanvas(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                val zoomState = "当前缩放 ${(scale * 100).roundToInt()}%"
-                CanvasToolButton("＋", "放大画布", zoomState) { scale = (scale * 1.2f).coerceAtMost(2.5f) }
-                CanvasToolButton("−", "缩小画布", zoomState) { scale = (scale / 1.2f).coerceAtLeast(0.4f) }
-                CanvasToolButton("1:1", "复位画布", zoomState) {
+                val zoomState = "Current Scale ${(scale * 100).roundToInt()}%"
+                CanvasToolButton("＋", "Zoom in on the canvas", zoomState) { scale = (scale * 1.2f).coerceAtMost(2.5f) }
+                CanvasToolButton("−", "Zoom Out the canvas", zoomState) { scale = (scale / 1.2f).coerceAtLeast(0.4f) }
+                CanvasToolButton("1:1", "Reset canvas", zoomState) {
                     scale = 1f
                     offset = Offset.Zero
                 }
             }
         }
         Text(
-            "双指缩放与平移；拖动节点；点输出圆点再点输入圆点连线。节点列表提供按钮式替代。",
+            "Double-finger zooming and typographical; drag nodes; dot output dots and enter dot connections. The node list provides a button replacement.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
@@ -396,11 +396,11 @@ private fun CanvasNodeBox(
                 role = Role.Button
                 this.selected = selected
                 when {
-                    pendingOutput -> stateDescription = "已选择输出端口"
-                    selected -> stateDescription = "已选中"
-                    hasIssues -> stateDescription = "存在校验问题"
+                    pendingOutput -> stateDescription = "Output port selected"
+                    selected -> stateDescription = "Selected"
+                    hasIssues -> stateDescription = "Verification problem"
                 }
-                onClick(label = "打开节点参数") {
+                onClick(label = "Open node parameters") {
                     onTap()
                     true
                 }
@@ -495,7 +495,7 @@ private fun CanvasNodeBox(
                 alignment = Alignment.TopEnd,
                 offsetDp = Offset(0f, NODE_PORT_BASE_DP + NODE_PORT_STEP_DP * index - 24f),
                 density = density,
-                contentDescription = "${VideoNodePresentations.labelOf(node.typeId)} 输出端口 ${port.name}",
+                contentDescription = "${VideoNodePresentations.labelOf(node.typeId)} output ${port.name}",
                 highlight = pendingOutput,
                 dotOffsetX = PORT_HIT_DP / 2f,
                 onTap = { onOutputPortTap(port.name) },
@@ -508,7 +508,7 @@ private fun CanvasNodeBox(
                     alignment = Alignment.TopStart,
                     offsetDp = Offset(0f, NODE_PORT_BASE_DP + NODE_PORT_STEP_DP * index - 24f),
                     density = density,
-                    contentDescription = "${VideoNodePresentations.labelOf(node.typeId)} 输入端口 ${port.name}",
+                    contentDescription = "${VideoNodePresentations.labelOf(node.typeId)} input ${port.name}",
                     highlight = false,
                     dotOffsetX = -PORT_HIT_DP / 2f,
                     onTap = { onInputPortTap(port.name) },
@@ -551,9 +551,9 @@ private fun BoxScope.PortDot(
     }
     A11yLabeledControl(
         contentDescription = contentDescription,
-        stateDescription = if (highlight) "已选择" else null,
+        stateDescription = if (highlight) "Selected" else null,
         onClick = onTap,
-        clickActionLabel = "连接端口",
+        clickActionLabel = "Connect port",
         modifier = Modifier
             .align(alignment)
             .offset { IntOffset((offsetDp.x * density).roundToInt(), (offsetDp.y * density).roundToInt()) }
@@ -563,7 +563,7 @@ private fun BoxScope.PortDot(
             modifier = Modifier
                 .size(PORT_HIT_DP)
                 .testTag("video.port")
-                .clickable(role = Role.Button, onClickLabel = "连接端口", onClick = onTap),
+                .clickable(role = Role.Button, onClickLabel = "Connect port", onClick = onTap),
             contentAlignment = Alignment.Center,
         ) {
             Surface(
@@ -589,7 +589,7 @@ internal fun AccessibleNodeList(viewModel: VideoWorkspaceViewModel) {
             .verticalScroll(rememberScrollState()),
     ) {
         Text(
-            "节点与连接列表",
+            "List of Nodes and Connections",
             style = MaterialTheme.typography.titleSmall,
         )
         Spacer(Modifier.height(4.dp))
@@ -612,18 +612,18 @@ internal fun AccessibleNodeList(viewModel: VideoWorkspaceViewModel) {
                     )
                 }
                 A11yLabeledControl(
-                    contentDescription = "${VideoNodePresentations.labelOf(node.typeId)} 参数",
+                    contentDescription = "${VideoNodePresentations.labelOf(node.typeId)} parameters",
                     onClick = { viewModel.selectNode(node.nodeId) },
                 ) {
                     McaButton(
                         onClick = { viewModel.selectNode(node.nodeId) },
                         style = McaButtonStyle.Text,
-                    ) { Text("参数") }
+                    ) { Text("Parameters") }
                 }
             }
             if (connectSource?.first == node.nodeId) {
                 Text(
-                    "选择下方任一节点的输入端口完成连线",
+                    "Select the input port to connect any node below",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -632,21 +632,21 @@ internal fun AccessibleNodeList(viewModel: VideoWorkspaceViewModel) {
                 val active = connectSource == (node.nodeId to port.name)
                 A11yLabeledControl(
                     contentDescription =
-                        "${VideoNodePresentations.labelOf(node.typeId)} 从 ${port.name} 连出",
-                    stateDescription = if (active) "已选择此输出端口" else null,
+                        "${VideoNodePresentations.labelOf(node.typeId)} Connect from ${port.name}",
+                    stateDescription = if (active) "This output port has been selected" else null,
                     onClick = { connectSource = if (active) null else (node.nodeId to port.name) },
                     modifier = Modifier.padding(start = 12.dp),
                 ) {
                     McaButton(
                         onClick = { connectSource = if (active) null else (node.nodeId to port.name) },
                         style = if (active) McaButtonStyle.Tonal else McaButtonStyle.Outlined,
-                    ) { Text("从 ${port.name} 连出") }
+                    ) { Text("Connect from ${port.name}") }
                 }
             }
         }
         if (connectSource != null) {
             Spacer(Modifier.height(6.dp))
-            Text("目标节点输入端口：", style = MaterialTheme.typography.labelMedium)
+            Text("Target node input port: ", style = MaterialTheme.typography.labelMedium)
             document.nodes.forEach { target ->
                 val type = VideoNodeTypeId.fromTypeId(target.typeId)
                 val inputs = type?.let { VideoNodeTypeRegistry.inputs(it, target.typeVersion) }.orEmpty()
@@ -661,7 +661,7 @@ internal fun AccessibleNodeList(viewModel: VideoWorkspaceViewModel) {
                     }
                     A11yLabeledControl(
                         contentDescription =
-                            "连接 ${VideoNodePresentations.labelOf(target.typeId)} 的 ${port.name} 输入端口",
+                            "Connect to ${VideoNodePresentations.labelOf(target.typeId)} input ${port.name}",
                         onClick = connectToTarget,
                         modifier = Modifier.padding(start = 12.dp),
                     ) {

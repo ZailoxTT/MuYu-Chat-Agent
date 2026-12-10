@@ -53,7 +53,7 @@ internal suspend fun prepareLocalImagePromptExecution(
         ) {
             throw LocalImageProductContractException(
                 code = "invalid_image_prompt",
-                message = "图片提示词超过 ${LocalImagePromptExecution.MAX_ORIGINAL_PROMPT_CHARS} 字符上限。"
+                message = "Picture Plugin More ${LocalImagePromptExecution.MAX_ORIGINAL_PROMPT_CHARS} character ceiling."
             )
         }
         val profileOptions = options.normalizedForPromptExecutionProfile(model.runtime)
@@ -101,7 +101,7 @@ internal suspend fun prepareLocalImagePromptExecution(
         ) {
             val evidenceRoot = bundleRoot ?: throw LocalImageProductContractException(
                 code = "invalid_image_prompt_language_evidence",
-                message = "原生中文文本编码器证据目录不可用，尚未启动图片生成。"
+                message = "The evidence catalogue of the original Chinese text encoder is not available and photo generation has not been started."
             )
             requireNativeMultilingualTextEncoderEvidenceAsset(
                 bundleRoot = evidenceRoot,
@@ -123,8 +123,8 @@ internal suspend fun prepareLocalImagePromptExecution(
         if (finalNegativePrompt.value.length > LocalImagePromptExecution.MAX_EFFECTIVE_PROMPT_CHARS) {
             throw LocalImageProductContractException(
                 code = "invalid_image_prompt",
-                message = "图片模型的最终负向提示词超过 " +
-                    "${LocalImagePromptExecution.MAX_EFFECTIVE_PROMPT_CHARS} 字符上限。"
+                message = "The final negative hint for the image model exceeds " +
+                    "${LocalImagePromptExecution.MAX_EFFECTIVE_PROMPT_CHARS} character ceiling."
             )
         }
         val requiredMethod = requiredLocalImagePromptTransformationMethod(
@@ -140,7 +140,7 @@ internal suspend fun prepareLocalImagePromptExecution(
             }.getOrElse { error ->
                 throw LocalImageProductContractException(
                     code = "image_prompt_translation_input_too_large",
-                    message = error.message ?: "离线翻译输入无效，尚未启动图片生成。"
+                    message = error.message ?: "Offline translation input is invalid and photo generation has not yet started."
                 )
             }
         } else {
@@ -199,8 +199,8 @@ internal suspend fun prepareLocalImagePromptExecution(
         check(requiredMethod == LocalImagePromptTransformationMethod.OFFLINE_HY_MT2_ZH_TO_EN)
         val request = requireNotNull(translationRequest)
         port.publishTranslationStatus(
-            status = "Hy-MT2 正在真实翻译中文提示词",
-            taskMessage = "正在使用 Hy-MT2 将中文提示词翻译为英文；图片生成尚未开始。"
+            status = "Hy-MT2 Translating real Chinese hints",
+            taskMessage = "Translating the Chinese hint into English using Hy-MT2; photo production has not yet started."
         )
         val translationResolution = try {
             port.translate(
@@ -242,10 +242,10 @@ internal suspend fun prepareLocalImagePromptExecution(
                     OfflinePromptTranslationFallbackReason.RUNTIME_FAILED ->
                         "image_prompt_translation_failed"
                 }
-                val failureMessage = "Hy-MT2 离线翻译未能完成（${resolution.reason.name}），原始提示词已保留，" +
-                    "尚未启动图片生成。请检查翻译模型后重试。"
+                val failureMessage = "Hy-MT2 Offline translation failed (in thousands of years) ${resolution.reason.name} ), the original hint has been retained," +
+                    "The image generation has not yet been started. Please check the translation model and try again."
                 port.publishTranslationStatus(
-                    status = "Hy-MT2 翻译失败：${resolution.reason.name}",
+                    status = "Could not close temporary folder: %s ${resolution.reason.name}",
                     taskMessage = failureMessage
                 )
                 throw LocalImageProductContractException(
@@ -277,7 +277,7 @@ internal suspend fun prepareLocalImagePromptExecution(
         ) {
             throw LocalImageProductContractException(
                 code = "image_prompt_translation_invalid",
-                message = "Hy-MT2 翻译结果超过图片模型长度限制，尚未启动图片生成。"
+                message = "The Hy-MT2 translation has exceeded the length limit of the picture model and has not yet started to generate the picture."
             )
         }
         val effectiveProfile = effectiveExecutionProfile(effectiveNegativePrompt)
@@ -332,8 +332,8 @@ internal suspend fun prepareLocalImagePromptExecution(
             .take(96)
         val previewSuffix = if (translatedTextForDisplay.length > 96) "..." else ""
         port.publishTranslationStatus(
-            status = "英文译文：$translatedPreview$previewSuffix",
-            taskMessage = "中文提示词已转换为英文并用于本地生图：$translatedPreview$previewSuffix"
+            status = "English translation: ${translatedPreview} ${previewSuffix}",
+            taskMessage = "The Chinese hint has been converted to English and used for local drawings: ${translatedPreview} ${previewSuffix}"
         )
         return execution
 }

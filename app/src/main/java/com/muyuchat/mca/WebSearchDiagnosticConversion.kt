@@ -47,7 +47,7 @@ internal fun WebSearchResult.toDiagnosticRecord(
             triggerReasons = triggerReasons,
             warnings = warnings,
             cacheStatus = cacheStatus
-                .ifBlank { if (searchedQueries.isNotEmpty()) "实时检索" else "" },
+                .ifBlank { if (searchedQueries.isNotEmpty()) "Real time retrieval" else "" },
             closedLoopChecks = closedLoopChecks
         )
     }
@@ -87,12 +87,12 @@ internal fun WebSearchPlan.toPendingChatWebSearchTrace(
     val plannedQueries = if (shouldRunSearchProvider) queries else emptyList()
     val plannedTargets = (plannedQueries + directUrls).distinct()
     val targetSummary = buildString {
-        if (plannedQueries.isNotEmpty()) append("${plannedQueries.size} 组检索词")
+        if (plannedQueries.isNotEmpty()) append("${plannedQueries.size} Group Search Words")
         if (directUrls.isNotEmpty()) {
             if (isNotBlank()) append(" · ")
-            append("${directUrls.size} 个网页")
+            append("${directUrls.size} Web page")
         }
-    }.ifBlank { "1 个检索目标" }
+    }.ifBlank { "1 search target" }
     return ChatWebSearchTrace(
         query = displayQuery,
         providerLabel = when {
@@ -102,7 +102,7 @@ internal fun WebSearchPlan.toPendingChatWebSearchTrace(
         },
         triggerModeLabel = config.triggerMode.label,
         running = true,
-        stageLabel = "检索中",
+        stageLabel = "Retrieving",
         searchedQueries = if (shouldRunSearchProvider) {
             queries.ifEmpty { listOf(displayQuery).filter { it.isNotBlank() } }
         } else {
@@ -110,12 +110,12 @@ internal fun WebSearchPlan.toPendingChatWebSearchTrace(
         },
         directUrls = directUrls,
         success = false,
-        message = "正在联网检索：$targetSummary",
+        message = "Networking search: ${targetSummary}",
         triggerReasons = triggerReasons.ifEmpty { this.triggerReasons },
         closedLoopChecks = buildList {
-            add("已生成检索计划：$targetSummary")
-            if (config.fetchPageContent) add("将读取可用网页摘要并过滤网页指令")
-            if (plannedTargets.isNotEmpty()) add("待执行目标：${plannedTargets.take(4).joinToString("；")}")
+            add("Generated retrieval plan: ${targetSummary}")
+            if (config.fetchPageContent) add("Read available web summary and filter web commands")
+            if (plannedTargets.isNotEmpty()) add("Targets to be implemented: ${plannedTargets.take(4).joinToString("；")}")
         }
     )
 }
@@ -136,7 +136,7 @@ internal fun WebSearchPlan.toFailedDiagnosticRecord(
         success = false,
         message = message,
         healthScore = 0,
-        healthLabel = "失败",
+        healthLabel = "Failed",
         healthReasons = message.toWebSearchFailureHealthReasons(),
         triggerReasons = triggerReasons,
         closedLoopChecks = closedLoopChecks
@@ -144,8 +144,8 @@ internal fun WebSearchPlan.toFailedDiagnosticRecord(
 
 private fun String.toWebSearchFailureHealthReasons(): List<String> =
     buildList {
-        add("搜索链路未完成")
+        add("Search chain not completed")
         toWebSearchHealthSignal()?.let { add(it.label) }
-        if (contains("配置", ignoreCase = true)) add("搜索服务配置不完整")
-        if (contains("搜索问题为空", ignoreCase = true)) add("搜索问题为空")
+        if (contains("配置", ignoreCase = true)) add("Search service configuration incomplete")
+        if (contains("搜索问题为空", ignoreCase = true)) add("_Other Organiser")
     }.distinct()

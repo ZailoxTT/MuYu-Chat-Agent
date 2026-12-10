@@ -73,7 +73,7 @@ internal class DshMaintenanceCustomizationActions(
             ?: return refused(
                 intent,
                 DshMaintenanceConsoleRefusal.NOT_ELIGIBLE,
-                "请先选择补丁文件再应用"
+                "Please select the patch file before applying it"
             )
         val current = runCatching { owner.patches.state() }.getOrDefault(DshConsolePatchState())
         val decoded = DshConsolePatchPayload.decode(payload, current)
@@ -88,23 +88,23 @@ internal class DshMaintenanceCustomizationActions(
         val proposal = (decoded as DshConsolePatchPayload.Decoded.Valid).proposal
         return when (val result = owner.patches.apply(proposal, requester, quiescence)) {
             is DshPatchResult.Applied ->
-                DshMaintenanceConsoleResult.Applied(intent.kind, "已应用 ${result.files} 个控制台文件")
+                DshMaintenanceConsoleResult.Applied(intent.kind, "Applyd ${result.files} Console Files")
 
             is DshPatchResult.Cleared ->
-                DshMaintenanceConsoleResult.Applied(intent.kind, "控制台补丁已清除")
+                DshMaintenanceConsoleResult.Applied(intent.kind, "Console patch cleared")
 
             is DshPatchResult.RolledBack ->
                 DshMaintenanceConsoleResult.Failed(
                     intent.kind,
                     "PATCH_ROLLED_BACK",
                     retryable = true,
-                    message = "补丁应用失败，已恢复原文件"
+                    message = "Patch application failed, original file restored"
                 )
 
             is DshPatchResult.Conflict -> DshMaintenanceConsoleResult.Refused(
                 intent.kind,
                 DshMaintenanceConsoleRefusal.PATCH_CONFLICT,
-                "补丁与当前文件不一致，未写入任何内容"
+                "Patch does not match the current file and does not include anything"
             )
 
             is DshPatchResult.Rejected -> resultFromFailure(intent.kind, result.failure)
@@ -122,7 +122,7 @@ internal class DshMaintenanceCustomizationActions(
             ?: return refused(
                 intent,
                 DshMaintenanceConsoleRefusal.NOT_ELIGIBLE,
-                "请先选择主题文件再导入"
+                "Please select the theme file before importing"
             )
         return when (val decoded = owner.themes.importTheme(payload)) {
             is DshThemeDecodeResult.Invalid ->
@@ -136,7 +136,7 @@ internal class DshMaintenanceCustomizationActions(
             is DshThemeDecodeResult.Valid ->
                 when (val saved = owner.themes.save(decoded.theme, requester, quiescence)) {
                     is DshThemeSaveResult.Saved ->
-                        DshMaintenanceConsoleResult.Applied(intent.kind, "控制台主题已导入")
+                        DshMaintenanceConsoleResult.Applied(intent.kind, "Console theme imported")
 
                     is DshThemeSaveResult.Rejected -> resultFromFailure(intent.kind, saved.failure)
                 }
@@ -160,37 +160,37 @@ internal class DshMaintenanceCustomizationActions(
             ?: return refused(
                 intent,
                 DshMaintenanceConsoleRefusal.UNAVAILABLE,
-                "本构建未声明可修复的受管文件"
+                "A managed file for which this construction is undeclared to repair"
             )
         val outcome = runCatching { repair.selfCheck() }.getOrNull()
             ?: return refused(
                 intent,
                 DshMaintenanceConsoleRefusal.UNAVAILABLE,
-                "本构建未接入自检探针，无法确定需要修复的文件"
+                "This construction is not connected to the self-inspection probe and cannot identify the files that need to be repaired"
             )
         val mismatched = when (outcome) {
             is DshSelfCheckOutcome.Healthy ->
-                return DshMaintenanceConsoleResult.Applied(intent.kind, "受管文件校验通过，无需修复")
+                return DshMaintenanceConsoleResult.Applied(intent.kind, "Controlled documents verified, not repaired")
 
             is DshSelfCheckOutcome.RequiresAttention -> return DshMaintenanceConsoleResult.Failed(
                 intent.kind,
                 "SELF_CHECK_ATTENTION",
                 retryable = false,
-                message = "运行时检查未通过，文件替换无法解决：" +
-                    (outcome.reasons.firstOrNull() ?: "未提供原因").take(100)
+                message = "Run-time check failed, file replacement failed:" +
+                    (outcome.reasons.firstOrNull() ?: "Reason not provided").take(100)
             )
 
             is DshSelfCheckOutcome.NeedsRepair -> outcome.mismatched
         }
         if (mismatched.isEmpty()) {
-            return DshMaintenanceConsoleResult.Applied(intent.kind, "受管文件校验通过，无需修复")
+            return DshMaintenanceConsoleResult.Applied(intent.kind, "Controlled documents verified, not repaired")
         }
         val source = repair.prepareSource(mismatched)
             ?: return DshMaintenanceConsoleResult.Failed(
                 intent.kind,
                 "REPAIR_SOURCE_UNAVAILABLE",
                 retryable = true,
-                message = "无法从安装包准备可校验的修复源，未改动任何文件"
+                message = "Could not prepare verifiable recovery source from the installation package, no files changed"
             )
         val transaction = try {
             repair.repair(mismatched, source, requester, quiescence)
@@ -199,7 +199,7 @@ internal class DshMaintenanceCustomizationActions(
         } ?: return refused(
             intent,
             DshMaintenanceConsoleRefusal.UNAVAILABLE,
-            "本构建未接入受管文件修复"
+            "This build is not connected to the managed file fix"
         )
         return when (transaction) {
             is DshMaintenanceOutcome.Committed ->
@@ -207,14 +207,14 @@ internal class DshMaintenanceCustomizationActions(
                     intent.kind,
                     // Each installed file was hash-verified against the build manifest by the
                     // maintenance engine's own step contract before the transaction committed.
-                    "已修复 ${mismatched.size} 个受管文件（每步均按构建清单校验）"
+                    "${mismatched.size} managed files were repaired (checked on construction list at each step)"
                 )
 
             is DshMaintenanceOutcome.RolledBack -> DshMaintenanceConsoleResult.Failed(
                 intent.kind,
                 transaction.failure.code.name,
                 retryable = true,
-                message = "修复失败，已还原原始文件"
+                message = "Repair failed, original file restored"
             )
 
             is DshMaintenanceOutcome.Rejected ->
@@ -224,7 +224,7 @@ internal class DshMaintenanceCustomizationActions(
                 intent.kind,
                 "RECOVERY_REQUIRED",
                 retryable = false,
-                message = "修复结果需要人工处理，原始文件已保留"
+                message = "The restoration results will need to be processed manually and the original files retained"
             )
         }
     }

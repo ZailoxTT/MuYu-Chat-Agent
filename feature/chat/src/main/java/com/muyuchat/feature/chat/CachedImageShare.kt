@@ -31,17 +31,17 @@ internal fun createCachedImageShareIntent(
 ): Result<Intent> = runCatching {
     val appContext = context.applicationContext
     val sourceUri = Uri.parse(image.uriString.trim())
-    require(!sourceUri.scheme.isNullOrBlank()) { "图片 URI 无效" }
+    require(!sourceUri.scheme.isNullOrBlank()) { "Picture URI invalid" }
 
     val mimeType = resolveSharedImageMimeType(appContext, sourceUri, image.name)
     val extension = sharedImageExtension(mimeType, image.name, sourceUri)
     val shareRoot = File(appContext.cacheDir, SHARED_IMAGE_DIRECTORY)
-    require(shareRoot.isDirectory || shareRoot.mkdirs()) { "无法创建临时分享目录" }
+    require(shareRoot.isDirectory || shareRoot.mkdirs()) { "Could not close temporary folder: %s" }
 
     val canonicalCacheRoot = appContext.cacheDir.canonicalFile
     val canonicalShareRoot = shareRoot.canonicalFile
     require(canonicalShareRoot.parentFile == canonicalCacheRoot) {
-        "临时分享目录不在应用缓存根目录内"
+        "Temporary share directory is not in the application cache root directory"
     }
 
     val shareFile = File.createTempFile(
@@ -49,7 +49,7 @@ internal fun createCachedImageShareIntent(
         ".$extension",
         canonicalShareRoot
     ).canonicalFile
-    require(shareFile.parentFile == canonicalShareRoot) { "临时分享文件路径无效" }
+    require(shareFile.parentFile == canonicalShareRoot) { "The temporary share file path is invalid" }
 
     try {
         openSharedImageInput(appContext, sourceUri).use { input ->
@@ -58,7 +58,7 @@ internal fun createCachedImageShareIntent(
                 output.fd.sync()
             }
         }
-        require(shareFile.length() > 0L) { "图片文件为空" }
+        require(shareFile.length() > 0L) { "Picture file is empty" }
     } catch (error: Throwable) {
         shareFile.delete()
         throw error
@@ -106,7 +106,7 @@ internal fun createImageShareChooserIntent(
         clipData = clip
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    return Intent.createChooser(sendIntent, "分享图片").apply {
+    return Intent.createChooser(sendIntent, "Share image").apply {
         clipData = clip
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
@@ -118,10 +118,10 @@ internal fun imageSharePromptOrNull(prompt: String, includePrompt: Boolean = fal
 private fun openSharedImageInput(context: Context, uri: Uri): InputStream =
     when (uri.scheme?.lowercase(Locale.US)) {
         ContentResolver.SCHEME_CONTENT ->
-            requireNotNull(context.contentResolver.openInputStream(uri)) { "无法读取图片文件" }
+            requireNotNull(context.contentResolver.openInputStream(uri)) { "Could not read photo file" }
         ContentResolver.SCHEME_FILE ->
-            File(requireNotNull(uri.path) { "图片路径无效" }).inputStream()
-        else -> error("仅支持 content:// 或 file:// 图片")
+            File(requireNotNull(uri.path) { "Image path invalid" }).inputStream()
+        else -> error("Support only the current:// or file:// pictures")
     }
 
 private fun resolveSharedImageMimeType(

@@ -143,17 +143,17 @@ internal suspend fun commitImageLibraryTransaction(
                                     jobId = jobId,
                                     status = ImageGenerationStatusRecord.DONE,
                                     message = if (generatedImages.size == 1) {
-                                        "已保存到图片库"
+                                        "Saved to Gallery"
                                     } else {
-                                        "已保存 ${generatedImages.size} 张图片"
+                                        "Saved ${generatedImages.size} Picture"
                                     },
                                     imageAssetId = generatedImages.first().id,
                                     imageAssetIds = generatedImages.map(ImageAssetRecord::id)
                                 ),
                                 statusMessage = if (generatedImages.size == 1) {
-                                    "已生成图片并保存到图片库：${generatedImages.first().name}"
+                                    "Images generated and saved to Gallery: ${generatedImages.first().name}"
                                 } else {
-                                    "已生成 ${generatedImages.size} 张图片并保存到图片库"
+                                    "Generated ${generatedImages.size} A picture and save it to the Gallery"
                                 }
                             )
                         }
@@ -195,17 +195,17 @@ internal suspend fun commitImageLibraryTransaction(
                                         jobId = jobId,
                                         status = ImageGenerationStatusRecord.DONE,
                                         message = if (generatedImages.size == 1) {
-                                            "已保存到图片库"
+                                            "Saved to Gallery"
                                         } else {
-                                            "已保存 ${generatedImages.size} 张图片"
+                                            "Saved ${generatedImages.size} Picture"
                                         },
                                         imageAssetId = generatedImages.first().id,
                                         imageAssetIds = generatedImages.map(ImageAssetRecord::id)
                                     ),
                                     statusMessage = if (generatedImages.size == 1) {
-                                        "已生成图片并保存到图片库：${generatedImages.first().name}"
+                                        "Images generated and saved to Gallery: ${generatedImages.first().name}"
                                     } else {
-                                        "已生成 ${generatedImages.size} 张图片并保存到图片库"
+                                        "Generated ${generatedImages.size} A picture and save it to the Gallery"
                                     }
                                 )
                             }

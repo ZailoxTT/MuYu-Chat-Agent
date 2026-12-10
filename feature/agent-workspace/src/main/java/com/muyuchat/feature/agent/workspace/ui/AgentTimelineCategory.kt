@@ -82,12 +82,12 @@ private val VERB_CATEGORIES: List<Pair<AgentTimelineCategory, Set<String>>> = li
 )
 
 private val CHINESE_VERB_RULES: List<Pair<AgentTimelineCategory, List<String>>> = listOf(
-    AgentTimelineCategory.SEARCH to listOf("搜索", "查找", "检索", "查询"),
-    AgentTimelineCategory.LIST to listOf("列表", "列出", "目录", "枚举"),
-    AgentTimelineCategory.APPROVAL to listOf("授权", "审批", "批准", "许可"),
-    AgentTimelineCategory.READ to listOf("读取", "查看", "打开", "载入", "下载", "获取"),
-    AgentTimelineCategory.WRITE to listOf("写入", "编辑", "创建", "保存", "删除", "移动", "复制", "修改", "上传"),
-    AgentTimelineCategory.RUN to listOf("运行", "执行", "终端", "命令")
+    AgentTimelineCategory.SEARCH to listOf("Search", "Find", "Search", "Query"),
+    AgentTimelineCategory.LIST to listOf("List", "List", "Contents", "Enumeration"),
+    AgentTimelineCategory.APPROVAL to listOf("Authorization", "Approval", "Approval", "Allow"),
+    AgentTimelineCategory.READ to listOf("Read", "View", "Open", "Organisation", "Download", "Access"),
+    AgentTimelineCategory.WRITE to listOf("Writing", "Edit", "Create", "Save", "Delete", "Move", "Copy", "Modify", "Upload"),
+    AgentTimelineCategory.RUN to listOf("Run", "Implementation", "Terminal", "Command")
 )
 
 private val WORD_SEPARATOR = Regex("[^a-z0-9]+")

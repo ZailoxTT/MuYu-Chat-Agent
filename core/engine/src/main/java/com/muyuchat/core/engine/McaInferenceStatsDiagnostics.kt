@@ -239,7 +239,7 @@ internal fun McaInferenceService.requireQairtExecutionPurpose(
         }
         if (purpose == QairtExecutionPurpose.ISOLATED_DRY_RUN) {
             check(qairtDryRunProcessVerifier()) {
-                "QAIRT 隔离安全启动只能在 :qairt_smoke 独立进程中运行。"
+                "The isolated QAIRT startup check requires the :qairt_smoke process."
             }
         }
     }

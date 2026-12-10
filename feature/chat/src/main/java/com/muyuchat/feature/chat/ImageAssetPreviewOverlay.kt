@@ -202,7 +202,7 @@ internal fun ImageAssetPreviewOverlay(
                 modifier = Modifier.mcaPressScale(closeInteraction)
             ) {
                 McaIconButton(
-                    contentDescription = "关闭预览",
+                    contentDescription = "Close Preview",
                     onClick = dismissWithMotion,
                     interactionSource = closeInteraction,
                     pressScaleEnabled = false,
@@ -229,7 +229,7 @@ internal fun ImageAssetPreviewOverlay(
                 modifier = Modifier.mcaPressScale(favoriteInteraction)
             ) {
                 McaIconButton(
-                    contentDescription = if (image.favorite) "取消收藏" else "收藏图片",
+                    contentDescription = if (image.favorite) "Cancel Collection" else "Collection Pictures",
                     onClick = {
                         runPreviewAction(ImagePreviewAction.FAVORITE) { onSetFavorite(!image.favorite) }
                     },
@@ -254,7 +254,7 @@ internal fun ImageAssetPreviewOverlay(
                     modifier = Modifier.mcaPressScale(moreInteraction)
                 ) {
                     McaIconButton(
-                        contentDescription = "更多图片操作",
+                        contentDescription = "More Picture Operations",
                         onClick = { actionGate.openMenu() },
                         interactionSource = moreInteraction,
                         enabled = actionGate.allows(ImagePreviewAction.MORE_MENU),
@@ -276,7 +276,7 @@ internal fun ImageAssetPreviewOverlay(
                 ) {
                     if (image.generationDetails.isNotBlank()) {
                         DropdownMenuItem(
-                            text = { Text("查看生成参数") },
+                            text = { Text("View Generating Parameters") },
                             leadingIcon = { Icon(McaIcons.Info, contentDescription = null) },
                             onClick = {
                                 runPreviewAction(ImagePreviewAction.SHOW_GENERATION_DETAILS) {
@@ -286,7 +286,7 @@ internal fun ImageAssetPreviewOverlay(
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text("作为图生图输入") },
+                        text = { Text("Enter as a graphic") },
                         leadingIcon = { Icon(McaIcons.Edit, contentDescription = null) },
                         enabled = canUseAsImg2Img &&
                             actionGate.allows(ImagePreviewAction.USE_AS_IMAGE_INPUT),
@@ -296,7 +296,7 @@ internal fun ImageAssetPreviewOverlay(
                     )
                     if (canUseUltraFix) {
                         DropdownMenuItem(
-                            text = { Text("使用 UltraFix 精修") },
+                            text = { Text("Use UltraFix fine") },
                             leadingIcon = { Icon(McaIcons.Replay, contentDescription = null) },
                             // UltraFix feeds the same generation-input path as img2img.
                             enabled = actionGate.allows(ImagePreviewAction.USE_AS_IMAGE_INPUT),
@@ -306,7 +306,7 @@ internal fun ImageAssetPreviewOverlay(
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text("高清放大") },
+                        text = { Text("Upscale") },
                         leadingIcon = { Icon(McaIcons.Image, contentDescription = null) },
                         enabled = actionGate.allows(ImagePreviewAction.UPSCALE),
                         onClick = {
@@ -314,7 +314,7 @@ internal fun ImageAssetPreviewOverlay(
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("分享图片") },
+                        text = { Text("Share image") },
                         leadingIcon = { Icon(McaIcons.Share, contentDescription = null) },
                         enabled = actionGate.allows(ImagePreviewAction.SHARE),
                         onClick = {
@@ -322,7 +322,7 @@ internal fun ImageAssetPreviewOverlay(
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text(if (actionGate.isSaving) "保存中…" else "保存到系统图片库") },
+                        text = { Text(if (actionGate.isSaving) "Saving…" else "Save to System Gallery") },
                         leadingIcon = { Icon(McaIcons.Download, contentDescription = null) },
                         enabled = actionGate.allows(ImagePreviewAction.SAVE),
                         onClick = {
@@ -338,9 +338,9 @@ internal fun ImageAssetPreviewOverlay(
                                             val result = downloadImageAssetToGallery(context, image)
                                             withContext(Dispatchers.Main) {
                                                 result.onSuccess { path ->
-                                                    notify("已保存到 $path")
+                                                    notify("Saved to $path")
                                                 }.onFailure { error ->
-                                                    notify(error.message ?: "图片保存失败")
+                                                    notify(error.message ?: "Image Save Failed")
                                                 }
                                             }
                                         }
@@ -354,7 +354,7 @@ internal fun ImageAssetPreviewOverlay(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                if (sourceUpscaleRunning) "放大中，暂不可删除" else "删除图片",
+                                if (sourceUpscaleRunning) "Zooming in, not delete for now" else "Remove Picture",
                                 color = MaterialTheme.colorScheme.error
                             )
                         },
@@ -392,7 +392,7 @@ internal fun ImageAssetPreviewOverlay(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 CircularProgressIndicator(color = Color.White)
-                Text("正在读取图片", color = Color.White.copy(alpha = 0.82f))
+                Text("Reading pictures", color = Color.White.copy(alpha = 0.82f))
             }
             ChatImageLoadState.Failed -> Column(
                 modifier = Modifier.align(Alignment.Center),
@@ -400,7 +400,7 @@ internal fun ImageAssetPreviewOverlay(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Icon(McaIcons.Image, contentDescription = null, tint = Color.White.copy(alpha = 0.72f), modifier = Modifier.size(42.dp))
-                Text("无法读取图片", color = Color.White.copy(alpha = 0.82f))
+                Text("Unable to read pictures", color = Color.White.copy(alpha = 0.82f))
                 // Retry restarts the existing producer through its revision key; a failed decode
                 // must not be a dead end. While the exit plays it is refused, and the explicit white
                 // label is dimmed with the disabled state so it cannot look actionable mid-exit.
@@ -409,7 +409,7 @@ internal fun ImageAssetPreviewOverlay(
                     onClick = { runPreviewAction(ImagePreviewAction.RETRY_IMAGE) { imageLoadRevision++ } },
                     enabled = retryAllowed
                 ) {
-                    Text("重试", color = if (retryAllowed) Color.White else Color.White.copy(alpha = 0.55f))
+                    Text("Retry", color = if (retryAllowed) Color.White else Color.White.copy(alpha = 0.55f))
                 }
             }
         }
@@ -465,7 +465,7 @@ internal fun ImageAssetPreviewOverlay(
                             // refused action still read as executable. Keep the colour role and dim
                             // only its alpha with the disabled state.
                             Text(
-                                "按原参数再生成",
+                                "Regenerated by original parameters",
                                 color = if (recreateAllowed) Color.White else Color.White.copy(alpha = 0.55f)
                             )
                         }
@@ -485,7 +485,7 @@ internal fun ImageAssetPreviewOverlay(
         )
         AlertDialog(
             onDismissRequest = { showUpscaleDialog = false },
-            title = { Text("高清放大") },
+            title = { Text("Upscale") },
             text = {
                 Column(
                     modifier = Modifier
@@ -494,14 +494,14 @@ internal fun ImageAssetPreviewOverlay(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        "选择本地 ESRGAN 模型和目标倍率。任务会保留当前源图与模型快照，结果完成后自动进入图片库。",
+                        "Select the local ESRGAN model and target multiplier. The task will keep the current source and model snapshots and automatically enter the Gallery when the result is completed.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Text("放大模型", style = MaterialTheme.typography.titleSmall)
+                    Text("Zoom in Model", style = MaterialTheme.typography.titleSmall)
                     if (upscalers.isEmpty()) {
                         Text(
-                            if (upscalerImporting) "正在导入放大模型…" else "尚未导入放大模型。",
+                            if (upscalerImporting) "Importing magnification models…" else "A magnification model has not yet been imported.",
                             style = MaterialTheme.typography.bodyMedium
                         )
                     } else {
@@ -527,7 +527,7 @@ internal fun ImageAssetPreviewOverlay(
                             onClick = onImportUpscaler,
                             enabled = !upscalerImporting && upscaleJob?.running != true
                         ) {
-                            Text(if (upscalerImporting) "导入中…" else "导入模型")
+                            Text(if (upscalerImporting) "Organisation…" else "Import Model")
                         }
                         McaButton(style = McaButtonStyle.Text,
                             onClick = {
@@ -539,10 +539,10 @@ internal fun ImageAssetPreviewOverlay(
                                 upscaleJob?.running != true,
                             contentColor = MaterialTheme.colorScheme.error
                         ) {
-                            Text("删除所选")
+                            Text("Delete Selected")
                         }
                     }
-                    Text("目标倍率", style = MaterialTheme.typography.titleSmall)
+                    Text("Target multiple rate", style = MaterialTheme.typography.titleSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         IMAGE_UPSCALE_TARGET_SCALES.forEach { scale ->
                             McaChip(
@@ -562,7 +562,7 @@ internal fun ImageAssetPreviewOverlay(
                     }
                     if (image.width > 0 && image.height > 0 && outputDimensions == null) {
                         Text(
-                            "当前尺寸与倍率超出本地放大上限（输入 2048/4MP，输出 4096/16MP）。",
+                            "The current size and multiplier exceeds the local magnification limit (input 2048/4 MP, output 4096/16MP).",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -571,7 +571,7 @@ internal fun ImageAssetPreviewOverlay(
                         currentImageJob != null -> currentImageJob.message.ifBlank {
                             currentImageJob.statusLabel
                         }
-                        anotherImageRunning -> "另一张图片正在放大，请等待完成或先停止该任务。"
+                        anotherImageRunning -> "The other picture is zooming in, please wait for the task to be completed or stop first."
                         else -> upscalerMessage
                     }
                     if (status.isNotBlank()) {
@@ -592,7 +592,7 @@ internal fun ImageAssetPreviewOverlay(
             },
             confirmButton = {
                 if (currentImageJob?.running == true) {
-                    McaButton(style = McaButtonStyle.Primary,onClick = onCancelUpscale) { Text("停止") }
+                    McaButton(style = McaButtonStyle.Primary,onClick = onCancelUpscale) { Text("Stop") }
                 } else {
                     McaButton(style = McaButtonStyle.Primary,
                         onClick = { onUpscale(upscaleTargetScale) },
@@ -601,12 +601,12 @@ internal fun ImageAssetPreviewOverlay(
                             !anotherImageRunning &&
                             (image.width <= 0 || image.height <= 0 || outputDimensions != null)
                     ) {
-                        Text(if (currentImageJob?.failed == true) "重试放大" else "开始放大")
+                        Text(if (currentImageJob?.failed == true) "Try Zoom In again" else "Start zooming in")
                     }
                 }
             },
             dismissButton = {
-                McaButton(style = McaButtonStyle.Text,onClick = { showUpscaleDialog = false }) { Text("关闭") }
+                McaButton(style = McaButtonStyle.Text,onClick = { showUpscaleDialog = false }) { Text("Close") }
             }
         )
     }
@@ -614,9 +614,9 @@ internal fun ImageAssetPreviewOverlay(
         val upscaler = upscalers.firstOrNull { it.id == upscalerId }
         AlertDialog(
             onDismissRequest = { pendingUpscalerDeleteId = null },
-            title = { Text("删除放大模型") },
+            title = { Text("Remove Zooming Model") },
             text = {
-                Text("确定删除 ${upscaler?.name ?: "所选模型"}？模型文件会从本机移除。")
+                Text("Confirm Delete ${upscaler?.name ?: "Selected Model"}♪ Model files will be removed from this machine.")
             },
             confirmButton = {
                 McaButton(style = McaButtonStyle.Text,
@@ -624,10 +624,10 @@ internal fun ImageAssetPreviewOverlay(
                         pendingUpscalerDeleteId = null
                         onDeleteUpscaler(upscalerId)
                     }
-                ) { Text("删除", color = MaterialTheme.colorScheme.error) }
+                ) { Text("Delete", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                McaButton(style = McaButtonStyle.Text,onClick = { pendingUpscalerDeleteId = null }) { Text("取消") }
+                McaButton(style = McaButtonStyle.Text,onClick = { pendingUpscalerDeleteId = null }) { Text("Cancel") }
             }
         )
     }
@@ -636,7 +636,7 @@ internal fun ImageAssetPreviewOverlay(
         val detailsScope = rememberCoroutineScope()
         AlertDialog(
             onDismissRequest = { showGenerationDetails = false },
-            title = { Text("生成参数") },
+            title = { Text("Generation parameters") },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -645,7 +645,7 @@ internal fun ImageAssetPreviewOverlay(
                     Text(image.generationDetails, style = MaterialTheme.typography.bodyMedium)
                     val reproduciblePrompt = image.generationPrompt.ifBlank { image.prompt }
                     if (reproduciblePrompt.isNotBlank()) {
-                        Text("提示词", style = MaterialTheme.typography.titleSmall)
+                        Text("Prompt", style = MaterialTheme.typography.titleSmall)
                         Text(reproduciblePrompt, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
@@ -664,11 +664,11 @@ internal fun ImageAssetPreviewOverlay(
                                             )
                                         )
                                     )
-                                    detailsFeedback.post("生成参数已复制")
+                                    detailsFeedback.post("Generating arguments copied")
                                 }
                             }
                         ) {
-                            Text("复制参数")
+                            Text("Copy Parameter")
                         }
                         McaButton(style = McaButtonStyle.Text,
                             onClick = {
@@ -678,7 +678,7 @@ internal fun ImageAssetPreviewOverlay(
                                             image.parameterShareJson
                                         )
                                     }.getOrElse { error ->
-                                        detailsFeedback.post(error.message?.takeIf(String::isNotBlank) ?: "参数编码失败")
+                                        detailsFeedback.post(error.message?.takeIf(String::isNotBlank) ?: "Parameter encoding failed")
                                         return@launch
                                     }
                                     clipboard.setClipEntry(
@@ -689,11 +689,11 @@ internal fun ImageAssetPreviewOverlay(
                                             )
                                         )
                                     )
-                                    detailsFeedback.post("Base64 参数已复制")
+                                    detailsFeedback.post("Base64 argument copied")
                                 }
                             }
                         ) {
-                            Text("复制 Base64")
+                            Text("Copy Base64")
                         }
                     }
                     if (image.generationPreset != null) {
@@ -707,7 +707,7 @@ internal fun ImageAssetPreviewOverlay(
                             },
                             enabled = actionGate.allows(ImagePreviewAction.USE_PARAMETERS)
                         ) {
-                            Text("复用参数")
+                            Text("Reuse Parameters")
                         }
                     }
                     if (image.canRecreate) {
@@ -721,11 +721,11 @@ internal fun ImageAssetPreviewOverlay(
                             enabled = recreateEnabled &&
                                 actionGate.allows(ImagePreviewAction.RECREATE)
                         ) {
-                            Text("按原参数再生成")
+                            Text("Regenerated by original parameters")
                         }
                     }
                     McaButton(style = McaButtonStyle.Text,onClick = { showGenerationDetails = false }) {
-                        Text("关闭")
+                        Text("Close")
                     }
                     McaFeedbackPopup(detailsFeedback)
                 }
@@ -740,7 +740,7 @@ internal fun ImageAssetPreviewOverlay(
             val availableFields = reusablePresetFields
             AlertDialog(
                 onDismissRequest = { showParameterReuse = false },
-                title = { Text("选择要复用的参数") },
+                title = { Text("Select the parameters to be reused") },
                 text = {
                     Column(
                         modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -748,11 +748,11 @@ internal fun ImageAssetPreviewOverlay(
                     ) {
                         Text(
                             buildString {
-                                append("参数会填入当前模型的生成面板，不会立即开始生成。")
+                                append("Parameters will be filled in the generation panel of the current model and will not start immediately.")
                                 if (hiddenPresetFieldCount > 0) {
-                                    append(" 当前模型不兼容的 ")
+                                    append(" Current model is not compatible ")
                                     append(hiddenPresetFieldCount)
-                                    append(" 项参数已隐藏。")
+                                    append(" Item parameters are hidden.")
                                 }
                             },
                             style = MaterialTheme.typography.bodySmall,
@@ -783,10 +783,10 @@ internal fun ImageAssetPreviewOverlay(
                         },
                         enabled = selectedPresetFields.isNotEmpty() &&
                             actionGate.allows(ImagePreviewAction.USE_PARAMETERS)
-                    ) { Text("应用") }
+                    ) { Text("Apply") }
                 },
                 dismissButton = {
-                    McaButton(style = McaButtonStyle.Text,onClick = { showParameterReuse = false }) { Text("取消") }
+                    McaButton(style = McaButtonStyle.Text,onClick = { showParameterReuse = false }) { Text("Cancel") }
                 }
             )
         }

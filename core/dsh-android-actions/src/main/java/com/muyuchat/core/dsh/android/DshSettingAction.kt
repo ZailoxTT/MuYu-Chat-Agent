@@ -38,7 +38,7 @@ class DshSettingAction(
         if (!KEY_PATTERN.matches(key)) {
             throw badRequest(
                 DshAndroidActionErrorCode.INVALID_REQUEST,
-                "key 只能包含字母、数字、下划线和点"
+                "key may contain only letters, digits, underscores, and periods"
             )
         }
         val value = DshAndroidWire.requireString(
@@ -91,13 +91,13 @@ class DshSettingAction(
 
     private fun refusalReason(state: DshCapabilityState): String = when (state) {
         DshCapabilityState.NOT_DECLARED ->
-            "应用未声明「修改系统设置」权限（WRITE_SETTINGS）"
+            "The app does not declare Modify system settings permission (WRITE_SETTINGS)"
         DshCapabilityState.NOT_ENABLED ->
-            "「修改系统设置」未启用"
+            "Modify system settings is disabled"
         DshCapabilityState.UNSUPPORTED ->
-            "当前系统版本不支持该设置写入"
+            "This Android version does not allow writing this setting"
         else ->
-            "未授予「修改系统设置」权限（WRITE_SETTINGS）"
+            "Modify system settings permission has not been granted (WRITE_SETTINGS)"
     }
 
     companion object {

@@ -238,7 +238,7 @@ internal fun AssistantMessageBlock(
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             McaButton(style = McaButtonStyle.Text,onClick = { showHtmlSource = !showHtmlSource }) {
-                                Text(if (showHtmlSource) "返回预览" else "查看原文")
+                                Text(if (showHtmlSource) "Return Preview" else "View Original")
                             }
                         }
                         SelectionContainer {
@@ -310,7 +310,7 @@ internal fun AssistantMessageBlock(
                     ) {
                         Icon(McaIcons.Info, contentDescription = null, modifier = Modifier.size(McaIconSize.Xs))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("上下文来源", style = MaterialTheme.typography.labelMedium)
+                        Text("Context Source", style = MaterialTheme.typography.labelMedium)
                     }
                 }
                 if (showActions) {
@@ -330,7 +330,7 @@ internal fun AssistantMessageBlock(
                 } else if (!readOnly) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         McaIconButton(
-                            contentDescription = if (message.pinned) "取消固定上下文" else "固定到上下文",
+                            contentDescription = if (message.pinned) "Unfixed Context" else "Pin to context",
                             onClick = onTogglePinned,
                             enabled = canTogglePinned,
                             hapticsEnabled = false,

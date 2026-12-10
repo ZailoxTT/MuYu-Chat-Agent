@@ -97,15 +97,15 @@ internal sealed interface OfflinePromptTranslationResolution {
 }
 
 internal object OfflinePromptTranslationFallbackMessages {
-    const val BUNDLE_UNAVAILABLE = "没有可核验的本地翻译模型，已保留原始提示词。"
-    const val NATIVE_LIBRARY_NOT_PACKAGED = "本地离线翻译运行时未随应用安装，已保留原始提示词。"
-    const val NATIVE_RUNTIME_NOT_INITIALIZED = "本地离线翻译运行时尚未初始化，已保留原始提示词。"
-    const val NATIVE_RUNTIME_UNSUPPORTED = "当前本地翻译运行时不支持此模型，已保留原始提示词。"
-    const val NATIVE_RUNTIME_BUSY = "本地离线翻译正在处理另一项请求，已保留原始提示词。"
+    const val BUNDLE_UNAVAILABLE = "There is no validated local translation model and the original hint is retained."
+    const val NATIVE_LIBRARY_NOT_PACKAGED = "The local offline translation is running without the installation, and the original hint is retained."
+    const val NATIVE_RUNTIME_NOT_INITIALIZED = "Offline translation is not initialized. The original prompt was kept."
+    const val NATIVE_RUNTIME_UNSUPPORTED = "This model is not supported when the current local translation is running and the original hint is retained."
+    const val NATIVE_RUNTIME_BUSY = "Local offline translation is processing another request and the original hint has been retained."
     /** Kept for callers that only need a generic label. */
-    const val NATIVE_UNAVAILABLE = "本地离线翻译运行时不可用，已保留原始提示词。"
-    const val TIMEOUT = "中文提示词转换超时，已保留原始提示词。"
-    const val FAILED = "中文提示词转换失败，已保留原始提示词。"
-    const val INVALID_OUTPUT = "翻译结果未通过格式校验，已保留原始提示词。"
-    const val PROTECTED_SYNTAX_LOST = "翻译结果未完整保留控制语法、权重或数字，已保留原始提示词。"
+    const val NATIVE_UNAVAILABLE = "The local offline translation is not available when running, the original hint is retained."
+    const val TIMEOUT = "Chinese hints are converted over time, the original hint is retained."
+    const val FAILED = "The Chinese hint conversion failed, and the original hint was retained."
+    const val INVALID_OUTPUT = "The translation results were not verified in format and the original hint was retained."
+    const val PROTECTED_SYNTAX_LOST = "The translation results do not fully preserve the control syntax, weight or number, and the original hint is retained."
 }

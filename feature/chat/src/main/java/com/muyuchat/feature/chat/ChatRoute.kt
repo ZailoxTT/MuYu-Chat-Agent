@@ -17,7 +17,7 @@ import androidx.compose.ui.Modifier
  * its only writer — that is what keeps the single-writer rule intact.
  */
 data class ChatRouteInputs(
-    val offlineTranslationStatus: String = "未安装",
+    val offlineTranslationStatus: String = "Not installed",
     val offlineTranslationInstalled: Boolean = false,
     val offlineTranslationInstalling: Boolean = false,
     val offlineTranslationDownloading: Boolean = false,

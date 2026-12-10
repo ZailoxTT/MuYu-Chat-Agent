@@ -153,7 +153,7 @@ internal fun chatImageCommitSnapshot(
         val imageIds = images.map(ImageAssetRecord::id)
         val completedRequest = currentRequest.copy(
             status = ChatGeneratedImageStatus.DONE,
-            message = "已生成 ${imageIds.size} 张图片。",
+            message = "Generated ${imageIds.size} A picture.",
             imageAssetIds = imageIds
         )
         var found = false
@@ -201,10 +201,10 @@ internal fun persistFinalChatImageRequest(
         val request = existing.copy(
             status = terminalStatus,
             message = when (terminalStatus) {
-                ChatGeneratedImageStatus.DONE -> "已生成 ${job.imageAssetIds.size.coerceAtLeast(1)} 张图片。"
-                ChatGeneratedImageStatus.CANCELLED -> job.message.ifBlank { "已取消图片生成。" }
-                ChatGeneratedImageStatus.FAILED -> job.message.ifBlank { "图片生成失败，请检查模型后重试。" }
-                ChatGeneratedImageStatus.INTERRUPTED -> "图片任务未能正常结束，可重试。"
+                ChatGeneratedImageStatus.DONE -> "Generated ${job.imageAssetIds.size.coerceAtLeast(1)} A picture."
+                ChatGeneratedImageStatus.CANCELLED -> job.message.ifBlank { "Can not get message: %s %s" }
+                ChatGeneratedImageStatus.FAILED -> job.message.ifBlank { "Picture generation failed, please check the model and try again." }
+                ChatGeneratedImageStatus.INTERRUPTED -> "The photo job did not end normally and can be retried."
                 ChatGeneratedImageStatus.QUEUED,
                 ChatGeneratedImageStatus.AWAITING_APPROVAL,
                 ChatGeneratedImageStatus.GENERATING -> job.message

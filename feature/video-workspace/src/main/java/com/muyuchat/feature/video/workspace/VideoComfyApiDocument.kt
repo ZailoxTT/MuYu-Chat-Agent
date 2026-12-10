@@ -19,7 +19,7 @@ internal fun readComfyApiJson(
     input: InputStream,
     maxBytes: Int = MAX_COMFY_API_JSON_BYTES,
 ): String {
-    require(maxBytes > 0) { "读取上限必须为正数" }
+    require(maxBytes > 0) { "The read limit must be positive" }
     val buffer = ByteArray(64 * 1024)
     val collected = ByteArrayOutputStream()
     var total = 0
@@ -29,18 +29,18 @@ internal fun readComfyApiJson(
         if (read == 0) continue
         total += read
         if (total > maxBytes) {
-            throw IllegalArgumentException("导入文件超过 ${maxBytes / (1024 * 1024)} MiB 上限")
+            throw IllegalArgumentException("Import File More Than ${maxBytes / (1024 * 1024)} MiB ceiling")
         }
         collected.write(buffer, 0, read)
     }
-    if (total == 0) throw IllegalArgumentException("导入文件为空")
+    if (total == 0) throw IllegalArgumentException("Import file as empty")
     val decoder = Charsets.UTF_8.newDecoder()
         .onMalformedInput(CodingErrorAction.REPORT)
         .onUnmappableCharacter(CodingErrorAction.REPORT)
     val text = try {
         decoder.decode(ByteBuffer.wrap(collected.toByteArray())).toString()
     } catch (invalid: CharacterCodingException) {
-        throw IllegalArgumentException("导入文件不是有效的 UTF-8 文本", invalid)
+        throw IllegalArgumentException("Importing file is not a valid UTF-8 text", invalid)
     }
     return text.removePrefix("\uFEFF")
 }

@@ -41,7 +41,7 @@ class DshClipboardAction(
             ACTION_WRITE -> writeClipboard(content)
             else -> throw badRequest(
                 DshAndroidActionErrorCode.INVALID_REQUEST,
-                "action 必须是 read 或 write"
+                "action must be read or write"
             )
         }
     }
@@ -53,7 +53,7 @@ class DshClipboardAction(
                     refused(
                         DshAndroidActionFailure.of(
                             DshAndroidActionErrorCode.TOO_LARGE,
-                            "剪贴板内容超过 ${DshAndroidActionLimits.MAX_CLIPBOARD_CHARS} 字符上限"
+                            "Clipboard content exceeds the ${DshAndroidActionLimits.MAX_CLIPBOARD_CHARS}-character limit"
                         )
                     )
                 } else {
@@ -69,7 +69,7 @@ class DshClipboardAction(
         val text = content
             ?: throw badRequest(
                 DshAndroidActionErrorCode.INVALID_REQUEST,
-                "action=write 需要 content 参数"
+                "action=write requires the content parameter"
             )
         val failure = port.write(text, sensitive = true)
         return if (failure == null) {

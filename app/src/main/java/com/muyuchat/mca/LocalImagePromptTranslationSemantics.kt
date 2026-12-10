@@ -16,7 +16,7 @@ internal fun parseLocalImagePromptTranslation(
 ): LocalImagePromptTranslation {
     val normalized = raw.trim().removeSingleJsonFence()
     require(normalized.length <= LocalImagePromptExecution.MAX_EFFECTIVE_PROMPT_CHARS * 2) {
-        "本地翻译模型返回内容过长。"
+        "Local translation model returns too long."
     }
     val root = JSONObject(normalized)
     require(
@@ -27,7 +27,7 @@ internal fun parseLocalImagePromptTranslation(
             "contract_canary_negative_prompt"
         )
     ) {
-        "本地翻译模型没有返回严格的提示词 JSON。"
+        "Local translation model does not return a strict hint JSON."
     }
     val rawTranslatedPrompt = root.getString("prompt").trim()
     val rawTranslatedNegative = if (root.isNull("negative_prompt")) {
@@ -58,15 +58,15 @@ internal fun parseLocalImagePromptTranslation(
     )
     require(translatedPrompt.isNotBlank() &&
         translatedPrompt.length <= LocalImagePromptExecution.MAX_EFFECTIVE_PROMPT_CHARS
-    ) { "本地翻译模型返回的正向提示词无效。" }
+    ) { "The positive hint returned by the local translation model is invalid." }
     require(translatedNegative == null ||
         translatedNegative.length <= LocalImagePromptExecution.MAX_EFFECTIVE_PROMPT_CHARS
-    ) { "本地翻译模型返回的负向提示词无效。" }
+    ) { "The negative hint returned by the local translation model is invalid." }
     require(translatedCanaryPrompt.isNotBlank() &&
         translatedCanaryPrompt.length <= LocalImagePromptExecution.MAX_EFFECTIVE_PROMPT_CHARS &&
         translatedCanaryNegativePrompt.isNotBlank() &&
         translatedCanaryNegativePrompt.length <= LocalImagePromptExecution.MAX_EFFECTIVE_PROMPT_CHARS
-    ) { "本地翻译模型没有完成语义能力校验。" }
+    ) { "Local translation models did not complete semantic validation." }
     validateLocalImagePromptTranslationSemantics(
         originalPrompt = LOCAL_IMAGE_PROMPT_TRANSLATION_CANARY_PROMPT,
         effectivePrompt = translatedCanaryPrompt,
@@ -258,22 +258,22 @@ private fun validateLocalImagePromptTranslationSemanticsInternal(
     require(effectivePrompt.isSafeAsciiDiffusionPrompt() &&
         effectiveNegativePrompt?.isSafeAsciiDiffusionPrompt() != false
     ) {
-        "本地翻译模型返回了不安全的非 ASCII 提示词字符。"
+        "Local translation model returns unsafe non-ASCII hint characters."
     }
     require(!effectivePrompt.containsHanScript() && effectiveNegativePrompt?.containsHanScript() != true) {
-        "本地翻译模型未完成中文提示词转换。"
+        "The local translation model did not complete the conversion of the Chinese hint."
     }
     require((originalNegativePrompt == null) == (effectiveNegativePrompt == null)) {
-        "本地翻译模型改变了负向提示词的存在状态。"
+        "Local translation model changes the existence of negative-directional words."
     }
     if (!originalPrompt.containsHanScript()) {
         require(effectivePrompt == originalPrompt) {
-            "本地翻译模型改写了无需翻译的正向提示词。"
+            "The local translation model has been rewritten with a positive hint that does not need to be translated."
         }
     }
     if (originalNegativePrompt != null && !originalNegativePrompt.containsHanScript()) {
         require(effectiveNegativePrompt == originalNegativePrompt) {
-            "本地翻译模型改写了无需翻译的负向提示词。"
+            "The local translation model has been reworded with negative hints that need not be translated."
         }
     }
     val missingSemantics = buildList {
@@ -344,7 +344,7 @@ private fun validateLocalImagePromptTranslationSemanticsInternal(
         }
     }.distinct()
     require(missingSemantics.isEmpty()) {
-        "本地翻译模型遗漏或改写了关键语义：${missingSemantics.joinToString()}。"
+        "Local translation models omit or rewritten key syntax: ${missingSemantics.joinToString()} 。"
     }
 }
 
@@ -358,7 +358,7 @@ private fun unverifiedSourceUnicodeCharacters(source: String): List<String> {
         if (!allowed) unsupported += codePoint
     }
     return unsupported.distinct().map { codePoint ->
-        "未覆盖源字符:U+${codePoint.toString(16).uppercase(Locale.ROOT).padStart(4, '0')}"
+        "Unovercovered source character: U+ ${codePoint.toString(16).uppercase(Locale.ROOT).padStart(4, '0')}"
     }
 }
 
@@ -380,10 +380,10 @@ internal fun promptFingerprint(prompt: String): String = MessageDigest.getInstan
 private fun String.removeSingleJsonFence(): String {
     if (!startsWith("```") || !endsWith("```")) return this
     val firstLineEnd = indexOf('\n')
-    require(firstLineEnd >= 0) { "本地翻译模型返回的 JSON 代码块无效。" }
+    require(firstLineEnd >= 0) { "The JSON code block returned by the local translation model is invalid." }
     val language = substring(3, firstLineEnd).trim()
     require(language.isEmpty() || language.equals("json", ignoreCase = true)) {
-        "本地翻译模型返回了非 JSON 代码块。"
+        "Local translation model returns non-JSON code block."
     }
     return substring(firstLineEnd + 1, length - 3).trim()
 }
@@ -400,7 +400,7 @@ private fun missingCanonicalTranslationAnchors(
         anchor.label.takeUnless { anchor.targets.any { lower.containsCanonicalTarget(it) } }
     }.toMutableList()
     if (negativeConditioning && containsNegativeConditioningOperator(lower)) {
-        missing += "负向条件包含否定操作词"
+        missing += "Negative condition contains negative operatives"
     }
     return missing
 }
@@ -420,7 +420,7 @@ private fun missingCanonicalClauseBindings(
     val translatedClauses = translated.promptClauses()
         .map { it.lowercase(Locale.ROOT) }
     if (sourceClauses.size != translatedClauses.size) {
-        return listOf("子句数量:${sourceClauses.size}->${translatedClauses.size}")
+        return listOf("Number of sentences: ${sourceClauses.size} -> ${translatedClauses.size}")
     }
     return buildList {
         sourceClauses.zip(translatedClauses).forEachIndexed { index, (sourceClause, translatedClause) ->
@@ -457,7 +457,7 @@ private fun missingCanonicalClauseBindings(
             }
             if (bindingMismatch) {
                 add(
-                    "子句${index + 1}:" +
+                    "Sub sentences ${index + 1} :" +
                         sourceBindings.entries.joinToString("+") { "${it.key}x${it.value}" } +
                         "->" +
                         translatedBindings.entries.joinToString("+") { "${it.key}x${it.value}" }
@@ -518,7 +518,7 @@ private fun missingPositiveNegationBindings(
         "${entity.anchor.label}#$ordinal"
     }
     if (CANONICAL_NEGATION_ANCHOR.sources.any(sourceClause::contains) && expected.isEmpty()) {
-        return listOf("子句$clauseNumber:正向否定缺少作用实体")
+        return listOf("Sub sentences ${clauseNumber} : Entities that are denying the role of the missing")
     }
     if (expected.isEmpty()) return emptyList()
     val relationText = translatedClause.maskProtectedPromptStructuresPreservingEntities(sourceClause)
@@ -536,7 +536,7 @@ private fun missingPositiveNegationBindings(
         emptyList()
     } else {
         listOf(
-            "子句$clauseNumber:正向否定作用域:" +
+            "Sub sentences ${clauseNumber} : positive negative domain:" +
                 "${expected.joinToString("+")}->${actual.joinToString("+")}"
         )
     }

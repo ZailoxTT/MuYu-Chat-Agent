@@ -35,12 +35,12 @@ class DownloadFormattingTest {
     fun etaDurationKeepsLongPrecisionAndFormatsMinuteAndHourTransitions() {
         assertEquals("0秒", format("formatDuration", -1L))
         assertEquals("59秒", format("formatDuration", 59L))
-        assertEquals("1分0秒", format("formatDuration", 60L))
-        assertEquals("1分1秒", format("formatDuration", 61L))
-        assertEquals("59分59秒", format("formatDuration", 3599L))
-        assertEquals("1小时0分", format("formatDuration", 3600L))
-        assertEquals("1小时1分", format("formatDuration", 3661L))
-        assertEquals("2562047788015215小时30分", format("formatDuration", Long.MAX_VALUE))
+        assertEquals("1 min 0 sec", format("formatDuration", 60L))
+        assertEquals("1 min 1 sec", format("formatDuration", 61L))
+        assertEquals("59 min 59 sec", format("formatDuration", 3599L))
+        assertEquals("1 hours 0 min", format("formatDuration", 3600L))
+        assertEquals("1 hours 1 min", format("formatDuration", 3661L))
+        assertEquals("2562047788015215 hours 30 min", format("formatDuration", Long.MAX_VALUE))
     }
 
     // Exercise the production private formatters without changing their visibility

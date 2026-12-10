@@ -41,7 +41,7 @@ class GenerationParamsTest {
         val system = JSONArray(request.messagesJson()).getJSONObject(0).getString("content")
 
         assertTrue(system.contains("PROTOCOL"))
-        assertFalse(system.contains("请直接回答"))
+        assertFalse(system.contains("Answer directly"))
     }
 
     @Test

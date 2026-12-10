@@ -118,7 +118,7 @@ internal suspend fun applyPendingRuntimeTransaction(
     pending: PendingRuntimeProfileTransaction
 ) {
         val model = port.activeModelForRuntimeProfile
-            ?: error("当前没有可用于 pending profile 的已加载模型")
+            ?: error("There is no currently loaded model available for sending profile")
         var lease: com.muyuchat.core.engine.EngineLifecycleLease? = null
         val transactionId = pending.journal.transactionId
         try {
@@ -127,14 +127,14 @@ internal suspend fun applyPendingRuntimeTransaction(
                     busy = true,
                     engineLifecycle = AgentEngineLifecycle.RELOADING,
                     tuningJobState = AgentTuningJobState.VALIDATING,
-                    tuningPhase = "应用 pending profile",
-                    statusMessage = "正在重新加载并验证 pending profile…"
+                    tuningPhase = "Apply pending profile",
+                    statusMessage = "Reloading process..."
                 )
             }
             port.runtimeProfileStore.updateJournalStage(transactionId, TuningJournalState.VALIDATING, "USER_APPLY")
             pending.journal.jobId?.let { jobId ->
                 val persistedJob = port.runtimeProfileStore.tuningJob(jobId)
-                    ?: error("pending profile 对应的调优任务不存在")
+                    ?: error("Sending profile does not exist for a matching task")
                 if (persistedJob.state == PersistedTuningJobState.PAUSED.name) {
                     port.runtimeProfileStore.resumeTuningJob(jobId, "USER_APPLY_RESUMED")
                 }
@@ -148,7 +148,7 @@ internal suspend fun applyPendingRuntimeTransaction(
                 pending.pendingExecutionProfile,
                 kind = ExecutionProfileKind.BALANCED,
                 verificationLevel = ProfileVerificationLevel.UNVERIFIED,
-                reason = "用户应用已验证的 pending profile"
+                reason = "User applying validated pending profile"
             )
             lease = port.engine.acquireExclusiveLifecycleLease()
             val authorization = port.engine.stagePendingExecutionProfile(
@@ -173,8 +173,8 @@ internal suspend fun applyPendingRuntimeTransaction(
             )
             val applyScore = port.tuningCandidateScore(result)
             if (!applyScore.eligible) error(applyScore.reason ?: result.detail)
-            port.engine.commitDeferredPendingExecutionProfile(authorization, lease ?: error("pending apply lease 已释放"))
-            val signatures = port.engine.parameterSignatureSnapshot() ?: error("pending profile 缺少签名快照")
+            port.engine.commitDeferredPendingExecutionProfile(authorization, lease ?: error("I'm sorry, I'm sorry."))
+            val signatures = port.engine.parameterSignatureSnapshot() ?: error("Sending profile missing signature snapshots")
             port.runtimeProfileStore.commitCandidate(
                 transactionId = transactionId,
                 verificationLevel = PersistedProfileVerificationLevel.COMPATIBLE,
@@ -193,9 +193,9 @@ internal suspend fun applyPendingRuntimeTransaction(
                     reloadRequired = false,
                     engineLifecycle = AgentEngineLifecycle.READY,
                     tuningJobState = AgentTuningJobState.SUCCEEDED,
-                    tuningPhase = "pending 已提交",
+                    tuningPhase = "Sending submitted",
                     busy = false,
-                    statusMessage = "pending profile 已通过正确性与签名核对并提交。"
+                    statusMessage = "Sending profile checked and submitted through the correctness."
                 )
             }
         } catch (error: Throwable) {
@@ -220,9 +220,9 @@ internal suspend fun applyPendingRuntimeTransaction(
                     busy = false,
                     engineLifecycle = if (restoredId != null) AgentEngineLifecycle.READY else AgentEngineLifecycle.ERROR,
                     tuningJobState = AgentTuningJobState.FAILED,
-                    tuningPhase = "pending 应用失败",
+                    tuningPhase = "Sending application failed",
                     pendingProfile = null,
-                    statusMessage = "pending profile 应用失败：${error.message ?: "未知错误"}"
+                    statusMessage = "Could not close temporary folder: %s ${error.message?: "Unknown error"}"
                 )
             }
         } finally {
@@ -243,16 +243,16 @@ internal suspend fun rollbackCommittedRuntimeProfile(
     model: ModelManifest
 ) {
         val current = port.runtimeProfileStore.currentRuntimeState(identity.identityHash)
-            ?: error("当前运行配置未持久化")
-        val activeEntity = current.activeProfile ?: error("当前没有 active profile")
+            ?: error("Current operation configuration is not sustained")
+        val activeEntity = current.activeProfile ?: error("Currently no active profile")
         val parentId = activeEntity.parentCommittedProfileId
             ?: current.pointers?.lastKnownGoodProfileId?.takeIf { it != activeEntity.profileId }
         if (parentId == null) {
-            port.showStatus("当前 profile 没有更早的稳定版本可回退。")
+            port.showStatus("There are no earlier stable versions of the current profile that can be returned.")
             return
         }
-        val parentEntity = port.runtimeProfileStore.profile(parentId) ?: error("回退目标不存在")
-        val target = port.runtimeProfileStore.reconstructedProfile(parentId) ?: error("回退目标无法重建")
+        val parentEntity = port.runtimeProfileStore.profile(parentId) ?: error("There's no exit target.")
+        val target = port.runtimeProfileStore.reconstructedProfile(parentId) ?: error("The retreat targets cannot be rebuilt.")
         val rollbackCandidate = target.copy(
             profileId = "rollback-${UUID.randomUUID().toString().replace("-", "").take(20)}",
             revision = nextExecutionProfileRevision(
@@ -269,8 +269,8 @@ internal suspend fun rollbackCommittedRuntimeProfile(
                     busy = true,
                     engineLifecycle = AgentEngineLifecycle.ROLLING_BACK,
                     tuningJobState = AgentTuningJobState.RECOVERING,
-                    tuningPhase = "回退到上一稳定 profile",
-                    statusMessage = "正在回退并重新验证…"
+                    tuningPhase = "Back to previous stable",
+                    statusMessage = "Reverting and revalidating..."
                 )
             }
             port.runtimeProfileStore.stageCandidate(
@@ -294,7 +294,7 @@ internal suspend fun rollbackCommittedRuntimeProfile(
                 rollbackCandidate,
                 ExecutionProfileKind.BALANCED,
                 ProfileVerificationLevel.UNVERIFIED,
-                "用户回退"
+                "User Back"
             )
             val result = port.runCandidateCanary(
                 wrapper,
@@ -313,8 +313,8 @@ internal suspend fun rollbackCommittedRuntimeProfile(
             )
             val rollbackScore = port.tuningCandidateScore(result)
             if (!rollbackScore.eligible) error(rollbackScore.reason ?: result.detail)
-            port.engine.commitDeferredPendingExecutionProfile(authorization, lease ?: error("rollback lease 已释放"))
-            val signatures = port.engine.parameterSignatureSnapshot() ?: error("回退缺少签名快照")
+            port.engine.commitDeferredPendingExecutionProfile(authorization, lease ?: error("Rollback case released"))
+            val signatures = port.engine.parameterSignatureSnapshot() ?: error("Back missing signature snapshots")
             port.runtimeProfileStore.commitCandidate(
                 transactionId,
                 PersistedProfileVerificationLevel.COMPATIBLE,
@@ -330,12 +330,12 @@ internal suspend fun rollbackCommittedRuntimeProfile(
                     verification = AgentProfileVerification.COMPATIBLE,
                     engineLifecycle = AgentEngineLifecycle.READY,
                     tuningJobState = AgentTuningJobState.SUCCEEDED,
-                    tuningPhase = "回退完成",
+                    tuningPhase = "Backup complete.",
                     busy = false,
                     rollbackProfile = parentEntity.parentCommittedProfileId?.let {
-                        AgentRollbackProfile(it, null, "可继续回退", true)
+                        AgentRollbackProfile(it, null, "You can keep coming back.", true)
                     },
-                    statusMessage = "已回退到上一稳定配置并完成正确性验证。"
+                    statusMessage = "Backslides to the previous stable configuration and completes the correctness verification."
                 )
             }
         } catch (error: Throwable) {
@@ -359,7 +359,7 @@ internal suspend fun rollbackCommittedRuntimeProfile(
                     busy = false,
                     engineLifecycle = if (restoredId != null) AgentEngineLifecycle.READY else AgentEngineLifecycle.ERROR,
                     tuningJobState = AgentTuningJobState.FAILED,
-                    statusMessage = "回退失败：${error.message ?: "未知错误"}"
+                    statusMessage = "Back failed: ${error.message?: "Unknown error"}"
                 )
             }
         } finally {

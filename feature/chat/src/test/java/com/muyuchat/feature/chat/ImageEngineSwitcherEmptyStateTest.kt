@@ -9,13 +9,13 @@ import org.junit.Test
 class ImageEngineSwitcherEmptyStateTest {
     @Test
     fun localEmptyStateShowsLoadingUntilTheCatalogRowsArePrepared() {
-        assertEquals("正在加载本地生图模型…", imageEngineMenuEmptyText(isCloud = false, loading = true))
-        assertEquals("暂无本地生图模型", imageEngineMenuEmptyText(isCloud = false, loading = false))
+        assertEquals("Loading local raw image models…", imageEngineMenuEmptyText(isCloud = false, loading = true))
+        assertEquals("There is no local map model", imageEngineMenuEmptyText(isCloud = false, loading = false))
     }
 
     @Test
     fun cloudEmptyStateKeepsItsWordingRegardlessOfTheLocalLoadingFlag() {
-        assertEquals("暂无云端生图模型", imageEngineMenuEmptyText(isCloud = true, loading = true))
-        assertEquals("暂无云端生图模型", imageEngineMenuEmptyText(isCloud = true, loading = false))
+        assertEquals("There is no cloud map model", imageEngineMenuEmptyText(isCloud = true, loading = true))
+        assertEquals("There is no cloud map model", imageEngineMenuEmptyText(isCloud = true, loading = false))
     }
 }

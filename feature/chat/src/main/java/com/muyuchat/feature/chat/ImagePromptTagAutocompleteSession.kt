@@ -118,7 +118,7 @@ internal class ImagePromptTagAutocompleteUiSession(
                 throw cancelled
             } catch (_: Exception) {
                 notice = ImagePromptTagUiNotice.Error(
-                    "标签联想设置已恢复为启用状态，可在词典管理中重新选择。"
+                    "Label settings are returned to active status and can be re-selected in Dictionary Management."
                 )
                 true
             }
@@ -126,7 +126,7 @@ internal class ImagePromptTagAutocompleteUiSession(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            notice = ImagePromptTagUiNotice.Error("标签词典读取失败，请重试。")
+            notice = ImagePromptTagUiNotice.Error("Label dictionary reading failed, please try again.")
         } finally {
             initialized = true
             busy = false
@@ -141,12 +141,12 @@ internal class ImagePromptTagAutocompleteUiSession(
             enabledPreference.write(value)
             enabled = value
             notice = ImagePromptTagUiNotice.Success(
-                if (value) "标签联想已启用。" else "标签联想已停用。"
+                if (value) "Synchronising \"%s\"" else "Label connection wants to be disabled."
             )
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            notice = ImagePromptTagUiNotice.Error("无法保存标签联想设置，请重试。")
+            notice = ImagePromptTagUiNotice.Error("Could not save tag connection settings, please try again.")
         } finally {
             busy = false
         }
@@ -163,9 +163,9 @@ internal class ImagePromptTagAutocompleteUiSession(
                         applyLoadResult(loaded)
                         notice = ImagePromptTagUiNotice.Success(
                             if (kind == ImagePromptTagDictionaryKind.TAGS) {
-                                "主标签词典导入完成。"
+                                "Main tab dictionary import complete."
                             } else {
-                                "翻译词典导入完成。"
+                                "Translation dictionary import complete."
                             }
                         )
                     }
@@ -180,7 +180,7 @@ internal class ImagePromptTagAutocompleteUiSession(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                notice = ImagePromptTagUiNotice.Error("词典导入失败，请重试。")
+                notice = ImagePromptTagUiNotice.Error("Dictionary import failed, please try again.")
             } finally {
                 busy = false
             }
@@ -195,9 +195,9 @@ internal class ImagePromptTagAutocompleteUiSession(
                     applyLoadResult(result.loadResult ?: store.load())
                     notice = ImagePromptTagUiNotice.Success(
                         if (kind == ImagePromptTagDictionaryKind.TAGS) {
-                            "主标签词典已清除。"
+                            "Main tab dictionary cleared."
                         } else {
-                            "翻译词典已清除。"
+                            "Translation dictionary cleared."
                         }
                     )
                 }
@@ -212,7 +212,7 @@ internal class ImagePromptTagAutocompleteUiSession(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            notice = ImagePromptTagUiNotice.Error("无法清除词典，请重试。")
+            notice = ImagePromptTagUiNotice.Error("Could not close temporary folder: %s")
         } finally {
             busy = false
         }
@@ -332,13 +332,13 @@ internal fun ImagePromptTagAutocompleteProvider(
         pendingClear?.let { kind ->
             McaDialog(
                 onDismissRequest = { pendingClear = null },
-                title = { Text("清除标签词典？") },
+                title = { Text("Clear Label Dictionary?") },
                 text = {
                     Text(
                         if (kind == ImagePromptTagDictionaryKind.TAGS) {
-                            "清除主词典后，正向和负向提示词都将停止显示标签建议。"
+                            "When you clear the main dictionary, both the positive and the negative hints will stop showing the label recommendation."
                         } else {
-                            "仅清除翻译词典；英文标签建议仍可继续使用。"
+                            "Clear only the translation dictionary; the English label proposal is still available."
                         }
                     )
                 },
@@ -350,14 +350,14 @@ internal fun ImagePromptTagAutocompleteProvider(
                         },
                         modifier = Modifier.heightIn(min = MIN_TOUCH_TARGET_DP)
                     ) {
-                        Text("清除", color = MaterialTheme.colorScheme.error)
+                        Text("Clear", color = MaterialTheme.colorScheme.error)
                     }
                 },
                 dismissButton = {
                     McaButton(style = McaButtonStyle.Text,
                         onClick = { pendingClear = null },
                         modifier = Modifier.heightIn(min = MIN_TOUCH_TARGET_DP)
-                    ) { Text("取消") }
+                    ) { Text("Cancel") }
                 }
             )
         }

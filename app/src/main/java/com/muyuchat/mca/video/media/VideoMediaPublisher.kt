@@ -102,14 +102,14 @@ class VideoMediaPublisher(
     ): PublishResult = withContext(Dispatchers.IO) {
         val runDir = runDirectory(runId).canonicalFile
         if (!isInside(runsRoot.canonicalFile, runDir) || !runDir.isDirectory) {
-            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "运行暂存目录无效")
+            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Invalid running temporary directory")
         }
         val staged = File(runDir, STAGED_OUTPUT).canonicalFile
         if (!isInside(runDir, staged)) {
-            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "暂存视频路径逃逸")
+            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Suspended video path escapes")
         }
         if (!staged.isFile || staged.length() <= 0L) {
-            return@withContext PublishResult.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "暂存视频不存在或为空")
+            return@withContext PublishResult.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "Suspended video does not exist or is empty")
         }
         val verified = when (
             val result = verifier.verify(
@@ -129,10 +129,10 @@ class VideoMediaPublisher(
         }
         val mediaId = mediaIdSource()
         if (!isWellFormedId(mediaId)) {
-            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "生成的媒体 ID 不符合契约")
+            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "The generated media ID does not conform to the contract")
         }
         val sha = sha256(staged)
-            ?: return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "无法计算媒体摘要")
+            ?: return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Could not close temporary folder: %s")
         val record = VideoMediaRecord(
             mediaId = mediaId,
             runId = runId,
@@ -159,7 +159,7 @@ class VideoMediaPublisher(
             stagedRelative = staged.relativeTo(videoRoot).invariantSeparatorsPath,
         )
         if (!writeJournal(runDir, journal)) {
-            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "无法写入发布 journal")
+            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Unable to write to release journal")
         }
         if (shouldAbort()) {
             cleanupRunDirectory(runDir)
@@ -167,21 +167,21 @@ class VideoMediaPublisher(
         }
         val finalFile = File(mediaRoot, record.relativePath).canonicalFile
         if (!isInside(mediaRoot.canonicalFile, finalFile)) {
-            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "最终媒体路径逃逸")
+            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Eventually, the media path escaped.")
         }
         mediaRoot.mkdirs()
         if (finalFile.exists()) {
-            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "最终媒体文件已存在，拒绝覆盖")
+            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Final media file already exists, denied coverage")
         }
         if (!atomicMove(staged, finalFile)) {
-            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "原子发布重命名失败")
+            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Atom renaming failed")
         }
         if (!fsyncDirectory(mediaRoot) || !writeJournal(runDir, journal.copy(phase = PHASE_RENAMED))) {
-            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "发布落盘同步失败")
+            return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Could not close temporary folder: %s")
         }
         if (shouldAbort()) {
             if (!quarantine(finalFile)) {
-                return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "取消后文件隔离失败；已保留 journal 供对账")
+                return@withContext PublishResult.Failed(VideoErrorCode.PUBLISH_FAILED, "Could not close temporary folder: %s")
             }
             cleanupRunDirectory(runDir)
             return@withContext PublishResult.Cancelled
@@ -202,17 +202,17 @@ class VideoMediaPublisher(
     suspend fun deleteOwnedMedia(mediaId: VideoMediaAssetId): VideoDeleteResult = withContext(Dispatchers.IO) {
         val row = store.mediaById(mediaId.value) ?: return@withContext VideoDeleteResult.Unknown(mediaId)
         if (!store.markMediaDeleted(mediaId.value, clock())) {
-            return@withContext VideoDeleteResult.Failed(mediaId, VideoErrorCode.PUBLISH_FAILED, "无法提交删除墓碑")
+            return@withContext VideoDeleteResult.Failed(mediaId, VideoErrorCode.PUBLISH_FAILED, "Could not commit the deletion record")
         }
         val file = File(mediaRoot, row.relativePath).canonicalFile
         if (!isInside(mediaRoot.canonicalFile, file)) {
-            return@withContext VideoDeleteResult.Failed(mediaId, VideoErrorCode.PUBLISH_FAILED, "媒体路径逃逸，拒绝删除")
+            return@withContext VideoDeleteResult.Failed(mediaId, VideoErrorCode.PUBLISH_FAILED, "Media path escapes and refuses to delete")
         }
         if (file.exists() && !file.delete()) {
             return@withContext VideoDeleteResult.Failed(
                 mediaId,
                 VideoErrorCode.PUBLISH_FAILED,
-                "已隐藏媒体，但文件删除失败；清理将重试",
+                "Media is hidden, but file deletion failed; cleanup will try again",
             )
         }
         store.deleteTombstonedMedia(mediaId.value)

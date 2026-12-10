@@ -63,14 +63,14 @@ internal fun CloudModelsSection(
     LazyColumn(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             CloudModelGroupCard(
-                title = "云端推理引擎",
-                subtitle = "已接入 ${chatModels.size} 个云端推理引擎",
-                emptyTitle = "还没有云端推理引擎",
-                emptyBody = "点击下方按钮选择 OpenAI 或 Anthropic 协议，再填写自定义 Base URL、模型名和 API Key。",
+                title = "Cloud Logic Engine",
+                subtitle = "Accessed ${chatModels.size} A cloud-based reasoning engine",
+                emptyTitle = "There's no cloud-based reasoning engine",
+                emptyBody = "Click the bottom button to select the OpenAI or Anthropic protocol, then fill in the custom Base URL, model name and API Key.",
                 models = chatModels,
                 enabled = enabled,
-                primaryAction = "加载",
-                addAction = "+ 接入更多推理引擎",
+                primaryAction = "Load",
+                addAction = "+ access more reason engines",
                 onAdd = { onBeginAddCloudModel("CHAT") },
                 onPrimaryAction = onSelectCloudChat,
                 onEdit = onEditCloudModel,
@@ -79,14 +79,14 @@ internal fun CloudModelsSection(
         }
         item {
             CloudModelGroupCard(
-                title = "图像生成引擎",
-                subtitle = "图片页会使用选中的图像生成引擎",
-                emptyTitle = "还没有图像生成引擎",
-                emptyBody = "图像生成引擎和云端推理引擎分开保存，支持 OpenAI Images、DashScope Image 和后续自定义路径。",
+                title = "Image Generation Engine",
+                subtitle = "The image page will use the selected image generation engine",
+                emptyTitle = "No image generation engine yet",
+                emptyBody = "Image generation engine and cloud reasoning engine are kept separately to support OpenAI Images, DashScope Image and subsequent custom paths.",
                 models = imageModels,
                 enabled = enabled,
-                primaryAction = "设为当前",
-                addAction = "+ 接入更多图像生成引擎",
+                primaryAction = "Set Current",
+                addAction = "+ Access more image generation engines",
                 onAdd = { onBeginAddCloudModel("IMAGE") },
                 onPrimaryAction = onSelectCloudImage,
                 onEdit = onEditCloudModel,
@@ -121,16 +121,16 @@ internal fun CloudModelEditorPage(
     onSaveImage: () -> Unit,
     onTest: () -> Unit,
     onFetchModels: suspend () -> Result<List<String>> = {
-        Result.failure(UnsupportedOperationException("获取模型列表未接入"))
+        Result.failure(UnsupportedOperationException("Fetching model list not plugged in"))
     },
     modifier: Modifier = Modifier
 ) {
     val isImage = kind == "IMAGE"
-    val title = if (isImage) "接入图像生成引擎" else "接入云端推理引擎"
+    val title = if (isImage) "Access image generation engine" else "Access to cloud reasoning engine"
     val subtitle = if (isImage) {
-        "图像生成引擎独立保存，用于图片页。"
+        "Image generation engine is independent and is used for photo pages."
     } else {
-        "云端推理引擎用于普通聊天页。"
+        "The cloud reasoning engine is used for regular chat pages."
     }
     val fetchScope = rememberCoroutineScope()
     var fetchingModels by rememberSaveable { mutableStateOf(false) }
@@ -149,7 +149,7 @@ internal fun CloudModelEditorPage(
                     modelsDialogOpen = true
                 }
                 .onFailure { error ->
-                    fetchModelsError = error.message ?: "请求失败"
+                    fetchModelsError = error.message ?: "Request Failed"
                 }
             fetchingModels = false
         }
@@ -170,7 +170,7 @@ internal fun CloudModelEditorPage(
             // 2.0x 大字号下给标题列限宽，长副标题省略而不是越界裁切
             Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 McaIconButton(
-                    contentDescription = "返回云端模型",
+                    contentDescription = "Return cloud model",
                     onClick = onBack,
                     glyphSize = McaIconSize.L,
                 ) {
@@ -205,14 +205,14 @@ internal fun CloudModelEditorPage(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("基本信息", fontWeight = FontWeight.Bold)
+                            Text("Basic information", fontWeight = FontWeight.Bold)
                             Text(
-                                if (isImage) "填写图像模型名和可选显示名。" else "填写聊天模型名和可选显示名。",
+                                if (isImage) "Fill in the image model name and optional display name." else "Fills out chat model and optional display names.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        McaSwitch(checked = cloud.enabled, onCheckedChange = onEnabledChange, enabled = enabled, contentDescription = "启用云端模型")
+                        McaSwitch(checked = cloud.enabled, onCheckedChange = onEnabledChange, enabled = enabled, contentDescription = "Enable cloud-based models")
                     }
                     OutlinedTextField(
                         value = cloud.displayName,
@@ -220,8 +220,8 @@ internal fun CloudModelEditorPage(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         enabled = enabled,
-                        label = { Text("显示名称") },
-                        placeholder = { Text("可选，不填则使用模型名") }
+                        label = { Text("Show Name") },
+                        placeholder = { Text("Optional, not filled in, use model name") }
                     )
                     OutlinedTextField(
                         value = if (isImage) cloud.imageModel else cloud.chatModel,
@@ -229,7 +229,7 @@ internal fun CloudModelEditorPage(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         enabled = enabled && (!isImage || cloud.imageSupported),
-                        label = { Text(if (isImage) "图像模型名" else "推理模型名") },
+                        label = { Text(if (isImage) "Image Model Name" else "Logic Model Name") },
                         placeholder = {
                             Text(
                                 if (isImage) {
@@ -255,10 +255,10 @@ internal fun CloudModelEditorPage(
                                     CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                                     Spacer(Modifier.width(6.dp))
                                 }
-                                Text(if (fetchingModels) "获取中" else "获取模型列表")
+                                Text(if (fetchingModels) "Fetching" else "Get Model List")
                             }
                             Text(
-                                "用当前 Base URL 和 API Key 拉取可用模型。",
+                                "Use the current Base URL and API Key to pull available models.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f)
@@ -266,7 +266,7 @@ internal fun CloudModelEditorPage(
                         }
                         fetchModelsError?.let { error ->
                             Text(
-                                "获取模型列表失败：$error",
+                                "Could not close temporary folder: %s: $error",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
                             )
@@ -276,9 +276,9 @@ internal fun CloudModelEditorPage(
                         if (cloud.apiFormat == "OPENAI_RESPONSES") {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("支持工具调用", fontWeight = FontWeight.SemiBold)
+                                    Text("Support tool calls", fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        "仅在此模型和服务端实际支持 Responses 工具调用时开启。开启后角色可请求生图；每次调用前仍会向你确认。",
+                                        "Only when this model and service end actually supports the call for the Responses tool. The role can be asked for a living chart; it is confirmed to you before each call.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -286,25 +286,25 @@ internal fun CloudModelEditorPage(
                                 McaSwitch(
                                     checked = cloud.supportsTools,
                                     onCheckedChange = onSupportsToolsChange,
-                                    contentDescription = "支持工具调用",
+                                    contentDescription = "Support tool calls",
                                     enabled = enabled
                                 )
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("推理模型", fontWeight = FontWeight.SemiBold)
-                                    Text("仅对支持 reasoning 的模型开启。开启后请求推理摘要，并停用温度与 Top P 参数。",
+                                    Text("Logic Model", fontWeight = FontWeight.SemiBold)
+                                    Text("Opens only for models that support resoning. After opening, request a summary of reasoning and disables temperature and TopP parameters.",
                                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 McaSwitch(checked = cloud.responsesReasoningEnabled,
-                                    onCheckedChange = onResponsesReasoningChange, enabled = enabled, contentDescription = "推理模型")
+                                    onCheckedChange = onResponsesReasoningChange, enabled = enabled, contentDescription = "Logic Model")
                             }
                         }
 Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("流式输出", fontWeight = FontWeight.SemiBold)
+                                    Text("Streaming", fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        "关闭后每次请求只返回一整段结果，用于 SSE 流不会正常结束的网关；普通网关请保持开启。",
+                                        "After closing, the request returns only one full segment of the result for a gateway whose SSE flow will not end normally; please keep the normal gateway open.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -312,7 +312,7 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                                 McaSwitch(
                                     checked = cloud.streaming,
                                     onCheckedChange = onStreamingChange,
-                                    contentDescription = "流式输出",
+                                    contentDescription = "Streaming",
                                     enabled = enabled
                                 )
                             }
@@ -328,9 +328,9 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("支持图片输入", fontWeight = FontWeight.SemiBold)
+                                    Text("Support for image input", fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        "仅在当前云端模型确实支持多模态识图时开启。",
+                                        "Only when the current cloud-based model does support a multi-modular mapping.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -338,7 +338,7 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                                 McaSwitch(
                                     checked = cloud.supportsVision,
                                     onCheckedChange = onSupportsVisionChange,
-                                    contentDescription = "支持图片输入",
+                                    contentDescription = "Support for image input",
                                     enabled = enabled
                                 )
                             }
@@ -349,9 +349,9 @@ Row(verticalAlignment = Alignment.CenterVertically) {
 
             item {
                 CardBox {
-                    Text("协议", fontWeight = FontWeight.Bold)
+                    Text("Agreements", fontWeight = FontWeight.Bold)
                     Text(
-                        if (isImage) "选择图像生成接口协议。" else "选择聊天推理接口协议。",
+                        if (isImage) "Select the image generation interface protocol." else "Select the chat and reasoning interface protocol.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -381,9 +381,9 @@ Row(verticalAlignment = Alignment.CenterVertically) {
 
             item {
                 CardBox {
-                    Text("接口信息", fontWeight = FontWeight.Bold)
+                    Text("Interface Information", fontWeight = FontWeight.Bold)
                     Text(
-                        "Base URL、API Key 和路径信息会保存在本机。",
+                        "Base URL, API Key and path information will be saved on this machine.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -407,9 +407,9 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             enabled = enabled && cloud.imageSupported,
-                            label = { Text("图像路径") },
+                            label = { Text("Image Path") },
                             placeholder = { Text(imageEndpointPlaceholder(cloud.imageApiFormat)) },
-                            supportingText = { Text("可以留空，MCA 会按当前协议补齐默认路径。") }
+                            supportingText = { Text("You can leave a blank, MCA fills the default path with the current protocol.") }
                         )
                         OutlinedTextField(
                             value = cloud.imageSize,
@@ -417,9 +417,9 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             enabled = enabled && cloud.imageSupported,
-                            label = { Text("图片尺寸") },
+                            label = { Text("Picture Dimensions") },
                             placeholder = { Text(imageSizePlaceholder(cloud.imageApiFormat)) },
-                            supportingText = { Text("可以留空，默认使用 1024x1024。") }
+                            supportingText = { Text("You can leave a blank, use 1024x1024 by default.") }
                         )
                     }
                     OutlinedTextField(
@@ -430,7 +430,7 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                         enabled = enabled,
                         visualTransformation = PasswordVisualTransformation(),
                         label = { Text("API Key") },
-                        placeholder = { Text("不需要密钥的本地转发服务可以留空") }
+                        placeholder = { Text("Local forwarding service without key can be left empty") }
                     )
                 }
             }
@@ -442,12 +442,12 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                     StatusMessageCard(message = status, isError = modelHubStatusMessageIsError(status))
                 } else {
                     CardBox {
-                        Text("状态反馈", fontWeight = FontWeight.Bold)
+                        Text("Status Feedback", fontWeight = FontWeight.Bold)
                         Text(
                             if (isImage) {
-                                "保存后可在图片页用短提示词验证真实生图。图像生成会产生实际请求和费用，当前不做静默测试。"
+                                "Saved on the photo page, you can verify the real living map with short hints. Image generation will give rise to actual requests and costs and will not be tested silently."
                             } else {
-                                "保存前建议先测试连接。测试结果会显示在这里，不再被弹窗遮挡。"
+                                "It is recommended that the connection be tested before saving. The test results will show here and will no longer be blocked by a bullet window."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -478,7 +478,7 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                         shape = RoundedCornerShape(999.dp)
                     ) {
-                        Text("取消")
+                        Text("Cancel")
                     }
                     McaButton(style = McaButtonStyle.Primary,
                         onClick = onSaveImage,
@@ -486,7 +486,7 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                         modifier = Modifier.weight(1.45f).heightIn(min = 48.dp),
                         shape = RoundedCornerShape(999.dp)
                     ) {
-                        Text("保存并设为当前", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Save and set as Current", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 } else {
                     McaButton(style = McaButtonStyle.Outlined,
@@ -495,7 +495,7 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                         shape = RoundedCornerShape(999.dp)
                     ) {
-                        Text("测试")
+                        Text("Test")
                     }
                     McaButton(style = McaButtonStyle.Primary,
                         onClick = onSaveChat,
@@ -503,7 +503,7 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                         modifier = Modifier.weight(1.45f).heightIn(min = 48.dp),
                         shape = RoundedCornerShape(999.dp)
                     ) {
-                        Text("保存并加载", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Save & Load", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -511,7 +511,7 @@ Row(verticalAlignment = Alignment.CenterVertically) {
         if (!isImage && modelsDialogOpen && fetchedModels.isNotEmpty()) {
             McaDialog(
                 onDismissRequest = { modelsDialogOpen = false },
-                title = { Text("选择推理模型", fontWeight = FontWeight.Bold) },
+                title = { Text("Select Logic Model", fontWeight = FontWeight.Bold) },
                 text = {
                     LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
                         items(fetchedModels) { modelId ->
@@ -532,7 +532,7 @@ Row(verticalAlignment = Alignment.CenterVertically) {
                 },
                 confirmButton = {
                     McaButton(style = McaButtonStyle.Text, onClick = { modelsDialogOpen = false }) {
-                        Text("取消")
+                        Text("Cancel")
                     }
                 }
             )
@@ -586,9 +586,9 @@ private fun CloudModelGroupCard(
 
 internal fun cloudModelDeleteActionLabel(model: CloudModelUiItem): String {
     val target = model.displayName.trim().ifBlank {
-        model.modelName.trim().ifBlank { "未命名模型" }
+        model.modelName.trim().ifBlank { "Unnamed model" }
     }
-    return "删除云端模型：$target"
+    return "Delete cloud model: $target"
 }
 
 @Composable
@@ -624,7 +624,7 @@ private fun CloudModelRow(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "模型：${model.modelName}",
+                        "Models: ${model.modelName}",
                         modifier = Modifier.weight(1f),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -633,16 +633,16 @@ private fun CloudModelRow(
                     if (model.selected) {
                         // 与本地“已加载/当前”一致：primary/onPrimary 配对在明暗主题都 ≥4.5:1
                         Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(999.dp)) {
-                            Text("当前", modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary)
+                            Text("Current", modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary)
                         }
                     }
                 }
                 val meta = buildString {
-                    append("协议：").append(model.protocolLabel)
-                    if (model.imageSize.isNotBlank()) append(" · 尺寸：").append(model.imageSize)
-                    if (model.kind == "CHAT" && model.supportsVision) append(" · 图片输入")
+                    append("Agreements: ").append(model.protocolLabel)
+                    if (model.imageSize.isNotBlank()) append(" • Dimensions: ").append(model.imageSize)
+                    if (model.kind == "CHAT" && model.supportsVision) append(" :: Picture input")
                     if (model.kind == "CHAT" && model.protocolLabel == "OpenAI Responses" && model.supportsTools) {
-                        append(" · 工具调用")
+                        append(" • Tool calls")
                     }
                 }
                 Text(meta, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -663,7 +663,7 @@ private fun CloudModelRow(
                             Spacer(Modifier.width(6.dp))
                         }
                         Text(
-                            if (model.selected) "当前" else primaryAction,
+                            if (model.selected) "Current" else primaryAction,
                             maxLines = if (largeText) 2 else 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -678,7 +678,7 @@ private fun CloudModelRow(
                             Icon(McaIcons.Edit, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                             Spacer(Modifier.width(6.dp))
                         }
-                        Text("编辑", maxLines = if (largeText) 2 else 1, overflow = TextOverflow.Ellipsis)
+                        Text("Edit", maxLines = if (largeText) 2 else 1, overflow = TextOverflow.Ellipsis)
                     }
                     // 与本地模型卡删除按钮统一：48dp 触达 + 18dp muted 字形
                     McaIconButton(
@@ -702,9 +702,9 @@ private fun CloudModelRow(
     if (confirmDelete) {
         McaDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("删除云端模型", fontWeight = FontWeight.Bold) },
+            title = { Text("Remove Cloud Model", fontWeight = FontWeight.Bold) },
             text = {
-                Text("确定删除「${model.modelName}」吗？这只会移除 MCA 中保存的接入配置，不会影响云端服务商账号。")
+                Text("Confirm Delete ${model.modelName}. This will only remove the access configuration saved in MCA and will not affect the cloud service provider account.")
             },
             confirmButton = {
                 McaButton(style = McaButtonStyle.Text,
@@ -713,12 +713,12 @@ private fun CloudModelRow(
                         onDelete(model.id)
                     }
                 ) {
-                    Text("删除")
+                    Text("Delete")
                 }
             },
             dismissButton = {
                 McaButton(style = McaButtonStyle.Text, onClick = { confirmDelete = false }) {
-                    Text("取消")
+                    Text("Cancel")
                 }
             }
         )
@@ -728,12 +728,12 @@ private fun CloudModelRow(
 private fun cloudDialogStatusMessage(message: String?): String? {
     val clean = message?.trim()?.takeIf { it.isNotBlank() } ?: return null
     return clean.takeIf {
-        it.contains("云端 API") ||
-            it.contains("快速测试") ||
-            it.contains("请先") ||
-            it.contains("失败") ||
-            it.contains("错误") ||
-            it.contains("成功") ||
+        (it.contains("云端 API") || it.contains("cloud API", ignoreCase = true)) ||
+            (it.contains("快速测试") || it.contains("quick test", ignoreCase = true)) ||
+            (it.contains("请先") || it.contains("first", ignoreCase = true)) ||
+            (it.contains("失败") || it.contains("failed", ignoreCase = true)) ||
+            (it.contains("错误") || it.contains("error", ignoreCase = true)) ||
+            (it.contains("成功") || it.contains("success", ignoreCase = true)) ||
             it.contains("Base URL", ignoreCase = true) ||
             it.contains("API Key", ignoreCase = true)
     }

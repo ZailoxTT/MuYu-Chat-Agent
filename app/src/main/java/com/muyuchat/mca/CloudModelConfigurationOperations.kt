@@ -120,7 +120,7 @@ internal fun List<CloudModelRecord>.upsertCloudModel(model: CloudModelRecord): L
 internal fun CloudApiConfig.normalized(): CloudApiConfig =
         copy(
             providerName = providerName.trim().ifBlank { apiFormat.label },
-            displayName = displayName.trim().ifBlank { chatModel.trim().ifBlank { "自定义推理引擎" } },
+            displayName = displayName.trim().ifBlank { chatModel.trim().ifBlank { "Custom Logic Engine" } },
             baseUrl = baseUrl.trim().trimEnd('/'),
             chatModel = chatModel.trim(),
             imageModel = imageModel.trim(),
@@ -196,7 +196,7 @@ internal fun CloudApiConfig.normalized(): CloudApiConfig =
     port: CloudModelConfigPort,) {
         val config = port.uiState().cloudApiConfig.normalized()
         if (!config.configured) {
-            port.showStatus("请先填写对话推理模型的 Base URL、模型名和必要的 API Key。")
+            port.showStatus("Enter the chat model's base URL, model name, and any required API key.")
             return
         }
         val editing = port.uiState().cloudModels.firstOrNull {
@@ -270,7 +270,7 @@ internal fun CloudApiConfig.normalized(): CloudApiConfig =
                 params = modelParams,
                 editingCloudModelId = null,
                 chatSessions = sessionsToPersist,
-                statusMessage = "已保存并加载云端推理模型：${record.displayName}"
+                statusMessage = "A cloud reasoning model has been saved and loaded: ${record.displayName}"
             )
         }
         port.persistChatSessions(committed.chatSessions)
@@ -280,7 +280,7 @@ internal fun CloudApiConfig.normalized(): CloudApiConfig =
     port: CloudModelConfigPort,) {
         val config = port.uiState().cloudApiConfig.normalized()
         if (!config.imageConfigured) {
-            port.showStatus("请先选择支持生图的协议，并填写生图模型、Base URL 和必要的 API Key。")
+            port.showStatus("Select the protocol that supports the sketch and fill out the sketch model, the Base URL and the necessary API Key.")
             return
         }
         val displayName = config.displayName.trim().ifBlank { "${config.providerName} · ${config.imageModel}" }
@@ -338,7 +338,7 @@ internal fun CloudApiConfig.normalized(): CloudApiConfig =
                 selectedCloudImageModelId = selectedImageId,
                 selectedImageBackend = ImageBackend.CLOUD,
                 editingCloudModelId = null,
-                statusMessage = "已保存并设为当前图像生成模型：${record.modelName}"
+                statusMessage = "Saved and set as the current image generation model: ${record.modelName}"
             )
         }
     }
@@ -348,11 +348,11 @@ internal fun CloudApiConfig.normalized(): CloudApiConfig =
     scope: CoroutineScope,) {
         val config = port.uiState().cloudApiConfig.normalized()
         if (!config.configured) {
-            port.showStatus("请先启用云端 API，并填写 Base URL、API Key 和对话推理模型。")
+            port.showStatus("Please enable cloud-based API first and fill out Base URL, API Key and dialogue reasoning models.")
             return
         }
         scope.launch(Dispatchers.IO) {
-            port.busy("正在快速测试云端 API...")
+            port.busy("Quick-testing clouds API...")
             port.cloudChatProvider.quickTest(config)
                 .onSuccess {
                     val credential = port.cloudApiStore.save(config)
@@ -364,12 +364,12 @@ internal fun CloudApiConfig.normalized(): CloudApiConfig =
                             // usable later if it is durably stored. Never claim a completed
                             // save when encryption was unavailable or unverifiable.
                             statusMessage = credentialWriteFailureMessage(credential)
-                                ?: "云端 API 快速测试成功：${config.safeDisplayName()}"
+                                ?: "Cloud API quick test success: ${config.safeDisplayName()}"
                         )
                     }
                 }
                 .onFailure { error ->
-                    port.fail("云端 API 快速测试失败：${error.message ?: "请求失败"}")
+                    port.fail("Cloud API quick test failed: ${error.message?: "Request Failed"}")
                 }
         }
     }
@@ -410,7 +410,7 @@ internal fun applyCloudApiFormat(
                 apiFormat = format,
                 providerName = format.label,
                 displayName = current.displayName.takeUnless {
-                    it == current.apiFormat.label || it == current.chatModel || it == "自定义推理引擎"
+                    it == current.apiFormat.label || it == current.chatModel || it == "Custom Logic Engine"
                 }.orEmpty(),
                 baseUrl = current.baseUrl.takeUnless { it in defaultBaseUrls }.orEmpty(),
                 chatModel = current.chatModel.takeUnless { it in defaultChatModels }.orEmpty()
@@ -457,7 +457,7 @@ internal fun applyCloudProviderPreset(
                 baseUrl = preset.baseUrl,
                 chatModel = preset.chatModel
             ),
-            statusMessage = "已选择 ${preset.providerName}，请填写自定义 Base URL、模型名和 API Key。"
+            statusMessage = "${preset.providerName} has been selected, please fill in the custom Base URL, model name and API Key."
         )
     }
 }
@@ -500,7 +500,7 @@ internal fun applyEditCloudModel(
                 CloudModelKind.CHAT -> model.toChatConfig()
                 CloudModelKind.IMAGE -> model.toImageConfig()
             },
-            statusMessage = "正在编辑：${model.displayName}"
+            statusMessage = "Editing: ${model.displayName}"
         )
     }
 }
@@ -547,7 +547,7 @@ internal fun selectCloudImageModelFor(
 ) {
     val model = port.uiState().cloudModels.firstOrNull { it.id == modelId && it.kind == CloudModelKind.IMAGE }
     if (model == null) {
-        port.showStatus("未找到图像生成模型")
+        port.showStatus("No image generation model found")
         return
     }
     port.cloudApiStore.saveSelectedCloudImageModelId(model.id)
@@ -557,12 +557,12 @@ internal fun selectCloudImageModelFor(
             selectedCloudImageModelId = model.id,
             selectedImageBackend = ImageBackend.CLOUD,
             cloudApiConfig = model.toImageConfig(),
-            statusMessage = "图片页已切换到：${model.modelName}"
+            statusMessage = "The picture page has been switched to: ${model.modelName}"
         )
     }
 }
 
-internal const val CLOUD_REASONING_LOCKED_MESSAGE = "云端模型的思考模式由服务商和具体模型决定，MCA 会默认按开启处理；如需关闭或调整，请在云端模型配置中设置相关参数。"
+internal const val CLOUD_REASONING_LOCKED_MESSAGE = "The mode of thinking for cloud models is determined by the service provider and the specific model, and the MCA will default to open the process; if you need to close or adjust, set the parameters in the cloud model configuration."
 
 internal fun updateReasoningModeFor(
     state: MainUiState,
@@ -601,7 +601,7 @@ internal fun updateReasoningModeFor(
     uiStateStore.update {
         it.copy(
             params = effectiveParams,
-            statusMessage = "思考模式已切换为：${mode.label}"
+            statusMessage = "Thinking mode has been changed to: ${mode.label}"
         )
     }
 }

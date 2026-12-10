@@ -235,7 +235,7 @@ class DshRuntimeServiceClient(
             ?: return publishApplyFailure(
                 desired,
                 DshFailureCode.INTERNAL,
-                "无法连接 DSH 运行时服务；请稍后重试"
+                "Could not connect to the DSH runtime service. Try again shortly."
             )
         val reply = request(
             messenger = messenger,
@@ -245,7 +245,7 @@ class DshRuntimeServiceClient(
         ) ?: return publishApplyFailure(
             desired,
             DshFailureCode.NODE_START_FAILED,
-            "DSH 配置应用超时；运行时服务没有在约定时间内完成"
+            "The DSH runtime service timed out while applying the configuration."
         )
         val result = DshRuntimeIpc.applyResultFrom(reply)
         _snapshot.value = result.snapshot
@@ -253,7 +253,7 @@ class DshRuntimeServiceClient(
             return publishApplyFailure(
                 desired,
                 DshFailureCode.INTERNAL,
-                "DSH 运行时没有确认请求的配置；请重试"
+                "The DSH runtime did not confirm the requested configuration. Try again."
             )
         }
         return result
@@ -265,7 +265,7 @@ class DshRuntimeServiceClient(
         val messenger = messengerOrBind()
             ?: return publishFailure(
                 DshFailureCode.INTERNAL,
-                "无法连接 DSH 运行时服务；请稍后重试"
+                "Could not connect to the DSH runtime service. Try again shortly."
             )
         val reply = request(
             messenger = messenger,
@@ -274,7 +274,7 @@ class DshRuntimeServiceClient(
             timeoutMillis = startTimeoutMillis()
         ) ?: return publishFailure(
             DshFailureCode.NODE_START_FAILED,
-            "DSH 重新启动超时；运行时服务没有在约定时间内完成启动"
+            "The DSH runtime service timed out while restarting."
         )
         return applySnapshotReply(reply)
     }

@@ -58,7 +58,7 @@ class RootProcessShellRunner internal constructor(
         DshPrivilegedChannel.ROOT -> runRoot(invocation, onStarted)
         DshPrivilegedChannel.SHIZUKU -> {
             val transport = shizuku ?: return unavailable(
-                "Shizuku 传输未接线：本模块只暴露端口，未实现 Shizuku 绑定"
+                "This module provides the Shizuku transport interface. The Shizuku binding is unavailable."
             )
             withContext(dispatcher) { transport.execute(invocation) }
         }
@@ -73,9 +73,9 @@ class RootProcessShellRunner internal constructor(
         val process = try {
             starter.start(argv, childEnvironment)
         } catch (_: IOException) {
-            return@withContext unavailable("无法启动 su 特权通道（设备未授予 root）")
+            return@withContext unavailable("Could not start su. Root access has not been granted.")
         } catch (_: RuntimeException) {
-            return@withContext unavailable("无法启动 su 特权通道（系统拒绝执行）")
+            return@withContext unavailable("Could not start su. Android denied execution.")
         }
 
         onStarted(DshShellHandle { runCatching { process.destroyForcibly() } })

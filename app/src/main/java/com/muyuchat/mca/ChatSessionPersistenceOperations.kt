@@ -122,7 +122,7 @@ internal fun runChatSessionPersistence(
             }.onFailure { error ->
                 if (sequence == chatSessionPersistenceSequence.get()) {
                     port.updateUiState {
-                        it.copy(statusMessage = "聊天历史保存失败，关联世界书已保留：${error.message}")
+                        it.copy(statusMessage = "Chat history failed to be preserved, and the World Book of Associations was retained: ${error.message}")
                     }
                 }
             }
@@ -185,7 +185,7 @@ internal fun runPersistConversationMutation(
                 port.publishReconciledChatSessions(snapshot, persisted)
                 if (!sessionCachesCleared) {
                     port.updateUiState {
-                        it.copy(statusMessage = "聊天已删除，但磁盘会话缓存清理失败；请在设置中清空缓存。")
+                        it.copy(statusMessage = "Chats have been deleted, but Disk Session Cache Cleanup failed; please clear the cache in settings.")
                     }
                 }
                 synchronized(chatSessionPersistenceStateLock) {
@@ -221,7 +221,7 @@ internal fun runPersistConversationMutation(
                             if (port.localConversationContextInvalidationSequence.get() == invalidationSequence) {
                                 port.updateUiState {
                                     it.copy(
-                                        statusMessage = "聊天已保存；上下文重置失败，下次本地生成前将重试：${error.message ?: "native runtime error"}"
+                                        statusMessage = "Chat saved; context reset failed and retry before next local generation: ${error.message?: "native runtime error"}"
                                     )
                                 }
                             }
@@ -242,13 +242,13 @@ internal fun runPersistConversationMutation(
                             generationPhase = null,
                             generationTokenProgress = null,
                 generationPersistProgress = null,
-                            statusMessage = "对话修改未保存，内存状态已发生后续变化；请重新打开该会话：${error.message ?: "Room transaction failed"}"
+                            statusMessage = "Dialogue modified unsaved, memory changed; please reopen the session: ${error.message?: "Room transaction failed"}"
                         )
                     } else {
                         current.restoreAfterConversationMutationFailure(
                             durableSessions = port.durableChatSessions,
                             rollback = rollback,
-                            statusMessage = "对话修改保存失败，已恢复原状态：${error.message ?: "Room transaction failed"}"
+                            statusMessage = "Dialogue modification failed to preserve and has been restored: ${error.message?: "Room transaction failed"}"
                         )
                     }
                 }

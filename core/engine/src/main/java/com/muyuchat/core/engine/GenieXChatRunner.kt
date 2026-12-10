@@ -368,7 +368,7 @@ internal class GenieXChatRunner(
             val nativeDescription = error.describeForUser()
             lastError = if (isQairtRuntime && lastQairtBundleReadiness?.canLoad == true) {
                 "GenieX QAIRT native create failed (-3): $nativeDescription. " +
-                    "包结构完整；请检查 QAIRT/GenieX 运行时版本、预编译 bundle 目标和设备固件兼容性。"
+                    "The bundle is complete. Check that the QAIRT/GenieX runtime version, compiled bundle target, and device firmware are compatible."
             } else {
                 nativeDescription
             }

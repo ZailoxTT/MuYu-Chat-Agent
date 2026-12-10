@@ -32,21 +32,21 @@ internal class ResumableModelImport(
     val destination: File
 
     init {
-        require(workspace.mkdirs() || workspace.isDirectory) { "无法创建模型导入暂存目录。" }
+        require(workspace.mkdirs() || workspace.isDirectory) { "Could not create the model import staging directory." }
         state = if (stateFile.isFile) readBoundedMnnJson(stateFile) else JSONObject()
         val identityHash = digestText(identity)
         require(!state.has("identity") || state.getString("identity") == identityHash) {
-            "此导入任务对应的源文件或模式已变更，请创建新导入任务。"
+            "The source file or mode for this import changed. Start a new import."
         }
         destination = if (state.has("destination")) safeMnnImportFile(managedRoot, state.getString("destination"))
             else newDestination().canonicalFile
         require(destination.parentFile == managedRoot.canonicalFile && destination != workspace) {
-            "模型导入目标不在受管理目录内。"
+            "The model import destination is outside the managed directory."
         }
         state.put("identity", identityHash).put("destination", destination.name)
         if (!state.has("components")) state.put("components", JSONObject())
         writeMnnImportJsonAtomically(stateFile, state)
-        require(contentRoot.mkdirs() || contentRoot.isDirectory) { "无法创建模型组件暂存目录。" }
+        require(contentRoot.mkdirs() || contentRoot.isDirectory) { "Could not create the model component staging directory." }
     }
 
     fun completedModel(): ModelManifest? = state.optJSONObject("completedModel")?.let {
@@ -61,19 +61,19 @@ internal class ResumableModelImport(
         when (state.optString("commitType")) {
             "file" -> require(destination.isFile &&
                 cancellableImportSha256(destination, checkCancelled) == state.optString("commitSha256")) {
-                "已提交的模型文件已变更，请重新选择源文件导入。"
+                "The committed model file changed. Select the source file to import again."
             }
             "directory" -> require(destination.isDirectory &&
                 File(destination, OWNER_MARKER).takeIf { it.isFile }?.let { readBoundedMnnJson(it).optString("owner") } == key) {
-                "模型导入目标已被其他文件占用，请重新选择源文件导入。"
+                "Another file occupies the import destination. Select the source file to import again."
             }
-            else -> error("模型导入目标已存在但不属于此任务，请重新选择源文件导入。")
+            else -> error("The import destination already exists and belongs to a different task. Select the source file to import again.")
         }
     }
 
     fun copySources(sources: List<ModelImportSource>): List<File> {
         require(sources.map { normalizeMnnImportPath(it.path) }.distinct().size == sources.size) {
-            "模型导入包含重名组件，无法确定每个配置引用对应哪个文件。请改用完整目录或 ZIP。"
+            "Several model components have the same name, so configuration references are ambiguous. Import the complete folder or ZIP instead."
         }
         val total = sources.map { it.size }.takeIf { sizes -> sizes.all { it != null && it >= 0L } }
             ?.fold(0L) { sum, size -> Math.addExact(sum, requireNotNull(size)) }
@@ -117,7 +117,7 @@ internal class ResumableModelImport(
                     val sourceHash = digest.digest().toHex()
                     require(cancellableImportSha256(part, checkCancelled) { read ->
                         onProgress(ModelImportProgress("verifying", path, index + 1, sources.size, completedBefore + read, total))
-                    } == sourceHash) { "模型组件复制后摘要不一致：$path" }
+                    } == sourceHash) { "Model component digest changed after copying: $path" }
                     checkCancelled()
                     java.nio.file.Files.move(part.toPath(), target.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE,
                         java.nio.file.StandardCopyOption.REPLACE_EXISTING)
@@ -138,14 +138,14 @@ internal class ResumableModelImport(
     fun commit(staged: File) {
         checkCancelled()
         require(staged.canonicalFile.toPath().startsWith(workspace.canonicalFile.toPath())) {
-            "模型导入暂存路径无效。"
+            "Invalid model import staging path."
         }
-        require(!destination.exists()) { "模型导入目标已存在，请重新检查导入任务。" }
+        require(!destination.exists()) { "The model import destination already exists. Check the import task." }
         onProgress(ModelImportProgress("committing"))
         checkCancelled()
         if (staged.isDirectory) {
             val marker = File(staged, OWNER_MARKER)
-            if (marker.exists()) require(readBoundedMnnJson(marker).optString("owner") == key) { "模型组件与导入事务标记冲突。" }
+            if (marker.exists()) require(readBoundedMnnJson(marker).optString("owner") == key) { "A model component conflicts with the import transaction marker." }
             writeMnnImportJsonAtomically(marker, JSONObject().put("owner", key))
             state.put("commitType", "directory")
         } else {
@@ -153,11 +153,11 @@ internal class ResumableModelImport(
         }
         writeMnnImportJsonAtomically(stateFile, state)
         checkCancelled()
-        require(staged.renameTo(destination)) { "无法原子提交模型导入。" }
+        require(staged.renameTo(destination)) { "Could not commit the model import." }
     }
 
     fun complete(model: ModelManifest): ModelManifest {
-        require(File(model.path).canonicalFile == destination) { "模型导入完成路径不一致。" }
+        require(File(model.path).canonicalFile == destination) { "The resulting model import path does not match the destination." }
         state.put("completedModel", model.toJson())
         writeMnnImportJsonAtomically(stateFile, state)
         // Keep the small receipt for idempotent WorkManager redelivery, not a second copy of the model.
@@ -196,10 +196,10 @@ private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
 internal fun mapMnnSelectedComponents(sources: List<ModelImportSource>, mode: MnnImportMode): List<ModelImportSource> {
     val grouped = sources.groupBy { it.path.substringAfterLast('/') }
     require(grouped.values.none { it.size > 1 }) {
-        "MNN 多选包含同名文件，无法判断组件目录。请选择完整模型文件夹或 ZIP。"
+        "The selected MNN files include duplicate names, so their directories are ambiguous. Select the complete model folder or ZIP."
     }
     val configSource = grouped["config.json"]?.singleOrNull()
-        ?: error("MNN 多选缺少 config.json，请选择完整模型文件夹或全部组件。")
+        ?: error("The selection is missing config.json. Select the complete MNN folder or all of its components.")
     fun read(source: ModelImportSource): JSONObject = source.open().buffered().use { input ->
         val output = java.io.ByteArrayOutputStream()
         val buffer = ByteArray(8192)
@@ -209,7 +209,7 @@ internal fun mapMnnSelectedComponents(sources: List<ModelImportSource>, mode: Mn
             if (count > 0) output.write(buffer, 0, count)
         }
         val bytes = output.toByteArray()
-        require(bytes.size <= 16 * 1024 * 1024) { "MNN 配置超过 16 MiB：${source.path}" }
+        require(bytes.size <= 16 * 1024 * 1024) { "MNN configuration exceeds 16 MiB: ${source.path}" }
         JSONObject(bytes.toString(Charsets.UTF_8))
     }
     val original = read(configSource)
@@ -244,7 +244,9 @@ internal fun mapMnnSelectedComponents(sources: List<ModelImportSource>, mode: Mn
     val byName = dependencies.groupBy { it.substringAfterLast('/') }
     return sources.map { source ->
         val matches = byName[source.path.substringAfterLast('/')].orEmpty()
-        require(matches.size <= 1) { "MNN 配置多处引用同名组件 ${source.path}，多选无法确定映射；请改用完整目录或 ZIP。" }
+        require(matches.size <= 1) {
+            "The MNN configuration references multiple components named ${source.path}. Select the complete folder or ZIP."
+        }
         source.copy(path = matches.singleOrNull() ?: normalizeMnnImportPath(source.path))
     }
 }

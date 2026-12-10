@@ -284,7 +284,7 @@ class McaInferenceService(
     }
 
     internal fun runnerFor(runtime: LocalChatRuntime): LocalChatRunner =
-        runners[runtime] ?: error("本地推理后端未注册：${runtime.label}")
+        runners[runtime] ?: error("Local inference backend not registered: ${runtime.label}")
     private fun activateGenerationStopTarget(
         requestId: String,
         runner: LocalChatRunner,

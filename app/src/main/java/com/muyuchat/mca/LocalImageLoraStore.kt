@@ -63,7 +63,7 @@ internal class LocalImageLoraStore(context: Context) {
     fun import(uri: Uri): LocalImageLoraRecord {
         return importFromStream(displayName(uri)) {
             appContext.contentResolver.openInputStream(uri)
-                ?: throw IOException("无法读取 LoRA 文件")
+                ?: throw IOException("Unable to read LoRA file")
         }
     }
 
@@ -94,7 +94,7 @@ internal class LocalImageLoraStore(context: Context) {
     ): LocalImageLoraRecord {
         val extension = displayName.substringAfterLast('.', "").lowercase()
         require(extension in ALLOWED_EXTENSIONS) {
-            "LoRA 仅支持 .safetensors 或 .ckpt 文件"
+            "LoRA only supports.safetensors or.ckpt files"
         }
         val id = UUID.randomUUID().toString()
         val fileName = "lora-$id.$extension"
@@ -112,10 +112,10 @@ internal class LocalImageLoraStore(context: Context) {
                             if (read < 0) break
                             copied += read
                             if (copied > MAX_LORA_BYTES) {
-                                throw IOException("LoRA 文件超过大小限制")
+                                throw IOException("LoRA file exceeding size limit")
                             }
                             if (expectedSizeBytes != null && copied > expectedSizeBytes) {
-                                throw IOException("LoRA 下载大小与发布记录不符")
+                                throw IOException("LoRA downloads do not match release records")
                             }
                             digest.update(buffer, 0, read)
                             output.write(buffer, 0, read)
@@ -126,9 +126,9 @@ internal class LocalImageLoraStore(context: Context) {
                     }
                 }
             }
-            require(copied >= MIN_LORA_BYTES) { "LoRA 文件为空或不完整" }
+            require(copied >= MIN_LORA_BYTES) { "LoRA files are empty or incomplete" }
             require(expectedSizeBytes == null || copied == expectedSizeBytes) {
-                "LoRA 下载不完整：已接收 $copied / $expectedSizeBytes 字节"
+                "LoRA download incomplete: received ${copied} / ${expectedSizeBytes} Bytes"
             }
             if (extension == "safetensors") {
                 validateSafetensorsHeader(part)
@@ -137,14 +137,14 @@ internal class LocalImageLoraStore(context: Context) {
             }
             val sha256 = digest.digest().toHex()
             require(expectedSha256 == null || sha256 == expectedSha256) {
-                "LoRA SHA-256 与发布记录不符"
+                "LoRA SHA-256 does not match the release record"
             }
             load().firstOrNull { it.sha256 == sha256 && it.sizeBytes == copied }?.let { duplicate ->
                 part.delete()
                 return duplicate
             }
             if (target.exists() || !part.renameTo(target)) {
-                throw IOException("无法原子保存 LoRA 文件")
+                throw IOException("Could not save LoRA file atom")
             }
             val record = LocalImageLoraRecord(
                 id = id,
@@ -219,7 +219,7 @@ internal class LocalImageLoraStore(context: Context) {
     }.getOrNull()
 
     private fun directChild(fileName: String): File = File(root, fileName).canonicalFile.also { file ->
-        require(file.parentFile == root.canonicalFile) { "LoRA 文件路径无效" }
+        require(file.parentFile == root.canonicalFile) { "The LoRA file path is invalid" }
     }
 
     private fun save(records: List<LocalImageLoraRecord>) {
@@ -236,30 +236,30 @@ internal class LocalImageLoraStore(context: Context) {
             )
         }
         check(preferences.edit().putString(KEY_RECORDS, array.toString()).commit()) {
-            "无法保存 LoRA 索引"
+            "Unable to save LoRA index"
         }
     }
 
     private fun validateSafetensorsHeader(file: File) {
         BufferedInputStream(file.inputStream()).use { input ->
             val lengthBytes = ByteArray(Long.SIZE_BYTES)
-            require(input.read(lengthBytes) == lengthBytes.size) { "safetensors 头不完整" }
+            require(input.read(lengthBytes) == lengthBytes.size) { "The head is incomplete." }
             val headerLength = ByteBuffer.wrap(lengthBytes)
                 .order(ByteOrder.LITTLE_ENDIAN)
                 .long
             require(headerLength in 2..MAX_SAFETENSORS_HEADER_BYTES) {
-                "safetensors 头长度无效"
+                "Invalid head length for sfetensors"
             }
             val header = ByteArray(headerLength.toInt())
             var offset = 0
             while (offset < header.size) {
                 val read = input.read(header, offset, header.size - offset)
-                require(read > 0) { "safetensors 头不完整" }
+                require(read > 0) { "The head is incomplete." }
                 offset += read
             }
             val json = JSONObject(header.toString(Charsets.UTF_8))
             require(json.keys().asSequence().any { key -> key != "__metadata__" }) {
-                "safetensors 未包含张量"
+                "safetensors do not contain"
             }
         }
     }
@@ -270,7 +270,7 @@ internal class LocalImageLoraStore(context: Context) {
             val second = input.read()
             val zipContainer = first == 'P'.code && second == 'K'.code
             val pickleStream = first == 0x80 && second in 0x02..0x05
-            require(zipContainer || pickleStream) { "ckpt 文件头无效" }
+            require(zipContainer || pickleStream) { "Invalid header of ckpt" }
         }
     }
 

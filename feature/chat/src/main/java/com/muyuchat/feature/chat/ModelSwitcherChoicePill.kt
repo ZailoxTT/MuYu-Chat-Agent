@@ -67,12 +67,12 @@ internal fun ModelChoicePill(
                 customGpuDialogVisible = false
                 customGpuLayerError = null
             },
-            title = { Text("自定义 GPU 层数") },
+            title = { Text("Custom GPU Layers") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "仅对当前 GGUF 模型生效。数值越大，尝试放到 GPU 的层越多；0 表示 CPU。" +
-                            "设备或显存不足时，加载会给出具体错误，不会静默假装使用 GPU。",
+                        "Only effect on the current GGUF model. The larger the value, the more layers you try to place in GPU; 0 means CPU." +
+                            "Loads a specific error when the device or display is insufficient, and does not pretend to use GPU silently.",
                         style = MaterialTheme.typography.bodySmall
                     )
                     OutlinedTextField(
@@ -81,7 +81,7 @@ internal fun ModelChoicePill(
                             customGpuLayersText = it.filter(Char::isDigit).take(4)
                             customGpuLayerError = null
                         },
-                        label = { Text("GPU 层数（0–4096）") },
+                        label = { Text("GPU Layers (0-4096)") },
                         singleLine = true,
                         isError = customGpuLayerError != null,
                         supportingText = customGpuLayerError?.let { error -> { Text(error) } }
@@ -92,20 +92,20 @@ internal fun ModelChoicePill(
                 McaButton(style = McaButtonStyle.Text, hapticsEnabled = false, onClick = {
                     val layers = customGpuLayersText.toIntOrNull()
                     if (layers == null || layers !in 0..4096) {
-                        customGpuLayerError = "请输入 0 到 4096 之间的整数。"
+                        customGpuLayerError = "Please enter an integer between 0 and 4096."
                     } else {
                         haptics.confirm()
                         onBackendChange(model.id, "custom:$layers")
                         customGpuDialogVisible = false
                         customGpuLayerError = null
                     }
-                }) { Text("保存并加载") }
+                }) { Text("Save & Load") }
             },
             dismissButton = {
                 McaButton(style = McaButtonStyle.Text,onClick = {
                     customGpuDialogVisible = false
                     customGpuLayerError = null
-                }) { Text("取消") }
+                }) { Text("Cancel") }
             }
         )
     }
@@ -156,7 +156,7 @@ internal fun ModelChoicePill(
                 )
                 Text(
                     text = buildList {
-                        if (model.loaded) add("当前")
+                        if (model.loaded) add("Current")
                         if (model.cloud) {
                             if (model.subtitle.isNotBlank()) add(model.subtitle)
                         } else {
@@ -164,7 +164,7 @@ internal fun ModelChoicePill(
                             model.quant?.let(::add)
                             formatModelBytes(model.sizeBytes)?.let(::add)
                         }
-                    }.joinToString(" · ").ifBlank { if (model.cloud) "云端模型" else "本地推理" },
+                    }.joinToString(" · ").ifBlank { if (model.cloud) "Cloud models" else "Local reasoning" },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     color = if (model.loaded) selectedColor else MaterialTheme.colorScheme.onSurfaceVariant,

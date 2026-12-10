@@ -70,21 +70,21 @@ data class SafetyEnvelope(
     fun assess(measurement: MeasurementEnvelope): SafetyAssessment {
         val violations = buildList {
             if (measurement.start.lowMemoryTriggered || measurement.end.lowMemoryTriggered) {
-                add(SafetyViolation("low_memory", "系统触发 low-memory"))
+                add(SafetyViolation("low_memory", "Android reported low memory"))
             }
             if (measurement.minimumAvailableMemoryBytes in 1 until minimumAvailableMemoryBytes) {
-                add(SafetyViolation("memory_headroom", "可用内存低于安全下限"))
+                add(SafetyViolation("memory_headroom", "Available memory fell below the safe limit"))
             }
             if (measurement.peakPssBytes > maximumPssBytes) {
-                add(SafetyViolation("pss_limit", "PSS 超过安全上限"))
+                add(SafetyViolation("pss_limit", "PSS exceeded the safe limit"))
             }
             if (measurement.peakRssBytes > maximumRssBytes) {
-                add(SafetyViolation("rss_limit", "RSS 超过安全上限"))
+                add(SafetyViolation("rss_limit", "RSS exceeded the safe limit"))
             }
             if (thermalSeverity(measurement.start.thermalStatus) > thermalSeverity(maximumThermalStatus) ||
                 thermalSeverity(measurement.end.thermalStatus) > thermalSeverity(maximumThermalStatus)
             ) {
-                add(SafetyViolation("thermal_limit", "温控状态超过安全上限"))
+                add(SafetyViolation("thermal_limit", "Device thermal state exceeded the safe limit"))
             }
             val battery = listOf(measurement.start.batteryPercent, measurement.end.batteryPercent)
                 .filter { it >= 0 }
@@ -92,13 +92,13 @@ data class SafetyEnvelope(
             if (battery != null && battery < minimumBatteryPercent &&
                 !measurement.start.isCharging && !measurement.end.isCharging
             ) {
-                add(SafetyViolation("battery_limit", "电量低于安全下限"))
+                add(SafetyViolation("battery_limit", "Battery level fell below the safe limit"))
             }
             if (requireCharging && !measurement.start.isCharging) {
-                add(SafetyViolation("charging_required", "当前调优模式要求充电"))
+                add(SafetyViolation("charging_required", "This tuning mode requires charging"))
             }
             if (requireForeground && (!measurement.start.appInForeground || !measurement.end.appInForeground)) {
-                add(SafetyViolation("background", "App 已进入后台"))
+                add(SafetyViolation("background", "MCA moved to the background"))
             }
         }
         return SafetyAssessment(passed = violations.isEmpty(), violations = violations)

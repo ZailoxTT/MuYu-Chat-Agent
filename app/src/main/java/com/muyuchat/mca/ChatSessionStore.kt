@@ -382,7 +382,7 @@ class ChatSessionStore(context: Context) {
     private fun JSONObject.toChatSessionRecord(): ChatSessionRecord =
         ChatSessionRecord(
             id = optString("id"),
-            title = optString("title", "新对话"),
+            title = optString("title", "New chat"),
             messages = optJSONArray("messages").toChatMessages(optString("id")),
             pinned = optBoolean("pinned", false),
             manualTitle = optBoolean("manualTitle", false),

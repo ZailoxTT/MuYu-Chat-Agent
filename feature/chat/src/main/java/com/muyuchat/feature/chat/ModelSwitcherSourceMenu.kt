@@ -31,8 +31,8 @@ internal enum class InferenceSource(
     val title: String,
     val subtitle: String
 ) {
-    LOCAL("本地推理", "设备端模型"),
-    CLOUD("云端推理", "API 推理引擎")
+    LOCAL("Local reasoning", "Device End Model"),
+    CLOUD("Cloud reasoning", "API Logic Engine")
 }
 
 @Composable
@@ -112,13 +112,13 @@ internal fun ModelSourceInlineCapsule(
             )
             if (models.isEmpty()) {
                 Text(
-                    text = if (source == InferenceSource.CLOUD) "暂无云端模型" else "暂无本地模型",
+                    text = if (source == InferenceSource.CLOUD) "There's no cloud model for now" else "No local model for now",
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 14.sp),
                     color = if (darkTheme) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF9AA0A6)
                 )
                 ReasoningModePill(
-                    label = "模型管理",
+                    label = "Model manager",
                     selected = false,
                     onClick = onOpenModels
                 )

@@ -17,11 +17,11 @@ class ChatHistoryDrawerVideoEntryContractTest {
         val source = source("ChatHistoryDrawerScreens.kt")
         val railStart = entryBlockStart(source)
 
-        val imageEntry = source.indexOf("\"图片\"", railStart)
+        val imageEntry = source.indexOf("\"Images\"", railStart)
         val agentEntry = source.indexOf("\"Agent\"", railStart)
         val dshEntry = source.indexOf("\"DSH\"", railStart)
-        val videoEntry = source.indexOf("\"视频\"", railStart)
-        val recentHeading = source.indexOf("\"最近\"", railStart)
+        val videoEntry = source.indexOf("\"Video\"", railStart)
+        val recentHeading = source.indexOf("\"Recent\"", railStart)
 
         assertTrue("all five rail anchors must exist", listOf(imageEntry, agentEntry, dshEntry, videoEntry, recentHeading).all { it >= 0 })
         assertTrue("image must precede agent", imageEntry < agentEntry)
@@ -33,12 +33,12 @@ class ChatHistoryDrawerVideoEntryContractTest {
     @Test
     fun `video entry carries its test tag and accessibility label`() {
         val source = source("ChatHistoryDrawerScreens.kt")
-        val videoEntry = source.indexOf("\"视频\"", entryBlockStart(source))
+        val videoEntry = source.indexOf("\"Video\"", entryBlockStart(source))
         assertTrue("video entry must exist", videoEntry >= 0)
 
         val block = source.substring(videoEntry, source.indexOf("Spacer", videoEntry).let { if (it < 0) source.length else it })
         assertTrue("video entry needs the drawer.video_workflow test tag", block.contains("testTag = \"drawer.video_workflow\""))
-        assertTrue("video entry needs its accessibility label", block.contains("accessibilityLabel = \"打开视频工作区\""))
+        assertTrue("video entry needs its accessibility label", block.contains("accessibilityLabel = \"Open Video Workspace\""))
         assertEquals("video opens via the dedicated callback", 1, Regex("onClick = onOpenVideoWorkspace").findAll(block).count())
     }
 
@@ -49,7 +49,7 @@ class ChatHistoryDrawerVideoEntryContractTest {
      * formatting change, not a rail-order change. Every ordering assertion below is unchanged.
      */
     private fun entryBlockStart(source: String): Int {
-        val imageText = source.indexOf("text = \"图片\"")
+        val imageText = source.indexOf("text = \"Images\"")
         check(imageText >= 0) { "rail head entry not found" }
         val anchor = source.lastIndexOf("AppFeatureButton(", imageText)
         check(anchor >= 0) { "rail head entry not found" }

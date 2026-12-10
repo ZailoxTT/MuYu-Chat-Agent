@@ -480,4 +480,4 @@ internal fun String.toFilePreview(): String =
         .joinToString(" ")
         .replace(Regex("""\s+"""), " ")
         .take(180)
-        .ifBlank { "无可预览文本" }
+        .ifBlank { "No Preview Text" }

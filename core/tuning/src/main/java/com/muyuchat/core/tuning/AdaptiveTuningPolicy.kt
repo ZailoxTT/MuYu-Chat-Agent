@@ -54,11 +54,11 @@ enum class TuningSearchDepth {
 
 /** Ordered search phases required by the runtime bug-fix contract. */
 enum class TuningSearchStage(val label: String) {
-    THREADS("线程"),
+    THREADS("Threads"),
     BATCH("batch/ubatch"),
     KV_FLASH("KV/Flash"),
-    CONTEXT("上下文"),
-    MODEL_SPECIAL("模型专项")
+    CONTEXT("Context"),
+    MODEL_SPECIAL("Model-specific")
 }
 
 /**
@@ -144,7 +144,7 @@ data class TuningCandidatePatch(
             loadBound = updatedLoad,
             hotExecution = updatedHot,
             verificationLevel = ProfileVerificationLevel.UNVERIFIED,
-            reason = listOf(base.reason, "${stage.label}候选：$label")
+            reason = listOf(base.reason, "${stage.label} candidate: $label")
                 .filter(String::isNotBlank)
                 .joinToString(" ")
         )

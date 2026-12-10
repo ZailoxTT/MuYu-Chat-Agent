@@ -136,11 +136,11 @@ class CandidateExecutor(
             evaluation = when {
                 candidate.eligibility == ProfileEligibility.BLOCKED_WITH_ACTION -> blocked(
                     candidate,
-                    candidate.blockedAction ?: "候选需要用户处理后才能运行"
+                    candidate.blockedAction ?: "This candidate requires user action before it can run."
                 )
                 candidate.identityHash != committedSnapshot.committedProfile.identityHash -> blocked(
                     candidate,
-                    "候选与当前已加载模型/runtime 身份不一致"
+                    "This candidate does not match the currently loaded model or runtime."
                 )
                 canaryParams.suiteId != suite.id -> blocked(
                     candidate,
@@ -217,7 +217,7 @@ class CandidateExecutor(
                                 status = CandidateEvaluationStatus.TIMED_OUT,
                                 loadReloaded = loadReloaded,
                                 hotApplied = hotApplied,
-                                error = "候选执行超过 ${safetyEnvelope.perCandidateTimeoutMs}ms"
+                                error = "Candidate timed out after ${safetyEnvelope.perCandidateTimeoutMs} ms"
                             )
                         }
                     }
@@ -270,13 +270,13 @@ class CandidateExecutor(
         val base = evaluation ?: CandidateEvaluation(
             candidateProfileId = candidate.profileId,
             status = CandidateEvaluationStatus.EXECUTION_FAILED,
-            error = "候选执行未产生结果"
+            error = "Candidate produced no result"
         )
         if (restorationFailure != null) {
             val failure = restorationFailure
             return base.copy(
                 status = CandidateEvaluationStatus.RESTORE_FAILED,
-                score = base.score?.copy(eligible = false, value = null, reason = "恢复 committed profile 失败"),
+                score = base.score?.copy(eligible = false, value = null, reason = "Failed to restore the committed profile"),
                 restored = false,
                 error = failure.message ?: failure::class.java.simpleName
             )
@@ -331,8 +331,8 @@ class CandidateExecutor(
             canaryRan = true,
             error = when (status) {
                 CandidateEvaluationStatus.PASSED -> null
-                CandidateEvaluationStatus.CORRECTNESS_REJECTED -> "候选未通过 CorrectnessSuite"
-                else -> "候选未通过 SafetyEnvelope 或稳定性硬门槛"
+                CandidateEvaluationStatus.CORRECTNESS_REJECTED -> "Candidate failed the correctness checks"
+                else -> "Candidate failed the safety or stability checks"
             }
         )
     }

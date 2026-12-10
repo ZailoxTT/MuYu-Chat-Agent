@@ -55,8 +55,8 @@ class ChatComposerMenuPopupContractTest {
     fun `menu scrim keeps its accessibility name and dismiss label`() {
         // Both lines belong to the R12 a11y fix; the audit (`unnamed clickables`) depends on them.
         val sheet = source("ChatComposerActionMenuViews.kt")
-        assertTrue(sheet.contains(".semantics { contentDescription = \"关闭菜单\" }"))
-        assertTrue(sheet.contains(".clickable(onClickLabel = \"关闭\") { menu.dismiss() }"))
+        assertTrue(sheet.contains(".semantics { contentDescription = \"Close Menu\" }"))
+        assertTrue(sheet.contains(".clickable(onClickLabel = \"Close\") { menu.dismiss() }"))
     }
 
     @Test

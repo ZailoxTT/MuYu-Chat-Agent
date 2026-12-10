@@ -55,23 +55,23 @@ internal class DocumentImportCoordinator(
         importOwner: ContentImportOwner? = null
     ) {
         if (uiStateStore.current.isGenerating) {
-            showStatus("请先停止当前生成，再导入知识库文件")
+            showStatus("Please stop the current generation and then import the knowledge base file")
             return
         }
         if (knowledgeBaseId in uiStateStore.current.knowledgeBaseImportingIds) {
-            showStatus("该知识库正在导入文件，请稍候")
+            showStatus("The knowledge base is importing files, please wait")
             return
         }
         val known = uiStateStore.current.knowledgeBases.any { it.id == knowledgeBaseId }
         if (!known) {
-            showStatus("未找到要导入的知识库")
+            showStatus("No knowledge base to import found")
             return
         }
         val owner = importOwner ?: captureContentImportOwner()
         uiStateStore.update { state ->
             state.copy(
                 knowledgeBaseImportingIds = state.knowledgeBaseImportingIds + knowledgeBaseId,
-                statusMessage = "正在准备知识库文档预览…"
+                statusMessage = "Preparing a preview of the knowledge base document..."
             )
         }
         viewModelScope.launch(Dispatchers.IO) {
@@ -79,14 +79,14 @@ internal class DocumentImportCoordinator(
                 val preview = runCatching {
                     val uri = Uri.parse(uriString)
                     val name = displayNameForUri(getApplication<Application>().contentResolver, uri)
-                    require(isSupportedTextAttachment(getApplication<Application>().contentResolver, uri, name)) { "知识库目前支持文本、Markdown、JSON、XML、CSV 与代码文件。" }
+                    require(isSupportedTextAttachment(getApplication<Application>().contentResolver, uri, name)) { "The knowledge base currently supports text, Markdown, JSON, XML, CSV and code files." }
                     val text = getApplication<Application>().contentResolver.openInputStream(uri)
                         ?.use { KnowledgeDocumentImportCodec.readTextCancellable(it) }
-                        ?: error("无法读取所选文档")
+                        ?: error("Could not read selected document")
                     knowledgeDocumentPreview(text, name, knowledgeBaseId, uriString, owner)
                 }.getOrElse { error ->
                     if (error is CancellationException) throw error
-                    showStatus("知识库导入失败：${error.message ?: "无法读取文件"}")
+                    showStatus("Knowledge base import failed: ${error.message?: "Could not read file"}")
                     return@launch
                 }
                 stageContentImportPreview(preview)
@@ -100,7 +100,7 @@ internal class DocumentImportCoordinator(
         val baseId = uiStateStore.current.selectedKnowledgeBaseIds.firstOrNull()
             ?: uiStateStore.current.knowledgeBases.firstOrNull()?.id
             ?: run {
-                showStatus("未找到要导入的知识库")
+                showStatus("No knowledge base to import found")
                 return
             }
         importKnowledgeDocument(baseId, uriString)
@@ -109,10 +109,10 @@ internal class DocumentImportCoordinator(
     suspend fun confirmKnowledgeDocumentImport(preview: ContentImportPreview): Boolean {
         val baseId = requireNotNull(preview.knowledgeBaseId)
         require(contentImportSha256(preview.rawSource) == preview.sourceHash) {
-            "导入预览内容已改变，请重新选择文档。"
+            "Import previews have been changed. Select the document again."
         }
         require(uiStateStore.current.knowledgeBases.any { it.id == baseId }) {
-            "原知识库已删除，请重新选择知识库。"
+            "The original knowledge base has been deleted and please re-select the knowledge base."
         }
         val document = withContext(Dispatchers.IO) {
             knowledgeBaseStore.importDocument(baseId, preview.title, preview.rawSource, preview.source ?: "local")
@@ -153,8 +153,8 @@ internal class DocumentImportCoordinator(
                         knowledgeDocumentCounts = current.knowledgeDocumentCounts + (baseId to count),
                         selectedKnowledgeBaseIds = if (ownerIsCurrent) current.selectedKnowledgeBaseIds + baseId
                             else current.selectedKnowledgeBaseIds,
-                        statusMessage = "已导入知识库文档：${document.title}（${document.chunkCount} 段）" +
-                            if (ownerIsCurrent) "，已启用" else if (binding != null) "；已绑定原对话" else "；已保存，原对话已不存在"
+                        statusMessage = "Imported knowledge base document: ${document.title} （ ${document.chunkCount} (paragraph )" +
+                            if (ownerIsCurrent) "Enabled" else if (binding != null) "; bounded to the original conversation" else ". Saved. The original conversation no longer exists."
                     )
                 }
             }

@@ -138,5 +138,5 @@ private fun imageExecutionProfileReadinessErrorForUi(error: Throwable): String {
         ?.trim()
         ?.takeIf(String::isNotEmpty)
         ?: error::class.java.simpleName
-    return "图像模型包执行配置无效：$detail"
+    return "Image model package execution configuration invalid: ${detail}"
 }

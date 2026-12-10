@@ -77,7 +77,7 @@ internal fun AgentQuestionCard(
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(
-                text = "模型需要你的回答",
+                text = "The model needs your answer",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -100,7 +100,7 @@ internal fun AgentQuestionCard(
                 }
             }
             Text(
-                text = "在下方输入回答并发送。",
+                text = "Enter the answer below and send it.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp)
@@ -135,7 +135,7 @@ private fun QuestionOptionRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClickLabel = "选择这个回答", enabled = enabled, onClick = onClick)
+                .clickable(onClickLabel = "Select this answer", enabled = enabled, onClick = onClick)
                 .heightIn(min = 48.dp)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -225,39 +225,39 @@ internal fun AgentDetailComposer(
                     ComposerMode.ANSWER -> DshTextField(
                         value = state.questionAnswerDraft,
                         onValueChange = actions.onQuestionAnswerChange,
-                        placeholder = "输入回答…",
+                        placeholder = "Enter Answer…",
                         enabled = !answerBusy
                     )
 
                     ComposerMode.CONTINUE -> DshTextField(
                         value = state.detailGoalDraft,
                         onValueChange = actions.onDetailGoalChange,
-                        placeholder = "发消息或创建任务，/ 调用指令，@ 文件或对话",
+                        placeholder = "Send messages or create jobs, / Call commands, @ files or conversations",
                         enabled = !continueBusy
                     )
 
                     ComposerMode.START -> ComposerPromptLine(
-                        title = "发送以开始这个任务",
-                        secondary = "Agent 会在本地执行目标并写入产物。"
+                        title = "Send to start this task",
+                        secondary = "Agent will implement the goal locally and write to the product."
                     )
 
                     ComposerMode.STOP -> ComposerPromptLine(
-                        title = "Agent 正在执行",
+                        title = "Agent is in the process of implementation",
                         secondary = detail.statusDetail ?: detail.statusLabel
                     )
 
                     ComposerMode.APPROVAL -> ComposerPromptLine(
-                        title = "等待你的授权",
-                        secondary = "处理授权后可继续执行。"
+                        title = "Wait for your permission",
+                        secondary = "This may continue after processing the authorization."
                     )
 
                     ComposerMode.ARCHIVED -> ComposerPromptLine(
-                        title = "已归档 · 只读",
-                        secondary = "导入的任务不会继续执行；仍可导出或删除。"
+                        title = "Archived · read-only",
+                        secondary = "The task of importing will not continue; it can still be exported or deleted."
                     )
 
                     ComposerMode.LOADING -> ComposerPromptLine(
-                        title = "正在载入任务…",
+                        title = "Loading tasks…",
                         secondary = null
                     )
 
@@ -360,7 +360,7 @@ private fun ComposerToolbar(
     ) {
         ComposerCircleButton(
             icon = McaIcons.Add,
-            contentDescription = "新建任务",
+            contentDescription = "New Task",
             onClick = actions.onBackToHome,
             enabled = enabled
         )
@@ -370,15 +370,15 @@ private fun ComposerToolbar(
                 modifier = Modifier
                     .clickable(
                         enabled = enabled,
-                        onClickLabel = "联网策略",
+                        onClickLabel = "Networking strategy",
                         onClick = { policyMenuOpen = true }
                     )
                     .heightIn(min = 48.dp)
                     .semantics {
                         contentDescription = if (networkEnabled) {
-                            "联网策略：允许联网，用于新任务"
+                            "Networking strategy: allows for networking for new assignments"
                         } else {
-                            "联网策略：仅本地运行"
+                            "Networking policy: run locally only"
                         }
                     }
                     .padding(horizontal = 8.dp),
@@ -402,7 +402,7 @@ private fun ComposerToolbar(
                 onDismissRequest = { policyMenuOpen = false }
             ) {
                 DropdownMenuItem(
-                    text = { Text("仅本地运行") },
+                    text = { Text("Run locally only") },
                     onClick = {
                         policyMenuOpen = false
                         if (networkEnabled) actions.onNetworkEnabledChange(false)
@@ -415,7 +415,7 @@ private fun ComposerToolbar(
                     modifier = Modifier.heightIn(min = 48.dp)
                 )
                 DropdownMenuItem(
-                    text = { Text("允许联网（用于新任务）") },
+                    text = { Text("Allow networking (for new assignments)") },
                     onClick = {
                         policyMenuOpen = false
                         if (!networkEnabled) actions.onNetworkEnabledChange(true)
@@ -441,7 +441,7 @@ private fun ComposerToolbar(
                 .heightIn(min = 48.dp)
         ) {
             Text(
-                text = state.models.selected?.displayName ?: "选择模型",
+                text = state.models.selected?.displayName ?: "Select model",
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -458,35 +458,35 @@ private fun ComposerToolbar(
         when (mode) {
             ComposerMode.STOP -> ComposerSendButton(
                 icon = McaIcons.Stop,
-                contentDescription = "停止任务",
+                contentDescription = "Stop the task",
                 enabled = !detail.stopInFlight,
                 onClick = actions.onStop
             )
 
             ComposerMode.APPROVAL -> ComposerSendButton(
                 icon = McaIcons.Lock,
-                contentDescription = "查看审批",
+                contentDescription = "View approvals",
                 enabled = true,
                 onClick = actions.onOpenApproval
             )
 
             ComposerMode.ANSWER -> ComposerSendButton(
                 icon = McaIcons.Send,
-                contentDescription = "提交回答",
+                contentDescription = "Submit Response",
                 enabled = detail.canAnswerQuestion && !answerBusy,
                 onClick = actions.onAnswerQuestion
             )
 
             ComposerMode.CONTINUE -> ComposerSendButton(
                 icon = McaIcons.Send,
-                contentDescription = "继续任务",
+                contentDescription = "Continue the mission",
                 enabled = !continueBusy,
                 onClick = actions.onContinue
             )
 
             ComposerMode.START -> ComposerSendButton(
                 icon = McaIcons.Send,
-                contentDescription = "开始任务",
+                contentDescription = "Start the mission",
                 enabled = !startBusy,
                 onClick = actions.onStartTask
             )

@@ -151,13 +151,13 @@ private fun DshStartingShell(onExit: () -> Unit) {
     ) {
         CircularProgressIndicator(modifier = Modifier.size(40.dp), strokeWidth = 3.dp)
         Text(
-            text = "正在启动 DSH",
+            text = "Starting DSH",
             modifier = Modifier.padding(top = 20.dp),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground
         )
         Text(
-            text = "首次启动会准备官方 DSH 运行时，可能需要几秒。",
+            text = "The first startup will take seconds to prepare the official DSH run.",
             modifier = Modifier.padding(top = 8.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -169,7 +169,7 @@ private fun DshStartingShell(onExit: () -> Unit) {
             interactionSource = exitInteraction,
             modifier = Modifier.padding(top = 12.dp)
         ) {
-            Text("返回")
+            Text("Back")
         }
     }
 }
@@ -212,7 +212,7 @@ private fun DshFailureShell(
             textAlign = TextAlign.Center
         )
         Text(
-            text = "错误代码：${projection.code.name}",
+            text = "Error code: ${projection.code.name}",
             modifier = Modifier.padding(top = 12.dp),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -236,7 +236,7 @@ private fun DshFailureShell(
                     style = McaButtonStyle.Text,
                     onClick = onOpenConsole,
                 ) {
-                    Text("维护控制台")
+                    Text("Maintenance console")
                 }
             }
             McaButton(
@@ -244,7 +244,7 @@ private fun DshFailureShell(
                 onClick = onExit,
                 interactionSource = exitInteraction,
             ) {
-                Text("返回")
+                Text("Back")
             }
         }
     }
@@ -281,14 +281,14 @@ private fun DshPageErrorBanner(
                     onClick = onDismiss,
                     interactionSource = dismissInteraction,
                 ) {
-                    Text("关闭")
+                    Text("Close")
                 }
                 McaButton(
                     style = McaButtonStyle.Primary,
                     onClick = onReload,
                     interactionSource = reloadInteraction,
                 ) {
-                    Text("重新加载")
+                    Text("Reload")
                 }
             }
         }
@@ -297,5 +297,5 @@ private fun DshPageErrorBanner(
 
 private fun DshPageError.messageFor(): String = when (this) {
     is DshPageError.Network -> DshWebErrorClassifier.messageFor(kind)
-    is DshPageError.Http -> "官方页面返回 HTTP $statusCode。"
+    is DshPageError.Http -> "Official page returns HTTP $statusCode."
 }

@@ -6,7 +6,7 @@ package com.muyuchat.feature.chat
  * (SendChatImageRequestOperations); the image workspace used to drop the rejection entirely, which
  * made a fail-closed admission indistinguishable from an unwired button.
  */
-internal const val IMAGE_GENERATE_REJECTED_FALLBACK = "无法开始图片生成，请检查已选模型与生成设置。"
+internal const val IMAGE_GENERATE_REJECTED_FALLBACK = "Could not start image generation. Check the selected model and generation settings."
 
 /**
  * Returns the fallback to publish for a rejected submit, or null when a more precise validation
@@ -25,7 +25,7 @@ internal fun imagesWorkspaceEnqueueImagePrompt(
         val cleanPrompt = prompt.trim()
         if (cleanPrompt.isBlank()) return
         if (imageTaskMode !in selectedImageTaskModes) {
-            imageValidationError = "当前模型不支持此生成方式"
+            imageValidationError = "The current model does not support this method of generation"
             return
         }
         val requiredInputMissing = when (imageTaskMode) {
@@ -36,7 +36,7 @@ internal fun imagesWorkspaceEnqueueImagePrompt(
             ImageGenerationUiTaskMode.CONTROL -> imageControlUri == null
         }
         if (requiredInputMissing) {
-            imageValidationError = "请先选择当前模式需要的图片输入"
+            imageValidationError = "Please select the photo input required for the current mode"
             return
         }
         val strengthValue = imageStrengthText.toDoubleOrNull()
@@ -45,14 +45,14 @@ internal fun imagesWorkspaceEnqueueImagePrompt(
                 ImageGenerationUiTaskMode.INPAINT
             ) && (strengthValue == null || !strengthValue.isFinite() || strengthValue < 0.0 || strengthValue > 1.0)
         ) {
-            imageValidationError = "重绘强度必须在 [0, 1]"
+            imageValidationError = "Repainting strength must be [0, 1]"
             return
         }
         val controlStrengthValue = imageControlStrengthText.toDoubleOrNull()
         if (imageTaskMode == ImageGenerationUiTaskMode.CONTROL &&
             (controlStrengthValue == null || !controlStrengthValue.isFinite() || controlStrengthValue < 0.0 || controlStrengthValue > 2.0)
         ) {
-            imageValidationError = "控制强度必须在 [0, 2]"
+            imageValidationError = "Control strength must be [0, 2]"
             return
         }
         val clipSkipValue = if (supportsImageClipSkip) {
@@ -64,7 +64,7 @@ internal fun imagesWorkspaceEnqueueImagePrompt(
             imageClipSkipText.isNotBlank() &&
             (clipSkipValue == null || clipSkipValue !in -1..32)
         ) {
-            imageValidationError = "CLIP skip 参数必须为 -1 或 0-32"
+            imageValidationError = "CLIP sskip parameters must be -1 or 0-32"
             return
         }
         val localControls = selectedImageModelChoice?.takeUnless(ChatModelChoice::cloud)
@@ -108,16 +108,16 @@ internal fun imagesWorkspaceEnqueueImagePrompt(
         if (!dimensionsValid) {
             val message = when {
                 localControls?.isQwenImage21Model() == true ->
-                    "Qwen-Image-2.1 当前 runtime 提供 21 个尺寸组合，请按比例/档位选择；本机结果以实际生成为准"
+                    "Qwen-Image-2.1 Current runtime provides 21 size combinations, please select scaling/slotting; the results are based on actual generation"
                 imageUltraFixEnabled && imageInputDimensionsProbing ->
-                    "正在检查 UltraFix 源图尺寸，请稍后重试"
+                    "Checking UltraFix source size, please try again later"
                 imageUltraFixEnabled && ultraFixSourceTarget == null ->
-                    "无法为当前源图选择不缩小的 UltraFix 目标，请先裁剪图片"
+                    "Could not select unreduced UltraFix target for the current source, please crop the picture first"
                 imageUltraFixEnabled && ultraFixSourceTarget != null &&
                     widthValue != null && heightValue != null &&
                     (widthValue < ultraFixSourceTarget.first || heightValue < ultraFixSourceTarget.second) ->
-                    "UltraFix 目标尺寸不能小于源图"
-                else -> "图片尺寸不符合当前模型的范围或步进要求"
+                    "UltraFix target size not smaller than source map"
+                else -> "Picture size does not match the scope or step requirements of the current model"
             }
             notify(message)
             return
@@ -128,14 +128,14 @@ internal fun imagesWorkspaceEnqueueImagePrompt(
                     stepsValue !in localControls.imageMinSteps..localControls.imageMaxSteps
                 )
         ) {
-            notify("采样步数必须为 ${localControls.imageMinSteps}-${localControls.imageMaxSteps}")
+            notify("The sample steps must be taken ${localControls.imageMinSteps}-${localControls.imageMaxSteps}")
             return
         }
         val cfgScaleValue = localControls?.let { imageCfgScaleText.toDoubleOrNull() }
         if (localControls != null &&
             (cfgScaleValue == null || !cfgScaleValue.isFinite() || cfgScaleValue !in 0.0..30.0)
         ) {
-            imageValidationError = "CFG 必须为 0-30 的有限数值"
+            imageValidationError = "CFG must have a limited value of 0-30"
             return
         }
         val seedValue = localControls?.let {
@@ -144,7 +144,7 @@ internal fun imagesWorkspaceEnqueueImagePrompt(
         if (localControls != null && imageSeedText.isNotBlank() &&
             (seedValue == null || seedValue < 0)
         ) {
-            imageValidationError = "Seed 必须为非负 32 位整数"
+            imageValidationError = "Seed shall be non-negative 32-bit integer"
             return
         }
         val sampleMethodValue = localControls?.let { imageSampler.trim() }
@@ -153,14 +153,14 @@ internal fun imagesWorkspaceEnqueueImagePrompt(
                     sampleMethodValue !in selectedImageSupportedSamplers
                 )
         ) {
-            imageValidationError = "当前采样器不可用，请选择模型支持的采样器"
+            imageValidationError = "The current sampler is not available, please select the sampler supported by the model"
             return
         }
         val loraSelections = if (supportsImageLora) {
             val availableIds = state.imageLoras.mapTo(mutableSetOf(), ImageLoraUiItem::id)
             val drafts = imageLoraDraftsFromJson(imageLoraDraftJson)
             if (drafts.any { it.id !in availableIds }) {
-                notify("所选 LoRA 已删除，请重新选择")
+                notify("The selected LoRA has been deleted, re-select")
                 return
             }
             val invalid = drafts.firstOrNull { draft ->
@@ -169,7 +169,7 @@ internal fun imagesWorkspaceEnqueueImagePrompt(
                     kotlin.math.abs(value) < 0.01
             }
             if (invalid != null) {
-                notify("LoRA 倍率必须在 [-4, -0.01] 或 [0.01, 4]")
+                notify("LoRA multiplication must be [-4, -0.01] or [0.01, 4]")
                 return
             }
             drafts.map { draft ->
@@ -184,7 +184,7 @@ internal fun imagesWorkspaceEnqueueImagePrompt(
         val textualInversionIds = if (supportsImageTextualInversion) {
             val requestedIds = imageTextualInversionIdsFromJson(imageTextualInversionIdsJson)
             if (requestedIds.isNotEmpty() && state.imageTextualInversionImporting) {
-                notify("Textual Inversion 库仍在加载或更新，请稍后重试")
+                notify("Textual Inversion Library is still loaded or updated, please try again later")
                 return
             }
             val availableById = state.imageTextualInversions
@@ -194,7 +194,7 @@ internal fun imagesWorkspaceEnqueueImagePrompt(
                 .associateBy(ImageTextualInversionUiItem::id)
             requestedIds.also { ids ->
                 if (ids.size > 8 || ids.any { it !in availableById }) {
-                    notify("所选 Textual Inversion 已失效，请重新选择")
+                    notify("The selected Textual Inversion is invalid, please re-select")
                     return
                 }
                 val missingTriggers = ids.mapNotNull(availableById::get).map { it.trigger }
@@ -203,7 +203,7 @@ internal fun imagesWorkspaceEnqueueImagePrompt(
                             imagePromptContainsTextualInversionTrigger(imageNegativePrompt, trigger)
                     }
                 if (missingTriggers.isNotEmpty()) {
-                    notify("请在提示词中保留触发词：${missingTriggers.take(3).joinToString()}")
+                    notify("Please retain the trigger in the hint: ${missingTriggers.take(3).joinToString()}")
                     return
                 }
             }
@@ -215,7 +215,7 @@ internal fun imagesWorkspaceEnqueueImagePrompt(
                 imageInputUri == null || widthValue == null || heightValue == null ||
                 localControls == null
             ) {
-                notify("当前输入或模型不能执行 UltraFix")
+                notify("Current input or model cannot execute UltraFix")
                 return
             }
             val ultraStrength = imageUltraFixStrengthText.toDoubleOrNull()
@@ -243,7 +243,7 @@ internal fun imagesWorkspaceEnqueueImagePrompt(
                 tileSize > minOf(widthValue, heightValue) ||
                 overlap == null || !overlap.isFinite() || overlap !in 0.0..0.5
             ) {
-                notify("UltraFix 参数不符合执行合同")
+                notify("UltraFix parameters do not conform to the performance contract")
                 return
             }
             ImageGenerationUiUltraFixOptions(

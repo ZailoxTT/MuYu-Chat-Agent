@@ -218,7 +218,7 @@ class LiteRtLmChatRunnerTest {
 
         val error = runCatching { parseLiteRtMessages(messages) }.exceptionOrNull()
 
-        assertTrue(error?.message.orEmpty().contains("转换为本地文件"))
+        assertTrue(error?.message.orEmpty().contains("needs a local image file"))
     }
 
     @Test

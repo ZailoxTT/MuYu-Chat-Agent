@@ -38,7 +38,7 @@ internal fun McaInferenceService.streamChatImpl(
                     parameterCoordinator.markUnloaded()
                     isolatedWorkerSessionNeedsReload = true
                     val message = recoveryRunner.sessionRecoveryMessage()
-                        ?: "加速后端上一轮未在限定时间内完成，隔离会话已回收。请显式重新加载模型或选择 CPU 后重试。"
+                        ?: "The previous request to the accelerated backend timed out and its isolated session was closed. Reload the model or switch to CPU and retry."
                     val errorStats = current.copy(loaded = false, lastError = message)
                     _stats.value = errorStats
                     emit(GenerateEvent.Error(message, errorStats))
@@ -58,7 +58,7 @@ internal fun McaInferenceService.streamChatImpl(
             }
             if (!current.loaded) {
                 val errorStats = current.copy(lastError = "No local chat model is loaded.")
-                emit(GenerateEvent.Error("请先在模型页加载一个本地推理模型。", errorStats))
+                emit(GenerateEvent.Error("No model loaded. Load a local inference model on the Models screen.", errorStats))
                 return@lifecycle
             }
             val memoryBeforeGenerate = telemetry.memorySnapshotDetailed()
@@ -110,7 +110,7 @@ internal fun McaInferenceService.streamChatImpl(
             if (activeRuntime.usesCoordinatedParameters()) {
                 val session = activeLoadSession
                 if (session == null) {
-                    val message = "模型运行参数状态缺失，请重新加载当前模型。"
+                    val message = "Model runtime settings are missing. Reload the current model."
                     val errorStats = current.copy(lastError = message)
                     _stats.value = errorStats
                     emit(GenerateEvent.Error(message, errorStats))

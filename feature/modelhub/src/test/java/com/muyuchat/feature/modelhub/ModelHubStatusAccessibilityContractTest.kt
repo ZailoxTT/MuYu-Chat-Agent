@@ -16,10 +16,10 @@ class ModelHubStatusAccessibilityContractTest {
         val state = completedState("后续状态：已切换到新模型")
         val presentation = modelHubHeaderPresentation(state)
 
-        assertNotNull("完成摘要应继续可见", presentation.downloadSummary)
+        assertNotNull("Completed摘要应继续可见", presentation.downloadSummary)
         assertEquals("后续状态：已切换到新模型", presentation.statusMessage)
         assertNull(
-            "下载摘要不得继续借用临时 status，否则后续状态会被误当成下载明细",
+            "下载摘要不得Go on借用临时 status，否则后续状态会被误当成下载明细",
             presentation.downloadSummary?.statusMessage
         )
         assertEquals("后续状态：已切换到新模型", state.statusMessage)
@@ -34,7 +34,7 @@ class ModelHubStatusAccessibilityContractTest {
             dismissedCompletedDownloadKey = "task-1"
         )
 
-        assertNull("仅当前完成任务的摘要应被页面局部收起", presentation.downloadSummary)
+        assertNull("仅Current完成任务的摘要应被页面局部收起", presentation.downloadSummary)
         assertEquals("模型已保存", presentation.statusMessage)
         assertEquals("task-1", state.downloadTaskId)
         assertEquals("model.gguf", state.downloadFileName)
@@ -45,7 +45,7 @@ class ModelHubStatusAccessibilityContractTest {
 
     @Test
     fun failedSummaryStaysVisibleAndFollowUpStatusUsesItsOwnSeverity() {
-        val state = completedState("已删除云端模型：Alpha").copy(
+        val state = completedState("已Remove Cloud Model：Alpha").copy(
             downloadStatus = DownloadStatus.FAILED,
             downloadPhase = ModelHubDownloadPhase.EXECUTION_CHECK
         )
@@ -54,11 +54,11 @@ class ModelHubStatusAccessibilityContractTest {
             dismissedCompletedDownloadKey = "task-1"
         )
 
-        assertNotNull("失败摘要不能被完成态 dismiss 隐藏", presentation.downloadSummary)
+        assertNotNull("Failed摘要不能被完成态 dismiss 隐藏", presentation.downloadSummary)
         assertFalse(presentation.canDismissDownloadSummary)
-        assertEquals("已删除云端模型：Alpha", presentation.statusMessage)
-        assertFalse("后续成功状态不能被旧下载失败染红", presentation.statusIsError)
-        assertTrue(modelHubStatusMessageIsError("本机执行检查失败：缺少组件"))
+        assertEquals("已Remove Cloud Model：Alpha", presentation.statusMessage)
+        assertFalse("后续成功状态不能被旧下载Failed染红", presentation.statusIsError)
+        assertTrue(modelHubStatusMessageIsError("本机执行检查Failed：缺少组件"))
     }
 
     @Test
@@ -66,14 +66,14 @@ class ModelHubStatusAccessibilityContractTest {
         val model = CloudModelUiItem(
             id = "cloud-1",
             kind = "CHAT",
-            displayName = "Alpha 云端推理",
+            displayName = "Alpha Cloud推理",
             providerName = "OpenAI-compatible",
             protocolLabel = "OpenAI",
             modelName = "alpha-model",
             baseUrl = "https://example.test/v1"
         )
 
-        assertTrue(cloudModelDeleteActionLabel(model).contains("Alpha 云端推理"))
+        assertTrue(cloudModelDeleteActionLabel(model).contains("Alpha Cloud推理"))
     }
 
     @Test
@@ -91,21 +91,21 @@ class ModelHubStatusAccessibilityContractTest {
         // Keep the same 18dp optical size and target-aware names while preventing tint bypasses.
         assertDeleteActionInheritsButtonTint(cloud, "cloudModelDeleteActionLabel(model)")
         assertTrue(cloud.contains("Icon(McaIcons.Edit, contentDescription = null"))
-        assertFalse(cloud.contains("contentDescription = \"删除云端模型\""))
+        assertFalse(cloud.contains("contentDescription = \"Remove Cloud Model\""))
 
         assertTrue(local.contains("McaIcons.Delete,"))
         assertTrue(local.contains("contentDescription = localModelDeleteActionLabel(model.displayName)"))
         assertDeleteActionInheritsButtonTint(local, "localModelDeleteActionLabel(model.displayName)")
         assertDeleteActionInheritsButtonTint(local, "localImageModelDeleteActionLabel(model.displayName)")
         assertTrue(local.contains("Icon(McaIcons.CheckCircle, contentDescription = null"))
-        assertFalse(local.contains("contentDescription = \"删除本地模型\""))
-        assertFalse(local.contains("contentDescription = \"删除本地图像生成引擎\""))
+        assertFalse(local.contains("contentDescription = \"Remove local model\""))
+        assertFalse(local.contains("contentDescription = \"删除本地Image Generation Engine\""))
     }
 
     @Test
     fun cloudModelSwitchesExposeTheirVisibleActionName() {
         val cloud = sourceFile("CloudModelsSection.kt")
-        listOf("启用云端模型", "支持工具调用", "推理模型", "流式输出", "支持图片输入").forEach { name ->
+        listOf("Enable cloud-based models", "Support tool calls", "Logic Model", "Streaming", "Support for image input").forEach { name ->
             assertTrue("cloud model switch must be named: $name", cloud.contains("contentDescription = \"$name\""))
         }
     }

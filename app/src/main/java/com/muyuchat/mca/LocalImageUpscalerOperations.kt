@@ -47,7 +47,7 @@ uriString: String) {
         val uri = runCatching { Uri.parse(uriString.trim()) }.getOrNull()
         if (uri == null || !uri.scheme.equals("content", ignoreCase = true)) {
             port.updateUiState {
-                it.copy(localImageUpscalerMessage = "请选择可读取的 ESRGAN 模型文档。")
+                it.copy(localImageUpscalerMessage = "Select the readable ESRGAN model document.")
             }
             return
         }
@@ -55,7 +55,7 @@ uriString: String) {
         port.updateUiState {
             it.copy(
                 localImageUpscalerImporting = true,
-                localImageUpscalerMessage = "正在导入放大模型…"
+                localImageUpscalerMessage = "Importing magnification models..."
             )
         }
         scope.launch(Dispatchers.IO) {
@@ -70,7 +70,7 @@ uriString: String) {
                             it.copy(
                                 localImageUpscalers = records,
                                 localImageUpscalerImporting = false,
-                                localImageUpscalerMessage = "放大模型已导入，但所选模型未能持久化。"
+                                localImageUpscalerMessage = "The magnification model has been imported, but the selected model has not been sustained."
                             )
                         }
                         return@onSuccess
@@ -80,7 +80,7 @@ uriString: String) {
                             localImageUpscalers = records,
                             selectedLocalImageUpscalerId = selectedId,
                             localImageUpscalerImporting = false,
-                            localImageUpscalerMessage = "已导入并选择放大模型：${imported.name}"
+                            localImageUpscalerMessage = "Imported and selected magnification model: ${imported.name}"
                         )
                     }
                 }
@@ -89,7 +89,7 @@ uriString: String) {
                         it.copy(
                             localImageUpscalerImporting = false,
                             localImageUpscalerMessage =
-                                "放大模型导入失败：${error.message ?: "文件无效"}"
+                                "Zooming model import failed: ${error.message?: "File Invalid"}"
                         )
                     }
                 }
@@ -103,21 +103,21 @@ id: String) {
         val record = port.uiState().localImageUpscalers.firstOrNull { it.id == upscalerId }
         if (record == null) {
             port.updateUiState {
-                it.copy(localImageUpscalerMessage = "所选放大模型已不存在，请重新选择。")
+                it.copy(localImageUpscalerMessage = "The selected magnification model does not exist, please re-select.")
             }
             return
         }
         val selectionSaved = port.persistSelectedUpscalerId(record.id)
         if (!selectionSaved) {
             port.updateUiState {
-                it.copy(localImageUpscalerMessage = "所选放大模型未能持久化，请重试。")
+                it.copy(localImageUpscalerMessage = "The selected magnification model has not been sustained. Please try again.")
             }
             return
         }
         port.updateUiState {
             it.copy(
                 selectedLocalImageUpscalerId = record.id,
-                localImageUpscalerMessage = "已选择放大模型：${record.name}"
+                localImageUpscalerMessage = "A magnification model has been selected: ${record.name}"
             )
         }
     }
@@ -134,14 +134,14 @@ id: String) {
                 if (upscaleRunning &&
                     port.uiState().activeLocalImageUpscalerId == upscalerId
                 ) {
-                    "该放大模型正被当前任务使用，任务结束后才能删除。"
+                    "The magnification model is being used for the current mission and will not be removed until after the end of the mission."
                 } else {
                     val record = port.upscalerStore.load().firstOrNull { it.id == upscalerId }
                     when {
-                        record == null -> "放大模型已不存在。"
+                        record == null -> "The magnification model no longer exists."
                         !port.upscalerStore.delete(upscalerId) ->
-                            "放大模型删除失败，索引和文件均已保留。"
-                        else -> "已删除放大模型：${record.name}"
+                            "The magnification model failed to delete and the index and file were kept."
+                        else -> "Zooming model deleted: ${record.name}"
                     }
                 }
             }
@@ -158,7 +158,7 @@ id: String) {
                     localImageUpscalerMessage = if (selectionSaved) {
                         message
                     } else {
-                        "$message；后续选择未能持久化。"
+                        "${message} ; follow-up options are not sustainable."
                     }
                 )
             }

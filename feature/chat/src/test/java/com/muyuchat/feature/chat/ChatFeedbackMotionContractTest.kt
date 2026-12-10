@@ -23,9 +23,9 @@ class ChatFeedbackMotionContractTest {
     @Test
     fun `error details can be copied with the shared clipboard path`() {
         val guidance = source("feature/chat/src/main/java/com/muyuchat/feature/chat/UserGuidance.kt")
-        assertTrue(guidance.contains("\"复制详情\""))
+        assertTrue(guidance.contains("\"Copy details\""))
         assertTrue(guidance.contains("ClipEntry(ClipData.newPlainText(\"MCA\", message))"))
-        assertTrue(guidance.contains("detailsFeedback.post(\"已复制详情\")"))
+        assertTrue(guidance.contains("detailsFeedback.post(\"Details copied\")"))
         assertTrue(guidance.contains("McaFeedbackPopup(detailsFeedback)"))
     }
 
@@ -59,8 +59,8 @@ class ChatFeedbackMotionContractTest {
             .substringBefore("if (showParameterReuse)")
         assertTrue(details.contains("rememberMcaFeedbackState()"))
         assertTrue(details.contains("McaFeedbackPopup(detailsFeedback)"))
-        assertTrue(details.contains("detailsFeedback.post(\"生成参数已复制\")"))
-        assertTrue(details.contains("detailsFeedback.post(\"Base64 参数已复制\")"))
+        assertTrue(details.contains("detailsFeedback.post(\"Generating arguments copied\")"))
+        assertTrue(details.contains("detailsFeedback.post(\"Base64 argument copied\")"))
         assertFalse(details.contains("notify("))
     }
 
@@ -90,7 +90,7 @@ class ChatFeedbackMotionContractTest {
         assertTrue(loader.contains("value = ChatImageLoadState.Loading"))
 
         val composer = source("feature/chat/src/main/java/com/muyuchat/feature/chat/ChatComposerScreens.kt")
-        assertTrue(composer.contains("contentDescription = \"消息输入框\""))
+        assertTrue(composer.contains("contentDescription = \"Message input\""))
 
         val views = source("feature/chat/src/main/java/com/muyuchat/feature/chat/ChatGeneratedImageViews.kt")
         assertTrue(views.contains("rememberChatImageLoadState("))

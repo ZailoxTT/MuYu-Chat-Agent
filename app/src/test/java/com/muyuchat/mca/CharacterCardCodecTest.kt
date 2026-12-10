@@ -134,7 +134,7 @@ class CharacterCardCodecTest {
         val card = assertSuccess(CharacterCardCodec.parseJson(raw)).card
         val assistant = card.toAssistantRecord()
 
-        assertEquals("开场白：\n欢迎来到故事现场。", assistant.systemPrompt)
+        assertEquals("Opening message:\n欢迎来到故事现场。", assistant.systemPrompt)
         assertFalse(assistant.systemPrompt.contains(GenerationParams().systemPrompt))
         assertEquals(raw, assistant.characterCardJson)
         assertEquals("欢迎来到故事现场。", assistant.newConversationSession(null, null).messages.single().content)
@@ -148,7 +148,7 @@ class CharacterCardCodecTest {
 
         val assistant = assertSuccess(CharacterCardCodec.parseJson(raw)).card.toAssistantRecord()
 
-        assertEquals("你是空白角色。请保持角色身份，自然回应。", assistant.systemPrompt)
+        assertEquals("You are 空白角色. Stay in character and respond naturally.", assistant.systemPrompt)
         assertFalse(assistant.systemPrompt.contains(GenerationParams().systemPrompt))
         assertEquals(raw, assistant.characterCardJson)
         assertEquals(assistant.systemPrompt, assistant.newConversationSession(null, null).assistantSnapshot?.systemPrompt)
@@ -185,7 +185,7 @@ class CharacterCardCodecTest {
         val card = assertSuccess(CharacterCardCodec.parseJson(raw)).card
 
         assertTrue(isMcaDefaultCharacterCardPrompt(card))
-        assertEquals("角色描述：\n熟悉旧港的小巷。", card.toAssistantRecord().systemPrompt)
+        assertEquals("Character description:\n熟悉旧港的小巷。", card.toAssistantRecord().systemPrompt)
         assertEquals(raw, card.toAssistantRecord().characterCardJson)
     }
 
@@ -292,7 +292,7 @@ class CharacterCardCodecTest {
         assertTrue(assistant.systemPrompt.contains("住在林间小屋的旅行者。"))
         assertTrue(assistant.systemPrompt.contains("温和、好奇。"))
         assertTrue(assistant.systemPrompt.contains("雨后的森林。"))
-        assertTrue(assistant.systemPrompt.contains("开场白"))
+        assertTrue(assistant.systemPrompt.contains("Opening message"))
         assertTrue(assistant.systemPrompt.contains("你也在躲雨吗？"))
         assertEquals("你也在躲雨吗？", assistant.initialGreetingMessage()?.content)
         assertTrue(assistant.systemPrompt.contains("喝杯热茶吧。"))

@@ -40,21 +40,21 @@ data class ImageGenerationUiPreset(
 )
 
 internal enum class ImageGenerationPresetField(val label: String) {
-    PROMPT("提示词"),
-    NEGATIVE_PROMPT("负向提示词"),
-    SIZE("尺寸"),
-    STEPS("步数"),
+    PROMPT("Prompt"),
+    NEGATIVE_PROMPT("Negative Hints"),
+    SIZE("Dimensions"),
+    STEPS("Steps"),
     CFG("CFG"),
     SEED("Seed"),
-    SAMPLER("采样器"),
+    SAMPLER("Sampler"),
     CLIP_SKIP("CLIP skip"),
     LORA("LoRA"),
     TEXTUAL_INVERSION("Textual Inversion"),
     ULTRAFIX("UltraFix"),
-    STRENGTH("重绘强度"),
-    CONTROL_STRENGTH("控制强度"),
-    BATCH("批次数量"),
-    VAE_TILING("VAE 分块")
+    STRENGTH("Redraw intensity"),
+    CONTROL_STRENGTH("Control intensity"),
+    BATCH("Number of batches"),
+    VAE_TILING("VAE tiling")
 }
 
 @Immutable
@@ -97,11 +97,11 @@ data class ImageGenerationUiJob(
 )
 
 enum class ImageGenerationUiTaskMode(val wireName: String, val label: String) {
-    TEXT_TO_IMAGE("text_to_image", "文生图"),
-    IMG2IMG("img2img", "图生图"),
-    INPAINT("inpaint", "局部重绘"),
+    TEXT_TO_IMAGE("text_to_image", "Vincent"),
+    IMG2IMG("img2img", "Figure"),
+    INPAINT("inpaint", "Localally redraw"),
     CONTROL("control", "Control"),
-    EDIT("edit", "编辑")
+    EDIT("edit", "Edit")
 }
 
 enum class ImageGenerationUiPreviewMode(val wireName: String) {

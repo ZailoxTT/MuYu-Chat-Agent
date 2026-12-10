@@ -137,7 +137,7 @@ internal fun projectToolPackagePreview(
     toolCountLabel = toolPackageToolCountLabel(item.toolCount),
     sideEffectLabel = item.sideEffectSummary.take(AgentToolPackageLimits.MAX_SIDE_EFFECT_CHARS),
     sourceLabel = item.sourceLabel.take(AgentToolPackageLimits.MAX_SOURCE_LABEL_CHARS),
-    resourceLabel = "${item.resourceCount} 个资源",
+    resourceLabel = "${item.resourceCount} Resources",
     sizeLabel = formatBytes(item.totalExpandedBytes),
     tools = item.tools.map { tool ->
         AgentToolPackagePreviewToolUi(
@@ -147,7 +147,7 @@ internal fun projectToolPackagePreview(
             sideEffectLabel = tool.sideEffectLabel.take(AgentToolPackageLimits.MAX_SIDE_EFFECT_CHARS),
             dataClassLabel = tool.dataClassLabel.take(AgentToolPackageLimits.MAX_SIDE_EFFECT_CHARS),
             parametersLabel = if (tool.exposedParameters.isEmpty()) {
-                "无可调参数"
+                "No Arguments"
             } else {
                 tool.exposedParameters.joinToString("、")
             },
@@ -157,7 +157,7 @@ internal fun projectToolPackagePreview(
 )
 
 internal fun toolPackageToolCountLabel(count: Int): String = when (count) {
-    0 -> "0 个工具"
-    1 -> "1 个工具"
-    else -> String.format(Locale.ROOT, "%d 个工具", count)
+    0 -> "0 Tools"
+    1 -> "1 tool"
+    else -> String.format(Locale.ROOT, "%d tools", count)
 }

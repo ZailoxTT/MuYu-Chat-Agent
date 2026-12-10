@@ -24,7 +24,7 @@ class ManagedModelDownloadWorker(context: Context, parameters: WorkerParameters)
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         var installer: ManagedModelDownloadInstaller? = null
         try {
-            setForeground(foreground("正在等待下载…"))
+            setForeground(foreground("Waiting for download..."))
             installationMutex.withLock {
                 isInstalling = true
                 try {
@@ -67,25 +67,25 @@ class ManagedModelDownloadWorker(context: Context, parameters: WorkerParameters)
             android.util.Log.e("McaModelDownload", "Download/install failed", error)
             val progress = installer?.progress?.value
             Result.failure(workDataOf(
-                "error" to "下载或导入未完成：${error.message.orEmpty().take(900)}。已保留可恢复进度，请检查网络和存储空间后重试。",
+                "error" to "Download or import not completed: ${error.message.orEmpty().take(900)}. Recoverable progress is retained, check the network and storage space and try again.",
                 "phase" to progress?.phase?.name,
                 "failureSource" to progress?.failureSource?.name,
                 "integrityStatus" to (progress?.integrityStatus ?: "FAILED"),
                 "integrityMessage" to (progress?.integrityMessage ?: error.message.orEmpty()),
                 "executionStatus" to (progress?.executionStatus ?: "FAILED"),
-                "executionMessage" to (progress?.executionMessage ?: "安装阶段未完成：${error.message.orEmpty()}")))
+                "executionMessage" to (progress?.executionMessage ?: "Installation phase not completed: ${error.message.orEmpty()}")))
         }
     }
 
     private fun foreground(message: String): ForegroundInfo {
         val manager = applicationContext.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "模型下载", NotificationManager.IMPORTANCE_LOW))
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Model Download", NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(applicationContext, 0,
             Intent(applicationContext, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("MCA 模型下载")
+            .setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("MCA Model Download")
             .setContentText(message.take(120)).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
-            .addAction(0, "暂停", WorkManager.getInstance(applicationContext).createCancelPendingIntent(id))
+            .addAction(0, "Pause", WorkManager.getInstance(applicationContext).createCancelPendingIntent(id))
             .build()
         return if (Build.VERSION.SDK_INT >= 29) ForegroundInfo(id.hashCode(), notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         else ForegroundInfo(id.hashCode(), notification)
@@ -119,7 +119,7 @@ class ManagedModelDownloadWorker(context: Context, parameters: WorkerParameters)
                     continuation.invokeOnCancellation { result.cancel(true) }
                 }
             } } catch (timeout: kotlinx.coroutines.TimeoutCancellationException) {
-                throw java.io.IOException("保存下载任务超时，请检查存储空间并重新打开应用。", timeout)
+                throw java.io.IOException("Saves the download task timed out, check the storage space and re-open the application.", timeout)
             }
             return work.id
         }

@@ -41,21 +41,21 @@ internal fun PositionedMaskDrawingDialog(
 ) {
     McaDialog(
         onDismissRequest = onDismiss,
-        title = { Text("定位绘制") },
+        title = { Text("Position Drawing") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "位置 X ${(cursor.x * 100).roundToInt()}% · Y ${(cursor.y * 100).roundToInt()}%",
+                    "Position X ${(cursor.x * 100).roundToInt()}% · Y ${(cursor.y * 100).roundToInt()}%",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    "${if (mode == ImageMaskStrokeMode.BRUSH) "画笔（白色重绘）" else "橡皮（黑色保留）"}" +
-                        " · 大小 ${(radius * 100).roundToInt()}% 短边",
+                    "${if (mode == ImageMaskStrokeMode.BRUSH) "Brush (white redraw)" else "Rubber (Black Reserve)"}" +
+                        " · • Size ${(radius * 100).roundToInt()}% Short Edge",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0.05 to "步长 5%", 0.10 to "步长 10%").forEach { (step, label) ->
+                    listOf(0.05 to "Step 5%", 0.10 to "Step 10%").forEach { (step, label) ->
                         McaChip(
                             selected = stepFraction == step,
                             onClick = { onStepFractionChange(step) },
@@ -69,7 +69,7 @@ internal fun PositionedMaskDrawingDialog(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     McaIconButton(
-                        contentDescription = "光标向上移动",
+                        contentDescription = "Move cursor up",
                         onClick = { onMove(0, -1) },
                         modifier = Modifier.size(48.dp),
                         glyphSize = McaIconSize.L
@@ -81,7 +81,7 @@ internal fun PositionedMaskDrawingDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     McaIconButton(
-                        contentDescription = "光标向左移动",
+                        contentDescription = "Move Cursor Left",
                         onClick = { onMove(-1, 0) },
                         modifier = Modifier.size(48.dp),
                         glyphSize = McaIconSize.L
@@ -90,7 +90,7 @@ internal fun PositionedMaskDrawingDialog(
                     }
                     Spacer(Modifier.size(48.dp))
                     McaIconButton(
-                        contentDescription = "光标向右移动",
+                        contentDescription = "Cursor Moves Right",
                         onClick = { onMove(1, 0) },
                         modifier = Modifier.size(48.dp),
                         glyphSize = McaIconSize.L
@@ -103,7 +103,7 @@ internal fun PositionedMaskDrawingDialog(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     McaIconButton(
-                        contentDescription = "光标向下移动",
+                        contentDescription = "Move cursor down",
                         onClick = { onMove(0, 1) },
                         modifier = Modifier.size(48.dp),
                         glyphSize = McaIconSize.L
@@ -118,13 +118,13 @@ internal fun PositionedMaskDrawingDialog(
             McaButton(style = McaButtonStyle.Primary,
                 onClick = onApply,
                 modifier = Modifier.heightIn(min = 48.dp)
-            ) { Text("在当前位置应用") }
+            ) { Text("Apply in Current Location") }
         },
         dismissButton = {
             McaButton(style = McaButtonStyle.Text,
                 onClick = onDismiss,
                 modifier = Modifier.heightIn(min = 48.dp)
-            ) { Text("关闭") }
+            ) { Text("Close") }
         }
     )
 }

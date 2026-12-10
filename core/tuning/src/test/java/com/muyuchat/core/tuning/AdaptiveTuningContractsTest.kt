@@ -145,7 +145,7 @@ class AdaptiveTuningContractsTest {
         assertEquals("off", profile.loadBound.flashAttention)
         assertEquals("none", profile.loadBound.speculativeType)
         assertEquals(0, profile.loadBound.speculativeDraftMax)
-        assertTrue(profile.reason.contains("未继承其他模型"))
+        assertTrue(profile.reason.contains("settings from other models are ignored"))
     }
 
     @Test

@@ -9,32 +9,32 @@ enum class ModelScopeRecommendedKind {
 }
 
 enum class LocalImageEngineTier(val label: String) {
-    QUICK("离线基线"),
-    STANDARD("写实基线"),
-    COMPACT_QUALITY("画质优先"),
-    LARGE_QUALITY("高端备用"),
-    HEAVY_EXPERIMENTAL("前沿画质")
+    QUICK("Offline baseline"),
+    STANDARD("Photorealistic baseline"),
+    COMPACT_QUALITY("Image quality first"),
+    LARGE_QUALITY("High-end alternative"),
+    HEAVY_EXPERIMENTAL("State-of-the-art image quality")
 }
 
 enum class ModelScopeRecommendedGroup(val label: String) {
-    LIGHT_CHAT("轻量聊天"),
-    MAIN_CHAT("主力聊天"),
-    QUALITY_CHAT("高质量聊天"),
-    LOCAL_VISION("本地识图"),
-    LOCAL_IMAGE("本地生图")
+    LIGHT_CHAT("Lightweight chat"),
+    MAIN_CHAT("General-purpose chat"),
+    QUALITY_CHAT("High-quality chat"),
+    LOCAL_VISION("Local image understanding"),
+    LOCAL_IMAGE("Local image generation")
 }
 
 enum class RecommendedModelStatus(val label: String) {
     /** Product-level acceptance exists for the capability advertised by the catalog card. */
-    RECOMMENDED("已验证"),
+    RECOMMENDED("Verified"),
     /** Downloadable candidate whose advertised text/vision/image scope is not fully accepted yet. */
-    EXPERIMENTAL("实验"),
+    EXPERIMENTAL("Experimental"),
     /** Execution integration is incomplete; configured component packages may still be downloaded for testing. */
-    PENDING_INTEGRATION("待接入"),
+    PENDING_INTEGRATION("Integration pending"),
     /** The model package is not published as a compatible MCA bundle yet. */
-    IN_DEVELOPMENT("待开发"),
+    IN_DEVELOPMENT("Planned"),
     /** Tested below the recommendation bar; it must not become a managed default. */
-    NOT_RECOMMENDED("实验")
+    NOT_RECOMMENDED("Experimental")
 }
 
 enum class RecommendedModelDownloadPolicy {
@@ -220,7 +220,7 @@ fun ModelScopeRecommendedModel.downloadEligibilityFor(
         return RecommendedModelDownloadEligibility(
             chipsetMatched = chipsetMatched,
             canDownload = false,
-            blockedReason = downloadBlockReason ?: "该模型暂不提供下载。"
+            blockedReason = downloadBlockReason ?: "This model is currently unavailable for download."
         )
     }
     return RecommendedModelDownloadEligibility(

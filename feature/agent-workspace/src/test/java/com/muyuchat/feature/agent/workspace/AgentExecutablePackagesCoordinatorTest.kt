@@ -134,9 +134,9 @@ class AgentExecutablePackagesCoordinatorTest {
         val executable = harness.coordinator.state.value.executable
         assertTrue(executable.supported)
         assertEquals(listOf("Alpha", "Beta"), executable.items.map { it.displayName })
-        assertEquals("已撤销", executable.items.single { it.packageId == "a" }.statusLabel)
+        assertEquals("Revoked", executable.items.single { it.packageId == "a" }.statusLabel)
         val beta = executable.items.single { it.packageId == "b" }
-        assertEquals("已开启", beta.statusLabel)
+        assertEquals("On", beta.statusLabel)
         assertTrue(beta.enabled)
         assertTrue(beta.rollbackAvailable)
         assertTrue(beta.canDisable)
@@ -206,14 +206,14 @@ class AgentExecutablePackagesCoordinatorTest {
         val confirmation = harness.coordinator.state.value.executable.confirmation
         assertNotNull(confirmation)
         assertEquals(AgentExecutablePackageAction.ENABLE, confirmation!!.action)
-        assertEquals("启用", confirmation.confirmLabel)
+        assertEquals("Enable", confirmation.confirmLabel)
         assertTrue(harness.port.actions.isEmpty())
 
         harness.coordinator.confirmExecutableAction()
 
         assertEquals(listOf("ENABLE" to "exec-pkg"), harness.port.actions)
         assertNull(harness.coordinator.state.value.executable.confirmation)
-        assertEquals("已启用", harness.coordinator.state.value.executable.notice)
+        assertEquals("Enabled", harness.coordinator.state.value.executable.notice)
     }
 
     @Test
@@ -341,19 +341,19 @@ class AgentExecutablePackagesCoordinatorTest {
         val broken = projectExecutablePackageItem(
             executableItem(id = "broken", verified = false, problem = "TOOLPACK_CONTENT_HASH_MISMATCH")
         )
-        assertEquals("校验失败", broken.statusLabel)
+        assertEquals("Verify Failed", broken.statusLabel)
         assertFalse(broken.canEnable)
         assertFalse(broken.canRollback)
         assertNotNull(broken.problemLabel)
 
         val revoked = projectExecutablePackageItem(executableItem(id = "revoked", revoked = true))
-        assertEquals("已撤销", revoked.statusLabel)
+        assertEquals("Revoked", revoked.statusLabel)
         assertFalse(revoked.canEnable)
         assertTrue(revoked.canClearRevocation)
         assertTrue(revoked.canUninstall)
 
         val disabled = projectExecutablePackageItem(executableItem(id = "plain"))
-        assertEquals("已停用", disabled.statusLabel)
+        assertEquals("Disabled", disabled.statusLabel)
         assertTrue(disabled.canEnable)
         assertFalse(disabled.canDisable)
         assertFalse(disabled.canRollback)
@@ -370,7 +370,7 @@ class AgentExecutablePackagesCoordinatorTest {
         )
 
         assertTrue(enable!!.body.contains("下一次运行"))
-        assertTrue(uninstall!!.body.contains("删除"))
+        assertTrue(uninstall!!.body.contains("Delete"))
         assertNull(clear)
         assertEquals("Pkg", enable.displayName)
     }

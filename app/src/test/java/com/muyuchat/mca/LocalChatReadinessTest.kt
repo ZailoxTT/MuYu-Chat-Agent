@@ -23,7 +23,7 @@ class LocalChatReadinessTest {
             engineLifecycle = AgentEngineLifecycle.ERROR
         )
 
-        assertEquals("需要重载 · 点击模型重试", state.localChatReadinessLabel())
+        assertEquals("Reload required · Tap the model to retry", state.localChatReadinessLabel())
         assertFalse(state.isLocalChatModelLoaded("model-a"))
         assertEquals("model-a", state.loadedModelId)
         assertEquals("Model A", state.loadedModelName)
@@ -35,7 +35,7 @@ class LocalChatReadinessTest {
 
         assertTrue(state.isLocalChatModelLoaded("model-a"))
         assertFalse(state.isLocalChatModelLoaded("model-b"))
-        assertEquals("已就绪", state.localChatReadinessLabel())
+        assertEquals("Ready", state.localChatReadinessLabel())
     }
 
     @Test
@@ -66,7 +66,7 @@ class LocalChatReadinessTest {
             stats = RuntimeStats(loaded = true, lastError = "request exceeded context")
         )
 
-        assertEquals("已就绪", state.localChatReadinessLabel())
+        assertEquals("Ready", state.localChatReadinessLabel())
         assertTrue(state.isLocalChatModelLoaded("model-a"))
     }
 
@@ -78,8 +78,8 @@ class LocalChatReadinessTest {
             stats = RuntimeStats(loaded = false, lastError = "model corrupt")
         )
 
-        assertEquals("待加载 · 点击选择模型", pending.localChatReadinessLabel())
-        assertEquals("加载失败 · 打开模型页重试", failed.localChatReadinessLabel())
+        assertEquals("No model loaded · Tap to select a model", pending.localChatReadinessLabel())
+        assertEquals("Load failed · Open Models to retry", failed.localChatReadinessLabel())
         assertFalse(failed.isLocalChatModelLoaded("model-a"))
     }
 
@@ -90,7 +90,7 @@ class LocalChatReadinessTest {
             engineLifecycle = AgentEngineLifecycle.GENERATING
         )
 
-        assertEquals("生成中", state.localChatReadinessLabel())
+        assertEquals("Generating", state.localChatReadinessLabel())
         assertTrue(state.isLocalChatModelLoaded("model-a"))
     }
 
@@ -114,7 +114,7 @@ class LocalChatReadinessTest {
 
         // 身份仍保留（供恢复使用）……
         assertEquals("model-a", state.loadedModelId)
-        assertEquals("需要重载 · 点击模型重试", state.localChatReadinessLabel())
+        assertEquals("Reload required · Tap the model to retry", state.localChatReadinessLabel())
         // ……但引擎不再被报告为就绪 ⇒ 模型页必须据此展示重新加载入口
         assertFalse(state.isLocalChatEngineReady())
     }

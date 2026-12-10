@@ -30,7 +30,7 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedImageBundl
                     preferredQairtChipsets = preferredQairtChipsets(device)
                 )
                 val primary = components.firstOrNull { it.bundleRole == ImageEngineBundleComponentRole.DIFFUSION }
-                    ?: error("生图引擎包缺少 diffusion 主模型。")
+                    ?: error("The biographic engine package lacks the main model of diffusion.")
                 val bundleDir = localImageModelStore.managedBundleDirFor(modelBundleSourceIdentity(components, "image:" + bundle.runtime.name))
                 val candidateDir = File(bundleDir.parentFile, ".${bundleDir.name}.candidate")
                 val installer = ModelBundleInstaller(
@@ -52,7 +52,7 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedImageBundl
                             downloadSpeedBytesPerSecond = 0L,
                             downloadRemainingSeconds = null,
                             downloadStatus = DownloadStatus.RUNNING,
-                            statusMessage = "发现上次已完整下载的生图组件，正在继续校验并自动导入…"
+                            statusMessage = "Found last fully downloaded biograph component, continuing validation and auto-importing..."
                         )
                     }
                 } else {
@@ -75,17 +75,17 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedImageBundl
                                 knownTotalBytes, downloadedBytesByPath.values.sum(), snapshot.speedBytesPerSecond
                             ),
                                 downloadStatus = if (snapshot.status == DownloadStatus.DONE) DownloadStatus.RUNNING else snapshot.status,
-                                statusMessage = "正在下载生图组件 ${(targetIndex + 1).coerceAtLeast(1)}/${plan.targets.size}：${target?.remote?.kindLabel() ?: "组件"} · $progressPath"
+                                statusMessage = "Downloading raw image components ${(targetIndex + 1).coerceAtLeast(1)} / ${plan.targets.size} ： ${target?.remote?.kindLabel()?: "Component"} · ${progressPath}"
                             )
                         }
                     }
                 }
-                busy("下载完成，正在校验组件并自动导入本地生图模型…")
+                busy("Download complete. Validating component and auto-importing local drawing model...")
                 integrityPassed()
                 try {
                     val primaryFile = if (reusableArchive) savedArchive else
                         plan.targets.firstOrNull { it.remote == primary }?.finalFile
-                            ?: error("生图引擎包主模型下载目标不存在。")
+                            ?: error("The target for downloading the main model of the living map engine does not exist.")
                     if (primaryFile.extension.equals("zip", ignoreCase = true)) {
                         if (primaryFile != savedArchive) {
                             java.nio.file.Files.move(primaryFile.toPath(), savedArchive.toPath(),
@@ -119,13 +119,13 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedImageBundl
                         )
                         executionResult(preflight.status, preflight.message)
                     } else {
-                        executionResult("NOT_APPLICABLE", "该模型不依赖 QNN context，安装后由对应运行时校验。")
+                        executionResult("NOT_APPLICABLE", "The model does not rely on QNN context and is installed and verified by the corresponding running time.")
                     }
                     preparePinnedQnnRuntimeMetadataIfRequired(candidateDir, installedBundle)
                     prepareMnnDiffusionTokenizerIfPossible(candidateDir)
                     val resolvedPrimary = localImageBundleManifestFromRoot(candidateDir)?.primaryFile
                         ?: findPrimaryImageModel(candidateDir)
-                        ?: error("生图引擎包内没有可注册的 diffusion 主模型。")
+                        ?: error("There is no registered Diffusion master model in the living map engine package.")
                     val primarySha256 = resolvedPrimary.sha256ForProfile()
                     val manifestTargets = expandedImageBundleManifestTargets(
                         bundleDir = candidateDir,
@@ -142,7 +142,7 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedImageBundl
                     val installed = localImageModelStore.withCatalogTransaction {
                         publishDownloadedBundleCandidate(candidateDir, bundleDir, ::logCommittedCleanupFailure) {
                             val finalPrimary = File(bundleDir, resolvedPrimary.relativeTo(candidateDir).path)
-                            require(finalPrimary.isFile) { "生图引擎主模型在提交后不存在：${resolvedPrimary.name}" }
+                            require(finalPrimary.isFile) { "The main model of the raw map engine does not exist after submission: ${resolvedPrimary.name}" }
                             val registered = localImageModelStore.registerDownloadedBundle(
                                 displayName = model.title,
                                 bundleDir = bundleDir,

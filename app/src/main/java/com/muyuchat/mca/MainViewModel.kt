@@ -84,7 +84,7 @@ class MainViewModel @JvmOverloads internal constructor(
     companion object {
         private val localApiProcessLifecycleLock = Any()
         private var localApiProcessOwnerToken: Any? = null
-        private const val BACKGROUND_TASK_STATUS = "已转入后台运行，返回 MCA 后查看进度。"
+        private const val BACKGROUND_TASK_STATUS = "Runs backstage, returns to the MCA to see progress."
         private const val CONTEXT_COMPRESSION_PREFERENCES = "mca_context_compression_v1"
         internal const val MAX_DIRECT_COMPOSER_UTF8_BYTES = 256 * 1024
         const val CLOUD_MODEL_CHOICE_PREFIX = "cloudmodel:"
@@ -624,7 +624,7 @@ class MainViewModel @JvmOverloads internal constructor(
         installChatLocalApiProviders(chatLocalApiProviderPort)
         localApiRuntimeOwner.publishBindings(auxProviderPort = localApiAuxProviderPort, controlPlane = localApiControlPlaneCoordinator.createControlPlane())
         if (initialApiPreferences.apiEnabled) {
-            requestLocalApiState(enabled = true, restEnabled = initialApiPreferences.restEnabled, failurePrefix = "本机 API 自动恢复失败")
+            requestLocalApiState(enabled = true, restEnabled = initialApiPreferences.restEnabled, failurePrefix = "Autorehabilitation failed")
         }
         // Model catalog / cloud-provider changes are the only inputs of the DSH model overlay.
         // One guarded, debounced call site reconciles them with a READY host; it never starts DSH.
@@ -641,14 +641,14 @@ class MainViewModel @JvmOverloads internal constructor(
     private fun settleLocalImageSelection(preferred: LocalImageModelRecord): LocalImageSelection = localImageLibraryAndModelCoordinator.settleLocalImageSelection(preferred)
 
     fun deleteLocalImageModel(modelId: String) {
-        launchModelOperation("模型操作未完成") {
+        launchModelOperation("Model operation not completed") {
             if (activeImageGenerationModelId == modelId || activeLocalApiImageModelId == modelId) {
-                showStatus("当前图片任务正在使用该模型，请停止或等待任务完成后再删除")
+                showStatus("The current picture job is using the model, please stop or wait until the task is completed before deleting it")
                 return@launchModelOperation
             }
             val removed = uiStateStore.current.localImageModels.firstOrNull { it.matchesCatalogId(modelId) }
             val success = runCatching { container.localImageModelStore.deleteModel(modelId) }.getOrDefault(false)
-            settleAndApplyLocalImageModelCatalogUpdate(store = uiStateStore.imageModelSelectionWriter(), localImageModelStore = container.localImageModelStore, context = getApplication(), managedRuntimeReadinessRefreshGate = container.readinessRefreshGate, statusMessage = if (success) "已删除本地图像生成引擎：${removed?.displayName ?: "模型"}" else "未找到本地图像生成引擎")
+            settleAndApplyLocalImageModelCatalogUpdate(store = uiStateStore.imageModelSelectionWriter(), localImageModelStore = container.localImageModelStore, context = getApplication(), managedRuntimeReadinessRefreshGate = container.readinessRefreshGate, statusMessage = if (success) "Deleted local image generation engine: ${removed?.displayName?: "Model"}" else "No local image generation engine found")
         }
     }
 
@@ -884,7 +884,7 @@ class MainViewModel @JvmOverloads internal constructor(
             val valid = runCatching { resolveCurrentLocalImageLorasFor(currentSelections, state.localImageLoras) }.isSuccess
             if (!valid) {
                 uiStateStore.chatLoraSelectionWriter().update { it.copy(chatImageLoraSelections = null) }
-                showStatus("所选 LoRA 已删除，请重新选择。")
+                showStatus("Selected LoRA has been deleted, please re-select.")
             }
         }
     }
@@ -907,7 +907,7 @@ class MainViewModel @JvmOverloads internal constructor(
             .onSuccess { if (localConversationContextInvalidationSequence.get() == sequence) localConversationContextNeedsInvalidation = false }
             .onFailure { error ->
                 if (localConversationContextInvalidationSequence.get() == sequence) {
-                    uiStateStore.generationLifecycleWriter().update { it.copy(isGenerating = false, generationPhase = null, generationTokenProgress = null, generationPersistProgress = null, statusMessage = "无法重置本地上下文，已取消本轮生成：${error.message ?: "native runtime error"}") }
+                    uiStateStore.generationLifecycleWriter().update { it.copy(isGenerating = false, generationPhase = null, generationTokenProgress = null, generationPersistProgress = null, statusMessage = "Could not reset local context, current cycle generation cancelled: ${error.message?: "native runtime error"}") }
                 }
             }.isSuccess
     }

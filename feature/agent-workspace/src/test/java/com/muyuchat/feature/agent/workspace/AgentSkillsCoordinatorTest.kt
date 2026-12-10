@@ -143,7 +143,7 @@ class AgentSkillsCoordinatorTest {
         assertFalse(state.loading)
         assertEquals(listOf("Alpha", "Beta"), state.items.map { it.name })
         assertEquals(1, state.enabledCount)
-        assertEquals("1 个工具", state.items.first().allowedToolsLabel)
+        assertEquals("1 tool", state.items.first().allowedToolsLabel)
     }
 
     @Test
@@ -200,7 +200,7 @@ class AgentSkillsCoordinatorTest {
         harness.coordinator.requestImportZip()
         harness.launcher.pickZip(null)
 
-        assertEquals("已取消导入", harness.coordinator.state.value.notice)
+        assertEquals("Import cancelled", harness.coordinator.state.value.notice)
         assertTrue(harness.port.zipCalls.isEmpty())
     }
 
@@ -309,7 +309,7 @@ class AgentSkillsCoordinatorTest {
 
         assertEquals("SKILL_ADMIN_FAILED", harness.coordinator.state.value.error?.code)
         assertEquals(
-            "Skill 未能导入，请检查包内容后重试。",
+            "Skill could not import. Please check the contents of the package and try again.",
             harness.coordinator.state.value.error?.message
         )
     }

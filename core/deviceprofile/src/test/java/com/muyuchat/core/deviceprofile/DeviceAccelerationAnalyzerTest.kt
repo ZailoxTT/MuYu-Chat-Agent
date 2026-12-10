@@ -145,7 +145,7 @@ class DeviceAccelerationAnalyzerTest {
         assertTrue(profile.sdxlNpuCandidate)
         assertEquals(AccelerationCapabilityStatus.EXPERIMENTAL_READY, profile.localVision.status)
         assertEquals(AccelerationCapabilityStatus.EXPERIMENTAL_READY, profile.localImage.status)
-        assertFalse(profile.localVision.reason.contains("白名单"))
+        assertFalse(profile.localVision.reason.contains("allowlist"))
     }
 
     @Test
@@ -164,7 +164,7 @@ class DeviceAccelerationAnalyzerTest {
         assertTrue(profile.qnnRuntime.usableForSmoke)
         assertEquals(AccelerationCapabilityStatus.EXPERIMENTAL_READY, profile.localVision.status)
         assertEquals(AccelerationCapabilityStatus.EXPERIMENTAL_READY, profile.localImage.status)
-        assertTrue(profile.notes.any { it.contains("真实 native graph smoke") })
+        assertTrue(profile.notes.any { it.contains("native graph smoke test") })
     }
 
     @Test
@@ -479,44 +479,44 @@ class DeviceAccelerationAnalyzerTest {
     @Test
     fun userFacingChipsetNamesDoNotExposeInternalQualcommCodes() {
         val mainstreamNames = mapOf(
-            "SM6375" to "骁龙 695",
-            "SM6450" to "骁龙 6 Gen 1",
-            "SM6475" to "骁龙 6 Gen 3",
-            "SM7325" to "骁龙 778G",
-            "SM7350" to "骁龙 780G",
-            "SM7435" to "骁龙 7s Gen 2",
-            "SM7450" to "骁龙 7 Gen 1",
-            "SM7475" to "骁龙 7+ Gen 2",
-            "SM7550" to "骁龙 7 Gen 3",
-            "SM7635" to "骁龙 7s Gen 3",
-            "SM7675" to "骁龙 7+ Gen 3"
+            "SM6375" to "Snapdragon 695",
+            "SM6450" to "Snapdragon 6 Gen 1",
+            "SM6475" to "Snapdragon 6 Gen 3",
+            "SM7325" to "Snapdragon 778G",
+            "SM7350" to "Snapdragon 780G",
+            "SM7435" to "Snapdragon 7s Gen 2",
+            "SM7450" to "Snapdragon 7 Gen 1",
+            "SM7475" to "Snapdragon 7+ Gen 2",
+            "SM7550" to "Snapdragon 7 Gen 3",
+            "SM7635" to "Snapdragon 7s Gen 3",
+            "SM7675" to "Snapdragon 7+ Gen 3"
         )
         mainstreamNames.forEach { (code, publicName) ->
             assertEquals(publicName, DeviceAccelerationAnalyzer.userFacingChipsetName(code))
             assertFalse(DeviceAccelerationAnalyzer.publicChipsetDisplayName(code).contains(code))
         }
-        assertEquals("骁龙 855", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8150"))
-        assertEquals("骁龙 865", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8250"))
-        assertEquals("骁龙 888", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8350"))
-        assertEquals("骁龙 8 Gen 1", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8450"))
-        assertEquals("骁龙 8+ Gen 1", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8475"))
-        assertEquals("骁龙 8 Gen 2", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8550P"))
-        assertEquals("骁龙 8s Gen 3", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8635"))
-        assertEquals("骁龙 8 Gen 3", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8650"))
-        assertEquals("骁龙 8 Elite", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8750"))
-        assertEquals("骁龙 8 Elite Gen 5", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8850P"))
-        assertEquals("骁龙芯片", DeviceAccelerationAnalyzer.userFacingChipsetName("SM9999"))
-        assertEquals("骁龙 7 Gen 1", DeviceAccelerationAnalyzer.userFacingChipsetName("Qualcomm SM7450-AB"))
+        assertEquals("Snapdragon 855", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8150"))
+        assertEquals("Snapdragon 865", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8250"))
+        assertEquals("Snapdragon 888", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8350"))
+        assertEquals("Snapdragon 8 Gen 1", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8450"))
+        assertEquals("Snapdragon 8+ Gen 1", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8475"))
+        assertEquals("Snapdragon 8 Gen 2", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8550P"))
+        assertEquals("Snapdragon 8s Gen 3", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8635"))
+        assertEquals("Snapdragon 8 Gen 3", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8650"))
+        assertEquals("Snapdragon 8 Elite", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8750"))
+        assertEquals("Snapdragon 8 Elite Gen 5", DeviceAccelerationAnalyzer.userFacingChipsetName("SM8850P"))
+        assertEquals("Snapdragon chip", DeviceAccelerationAnalyzer.userFacingChipsetName("SM9999"))
+        assertEquals("Snapdragon 7 Gen 1", DeviceAccelerationAnalyzer.userFacingChipsetName("Qualcomm SM7450-AB"))
     }
 
     @Test
     fun publicChipsetDisplayNameNeverLeaksUnknownInternalCodes() {
         assertEquals(
-            "骁龙芯片",
+            "Snapdragon chip",
             DeviceAccelerationAnalyzer.publicChipsetDisplayName("Qualcomm SM9999-AB", SocFamily.Snapdragon)
         )
         assertEquals(
-            "骁龙芯片",
+            "Snapdragon chip",
             DeviceAccelerationAnalyzer.publicChipsetDisplayName("Qualcomm SDM845")
         )
         assertEquals(
@@ -536,7 +536,7 @@ class DeviceAccelerationAnalyzerTest {
             DeviceAccelerationAnalyzer.publicChipsetDisplayName("MediaTek Dimensity 9400", SocFamily.Dimensity)
         )
         assertEquals(
-            "骁龙 8 Elite",
+            "Snapdragon 8 Elite",
             DeviceAccelerationAnalyzer.publicChipsetDisplayName("Qualcomm Snapdragon 8 Elite", SocFamily.Snapdragon)
         )
     }

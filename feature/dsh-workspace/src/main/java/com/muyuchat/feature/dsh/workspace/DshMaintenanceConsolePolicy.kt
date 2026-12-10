@@ -65,26 +65,26 @@ object DshMaintenanceConsolePolicy {
     ): DshMaintenanceConfirmation? {
         if (!requiresConfirmation(intent)) return null
         val label = when (intent.kind) {
-            DshMaintenanceOperationKind.RESTORE_BACKUP -> "恢复此备份会先保存当前恢复点，再替换当前数据。"
-            DshMaintenanceOperationKind.PURGE_TRASHED_SESSION -> "彻底删除后无法从回收站恢复该会话。"
-            DshMaintenanceOperationKind.REPAIR_SESSION -> "修复只改写诊断命中的附件引用，并保留备份。"
+            DshMaintenanceOperationKind.RESTORE_BACKUP -> "Restore this backup saves the current recovery point and replaces the current data."
+            DshMaintenanceOperationKind.PURGE_TRASHED_SESSION -> "The session could not be restored from the wastebin after it was deleted completely."
+            DshMaintenanceOperationKind.REPAIR_SESSION -> "The fixes only rewritten the attachment references in the diagnostic mission and kept the backup."
             DshMaintenanceOperationKind.REPAIR_MANAGED_FILES ->
-                "修复只会替换安装包声明且哈希不符的受管文件，原始文件保留在隔离区。"
-            DshMaintenanceOperationKind.APPLY_CONSOLE_PATCH -> "应用控制台补丁会改变 DSH 页面的展示与行为。"
-            DshMaintenanceOperationKind.IMPORT_THEME -> "导入主题会替换当前控制台主题 token。"
+                "The repairs will only replace the managed documents, which were not matched by the installed package statement and the original documents were kept in the area of separation."
+            DshMaintenanceOperationKind.APPLY_CONSOLE_PATCH -> "The application console patch changes the display and behaviour of the DSH page."
+            DshMaintenanceOperationKind.IMPORT_THEME -> "Import theme replaces the current console theme token."
             DshMaintenanceOperationKind.IMPORT_MCP_DECLARATION ->
-                "导入 MCP 声明会替换当前 MCP 服务器列表；重启 DSH 运行时后生效。"
-            DshMaintenanceOperationKind.RUN_CLOSURE_UPGRADE -> "整闭包升级会先运行隔离 trial，再提交为新版本。"
+                "Imports MCP declarations replaces the current list of MCP servers; they are effective when DSH is run again."
+            DshMaintenanceOperationKind.RUN_CLOSURE_UPGRADE -> "Closed upgrades run isolation trial and submit it as a new version."
             DshMaintenanceOperationKind.ABANDON_CLOSURE_UPGRADE ->
-                "放弃待决升级会解除恢复阻塞并把状态记为已回滚，不会切换版本。"
+                "Abandoning the pending upgrade would remove the restoration blockage and record the status as rolling back and would not change the version."
             DshMaintenanceOperationKind.ABANDON_CLOSURE_UPGRADE ->
-                "放弃待决升级只解除恢复阻塞并保留当前闭包，不会切换版本。"
-            else -> "该操作会修改用户数据。"
+                "The waiver of pending upgrades would only remove the restoration blockage and retain the current closed version, which would not be changed."
+            else -> "The operation changes the user data."
         }
         return DshMaintenanceConfirmation(
-            title = "确认${kindLabel(intent.kind)}",
+            title = "Confirmed ${kindLabel(intent.kind)}",
             detail = label,
-            confirmLabel = "确认执行"
+            confirmLabel = "Confirmation of implementation"
         )
     }
 
@@ -174,28 +174,28 @@ object DshMaintenanceConsolePolicy {
         reason: DshMaintenanceConsoleRefusal,
         ownerMessage: String? = null
     ): String = ownerMessage ?: when (reason) {
-        DshMaintenanceConsoleRefusal.UNAVAILABLE -> "维护接口当前不可用。"
-        DshMaintenanceConsoleRefusal.BUSY -> "维护操作正在进行，请等待完成。"
-        DshMaintenanceConsoleRefusal.CONFIRMATION_REQUIRED -> "该操作需要先确认。"
-        DshMaintenanceConsoleRefusal.NOT_FOUND -> "目标已不存在，请刷新列表。"
-        DshMaintenanceConsoleRefusal.NOT_ELIGIBLE -> "当前构建或状态下不支持该维护操作。"
-        DshMaintenanceConsoleRefusal.SAFE_MODE_ACTIVE -> "安全模式已启用。"
-        DshMaintenanceConsoleRefusal.UPGRADE_IN_PROGRESS -> "已有升级正在进行。"
-        DshMaintenanceConsoleRefusal.NO_ACTIVE_UPGRADE -> "当前没有可恢复的升级。"
-        DshMaintenanceConsoleRefusal.PATCH_CONFLICT -> "控制台补丁存在冲突，需先处理。"
-        DshMaintenanceConsoleRefusal.STORAGE_INSUFFICIENT -> "存储空间不足。"
-        DshMaintenanceConsoleRefusal.USER_PRESENCE_REQUIRED -> "该操作需要在可见页面完成。"
-        DshMaintenanceConsoleRefusal.TRASH_EMPTY -> "回收站为空。"
-        DshMaintenanceConsoleRefusal.SESSION_RUNNING -> "会话仍在运行，请先结算或停止。"
+        DshMaintenanceConsoleRefusal.UNAVAILABLE -> "Maintenance interface is not currently available."
+        DshMaintenanceConsoleRefusal.BUSY -> "Maintenance operations are in progress and please wait for completion."
+        DshMaintenanceConsoleRefusal.CONFIRMATION_REQUIRED -> "This operation needs to be confirmed first."
+        DshMaintenanceConsoleRefusal.NOT_FOUND -> "Could not close temporary folder: %s"
+        DshMaintenanceConsoleRefusal.NOT_ELIGIBLE -> "This maintenance is not supported in the current construction or state."
+        DshMaintenanceConsoleRefusal.SAFE_MODE_ACTIVE -> "Security mode enabled."
+        DshMaintenanceConsoleRefusal.UPGRADE_IN_PROGRESS -> "The upgrade is under way."
+        DshMaintenanceConsoleRefusal.NO_ACTIVE_UPGRADE -> "There is currently no escalation that can be restored."
+        DshMaintenanceConsoleRefusal.PATCH_CONFLICT -> "The console patch is in conflict and needs to be addressed first."
+        DshMaintenanceConsoleRefusal.STORAGE_INSUFFICIENT -> "Insufficient storage space."
+        DshMaintenanceConsoleRefusal.USER_PRESENCE_REQUIRED -> "This operation needs to be done on the visible page."
+        DshMaintenanceConsoleRefusal.TRASH_EMPTY -> "The wastebin is empty."
+        DshMaintenanceConsoleRefusal.SESSION_RUNNING -> "The session is still running, please clear or stop first."
     }
 
     /** Notice text for one port result. [DshMaintenanceConsoleResult.Failed] keeps its typed code. */
     fun resultMessage(result: DshMaintenanceConsoleResult): String = when (result) {
         is DshMaintenanceConsoleResult.Applied ->
-            result.message ?: "已${kindLabel(result.kind)}。"
+            result.message ?: "Already ${kindLabel(result.kind)}."
 
         is DshMaintenanceConsoleResult.Pending ->
-            result.message ?: "${kindLabel(result.kind)}已提交，正在等待完成。"
+            result.message ?: "${kindLabel(result.kind)} submitted and awaiting completion."
 
         is DshMaintenanceConsoleResult.Refused ->
             refusalMessage(result.reason, result.message)
@@ -203,33 +203,33 @@ object DshMaintenanceConsolePolicy {
         // A failed attempt must stay diagnosable: the bounded owner message is kept and the stable
         // typed code is appended so a trial/health failure is never reduced to generic "失败".
         is DshMaintenanceConsoleResult.Failed -> {
-            val headline = result.message ?: "${kindLabel(result.kind)}失败，请重试。"
+            val headline = result.message ?: "${kindLabel(result.kind)} failed, please try again."
             if (headline.contains(result.code)) headline else "$headline（${result.code}）"
         }
     }
 
     fun kindLabel(kind: DshMaintenanceOperationKind): String = when (kind) {
-        DshMaintenanceOperationKind.LIST_BACKUPS -> "刷新备份列表"
-        DshMaintenanceOperationKind.CREATE_BACKUP -> "创建备份"
-        DshMaintenanceOperationKind.RESTORE_BACKUP -> "恢复备份"
-        DshMaintenanceOperationKind.LIST_SESSIONS -> "刷新会话列表"
-        DshMaintenanceOperationKind.TRASH_SESSION -> "移入回收站"
-        DshMaintenanceOperationKind.RESTORE_TRASHED_SESSION -> "恢复会话"
-        DshMaintenanceOperationKind.PURGE_TRASHED_SESSION -> "彻底删除会话"
-        DshMaintenanceOperationKind.REPAIR_MANAGED_FILES -> "修复托管文件"
-        DshMaintenanceOperationKind.REPAIR_SESSION -> "修复会话"
-        DshMaintenanceOperationKind.ENTER_SAFE_MODE -> "进入安全模式"
-        DshMaintenanceOperationKind.EXIT_SAFE_MODE -> "退出安全模式"
-        DshMaintenanceOperationKind.APPLY_CONSOLE_PATCH -> "应用控制台补丁"
-        DshMaintenanceOperationKind.ROLLBACK_CONSOLE_PATCH -> "回滚控制台补丁"
-        DshMaintenanceOperationKind.IMPORT_THEME -> "导入主题"
-        DshMaintenanceOperationKind.IMPORT_MCP_DECLARATION -> "导入 MCP 声明"
-        DshMaintenanceOperationKind.RESET_THEME -> "重置主题"
-        DshMaintenanceOperationKind.RUN_CLOSURE_UPGRADE -> "运行整闭包升级"
-        DshMaintenanceOperationKind.RESUME_CLOSURE_UPGRADE -> "恢复升级"
-        DshMaintenanceOperationKind.ABANDON_CLOSURE_UPGRADE -> "放弃待决升级"
-        DshMaintenanceOperationKind.EXPORT_DIAGNOSTICS -> "导出诊断"
-        DshMaintenanceOperationKind.RUN_SELF_CHECK -> "运行自检"
+        DshMaintenanceOperationKind.LIST_BACKUPS -> "Refresh Backup List"
+        DshMaintenanceOperationKind.CREATE_BACKUP -> "Create Backup"
+        DshMaintenanceOperationKind.RESTORE_BACKUP -> "Restore Backup"
+        DshMaintenanceOperationKind.LIST_SESSIONS -> "Refresh Session List"
+        DshMaintenanceOperationKind.TRASH_SESSION -> "Move to Wastebin"
+        DshMaintenanceOperationKind.RESTORE_TRASHED_SESSION -> "Restore Session"
+        DshMaintenanceOperationKind.PURGE_TRASHED_SESSION -> "Remove Session completely"
+        DshMaintenanceOperationKind.REPAIR_MANAGED_FILES -> "Fix hosting files"
+        DshMaintenanceOperationKind.REPAIR_SESSION -> "Fix Session"
+        DshMaintenanceOperationKind.ENTER_SAFE_MODE -> "Access to secure mode"
+        DshMaintenanceOperationKind.EXIT_SAFE_MODE -> "Exit security mode"
+        DshMaintenanceOperationKind.APPLY_CONSOLE_PATCH -> "Application console patches"
+        DshMaintenanceOperationKind.ROLLBACK_CONSOLE_PATCH -> "Backroll Console Patch"
+        DshMaintenanceOperationKind.IMPORT_THEME -> "Import Theme"
+        DshMaintenanceOperationKind.IMPORT_MCP_DECLARATION -> "Import MCP Declaration"
+        DshMaintenanceOperationKind.RESET_THEME -> "Reset Theme"
+        DshMaintenanceOperationKind.RUN_CLOSURE_UPGRADE -> "Run a full package upgrade"
+        DshMaintenanceOperationKind.RESUME_CLOSURE_UPGRADE -> "Restoring upgrade"
+        DshMaintenanceOperationKind.ABANDON_CLOSURE_UPGRADE -> "Abandon pending promotions"
+        DshMaintenanceOperationKind.EXPORT_DIAGNOSTICS -> "Export diagnostics"
+        DshMaintenanceOperationKind.RUN_SELF_CHECK -> "Run Self-Check"
     }
 
     private fun targetGate(

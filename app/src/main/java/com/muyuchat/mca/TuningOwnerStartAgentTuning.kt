@@ -64,21 +64,21 @@ internal fun TuningOwner.startAgentTuning(
         preferenceOverride: UserPreference? = null
     ): Boolean {
         if (adaptiveTuningJob?.isActive == true) {
-            store.showStatus("已有调优任务在运行。")
+            store.showStatus("_Other Organiser")
             return false
         }
         val identity = admission.activeRuntimeIdentity
         val model = admission.activeModelForRuntimeProfile
         val committed = engine.activeExecutionProfile()
         if (identity == null || model == null || committed == null) {
-            store.showStatus("请先通过正式模型页加载本地模型，再开始智能调参。")
+            store.showStatus("Please load the local model through the official model page before starting the smart transfer.")
             return false
         }
         require(precreatedJob == null || precreatedJob.identityKey == identity.identityHash) {
-            "预创建调优任务不属于当前 runtime identity"
+            "Pre-create modulation task is not currently active"
         }
         require(precreatedJob == null || precreatedJob.autoApplyLoadChanges == autoApply) {
-            "预创建调优任务的 autoApply 授权不匹配"
+            "Pre-create an autoApply mandate that does not match"
         }
         adaptiveTuningPauseRequested.set(false)
         adaptiveTuningCancelRequested.set(false)
@@ -115,7 +115,7 @@ internal fun TuningOwner.startAgentTuning(
                 val searchBase = asTuningExecutionProfile(committed, 
                     kind = recommendation.executionProfile.kind,
                     verificationLevel = ProfileVerificationLevel.COMPATIBLE,
-                    reason = "以当前 active profile 为逐阶段调参基线。"
+                    reason = "Resumes the current active baseline by stage."
                 )
                 val searchStages = agentTuningStages(
                     depth = tuningDepth,
@@ -129,7 +129,7 @@ internal fun TuningOwner.startAgentTuning(
                             state = PersistedTuningJobState.FAILED,
                             phase = "NO_TUNABLE_FIELDS",
                             failureCode = "NO_TUNABLE_FIELDS",
-                            failureSummary = "当前运行时没有可安全自动搜索且未被用户锁定的执行字段。"
+                            failureSummary = "There are no active fields that can be searched safely and automatically at the time of the current run and are not locked by the user."
                         )
                     }
                     store.update {
@@ -139,11 +139,11 @@ internal fun TuningOwner.startAgentTuning(
                             } else {
                                 AgentTuningJobState.FAILED
                             },
-                            tuningPhase = "没有可自动搜索的执行字段",
+                            tuningPhase = "No executing field to search for automatically",
                             tuningCandidateProgress = AgentCandidateProgress(),
                             busy = false,
                             autoTuningInProgress = false,
-                            statusMessage = "当前运行参数均为用户自定义值，或当前 runtime 没有可安全自动搜索的字段；未修改任何参数。"
+                            statusMessage = "The current running parameters are user-defined values, or the current runtime does not have fields that can be searched securely automatically; no parameters have been modified."
                         )
                     }
                     return@launch
@@ -177,14 +177,14 @@ internal fun TuningOwner.startAgentTuning(
                         busy = true,
                         autoTuningInProgress = true,
                         tuningJobState = AgentTuningJobState.RUNNING,
-                        tuningPhase = "候选搜索",
+                        tuningPhase = "Organisation",
                         tuningEtaSeconds = estimateTuningEtaSeconds(model, debugMode),
                         tuningCandidateProgress = AgentCandidateProgress(
                             total = plannedCandidateTotal,
                             currentCandidate = tuningExecutionParameterSummary(searchBase)
                         ),
                         pendingProfile = null,
-                        statusMessage = "${debugMode.label}：正在执行 ${searchStages.joinToString(" → ") { stage -> stage.label }} 逐阶段有界搜索…"
+                        statusMessage = "${debugMode.label} : Under implementation ${searchStages.joinToString(" → ") { stage -> stage.label }} There's a line-up search..."
                     )
                 }
                 // Probe a bounded set of real runtime candidates. Each probe
@@ -222,13 +222,13 @@ internal fun TuningOwner.startAgentTuning(
                     val measuredStage = mutableListOf<Pair<AgentTuningStageCandidate, CandidateCanaryResult>>()
                     store.update {
                         it.copy(
-                            tuningPhase = "${stage.label}候选搜索",
-                            statusMessage = "${debugMode.label}：开始 ${stage.label} 阶段；仅从上一阶段最佳配置继续。"
+                            tuningPhase = "${stage.label} Can not open message",
+                            statusMessage = "${debugMode.label} _Other Organiser ${stage.label} phase; continuation only from the best configuration of the previous phase."
                         )
                     }
                     for ((candidateIndex, candidate) in stageCandidates.withIndex()) {
                         awaitTuningBoundary(job.jobId)
-                        if (adaptiveTuningCancelRequested.get()) error("用户取消调优")
+                        if (adaptiveTuningCancelRequested.get()) error("User Unmodified")
                         val summary = candidate.executionSummary
                         store.update {
                             it.copy(
@@ -240,13 +240,13 @@ internal fun TuningOwner.startAgentTuning(
                                     passed = eligibleCandidates,
                                     rejected = rejectedCandidates
                                 ),
-                                statusMessage = "${debugMode.label}：正在验证 ${stage.label} · $summary"
+                                statusMessage = "${debugMode.label} : Validation ${stage.label} · ${summary}"
                             )
                         }
                         val canaryPlan = TuningCandidateCanaryPlanner.plan(searchBase, candidate.profile)
                         val result = when (canaryPlan.processBoundary) {
                             CandidateProcessBoundary.REJECT_IDENTITY_MISMATCH -> {
-                                error("候选与当前 committed profile 的 runtime identity 不一致")
+                                error("The candidate does not match the current defined profile")
                             }
                             CandidateProcessBoundary.ISOLATED_PROCESS_REQUIRED -> {
                                 // Room keeps terminal probe records for crash audit and enforces a
@@ -271,7 +271,7 @@ internal fun TuningOwner.startAgentTuning(
                                             if (state.autoTuningInProgress) {
                                                 state.copy(
                                                     tuningPhase = "${stage.label} · ${progress.stage}",
-                                                    statusMessage = "${stage.label} 隔离探测：${progress.message}"
+                                                    statusMessage = "${stage.label} Segregation detection: ${progress.message}"
                                                 )
                                             } else {
                                                 state
@@ -322,7 +322,7 @@ internal fun TuningOwner.startAgentTuning(
                                     passed = eligibleCandidates,
                                     rejected = rejectedCandidates
                                 ),
-                                statusMessage = "${debugMode.label}：已验证 $completedCandidates/$plannedCandidateTotal；${stage.label} · $summary"
+                                statusMessage = "${debugMode.label} : Verified ${completedCandidates} / ${plannedCandidateTotal} ； ${stage.label} · ${summary}"
                             )
                         }
                     }
@@ -331,14 +331,14 @@ internal fun TuningOwner.startAgentTuning(
                         candidates = measuredStage,
                         scoreOf = { (_, result) -> canaryScore(port = canaryPort, result) },
                         contextTokensOf = { (candidate, _) -> candidate.profile.loadBound.nCtx ?: 0 }
-                    ) ?: error("${stage.label}没有候选同时通过正确性、安全、签名和稳定性门槛")
+                    ) ?: error("${stage.label} No candidate passes the threshold of correctness, security, signature and stability at the same time")
                     currentBest = selectedStageCandidate.first.profile
                     selectedProbeResult = selectedStageCandidate.second
                     val selectedSummary = tuningExecutionParameterSummary(currentBest)
                     selectedStageSummaries += "${stage.label}：$selectedSummary"
                     store.update {
                         it.copy(
-                            tuningPhase = "${stage.label}已选定",
+                            tuningPhase = "${stage.label} Selected",
                             tuningCandidateProgress = AgentCandidateProgress(
                                 completed = completedCandidates,
                                 total = plannedCandidateTotal,
@@ -346,12 +346,12 @@ internal fun TuningOwner.startAgentTuning(
                                 passed = eligibleCandidates,
                                 rejected = rejectedCandidates
                             ),
-                            statusMessage = "${stage.label}阶段最佳已选定；下一阶段将从该配置继续：$selectedSummary"
+                            statusMessage = "${stage.label} The stage is best selected; the next phase will continue from this configuration: ${selectedSummary}"
                         )
                     }
                 }
                 val finalProbeResult = selectedProbeResult
-                    ?: error("没有生成可执行的逐阶段候选")
+                    ?: error("No enforceable stage-by-stage candidates generated")
                 // Disposable load-bound probes are retained as terminal audit records, so the
                 // selected production transaction receives a fresh profile id/revision. Native
                 // equivalence is enforced by the two authoritative execution signatures below.
@@ -363,12 +363,12 @@ internal fun TuningOwner.startAgentTuning(
                 )
                 finalProbeResult.testedResolvedLoadSignature?.let { tested ->
                     require(tested == candidateProfile.engineProfile.resolvedLoadSignature.digest) {
-                        "选定 profile 的 resolved-load signature 与隔离探测证据不一致"
+                        "The selected profile is inconsistent with quarantine detection evidence"
                     }
                 }
                 finalProbeResult.testedCommittedExecutionSignature?.let { tested ->
                     require(tested == candidateProfile.engineProfile.committedExecutionSignature.digest) {
-                        "选定 profile 的 committed-execution signature 与隔离探测证据不一致"
+                        "The selected profile does not correspond to the quarantine detection evidence"
                     }
                 }
                 val selectedThreads = candidateProfile.hotExecution.nThreads
@@ -407,7 +407,7 @@ internal fun TuningOwner.startAgentTuning(
                         result = finalProbeResult
                     )
                 )
-                if (adaptiveTuningCancelRequested.get()) error("用户取消调优")
+                if (adaptiveTuningCancelRequested.get()) error("User Unmodified")
                 if (!job.autoApplyLoadChanges) {
                     val pausedJob = runtimeProfileStore.transitionTuningJob(
                         jobId = job.jobId,
@@ -419,7 +419,7 @@ internal fun TuningOwner.startAgentTuning(
                     store.update { state ->
                         state.copy(
                             tuningJobState = agentJobState(pausedJob),
-                            tuningPhase = "候选已暂存，等待应用",
+                            tuningPhase = "Can not open message",
                             tuningEtaSeconds = null,
                             tuningCandidateProgress = AgentCandidateProgress(
                                 completed = completedCandidates,
@@ -431,12 +431,12 @@ internal fun TuningOwner.startAgentTuning(
                             pendingProfile = AgentPendingProfile(
                                 profileId = candidateProfile.profileId,
                                 revision = candidateProfile.revision,
-                                summary = "已通过逐阶段候选探测 · $finalExecutionSummary",
+                                summary = "We've been running through the stage by stage. ${finalExecutionSummary}",
                                 readyToApply = true
                             ),
                             busy = false,
                             autoTuningInProgress = false,
-                            statusMessage = "逐阶段候选已通过硬门槛并暂存；autoApply=false，等待显式 apply：$finalExecutionSummary"
+                            statusMessage = "The stage-by-stage candidate has passed a hard threshold and is on hold; autoApply=false, waiting for the appearance of: ${finalExecutionSummary}"
                         )
                     }
                     return@launch
@@ -466,16 +466,16 @@ internal fun TuningOwner.startAgentTuning(
                     )
                 )
                 if (adaptiveTuningCancelRequested.get()) {
-                    error("用户取消调优")
+                    error("User Unmodified")
                 }
                 val commitScore = canaryScore(port = canaryPort, result)
                 if (!commitScore.eligible) {
                     error(commitScore.reason ?: result.detail)
                 }
-                engine.commitDeferredPendingExecutionProfile(authorization, lease ?: error("调优 lease 已释放"))
+                engine.commitDeferredPendingExecutionProfile(authorization, lease ?: error("Modified please released"))
                 admission.activeAdaptiveRecommendation = recommendation.copy(executionProfile = candidateProfile)
                 val signatures = engine.parameterSignatureSnapshot()
-                    ?: error("候选提交缺少签名快照")
+                    ?: error("Could not close temporary folder: %s")
                 runtimeProfileStore.commitCandidate(
                     transactionId = transactionId,
                     verificationLevel = PersistedProfileVerificationLevel.COMPATIBLE,
@@ -523,10 +523,10 @@ internal fun TuningOwner.startAgentTuning(
                         reloadRequired = false,
                         pendingProfile = null,
                         rollbackProfile = profileState?.activeProfile?.parentCommittedProfileId?.let {
-                            AgentRollbackProfile(it, null, "可回退到上一稳定 profile", true)
+                            AgentRollbackProfile(it, null, "Back to previous stable", true)
                         },
                         tuningJobState = AgentTuningJobState.SUCCEEDED,
-                        tuningPhase = "已提交 active/LKG",
+                        tuningPhase = "Submitted active/LKG",
                         tuningEtaSeconds = 0L,
                         tuningCandidateProgress = AgentCandidateProgress(
                             completed = completedCandidates,
@@ -537,14 +537,14 @@ internal fun TuningOwner.startAgentTuning(
                         ),
                         busy = false,
                         autoTuningInProgress = false,
-                        lastAutoTuningSummary = "${debugMode.label}按 ${searchStages.joinToString(" → ") { stage -> stage.label }} 完成逐阶段搜索并提交本机 profile：$finalExecutionSummary",
+                        lastAutoTuningSummary = "${debugMode.label} Press ${searchStages.joinToString(" → ") { stage -> stage.label }} complete the phase-by-stage search and submit the machine ${finalExecutionSummary}",
                         nativeStatsJson = nativeStats,
                         logs = logs,
-                        statusMessage = "智能调参完成：逐阶段候选通过正确性、安全和签名核对，已原子提交：$finalExecutionSummary"
+                        statusMessage = "Smart transfer completed: the candidate has been submitted at the atomic level by a correctness, security and signature check: ${finalExecutionSummary}"
                     )
                 }
             } catch (error: Throwable) {
-                val message = error.message ?: "调优失败"
+                val message = error.message ?: "Distortion Failed"
                 val canceled = adaptiveTuningCancelRequested.get() || error is CancellationException
                 withContext(NonCancellable) {
                     if (staged && transactionId != null) {
@@ -589,10 +589,10 @@ internal fun TuningOwner.startAgentTuning(
                         busy = false,
                         autoTuningInProgress = false,
                         tuningJobState = AgentTuningJobState.FAILED,
-                        tuningPhase = "已恢复稳定 profile",
+                        tuningPhase = "Stabilization restored",
                         tuningEtaSeconds = null,
                         tuningCandidateProgress = it.tuningCandidateProgress.copy(rejected = it.tuningCandidateProgress.rejected + 1),
-                        statusMessage = if (canceled) "调优已取消，稳定 profile 已恢复。" else "调优未通过：$message"
+                        statusMessage = if (canceled) "Modified, stabilized and restored." else "Motion failed: ${message}"
                     )
                 }
             } finally {

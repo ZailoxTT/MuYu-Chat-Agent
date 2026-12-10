@@ -55,7 +55,7 @@ class ImageStatusSurfaceGuardTest {
     @Test
     fun rejectedSubmitPublishesTheFallbackButNeverOverwritesASpecificReason() {
         assertEquals(
-            "无法开始图片生成，请检查已选模型与生成设置。",
+            "Could not start image generation. Check the selected model and generation settings.",
             imageGenerationRejectionFallback(null)
         )
         assertNull(imageGenerationRejectionFallback("图片采样器不可用：x"))

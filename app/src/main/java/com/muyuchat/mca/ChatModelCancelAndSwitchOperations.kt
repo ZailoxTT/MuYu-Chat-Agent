@@ -28,9 +28,9 @@ internal fun cancelImageGenerationForJobFor(
                     val job = state.imageJobs.firstOrNull { it.id == jobId }
                     if (job == null || job.status.terminal) return@update state
                     val message = if (localGeneration) {
-                        "正在停止本地生图，等待 worker 释放本次执行"
+                        "Stopping local drawings, waiting for the worker to release this execution"
                     } else {
-                        "已停止图片生成"
+                        "Stopped Picture Generation"
                     }
                     state.copy(
                         imageJobs = state.imageJobs.updateImageJob(
@@ -42,7 +42,7 @@ internal fun cancelImageGenerationForJobFor(
                             },
                             message
                         ),
-                        statusMessage = if (localGeneration) "正在停止本地生图…" else message
+                        statusMessage = if (localGeneration) "Stopping local drawings..." else message
                     )
                 }
                 val nativeCancelRequested = if (localGeneration) {
@@ -60,9 +60,9 @@ internal fun cancelImageGenerationForJobFor(
                                 imageJobs = state.imageJobs.updateImageJob(
                                     jobId,
                                     ImageGenerationStatusRecord.CANCELLED,
-                                    "已停止图片生成"
+                                    "Stopped Picture Generation"
                                 ),
-                                statusMessage = "已停止图片生成"
+                                statusMessage = "Stopped Picture Generation"
                             )
                         }
                     }
@@ -83,12 +83,12 @@ internal fun cancelImageGenerationForJobFor(
                             imageJobs = state.imageJobs.updateImageJob(
                                 working.id,
                                 ImageGenerationStatusRecord.CANCELLED,
-                                "已停止图片生成"
+                                "Stopped Picture Generation"
                             ),
-                            statusMessage = "已停止图片生成"
+                            statusMessage = "Stopped Picture Generation"
                         )
                     } else {
-                        state.copy(statusMessage = "当前没有正在生成的图片任务")
+                        state.copy(statusMessage = "There are currently no image tasks being generated")
                     }
                 }
             }
@@ -112,7 +112,7 @@ internal fun cancelChatImageGenerationFor(
         }
         val jobId = request.currentJobId
         if (jobId.isNullOrBlank()) {
-            store.showStatus("找不到这条图片任务的执行编号，请刷新聊天后重试。")
+            store.showStatus("Could not close temporary folder: %s")
             return
         }
         cancelGenerationForJob(jobId)
@@ -149,7 +149,7 @@ internal fun selectCloudChatModelFor(
         val config = model?.toChatConfig()?.normalized()
         if (config == null || !config.configured) {
             store.update {
-                it.copy(statusMessage = "云端推理模型未配置。请到模型管理 > 云端 接入并保存对话推理模型。")
+                it.copy(statusMessage = "The cloud reasoning model is not configured. Go to the model management > cloud access and save the dialogue reasoning model.")
             }
             return
         }
@@ -182,7 +182,7 @@ internal fun selectCloudChatModelFor(
                 params = effectiveParams,
                 chatSessions = sessions,
                 busy = false,
-                statusMessage = "已切换到云端模型：${config.safeDisplayName()}",
+                statusMessage = "Switched to cloud-based model: ${config.safeDisplayName()}",
                 tab = tabAfterLateModelLoad(fields.tab)
             ) to sessions
         }

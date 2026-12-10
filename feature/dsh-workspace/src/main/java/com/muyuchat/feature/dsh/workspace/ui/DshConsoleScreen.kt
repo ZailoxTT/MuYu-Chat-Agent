@@ -62,13 +62,13 @@ fun DshConsoleScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "DSH 控制台",
+                    text = "DSH Console",
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 McaIconButton(
-                    contentDescription = "刷新控制台",
+                    contentDescription = "Refresh Console",
                     onClick = { onIntent(DshConsoleIntent.Refresh) },
                     glyphSize = McaIconSize.L,
                 ) {
@@ -78,7 +78,7 @@ fun DshConsoleScreen(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                McaButton(style = McaButtonStyle.Text, onClick = onBack) { Text("返回") }
+                McaButton(style = McaButtonStyle.Text, onClick = onBack) { Text("Back") }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             when (val current = state) {
@@ -101,7 +101,7 @@ private fun DshConsoleLoading() {
     ) {
         CircularProgressIndicator()
         Text(
-            text = "正在读取宿主状态",
+            text = "Reading host state",
             modifier = Modifier.padding(top = 16.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -122,13 +122,13 @@ private fun DshConsoleFailure(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "无法读取 DSH 宿主状态",
+            text = "Could not read DSH host state",
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center
         )
         Text(
-            text = "错误代码：${failure.code}",
+            text = "Error code: ${failure.code}",
             modifier = Modifier.padding(top = 8.dp),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -139,7 +139,7 @@ private fun DshConsoleFailure(
                 onClick = { onIntent(DshConsoleIntent.Refresh) },
                 modifier = Modifier.padding(top = 16.dp)
             ) {
-                Text("重试")
+                Text("Retry")
             }
         }
     }
@@ -179,7 +179,7 @@ private fun DshConsoleContent(
         if (state.model.surfaces.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "官方入口",
+                    text = "Official entrance",
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -198,7 +198,7 @@ private fun DshConsoleContent(
                     // The owner did not advertise a typed route for this surface. Keep the action
                     // visible but disabled instead of pretending the official page was reached.
                     Text(
-                        text = "官方账号页面暂无控制台路由，请在 DSH 官方页面内打开。",
+                        text = "The official account page has no route to the console. Please open it on the DSH official page.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -207,19 +207,19 @@ private fun DshConsoleContent(
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "宿主操作",
+                text = "Host Operations",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary
             )
             DshConsoleAction(
-                label = "重新启动运行时",
+                label = "Restart Run-time",
                 intent = DshConsoleIntent.RestartRuntime,
                 available = available,
                 enabled = enabled,
                 onIntent = onIntent
             )
             DshConsoleAction(
-                label = "停止运行时",
+                label = "Stop on run",
                 intent = DshConsoleIntent.StopRuntime,
                 available = available,
                 enabled = enabled,
@@ -230,7 +230,7 @@ private fun DshConsoleContent(
             // pending or a projection is already granted.
             if (state.snapshot.capabilities.any { it.capability == DshCapability.VIRTUAL_SCREEN }) {
                 DshConsoleAction(
-                    label = "授权屏幕捕获",
+                    label = "Authorized Screen Capture",
                     intent = DshConsoleIntent.RequestScreenCapture,
                     available = available,
                     enabled = enabled,
@@ -238,34 +238,34 @@ private fun DshConsoleContent(
                 )
             }
             DshConsoleAction(
-                label = "获取维护屏障",
+                label = "Access maintenance barriers",
                 intent = DshConsoleIntent.AcquireMaintenanceBarrier,
                 available = available,
                 enabled = enabled,
                 onIntent = onIntent
             )
             DshConsoleAction(
-                label = "释放维护屏障",
+                label = "Release the shield",
                 intent = DshConsoleIntent.ReleaseMaintenanceBarrier,
                 available = available,
                 enabled = enabled,
                 onIntent = onIntent
             )
             DshConsoleAction(
-                label = "导出诊断",
+                label = "Export diagnostics",
                 intent = DshConsoleIntent.ExportDiagnostics,
                 available = available,
                 enabled = enabled,
                 onIntent = onIntent
             )
             Text(
-                text = "操作由现有运行时、能力与维护 owner 执行；控制台只提交请求并重新读取状态。",
+                text = "The operation is performed by the current running time, capability and maintenance owner; the console only submits requests and rereads the status.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Text(
-            text = "投影版本 ${state.model.revision}",
+            text = "Projection Version ${state.model.revision}",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

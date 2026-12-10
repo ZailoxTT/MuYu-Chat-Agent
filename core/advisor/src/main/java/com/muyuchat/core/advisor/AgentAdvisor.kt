@@ -303,22 +303,22 @@ class AgentAdvisor(
             lastDecodeTps = lastDecodeTps
         )
         val confirmations = buildList {
-            if (recommended?.model?.source == "modelscope") add("下载 ${recommended.model.displayName}")
+            if (recommended?.model?.source == "modelscope") add("Download ${recommended.model.displayName}")
             if ((recommended?.model?.totalParametersB ?: recommended?.model?.parametersB ?: 0.0) >= 7.0 ||
                 (recommended?.model?.sizeBytes ?: 0L) >= 4L * GB
-            ) add("加载高内存模型")
-            if (preference.allowExperimentalBackend) add("启用实验后端")
+            ) add("Load a high-memory model")
+            if (preference.allowExperimentalBackend) add("Enable the experimental backend")
         }
         val explanation = if (recommended == null) {
-            "当前没有可推荐的本地推理引擎。请先导入本地模型，或在模型页从 ModelScope 下载 MNN / GGUF 模型。"
+            "No local inference engine can be recommended yet. Import a local model or download an MNN or GGUF model from ModelScope on the Models screen."
         } else {
             buildString {
-                append("建议使用 ${recommended.model.displayName}。")
+                append("Recommended model: ${recommended.model.displayName}.")
                 append(recommended.reason)
                 if (lastDecodeTps != null && lastDecodeTps > 0.0) {
-                    append(" 短基准 decode=${"%.2f".format(lastDecodeTps)} token/s。")
+                    append(" Quick benchmark decode speed: ${"%.2f".format(lastDecodeTps)} tokens/s.")
                 }
-                append(" 推荐参数：n_ctx=${tuningPlan.nCtx}, threads=${tuningPlan.nThreads}, n_predict=${tuningPlan.nPredict}。")
+                append(" Recommended settings: n_ctx=${tuningPlan.nCtx}, threads=${tuningPlan.nThreads}, n_predict=${tuningPlan.nPredict}.")
             }
         }
         return AgentRecommendation(
@@ -424,21 +424,21 @@ class AgentAdvisor(
     }
 
     private fun reason(device: DeviceProfile, model: ModelProfile, targetB: Double, risk: RiskLevel): String {
-        val size = if (model.sizeBytes > 0) formatBytes(model.sizeBytes) else "未知大小"
+        val size = if (model.sizeBytes > 0) formatBytes(model.sizeBytes) else "Unknown size"
         val scale = when {
             model.totalParametersB != null && model.activeParametersB != null &&
                 model.totalParametersB != model.activeParametersB ->
-                "总 ${model.totalParametersB}B / 激活 ${model.activeParametersB}B"
+                "${model.totalParametersB}B total / ${model.activeParametersB}B active"
             model.parametersB != null -> "${model.parametersB}B"
-            else -> "未知参数规模"
+            else -> "Unknown parameter count"
         }
         val riskText = when (risk) {
-            RiskLevel.Low -> "风险较低"
-            RiskLevel.Medium -> "需要关注内存和发热"
-            RiskLevel.High -> "可能发热或速度偏慢"
-            RiskLevel.Blocked -> "当前设备条件不建议运行"
+            RiskLevel.Low -> "Low risk"
+            RiskLevel.Medium -> "Monitor memory usage and temperature"
+            RiskLevel.High -> "May run slowly or heat up the device"
+            RiskLevel.Blocked -> "Running this model is discouraged under current device conditions"
         }
-        return "${device.socFamily.name} 设备目标档位约 ${targetB}B；该模型为 $scale、${model.quant ?: "未知量化"}、$size，$riskText。"
+        return "Target size for ${device.socFamily.name} devices is about ${targetB}B. This model: $scale, ${model.quant ?: "unknown quantization"}, $size. $riskText."
     }
 
     private fun expectedSpeedRange(device: DeviceProfile, model: ModelProfile): String {
@@ -460,11 +460,11 @@ class AgentAdvisor(
         val budget = memoryBudgetBytes(device)
         val need = estimatedRuntimeMemoryBytes(model)
         return when {
-            device.isLowMemory -> "系统低内存，建议关闭后台"
-            need > budget -> "运行预算偏紧，建议短基准后再加载"
-            need > budget * 0.82 -> "内存余量较少"
-            need > available && budget > available -> "系统可用偏低，但缓存可回收，建议保持前台运行"
-            else -> "内存余量正常"
+            device.isLowMemory -> "System memory is low. Close background apps."
+            need > budget -> "The memory budget is tight. Run a quick benchmark before loading."
+            need > budget * 0.82 -> "Limited memory headroom"
+            need > available && budget > available -> "Available memory is low, but Android can reclaim cached memory. Keep MCA in the foreground."
+            else -> "Sufficient memory headroom"
         }
     }
 

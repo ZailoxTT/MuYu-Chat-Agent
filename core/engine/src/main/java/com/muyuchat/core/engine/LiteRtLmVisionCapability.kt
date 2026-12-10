@@ -14,13 +14,13 @@ import org.json.JSONObject
  * a model-specific rejection is returned by the SDK at inference time.
  */
 const val LITERT_LM_VISION_TRANSPORT_UNAVAILABLE_MESSAGE =
-    "当前 LiteRT-LM 图像输入通道未就绪。下一步：重新加载模型；如果仍不可用，请切换到支持视觉的 GGUF/MNN/QNN。"
+    "LiteRT-LM image input is unavailable. Reload the model. If the problem persists, try a vision-capable GGUF, MNN, or QNN model."
 
 const val LITERT_LM_KNOWN_TEXT_ONLY_VISION_UNAVAILABLE_MESSAGE =
-    "当前 LiteRT-LM 模型包是纯文本版，不包含图像视觉权重，无法识图。下一步：更换包含视觉组件的 LiteRT-LM 多模态包，或加载完整 MNN/GGUF 多模态模型。"
+    "This LiteRT-LM bundle supports text only. Load a multimodal LiteRT-LM bundle with vision weights or a complete multimodal MNN or GGUF model."
 
 const val LITERT_LM_VISION_COMPONENTS_UNAVAILABLE_MESSAGE =
-    "当前 LiteRT-LM 模型包没有报告可用的图像视觉组件，暂不能识图。下一步：确认下载的是包含视觉编码器的完整模型包，或改用完整 MNN/GGUF 多模态模型。"
+    "This LiteRT-LM bundle did not report a usable vision component. Download the complete bundle with a vision encoder or switch to a complete multimodal MNN or GGUF model."
 
 /**
  * A small number of published LiteRT bundles are known to have had their
@@ -147,13 +147,13 @@ private fun imageSource(part: JSONObject): String? {
 private fun nativeLiteRtImagePath(source: String): String {
     val value = source.trim()
     require(!value.startsWith("data:", ignoreCase = true)) {
-        "LiteRT-LM 图片尚未转换为本地文件；请重试图片预处理。"
+        "LiteRT-LM needs a local image file. Retry image preprocessing."
     }
     require(!value.startsWith("http://", ignoreCase = true) &&
         !value.startsWith("https://", ignoreCase = true) &&
         !value.startsWith("content://", ignoreCase = true)
     ) {
-        "LiteRT-LM 需要可读取的本地图片文件；请重试图片预处理。"
+        "LiteRT-LM needs a readable local image file. Retry image preprocessing."
     }
     val file = if (value.startsWith("file:", ignoreCase = true)) {
         File(URI(value))
@@ -161,7 +161,7 @@ private fun nativeLiteRtImagePath(source: String): String {
         File(value)
     }.canonicalFile
     require(file.isAbsolute && file.isFile && file.canRead()) {
-        "LiteRT-LM 图片文件不存在或不可读：${file.path}"
+        "LiteRT-LM image is missing or unreadable: ${file.path}"
     }
     return file.absolutePath
 }

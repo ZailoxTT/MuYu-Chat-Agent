@@ -162,7 +162,7 @@ class AgentWorkflowGraphRunExecutorTest {
             "the question must name the waiting node: ${waiting.questionText}",
             waiting.questionText.contains("wait")
         )
-        assertEquals(listOf("批准", "拒绝"), waiting.options)
+        assertEquals(listOf("Approval", "Reject"), waiting.options)
         assertEquals("a wait node must not call the tool gateway", 0, gatewayCalls.get())
     }
 
@@ -246,7 +246,7 @@ class AgentWorkflowGraphRunExecutorTest {
             "the question must name the child's own wait node: ${parked.questionText}",
             parked.questionText.contains("child-wait")
         )
-        assertEquals(listOf("批准", "拒绝"), parked.options)
+        assertEquals(listOf("Approval", "Reject"), parked.options)
         assertEquals("parking a nested wait must not call a tool", 0, gatewayCalls.get())
 
         val resumed = executor.execute(

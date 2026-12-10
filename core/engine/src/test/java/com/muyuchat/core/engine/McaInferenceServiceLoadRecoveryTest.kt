@@ -95,8 +95,8 @@ class McaInferenceServiceLoadRecoveryTest {
         )
 
         assertTrue(result.isFailure)
-        assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("文件头/结构无效"))
-        assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("截断"))
+        assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("Invalid LiteRT-LM header or structure"))
+        assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("truncated"))
         assertEquals(0, liteRtRunner.loadCalls)
     }
 

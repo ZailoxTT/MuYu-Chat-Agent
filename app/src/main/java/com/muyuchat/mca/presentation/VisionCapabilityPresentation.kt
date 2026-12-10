@@ -35,21 +35,21 @@ internal fun MainUiState.chatVisionCapability(): VisionCapabilityUi {
         return if (cloudModel != null) {
             if (cloudModel.supportsVision) {
                 VisionCapabilityUi(
-                    label = "云端多模态",
-                    detail = "图片将发送给当前云端模型，识图能力由服务商和模型决定。",
+                    label = "Cloud Multimodulate",
+                    detail = "Pictures will be sent to the current cloud-end model, and mapping capabilities will be determined by service providers and models.",
                     ready = true
                 )
             } else {
                 VisionCapabilityUi(
-                    label = "云端识图未启用",
-                    detail = "请编辑云端推理引擎，开启支持图片输入。",
+                    label = "Cloud Awareness Map Not Enabled",
+                    detail = "Please edit the cloud reasoning engine and open the support photo input.",
                     ready = false
                 )
             }
         } else {
             VisionCapabilityUi(
-                label = "未加载云端模型",
-                detail = "请在模型管理加载支持图片输入的云端推理引擎。",
+                label = "Unmounted cloud-end model",
+                detail = "Please load a cloud reasoning engine in the model management that supports the entry of pictures.",
                 ready = false
             )
         }
@@ -71,47 +71,47 @@ internal fun MainUiState.chatVisionCapability(): VisionCapabilityUi {
     val liteRtKnownTextOnly = nativeStats?.optBoolean("visionModelKnownTextOnly", false) == true
     return when {
         loadedModel == null -> VisionCapabilityUi(
-            label = "未加载本地模型",
-            detail = "请加载 MNN 多模态包，或加载多模态 GGUF 并绑定匹配 mmproj。",
+            label = "Local models not loaded",
+            detail = "Please load MNN multi-modular packages, or load multi-modular GGUF and bind to match mmproj.",
             ready = false
         )
         loadedModel.runtime == ChatModelRuntime.LITERT_LM && liteRtKnownTextOnly -> VisionCapabilityUi(
-            label = "当前模型不支持识图",
-            detail = "这是纯文本 LiteRT-LM 包，不含图像视觉权重。请更换视觉版模型，或改用完整 MNN/GGUF 多模态模型。",
+            label = "Current model does not support visual maps",
+            detail = "This is a plain text LiteRT-LM package, which does not contain image visual weights. Please replace the visual version model or replace it with a complete MNN/GGUF multimodular model.",
             ready = false
         )
         loadedModel.acceptsImageInput(visionReadyForUi) -> VisionCapabilityUi(
-            label = "本地识图已就绪",
+            label = "Local map is ready.",
             detail = if (loadedModel.runtime == ChatModelRuntime.MNN) {
-                "MNN 视觉组件已加载；所有兼容 ARM64 机型默认开放图片输入。"
+                "MNN visual components are loaded; all ARM64 compatible default open photo input."
             } else {
-                "当前本地模型已启用视觉模块。"
+                "The visual module has been enabled by the current local model."
             },
             ready = true
         )
         loadedModel.runtime == ChatModelRuntime.LITERT_LM && liteRtImageTransportReady -> VisionCapabilityUi(
-            label = "LiteRT 图像传输可用",
-            detail = "图片输入已接通；当前模型尚未通过真实图片验证，首次请求会检查模型视觉能力。",
+            label = "LitRT image transfer available",
+            detail = "Photo input is connected; the current model has not yet been validated by a true picture and, for the first time, a request is made to check the visual capability of the model.",
             ready = true
         )
         loadedModel.runtime == ChatModelRuntime.LITERT_LM -> VisionCapabilityUi(
-            label = "LiteRT 图像通道未就绪",
-            detail = "请重新加载模型后重试图片输入；若仍失败，请切换到支持视觉的 GGUF/MNN/QNN。",
+            label = "LiteRT image channel is not ready",
+            detail = "Please reload the model and try to re-enter the piece; if it fails, switch to GGUF/MNN/QNN, which supports the visual.",
             ready = false
         )
         loadedModel.runtime == ChatModelRuntime.MNN -> VisionCapabilityUi(
-            label = "MNN 视觉组件未就绪",
-            detail = "请加载包含可读 visual.mnn 的完整多模态包；就绪后即可发送图片。",
+            label = "MNN visual component not ready",
+            detail = "Please load a complete multi-modular package containing readable visual.mnn; you can send pictures when you are ready.",
             ready = false
         )
         !loadedModel.visionProjectorPath.isNullOrBlank() -> VisionCapabilityUi(
-            label = "视觉投影器待启用",
-            detail = "已绑定 mmproj，请重新加载模型后再发图。",
+            label = "Visual projector to be activated.",
+            detail = "Mmproj has been bound, please reload the model and then send the map.",
             ready = false
         )
         else -> VisionCapabilityUi(
-            label = "本地识图未启用",
-            detail = "纯文本模型不能识图，请使用 MNN 多模态包或绑定匹配 mmproj。",
+            label = "Local figure is not enabled",
+            detail = "Pure text models are not visible. Use MNN multi-modular packages or bindings to match mmproj.",
             ready = false
         )
     }

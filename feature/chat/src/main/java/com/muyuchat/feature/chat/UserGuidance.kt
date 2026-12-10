@@ -29,7 +29,7 @@ import com.muyuchat.core.designsystem.rememberMcaFeedbackState
 import kotlinx.coroutines.launch
 
 internal enum class GuidanceAction(val label: String) {
-    MODELS("选择模型"), EDIT("返回修改"), DETAILS("查看详情")
+    MODELS("Select model"), EDIT("Edit settings"), DETAILS("View details")
 }
 
 internal data class UserNotice(val problem: String, val nextStep: String, val action: GuidanceAction)
@@ -39,33 +39,33 @@ internal data class UserNotice(val problem: String, val nextStep: String, val ac
  * (stage, runtime, model, memory) stays in the status message and the "错误详情" dialog.
  */
 public fun failureSummaryLine(message: String): String =
-    userNotice(message)?.problem ?: "本次生成未完成"
+    userNotice(message)?.problem ?: "Generation did not complete"
 
 // Legacy messages remain available in details. Only recognized failures get specific advice.
 internal fun userNotice(message: String): UserNotice? = when {
-    message.startsWith("请先在模型") || message.contains("未加载模型") ->
-        UserNotice("尚未准备好模型", "选择已有模型，或下载一个推荐模型。", GuidanceAction.MODELS)
-    message.contains("失败") || message.contains("不完整") || message.contains("不可用") ||
-            message.contains("不支持") || message.contains("无效") || message.contains("必须") ||
-            message.contains("请先选择") || message.contains("超过") ||
-            message.contains("请使用英文") || message.startsWith("当前模型仅支持英文") ||
-            message.contains("分词") || message.contains("Binder", ignoreCase = true) ||
-            message.contains("worker", ignoreCase = true) || message.contains("隔离进程") ||
-            message.contains("超时") || message.contains("卡住") -> when {
-            message.contains("不完整") || message.contains("组件校验失败") ->
-                UserNotice("模型文件不完整或校验失败", "在模型管理中检查缺失组件，再重新下载或导入。", GuidanceAction.MODELS)
-            message.startsWith("请使用英文") || message.startsWith("当前模型仅支持英文") ->
-                UserNotice("当前提示词不符合模型要求", "请使用英文提示词，原输入已保留。", GuidanceAction.EDIT)
-            message.contains("尺寸") || message.contains("CFG") || message.contains("Seed") ||
-                message.contains("采样器") || message.contains("强度") || message.contains("参数") ->
-                UserNotice("生成设置需要调整", "返回生成页查看参数，使用当前模型支持的值。", GuidanceAction.EDIT)
-            message.contains("请先选择") || message.contains("不支持此生成方式") ->
-                UserNotice("生成方式或输入图片尚未就绪", "选择支持的生成方式，并补齐原图、蒙版或控制图。", GuidanceAction.EDIT)
-            message.contains("分词") || message.contains("Binder", ignoreCase = true) ||
-                message.contains("worker", ignoreCase = true) || message.contains("隔离进程") ||
-                message.contains("超时") || message.contains("卡住") ->
-                UserNotice("本地推理进程未完成", "等待进程恢复后重试；如果仍失败，请重新加载模型并查看详情。", GuidanceAction.DETAILS)
-            else -> UserNotice("请求未完成", "查看错误详情中的阶段和原因后重试；持续失败时重新加载模型或更换模型。", GuidanceAction.DETAILS)
+    (message.startsWith("请先在模型") || message.contains("in the model manager", ignoreCase = true)) || (message.contains("未加载模型") || message.contains("no model loaded", ignoreCase = true)) ->
+        UserNotice("No model is ready", "Select an existing model or download a recommended one.", GuidanceAction.MODELS)
+    (message.contains("失败") || message.contains("failed", ignoreCase = true)) || (message.contains("不完整") || message.contains("incomplete", ignoreCase = true)) || (message.contains("不可用") || message.contains("unavailable", ignoreCase = true)) ||
+            (message.contains("不支持") || message.contains("not supported", ignoreCase = true)) || (message.contains("无效") || message.contains("invalid", ignoreCase = true)) || (message.contains("必须") || message.contains("required", ignoreCase = true)) ||
+            (message.contains("请先选择") || message.contains("select a", ignoreCase = true)) || (message.contains("超过") || message.contains("exceeds", ignoreCase = true)) ||
+            (message.contains("请使用英文") || message.contains("use English", ignoreCase = true)) || (message.startsWith("当前模型仅支持英文") || message.contains("only accepts English", ignoreCase = true)) ||
+            (message.contains("分词") || message.contains("tokeniz", ignoreCase = true)) || message.contains("Binder", ignoreCase = true) ||
+            message.contains("worker", ignoreCase = true) || (message.contains("隔离进程") || message.contains("isolated process", ignoreCase = true)) ||
+            (message.contains("超时") || message.contains("timed out", ignoreCase = true)) || (message.contains("卡住") || message.contains("stalled", ignoreCase = true)) -> when {
+            (message.contains("不完整") || message.contains("incomplete", ignoreCase = true)) || (message.contains("组件校验失败") || message.contains("component verification failed", ignoreCase = true)) ->
+                UserNotice("Model files are incomplete or failed verification", "In the model manager, check for missing components and download or import the model again.", GuidanceAction.MODELS)
+            (message.startsWith("请使用英文") || message.startsWith("use English", ignoreCase = true)) || (message.startsWith("当前模型仅支持英文") || message.contains("only accepts English", ignoreCase = true)) ->
+                UserNotice("The model cannot use this prompt", "Use an English prompt. Your original input is saved.", GuidanceAction.EDIT)
+            (message.contains("尺寸") || message.contains("dimensions", ignoreCase = true)) || message.contains("CFG") || message.contains("Seed") ||
+                (message.contains("采样器") || message.contains("sampler", ignoreCase = true)) || (message.contains("强度") || message.contains("strength", ignoreCase = true)) || (message.contains("参数") || message.contains("settings", ignoreCase = true)) ->
+                UserNotice("Adjust generation settings", "Return to generation settings and choose values supported by this model.", GuidanceAction.EDIT)
+            (message.contains("请先选择") || message.contains("select a", ignoreCase = true)) || (message.contains("不支持此生成方式") || message.contains("generation mode", ignoreCase = true)) ->
+                UserNotice("Generation mode or input images are missing", "Choose a supported generation mode and add the required source image, mask, or control image.", GuidanceAction.EDIT)
+            (message.contains("分词") || message.contains("tokeniz", ignoreCase = true)) || message.contains("Binder", ignoreCase = true) ||
+                message.contains("worker", ignoreCase = true) || (message.contains("隔离进程") || message.contains("isolated process", ignoreCase = true)) ||
+                (message.contains("超时") || message.contains("timed out", ignoreCase = true)) || (message.contains("卡住") || message.contains("stalled", ignoreCase = true)) ->
+                UserNotice("Local inference did not complete", "Wait for the process to recover and try again. If the problem persists, reload the model and check the details.", GuidanceAction.DETAILS)
+            else -> UserNotice("Request did not complete", "Check the stage and cause in the error details, then try again. If the problem persists, reload the model or choose another one.", GuidanceAction.DETAILS)
         }
     else -> null
 }
@@ -93,9 +93,9 @@ internal fun GuidanceNotice(
                 }
             }) { Text(notice.action.label) }
             if (notice.action != GuidanceAction.DETAILS) {
-                McaButton(style = McaButtonStyle.Text,onClick = { showDetails = true }) { Text("详情") }
+                McaButton(style = McaButtonStyle.Text,onClick = { showDetails = true }) { Text("Details") }
             }
-            McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("关闭") }
+            McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("Close") }
         }
     }
     if (showDetails) {
@@ -104,7 +104,7 @@ internal fun GuidanceNotice(
         val scope = rememberCoroutineScope()
         McaDialog(
             onDismissRequest = { showDetails = false },
-            title = { Text("错误详情") },
+            title = { Text("Error details") },
             text = {
                 androidx.compose.foundation.text.selection.SelectionContainer {
                     Text(message, modifier = Modifier.verticalScroll(rememberScrollState()))
@@ -118,11 +118,11 @@ internal fun GuidanceNotice(
                                 clipboard.setClipEntry(
                                     ClipEntry(ClipData.newPlainText("MCA", message))
                                 )
-                                detailsFeedback.post("已复制详情")
+                                detailsFeedback.post("Details copied")
                             }
                         }
-                    ) { Text("复制详情") }
-                    McaButton(style = McaButtonStyle.Text,onClick = { showDetails = false }) { Text("返回") }
+                    ) { Text("Copy details") }
+                    McaButton(style = McaButtonStyle.Text,onClick = { showDetails = false }) { Text("Back") }
                     McaFeedbackPopup(detailsFeedback)
                 }
             }
@@ -135,20 +135,20 @@ internal fun QuickStartDialog(onDismiss: () -> Unit, onChooseModel: () -> Unit) 
     var images by rememberSaveable { mutableStateOf(false) }
     McaDialog(
         onDismissRequest = onDismiss,
-        title = { Text("快速开始") },
+        title = { Text("Quick start") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row {
-                    McaChip(selected = !images, onClick = { images = false }, label = { Text("聊天") })
-                    McaChip(selected = images, onClick = { images = true }, label = { Text("生图") })
+                    McaChip(selected = !images, onClick = { images = false }, label = { Text("Chat") })
+                    McaChip(selected = images, onClick = { images = true }, label = { Text("Image generation") })
                 }
-                Text(if (images) "1. 在推荐页下载生图模型，或导入完整模型包。\n\n2. 在图片页选择模型，保留模型默认参数。\n\n3. 输入图片描述并生成，结果保存到图片库。"
-                    else "1. 在推荐页下载聊天模型，或导入已有模型。\n\n2. 从此入口下载推荐模型会自动加载；实验模型或已有模型可在本地页手动加载。\n\n3. 等待加载完成，返回聊天发送问题。")
-                Text(if (images) "部分模型需要英文提示词；尺寸按模型设定。生成失败时，输入会保留，可从错误提示继续处理。"
-                    else "已有云端服务账号时，也可在模型管理的云端页配置连接。下载、加载和生成是不同阶段。")
+                Text(if (images) "Download the raw map model on the recommended page or import the complete model package. \n\n2. Select the model on the picture page and keep the model default parameters. \n\n3. Enter a description of the picture and generate it, and save the result to the Gallery."
+                    else "Download chat models on the recommended page or import models already in place. \n\n downloading the recommended model from this portal automatically loads the experimental model or existing model manually on the local page. \n\n3. Waiting for loading to complete, return to chat send problem.")
+                Text(if (images) "Part of the model requires a hint in English; sizes are set by the model. When generation fails, the input will be kept and can be processed from the error hint."
+                    else "When a cloud service account is already available, you can also configure connections on the cloud page managed by the model. Download, load and generate are at different stages.")
             }
         },
-        confirmButton = { McaButton(style = McaButtonStyle.Text,onClick = onChooseModel) { Text("打开推荐页") } },
-        dismissButton = { McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("关闭") } }
+        confirmButton = { McaButton(style = McaButtonStyle.Text,onClick = onChooseModel) { Text("Open recommendations") } },
+        dismissButton = { McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("Close") } }
     )
 }

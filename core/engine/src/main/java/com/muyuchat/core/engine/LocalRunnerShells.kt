@@ -177,7 +177,7 @@ internal class GenieXLlamaCppChatRunner(
         runtime = LocalChatRuntime.GENIEX_LLAMA_CPP,
         requestedRuntimeId = RuntimeIdValue.LLAMA_CPP.value.orEmpty(),
         defaultComputeUnit = ComputeUnitValue.HYBRID.value.orEmpty(),
-        defaultBackendDevices = "骁龙 HTP + CPU / GenieX llama.cpp",
+        defaultBackendDevices = "Snapdragon HTP + CPU / GenieX llama.cpp",
         appContext = appContext
     )
     private val llamaCpp = LlamaCppChatRunner()
@@ -247,21 +247,21 @@ internal class GenieXLlamaCppChatRunner(
         lastError = null
 
         if (!delegate.isAvailable) {
-            lastError = "GenieX CPU 请求的安全 llama.cpp 路径不可用：${delegate.loadError?.message.orEmpty()}"
+            lastError = "Safe llama.cpp backend unavailable for GenieX CPU: ${delegate.loadError?.message.orEmpty()}"
             return UNAVAILABLE_RC
         }
         runCatching { delegate.initBackends(nativeLibDir) }.onFailure { error ->
-            lastError = "GenieX CPU 请求初始化 llama.cpp 失败：${describe(error)}"
+            lastError = "Failed to initialize llama.cpp for GenieX CPU: ${describe(error)}"
         }
         if (!lastError.isNullOrBlank()) return UNAVAILABLE_RC
 
         val result = runCatching { delegate.loadModel(modelPath, paramsJson) }
             .getOrElse { error ->
-                lastError = "GenieX CPU 请求的 llama.cpp 加载失败：${describe(error)}"
+                lastError = "Failed to load llama.cpp for GenieX CPU: ${describe(error)}"
                 UNAVAILABLE_RC
             }
         if (result != 0 && lastError.isNullOrBlank()) {
-            lastError = "GenieX CPU 请求的 llama.cpp 加载失败（$result）。"
+            lastError = "Failed to load llama.cpp for GenieX CPU ($result)."
         }
         return result
     }
@@ -274,12 +274,12 @@ internal class GenieXLlamaCppChatRunner(
         lastError = null
         val result = runCatching { delegate.loadModel(modelPath, paramsJson) }
             .getOrElse { error ->
-                lastError = "GenieX llama.cpp 加载失败：${describe(error)}"
+                lastError = "Failed to load GenieX llama.cpp: ${describe(error)}"
                 UNAVAILABLE_RC
             }
         if (result != 0 && lastError.isNullOrBlank()) {
             lastError = delegate.loadError?.message
-                ?: "GenieX llama.cpp 加载失败（$result）。"
+                ?: "Failed to load GenieX llama.cpp ($result)."
         }
         return result
     }

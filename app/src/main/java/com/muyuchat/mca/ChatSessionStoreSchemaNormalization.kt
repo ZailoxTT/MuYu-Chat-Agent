@@ -44,7 +44,7 @@ internal fun normalizeFileAssetsTable(db: SupportSQLiteDatabase) {
                     )
                     SELECT
                         ${columnOrDefault(columns, "id", "hex(randomblob(16))")},
-                        ${columnOrDefault(columns, "name", "'文件'")},
+                        ${columnOrDefault(columns, "name", "'Purpose'")},
                         ${columnOrDefault(columns, "mimeType", "'text/plain'")},
                         $textExpression,
                         $previewExpression,
@@ -94,7 +94,7 @@ internal fun normalizeImageAssetsTable(db: SupportSQLiteDatabase) {
                     )
                     SELECT
                         ${columnOrDefault(columns, "id", "hex(randomblob(16))")},
-                        ${columnOrDefault(columns, "name", "'图片'")},
+                        ${columnOrDefault(columns, "name", "\"Photo.\"")},
                         ${columnOrDefault(columns, "uriString", "''")},
                         ${columnOrDefault(columns, "source", "'uploaded'")},
                         ${columnOrDefault(columns, "prompt", "''")},

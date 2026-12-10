@@ -77,7 +77,7 @@ object VideoWorkflowCompiler {
                     VideoWorkflowIssue(
                         code = VideoErrorCode.INPUT_INVALID,
                         path = "engine",
-                        detail = "不支持的视频引擎：'$engine'",
+                        detail = "Unsupported video engine: '${engine} '",
                     ),
                 ),
             )
@@ -88,7 +88,7 @@ object VideoWorkflowCompiler {
                     VideoWorkflowIssue(
                         code = VideoErrorCode.INPUT_INVALID,
                         path = "backend",
-                        detail = "不支持的视频后端：'$externalBackend'",
+                        detail = "Unsupported video backend: '${externalBackend} '",
                     ),
                 ),
             )
@@ -99,7 +99,7 @@ object VideoWorkflowCompiler {
                     VideoWorkflowIssue(
                         code = VideoErrorCode.INPUT_INVALID,
                         path = "loras",
-                        detail = "LoRA 权重只支持 external 引擎",
+                        detail = "LoRA weight only supports external engines",
                     ),
                 ),
             )
@@ -110,7 +110,7 @@ object VideoWorkflowCompiler {
                     VideoWorkflowIssue(
                         code = VideoErrorCode.INPUT_INVALID,
                         path = "loras",
-                        detail = "一次最多 ${com.muyuchat.core.video.contract.VideoLoraBinding.MAX_ENTRIES} 个 LoRA",
+                        detail = "Up to ${com.muyuchat.core.video.contract.VideoLoraBinding.MAX_ENTRIES} each",
                     ),
                 ),
             )
@@ -142,32 +142,32 @@ object VideoWorkflowCompiler {
         // 2. Locate the typed chain from the single output root.
         val saveNode = materialized.nodes.first { typed(it) == VideoNodeTypeId.SAVE_ASSET }
         val encodeNode = soleProducerOf(materialized, saveNode, "mp4", VideoNodeTypeId.ENCODE_MP4)
-            ?: return Result.Rejected(nodeIssue(saveNode, "输出根缺少 MP4 编码输入"))
+            ?: return Result.Rejected(nodeIssue(saveNode, "Output root missing MP4 encoding input"))
         val decodeNode = soleProducerOf(materialized, encodeNode, "frames", VideoNodeTypeId.WAN_DECODE)
-            ?: return Result.Rejected(nodeIssue(encodeNode, "编码节点缺少解码帧输入"))
+            ?: return Result.Rejected(nodeIssue(encodeNode, "Decoding frame input missing at coding node"))
         val samplerNode = soleProducerOf(materialized, decodeNode, "latent", VideoNodeTypeId.WAN_SAMPLER)
-            ?: return Result.Rejected(nodeIssue(decodeNode, "解码节点缺少采样 latent 输入"))
+            ?: return Result.Rejected(nodeIssue(decodeNode, "Decoding node missing sample last input"))
         val conditioningNode = soleProducerOf(materialized, samplerNode, "conditioning", VideoNodeTypeId.WAN_CONDITIONING)
-            ?: return Result.Rejected(nodeIssue(samplerNode, "采样节点缺少条件输入"))
+            ?: return Result.Rejected(nodeIssue(samplerNode, "Sample node missing condition input"))
         val textNode = soleProducerOf(materialized, conditioningNode, "prompt", VideoNodeTypeId.INPUT_TEXT)
-            ?: return Result.Rejected(nodeIssue(conditioningNode, "条件节点缺少提示词输入"))
+            ?: return Result.Rejected(nodeIssue(conditioningNode, "Conditional node missing hint input"))
         val imageNode = producerOf(materialized, conditioningNode, "image", VideoNodeTypeId.INPUT_IMAGE)
         val modelNode = soleProducerOf(materialized, conditioningNode, "dit", VideoNodeTypeId.WAN22_TI2V_5B_MODEL)
-            ?: return Result.Rejected(nodeIssue(conditioningNode, "条件节点缺少模型输入"))
+            ?: return Result.Rejected(nodeIssue(conditioningNode, "Conditional node missing model input"))
         // The sampler's DiT and the decoder's VAE must come from the SAME model node.
         val samplerModelNode = soleProducerOf(materialized, samplerNode, "dit", VideoNodeTypeId.WAN22_TI2V_5B_MODEL)
-            ?: return Result.Rejected(nodeIssue(samplerNode, "采样节点缺少模型输入"))
+            ?: return Result.Rejected(nodeIssue(samplerNode, "Sample node missing model input"))
         val decodeModelNode = soleProducerOf(materialized, decodeNode, "vae", VideoNodeTypeId.WAN22_TI2V_5B_MODEL)
-            ?: return Result.Rejected(nodeIssue(decodeNode, "解码节点缺少 VAE 输入"))
+            ?: return Result.Rejected(nodeIssue(decodeNode, "Decoding node missing VAE input"))
         if (modelNode.nodeId != samplerModelNode.nodeId || modelNode.nodeId != decodeModelNode.nodeId) {
             return Result.Rejected(
-                nodeIssue(modelNode, "V1 要求 DiT 与 VAE 来自同一个模型节点（单 fused 管线）"),
+                nodeIssue(modelNode, "V1 requires DiT and VAE to come from the same model node (single used pipe)"),
             )
         }
 
         // 3. Model binding: the manifest id on the node must be the pinned baseline manifest.
         val manifestRef = (modelNode.params["manifest"] as? VideoNodeValue.ModelRefValue)?.modelId
-            ?: return Result.Rejected(nodeIssue(modelNode, "模型节点缺少 manifest 引用"))
+            ?: return Result.Rejected(nodeIssue(modelNode, "Model node missing model reference"))
         if (manifestRef != manifest.modelId) {
             return Result.Rejected(
                 listOf(
@@ -175,7 +175,7 @@ object VideoWorkflowCompiler {
                         code = VideoErrorCode.MODEL_ROLE_MISMATCH,
                         path = modelNode.nodeId,
                         nodeId = modelNode.nodeId,
-                        detail = "工作流引用 '$manifestRef'，当前绑定清单为 '${manifest.modelId}'",
+                        detail = "Workstream Reference ' ${manifestRef} ', the current binding list is ' ${manifest.modelId} '",
                     ),
                 ),
             )
@@ -195,15 +195,15 @@ object VideoWorkflowCompiler {
         val height = longOf(conditioningNode, "height")
         val frames = longOf(conditioningNode, "frames")
         val fps = longOf(encodeNode, "fps").let { value ->
-            if (value < 1) return Result.Rejected(nodeIssue(encodeNode, "帧率必须为正整数"))
+            if (value < 1) return Result.Rejected(nodeIssue(encodeNode, "Frame rate must be positive."))
             value
         }
         val steps = longOf(samplerNode, "steps").let { value ->
-            if (value < 1) return Result.Rejected(nodeIssue(samplerNode, "步数必须为正整数"))
+            if (value < 1) return Result.Rejected(nodeIssue(samplerNode, "Step must be positive integer"))
             value
         }
         val sampler = textOf(samplerNode, "sampler")
-        if (sampler.isBlank()) return Result.Rejected(nodeIssue(samplerNode, "采样器名称为空"))
+        if (sampler.isBlank()) return Result.Rejected(nodeIssue(samplerNode, "Sample name is empty"))
         val guidance = decimalOf(samplerNode, "guidance")
         val flowShift = decimalOf(samplerNode, "flow_shift")
         val seed = when (seedPolicy) {
@@ -213,7 +213,7 @@ object VideoWorkflowCompiler {
 
         val prompt = textOf(textNode, "prompt")
         if (prompt.isBlank()) {
-            return Result.Rejected(nodeIssue(textNode, "提示词为空"))
+            return Result.Rejected(nodeIssue(textNode, "The hint is empty"))
         }
         val negativePrompt = textOf(textNode, "negative_prompt").ifBlank { null }
 
@@ -232,7 +232,7 @@ object VideoWorkflowCompiler {
                     reference = literal.assetId,
                 )
 
-                else -> return Result.Rejected(nodeIssue(imageNode, "图生视频缺少已验证的输入图片"))
+                else -> return Result.Rejected(nodeIssue(imageNode, "Thumbnail video missing validated input pictures"))
             }
         }
 

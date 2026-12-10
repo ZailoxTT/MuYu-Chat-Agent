@@ -181,8 +181,8 @@ internal fun refreshRuntimeReadiness(
                         coordinatorActive = port.hasActiveImageGenerationRequest()
                     )) {
                     state.copy(
-                        statusMessage = "模型目录后台刷新失败，已保留当前列表：" +
-                            (error.message ?: "请稍后重试")
+                        statusMessage = "Synchronising \"%s\"" +
+                            (error.message ?: "Please try again later.")
                     )
                 } else {
                     state

@@ -41,7 +41,7 @@ class VideoWorkerPipeline(private val context: Context) {
 
     suspend fun execute(execution: VideoWorkerCore.Execution) {
         val payload = runCatching { ExecutionPayload.parse(execution.payloadJson) }.getOrElse {
-            execution.complete(VideoWorkerCore.WorkerOutcome.Failed(VideoErrorCode.INPUT_INVALID, "执行参数无法解析"))
+            execution.complete(VideoWorkerCore.WorkerOutcome.Failed(VideoErrorCode.INPUT_INVALID, "Execute Parameters Can Not Parsed"))
             return
         }
         execution.reportStage(VideoRunStage.PREPARE_INPUTS)
@@ -60,7 +60,7 @@ class VideoWorkerPipeline(private val context: Context) {
         }
         if (VideoWorkflowCompiler.modelFingerprintOf(manifest) != payload.modelFingerprint) {
             execution.complete(
-                VideoWorkerCore.WorkerOutcome.Failed(VideoErrorCode.MODEL_ROLE_MISMATCH, "模型清单指纹与冻结快照不一致"),
+                VideoWorkerCore.WorkerOutcome.Failed(VideoErrorCode.MODEL_ROLE_MISMATCH, "The model list prints are not consistent with the freezing of snapshots."),
             )
             return
         }
@@ -99,7 +99,7 @@ class VideoWorkerPipeline(private val context: Context) {
                 execution.complete(
                     VideoWorkerCore.WorkerOutcome.Failed(
                         startupFailure?.code ?: VideoErrorCode.ENCODER_UNAVAILABLE,
-                        startupFailure?.detail ?: "编码器未能启动",
+                        startupFailure?.detail ?: "Encoder failed to start",
                     ),
                 )
                 return
@@ -167,7 +167,7 @@ class VideoWorkerPipeline(private val context: Context) {
         }
 
         val native = runCatching { JSONObject(nativeJson) }.getOrElse {
-            execution.complete(VideoWorkerCore.WorkerOutcome.Failed(VideoErrorCode.NATIVE_EXECUTION_FAILED, "native 返回了不可解析结果"))
+            execution.complete(VideoWorkerCore.WorkerOutcome.Failed(VideoErrorCode.NATIVE_EXECUTION_FAILED, "Native worker returned an invalid result"))
             return
         }
         when (native.optString("status")) {
@@ -188,7 +188,7 @@ class VideoWorkerPipeline(private val context: Context) {
 
             "succeeded" -> Unit
             else -> {
-                execution.complete(VideoWorkerCore.WorkerOutcome.Failed(VideoErrorCode.NATIVE_EXECUTION_FAILED, "native 状态未知"))
+                execution.complete(VideoWorkerCore.WorkerOutcome.Failed(VideoErrorCode.NATIVE_EXECUTION_FAILED, "Unknown status of native"))
                 return
             }
         }
@@ -198,13 +198,13 @@ class VideoWorkerPipeline(private val context: Context) {
             (0 until array.length()).map { array.getString(it) }
         }.orEmpty()
         if (frameCount != payload.frames || frameNames.size != frameCount) {
-            execution.complete(VideoWorkerCore.WorkerOutcome.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "帧数与冻结参数不一致"))
+            execution.complete(VideoWorkerCore.WorkerOutcome.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "Frame numbers are not consistent with freezing parameters"))
             return
         }
         val effective = native.optJSONObject("effective")
         if (effective == null) {
             execution.complete(
-                VideoWorkerCore.WorkerOutcome.Failed(VideoErrorCode.NATIVE_EXECUTION_FAILED, "native 未回显有效参数"),
+                VideoWorkerCore.WorkerOutcome.Failed(VideoErrorCode.NATIVE_EXECUTION_FAILED, "valid argument not replayed"),
             )
             return
         }
@@ -278,7 +278,7 @@ class VideoWorkerPipeline(private val context: Context) {
     private fun effectiveMismatch(effective: JSONObject, payload: ExecutionPayload): String? {
         fun checkLong(name: String, requested: Long): String? {
             val actual = effective.optLong(name, Long.MIN_VALUE)
-            return if (actual == requested) null else "native 参数 $name=$actual 与冻结值 $requested 不一致"
+            return if (actual == requested) null else "nate arguments ${name} = ${actual} & Freezing value ${requested} Inconsistencies"
         }
         checkLong("width", payload.width.toLong())?.let { return it }
         checkLong("height", payload.height.toLong())?.let { return it }
@@ -288,14 +288,14 @@ class VideoWorkerPipeline(private val context: Context) {
         checkLong("seed", payload.seed)?.let { return it }
         val guidance = effective.optDouble("guidance", Double.NaN)
         if (!guidance.isFinite() || kotlin.math.abs(guidance - payload.guidance) > 0.0005) {
-            return "native guidance=$guidance 与冻结值 ${payload.guidance} 不一致"
+            return "native guidance= ${guidance} & Freezing value ${payload.guidance} Inconsistencies"
         }
         val flow = effective.optDouble("flowShift", Double.NaN)
         if (!flow.isFinite() || kotlin.math.abs(flow - payload.flowShift) > 0.0005) {
-            return "native flowShift=$flow 与冻结值 ${payload.flowShift} 不一致"
+            return "native flowShift= ${flow} & Freezing value ${payload.flowShift} Inconsistencies"
         }
         if (effective.optString("sampler") != payload.sampler) {
-            return "native sampler=${effective.optString("sampler")} 与冻结值 ${payload.sampler} 不一致"
+            return "native sampler= ${effective.optString("sampler")} & Freezing value ${payload.sampler} Inconsistencies"
         }
         return null
     }
@@ -304,23 +304,23 @@ class VideoWorkerPipeline(private val context: Context) {
         if (verification is com.muyuchat.mca.video.model.VideoModelAssetVerification.Ready) return null
         verification as com.muyuchat.mca.video.model.VideoModelAssetVerification.Problems
         if (verification.insufficientSpaceBytes != null) {
-            return VideoErrorCode.DISK_FULL to "模型与暂存空间不足"
+            return VideoErrorCode.DISK_FULL to "Inadequate model and spare space"
         }
         verification.components.forEach { outcome ->
             when (outcome) {
                 is ComponentVerification.Missing ->
-                    return VideoErrorCode.MODEL_MISSING to "缺少模型组件 ${outcome.file.role.name}"
+                    return VideoErrorCode.MODEL_MISSING to "Missing model component ${outcome.file.role.name}"
 
                 is ComponentVerification.SizeMismatch ->
-                    return outcome.code to "模型组件 ${outcome.file.role.name} 大小不符"
+                    return outcome.code to "Model component ${outcome.file.role.name} Size does not match"
 
                 is ComponentVerification.ChecksumMismatch ->
-                    return VideoErrorCode.MODEL_CHECKSUM_MISMATCH to "模型组件 ${outcome.file.role.name} 校验和不符"
+                    return VideoErrorCode.MODEL_CHECKSUM_MISMATCH to "Model component ${outcome.file.role.name} Checksums not matched"
 
                 is ComponentVerification.SizeOnlyOk, is ComponentVerification.Ok -> Unit
             }
         }
-        return VideoErrorCode.MODEL_MISSING to "模型组件不完整"
+        return VideoErrorCode.MODEL_MISSING to "Model component incomplete"
     }
 
     private fun deleteRecursively(file: File) {

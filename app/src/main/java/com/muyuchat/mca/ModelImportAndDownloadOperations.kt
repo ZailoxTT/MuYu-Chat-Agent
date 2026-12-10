@@ -129,14 +129,14 @@ internal class ModelImportAndDownloadCoordinator(
     }
 
     fun pauseManagedDownloads() {
-        launchModelOperation("暂停下载失败") {
+        launchModelOperation("Pause Download Failed") {
             WorkManager.getInstance(application)
                 .cancelAllWorkByTag(ManagedModelDownloadWorker.TAG).result.get()
         }
     }
 
     fun resumeManagedDownloads() {
-        launchModelOperation("继续下载失败") {
+        launchModelOperation("Failed to continue download") {
             val workManager = WorkManager.getInstance(application)
             val requestPreferences = application.getSharedPreferences(DOWNLOAD_REQUESTS_PREFERENCES, Context.MODE_PRIVATE)
             val requests = requestPreferences.all.mapNotNull { (key, raw) ->
@@ -145,7 +145,7 @@ internal class ModelImportAndDownloadCoordinator(
                     runCatching { ManagedDownloadRequest.fromJson(value) }.getOrNull()
                 }
             }
-            require(requests.isNotEmpty()) { "没有可恢复的下载任务。" }
+            require(requests.isNotEmpty()) { "Can not get message: %s %s" }
             var resumed = 0
             requests.forEach { request ->
                 val infos = workManager
@@ -164,13 +164,13 @@ internal class ModelImportAndDownloadCoordinator(
                     resumed++
                 }
             }
-            require(resumed > 0) { "下载任务仍在运行，或没有可恢复任务。" }
-            showStatus("已继续下载，保留的临时文件将尝试断点续传。")
+            require(resumed > 0) { "The download is still in operation, or there is no job to resume." }
+            showStatus("Downloads continue, and temporary files will be kept in an attempt to pass them intermittently.")
         }
     }
 
     fun enqueueManagedDownload(request: ManagedDownloadRequest, useAfterDownload: Boolean) {
-        launchModelOperation("无法开始下载") {
+        launchModelOperation("Could not start downloading") {
             application.getSharedPreferences(DOWNLOAD_REQUESTS_PREFERENCES, Context.MODE_PRIVATE)
                 .edit()
                 .putString(request.identity, request.toJson())
@@ -188,18 +188,18 @@ internal class ModelImportAndDownloadCoordinator(
                 downloadRemainingSeconds = null,
                 downloadFileName = request.remote?.name ?: request.recommendationId,
                 downloadIntegrityStatus = "RUNNING",
-                downloadIntegrityMessage = "等待文件下载完成后校验。",
+                downloadIntegrityMessage = "Waits for the document to be downloaded and verified.",
                 downloadExecutionStatus = "PENDING",
-                downloadExecutionMessage = "等待安装阶段读取本机兼容性。",
-                statusMessage = "下载任务已保存，网络可用时会继续；可暂停并保留进度。"
+                downloadExecutionMessage = "Waiting for the installation phase to read the machine compatibility.",
+                statusMessage = "Download tasks are saved and the network will continue when available; progress can be suspended and kept."
             ) }
             ManagedModelDownloadWorker.enqueue(application, request)
         }
     }
 
     fun attachVisionProjector(modelId: String, uri: Uri, loadedModelId: String?, selectedChatBackend: ChatBackend) {
-        launchModelOperation("模型操作未完成") {
-            busy("正在绑定本地视觉投影器...")
+        launchModelOperation("Model operation not completed") {
+            busy("Binding local visual projector...")
             val shouldReload = loadedModelId == modelId && selectedChatBackend == ChatBackend.LOCAL
             runCatching {
                 modelStore.attachVisionProjector(modelId, uri)
@@ -211,9 +211,9 @@ internal class ModelImportAndDownloadCoordinator(
                         models = models,
                         busy = false,
                         statusMessage = if (shouldReload) {
-                            "已绑定视觉投影器：${model.visionProjectorFileName ?: "mmproj"}，正在重新加载模型以启用本地识图。"
+                            "Weared visual projector: ${model.visionProjectorFileName?: "mmproj"}, reloading the model to enable local mapping."
                         } else {
-                            "已绑定视觉投影器：${model.visionProjectorFileName ?: "mmproj"}，下次加载该模型后可本地识图。"
+                            "Weared visual projector: ${model.visionProjectorFileName?: "mmproj"}, next time the model is loaded, local graphics can be found."
                         }
                     )
                 }
@@ -222,7 +222,7 @@ internal class ModelImportAndDownloadCoordinator(
                 }
             }.onFailure { error ->
                 if (error is CancellationException) throw error
-                fail("视觉文件绑定失败：${error.message}")
+                fail("Visual file binding failed: ${error.message}")
             }
         }
     }
@@ -231,8 +231,8 @@ internal class ModelImportAndDownloadCoordinator(
         launchImportOperation {
             ManagedModelImportWorker.enqueue(application, request)
             store.update { it.copy(statusMessage = if (request.persistentAccess)
-                "导入任务已保存，可在本地模型页查看进度或暂停；已完成组件可恢复。"
-                else "导入已开始。此文件提供方不支持保留访问权限，重启后可能需要重新选择源文件。") }
+                "Import tasks are saved to see progress or pause on the local model page; completed components can be restored."
+                else "Import has begun. The file provider does not support retaining access rights, and may need to re-select the source file after restarting.") }
         }
     }
 
@@ -241,7 +241,7 @@ internal class ModelImportAndDownloadCoordinator(
             try { operation() }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) {
-                showStatus("导入未完成：${error.message}。请在本地模型页重试或重新选择源文件。")
+                showStatus("Import not completed: ${error.message}. Please retest or re-select the source file on the local model page.")
             }
         }
         scope.launch(Dispatchers.IO) {
@@ -263,10 +263,10 @@ internal class ModelImportAndDownloadCoordinator(
                 val rows = tasks.map { (requestId, info) ->
                     val active = !info.state.isFinished
                     val message = when (info.state) {
-                        WorkInfo.State.SUCCEEDED -> info.outputData.getString("message") ?: "模型导入完成"
-                        WorkInfo.State.FAILED -> info.outputData.getString("error") ?: "导入未完成，请检查源文件和存储空间后重试。"
-                        WorkInfo.State.CANCELLED -> "导入已暂停，可恢复已完成组件"
-                        else -> info.progress.getString("message") ?: "正在等待导入"
+                        WorkInfo.State.SUCCEEDED -> info.outputData.getString("message") ?: "Model import complete"
+                        WorkInfo.State.FAILED -> info.outputData.getString("error") ?: "Import is not complete. Please check the source file and storage space and try again."
+                        WorkInfo.State.CANCELLED -> "Import has been paused to restore completed components"
+                        else -> info.progress.getString("message") ?: "Waiting for import"
                     }
                     ModelImportTaskUi(
                         id = requestId, message = message, file = info.progress.getString("file"),
@@ -297,7 +297,7 @@ internal class ModelImportAndDownloadCoordinator(
                 if (message != null) failDownload(message)
             }
         }
-        launchModelOperation("下载任务恢复失败，请在模型页重试") {
+        launchModelOperation("Failed to resume download task, please try again on the model page") {
             val acknowledgements = application.getSharedPreferences("mca_download_receipts", Context.MODE_PRIVATE)
             val handled = acknowledgements.getStringSet("handled", emptySet()).orEmpty().toMutableSet()
             WorkManager.getInstance(application)
@@ -330,7 +330,7 @@ internal class ModelImportAndDownloadCoordinator(
                                 downloadRemainingSeconds = if (active.state == WorkInfo.State.RUNNING) {
                                     progress.getLong("remainingSeconds", -1L).takeIf { it >= 0L }
                                 } else null,
-                                statusMessage = progress.getString("message") ?: "下载任务已保留，正在等待网络或其他下载完成…",
+                                statusMessage = progress.getString("message") ?: "Downloading jobs reserved, waiting for network or other downloads...",
                                 downloadIntegrityStatus = progress.getString("integrityStatus") ?: state.downloadIntegrityStatus,
                                 downloadIntegrityMessage = progress.getString("integrityMessage") ?: state.downloadIntegrityMessage,
                                 downloadExecutionStatus = progress.getString("executionStatus") ?: state.downloadExecutionStatus,
@@ -381,7 +381,7 @@ internal class ModelImportAndDownloadCoordinator(
                                         store.current.selectedChatBackend == ChatBackend.LOCAL
                                     if (reloadLoadedVisionModel) {
                                         store.update {
-                                            it.copy(statusMessage = "视觉投影器已下载，正在重新加载模型以启用识图…")
+                                            it.copy(statusMessage = "Vision projector downloaded. Reloading the model to enable image recognition…")
                                         }
                                         loadModel(model)
                                     } else {
@@ -403,7 +403,7 @@ internal class ModelImportAndDownloadCoordinator(
                                     else ModelHubDownloadFailureSource.DOWNLOAD,
                                     downloadSpeedBytesPerSecond = 0,
                                     downloadRemainingSeconds = null,
-                                    statusMessage = error ?: "下载已暂停，进度已保留。再次点击下载可继续。",
+                                    statusMessage = error ?: "Download has been suspended, progress has been reserved. Click to continue.",
                                     downloadIntegrityStatus = info.outputData.getString("integrityStatus") ?: it.downloadIntegrityStatus,
                                     downloadIntegrityMessage = info.outputData.getString("integrityMessage") ?: it.downloadIntegrityMessage,
                                     downloadExecutionStatus = info.outputData.getString("executionStatus") ?: it.downloadExecutionStatus,
@@ -412,7 +412,7 @@ internal class ModelImportAndDownloadCoordinator(
                                 managedDownloadOwnedBusy = false
                             }
                         }, onFailure = { error ->
-                            failDownload("模型文件已保留，但刷新列表失败：${error.message}。请释放存储空间后刷新本地模型。")
+                            failDownload("The model file has been saved, but the refreshing list failed: ${error.message}. Please release the storage space and refresh the local model.")
                         })
                         handled.add(info.id.toString())
                         acknowledgements.edit().putStringSet("handled", handled.toList().takeLast(128).toSet()).apply()
@@ -428,7 +428,7 @@ internal class ModelImportAndDownloadCoordinator(
                 store.update { state ->
                     state.copy(
                         busy = false,
-                        statusMessage = "$message：${error.message.orEmpty()}。请检查模型文件和存储空间后重试。",
+                        statusMessage = "${message} ： ${error.message.orEmpty()}. Please check the model file and storage space and try again.",
                         engineLifecycle = if (state.engineLifecycle == AgentEngineLifecycle.LOADING) {
                             if (state.stats.loaded) AgentEngineLifecycle.READY else AgentEngineLifecycle.ERROR
                         } else state.engineLifecycle

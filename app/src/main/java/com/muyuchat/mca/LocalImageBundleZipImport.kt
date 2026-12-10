@@ -60,8 +60,8 @@ internal fun copyImageImportFile(source: File, target: File, checkCancelled: () 
     try {
         source.inputStream().use { input -> temp.outputStream().use { output -> copyImageImportInput(input, output, checkCancelled) } }
         checkCancelled()
-        if (target.exists()) require(target.delete()) { "无法替换分词器文件：" + target.name }
-        require(temp.renameTo(target)) { "无法保存分词器文件：" + target.name }
+        if (target.exists()) require(target.delete()) { "Could not replace the tokenizer file: " + target.name }
+        require(temp.renameTo(target)) { "Could not save the tokenizer file: " + target.name }
     } finally { if (temp.exists()) temp.delete() }
 }
 

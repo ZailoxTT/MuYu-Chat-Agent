@@ -1,11 +1,11 @@
 package com.muyuchat.mca
 
 enum class AppTab(val title: String) {
-    CHAT("聊天"),
-    AGENT("智能调参"),
-    MODELS("模型管理"),
-    API("本地 API"),
-    SETTINGS("系统设置"),
+    CHAT("Chat"),
+    AGENT("Smart tuning"),
+    MODELS("Models"),
+    API("Local API"),
+    SETTINGS("Settings"),
 
     /**
      * Independent Agent workspace (architecture 13.1). Appended last on purpose: no existing enum
@@ -27,7 +27,7 @@ enum class AppTab(val title: String) {
      * renamed or shifted. The video page owns templates/node editing/run views only; execution
      * belongs to the process-level video owner and is injected via the video contract port.
      */
-    VIDEO_WORKSPACE("视频")
+    VIDEO_WORKSPACE("Video")
 }
 
 /**

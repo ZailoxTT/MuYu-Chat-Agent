@@ -34,22 +34,22 @@ class VideoWorkspacePresentationTest {
         assertNull(videoRunProgress(null, 20L))
         assertNull(videoRunProgress(null, null))
         val countOnly = videoRunProgress(5L, null)
-        assertEquals("步骤 5", countOnly)
+        assertEquals("Step 5", countOnly)
         assertTrue(countOnly!!.contains("%").not())
-        assertEquals("步骤 10 / 20（50%）", videoRunProgress(10L, 20L))
-        assertEquals("步骤 21 / 20（100%）", videoRunProgress(21L, 20L))
+        assertEquals("Step 10 / 20 (50%)", videoRunProgress(10L, 20L))
+        assertEquals("Step 21 / 20 (100%)", videoRunProgress(21L, 20L))
     }
 
     @Test
-    fun `run state stage and resource map to Chinese text labels`() {
-        assertEquals("排队中", videoRunStateLabel(VideoRunState.QUEUED))
-        assertEquals("采样中", videoRunStateLabel(VideoRunState.SAMPLING))
-        assertEquals("已请求取消", videoRunStateLabel(VideoRunState.CANCEL_REQUESTED))
-        assertEquals("已完成", videoRunStateLabel(VideoRunState.COMPLETED))
-        assertEquals("失败", videoRunStateLabel(VideoRunState.FAILED))
-        assertEquals("状态未知", videoRunStateLabel(VideoRunState.UNKNOWN))
-        assertEquals("采样", videoRunStageLabel(VideoRunStage.SAMPLE))
-        assertEquals("资源已释放", videoResourceStateLabel(VideoResourceState.RELEASED))
+    fun `run state stage and resource map to English text labels`() {
+        assertEquals("Queued", videoRunStateLabel(VideoRunState.QUEUED))
+        assertEquals("Sampling", videoRunStateLabel(VideoRunState.SAMPLING))
+        assertEquals("Cancellation requested", videoRunStateLabel(VideoRunState.CANCEL_REQUESTED))
+        assertEquals("Completed", videoRunStateLabel(VideoRunState.COMPLETED))
+        assertEquals("Failed", videoRunStateLabel(VideoRunState.FAILED))
+        assertEquals("Unknown status", videoRunStateLabel(VideoRunState.UNKNOWN))
+        assertEquals("Sample", videoRunStageLabel(VideoRunStage.SAMPLE))
+        assertEquals("Resources released", videoResourceStateLabel(VideoResourceState.RELEASED))
     }
 
     @Test
@@ -59,8 +59,8 @@ class VideoWorkspacePresentationTest {
             VideoImportDiagnostic(VideoImportSeverity.WARNING, "7", null, "缺少可选节点"),
             VideoImportDiagnostic(VideoImportSeverity.INFO, null, null, "已忽略注释"),
         )
-        assertEquals("3 条诊断：1 个错误、1 个警告、1 个提示", importDiagnosticSummary(diagnostics))
-        assertEquals("无诊断", importDiagnosticSummary(emptyList()))
+        assertEquals("3 diagnostics: 1 error, 1 warning, 1 info", importDiagnosticSummary(diagnostics))
+        assertEquals("No diagnostics", importDiagnosticSummary(emptyList()))
     }
 
     @Test
@@ -71,9 +71,9 @@ class VideoWorkspacePresentationTest {
             "inputs.seed",
             "种子超出范围",
         )
-        assertEquals("[错误] 节点 12 · 路径 inputs.seed：种子超出范围", importDiagnosticLine(anchored))
+        assertEquals("[Error] Node 12 · Path inputs.seed: 种子超出范围", importDiagnosticLine(anchored))
         val bare = VideoImportDiagnostic(VideoImportSeverity.WARNING, null, " ", "工作流缺少编码节点")
-        assertEquals("[警告] 工作流缺少编码节点", importDiagnosticLine(bare))
+        assertEquals("[Warning] 工作流缺少编码节点", importDiagnosticLine(bare))
     }
 
     @Test

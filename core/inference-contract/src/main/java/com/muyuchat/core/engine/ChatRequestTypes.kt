@@ -162,7 +162,7 @@ data class ChatRequest(
         if (appendReasoningInstruction) params.reasoningInstruction() else ""
 
     private fun GenerationParams.reasoningInstruction(): String = when (reasoningMode) {
-        ReasoningMode.OFF -> "请直接回答，不展示思考过程。"
+        ReasoningMode.OFF -> "Answer directly without showing your reasoning."
         ReasoningMode.STANDARD,
         ReasoningMode.ADVANCED -> ""
     }

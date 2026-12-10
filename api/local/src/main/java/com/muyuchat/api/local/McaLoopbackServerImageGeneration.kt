@@ -296,8 +296,8 @@ import java.util.UUID
         if (!capability.visionReady) {
             return LocalApiVisionRejection(
                 code = "mnn_vision_not_ready",
-                message = "本地 MNN 模型「${capability.displayName}」没有就绪的视觉组件，图片请求未下发。" +
-                    "请加载包含可读 visual.mnn 的完整多模态包后重试。"
+                message = "The local MNN model ${capability.displayName} has no ready vision component. " +
+                    "Load a complete multimodal bundle with a readable visual.mnn file and retry."
             )
         }
         return null
@@ -321,7 +321,7 @@ import java.util.UUID
             loaded.firstNonBlank("displayName", "display_name", "name"),
             catalogEntry?.firstNonBlank("displayName", "display_name", "name").orEmpty(),
             modelId
-        ).firstOrNull { it.isNotBlank() }.orEmpty().ifBlank { "当前 MNN 模型" }
+        ).firstOrNull { it.isNotBlank() }.orEmpty().ifBlank { "Current MNN model" }
         return LocalApiVisionCapability(
             displayName = displayName,
             runtime = runtime,

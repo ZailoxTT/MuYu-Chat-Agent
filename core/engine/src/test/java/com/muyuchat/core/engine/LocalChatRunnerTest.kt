@@ -202,9 +202,9 @@ class LocalChatRunnerTest {
         val runners = defaultLocalChatRunners()
 
         assertEquals(LocalChatRuntime.MNN_CPU, runners.keys.first())
-        assertEquals("MNN 高速引擎", LocalChatRuntime.MNN_CPU.label)
-        assertEquals("GGUF 兼容引擎", LocalChatRuntime.LLAMA_CPP.label)
-        assertEquals("GenieX llama.cpp / 骁龙 HTP", LocalChatRuntime.GENIEX_LLAMA_CPP.label)
+        assertEquals("High-speed MNN engine", LocalChatRuntime.MNN_CPU.label)
+        assertEquals("GGUF compatibility engine", LocalChatRuntime.LLAMA_CPP.label)
+        assertEquals("GenieX llama.cpp / Snapdragon HTP", LocalChatRuntime.GENIEX_LLAMA_CPP.label)
         assertEquals("GenieX QAIRT NPU", LocalChatRuntime.GENIEX_QAIRT.label)
         assertTrue(runners.containsKey(LocalChatRuntime.MNN_CPU))
         assertTrue(runners.containsKey(LocalChatRuntime.LLAMA_CPP))
@@ -272,7 +272,7 @@ class LocalChatRunnerTest {
         assertEquals("mnn_cpu", stats.getString("backend"))
         assertEquals(0, stats.getInt("nCtx"))
         assertEquals(0, stats.getInt("maxAllTokens"))
-        assertTrue(stats.getString("lastError").contains("MNN 高速引擎不可用"))
+        assertTrue(stats.getString("lastError").contains("High-speed MNN engine unavailable"))
         assertEquals(-100, runner.loadModel("config.json", "{}"))
     }
 

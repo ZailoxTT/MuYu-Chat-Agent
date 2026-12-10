@@ -71,23 +71,23 @@ internal class ContextCompressionCoordinator(
         val state = store.current
         if (!state.canWriteToActiveAssistantSession()) return
         if (state.isGenerating) {
-            showStatus("当前正在生成，请完成或停止后再压缩上下文。")
+            showStatus("is currently being generated. Please compress the context after completion or stop.")
             return
         }
         if (state.messages.isEmpty()) {
-            showStatus("当前对话还没有可压缩的内容。")
+            showStatus("The current dialogue does not have any condensable content.")
             return
         }
         val sessionId = state.activeChatSessionId
         if (sessionId.isNullOrBlank()) {
-            showStatus("当前对话尚未保存，暂时无法安排压缩。")
+            showStatus("The current dialogue has not been saved and no compression can be arranged for the time being.")
             return
         }
         manualContextCompressionRequests.request(sessionId)
         store.update {
             it.copy(
                 contextCompressionPending = true,
-                statusMessage = "已安排压缩；下一次发送时会保留角色设定和最近消息。"
+                statusMessage = "Compression is scheduled; role setting and latest messages will be kept at the next dispatch."
             )
         }
     }
@@ -137,7 +137,7 @@ internal class ContextCompressionCoordinator(
                         )
                     )
                 },
-                statusMessage = "已撤销当前摘要并恢复可用的上一版本；原始消息保留。"
+                statusMessage = "The current summary has been withdrawn and the previous version available has been reinstated; original message is retained."
             )
         }
         markLocalConversationContextInvalid()
@@ -175,7 +175,7 @@ internal class ContextCompressionCoordinator(
         store.update {
             it.copy(
                 contextCompressionThresholdPercent = threshold.percent,
-                statusMessage = "自动压缩阈值已设为 ${threshold.percent}%。"
+                statusMessage = "Auto-compression threshold set to ${threshold.percent} %。"
             )
         }
     }
@@ -256,7 +256,7 @@ internal class ContextCompressionCoordinator(
             infer = { summaryRequest ->
                 if (!ownerCurrent()) throw CancellationException("Summary owner changed.")
                 store.update { current ->
-                    if (ownerCurrent()) current.copy(statusMessage = "正在整理上下文摘要...") else current
+                    if (ownerCurrent()) current.copy(statusMessage = "Collating Context Summary...") else current
                 }
                 if (local) {
                     check(!hasActiveImageRequest()) {

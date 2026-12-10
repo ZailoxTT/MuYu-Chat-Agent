@@ -46,7 +46,7 @@ internal fun GenerationParamsQuickDialog(
     fun parseFloat(label: String, value: String, min: Float, max: Float): Float? {
         val parsed = value.trim().toFloatOrNull()
         if (parsed == null || !parsed.isFinite() || parsed !in min..max) {
-            errorText = "$label 请输入 ${min.cleanParamText()} 到 ${max.cleanParamText()} 之间的数字"
+            errorText = "$label Please enter ${min.cleanParamText()} Present ${max.cleanParamText()} Numbers between"
             return null
         }
         return parsed
@@ -55,7 +55,7 @@ internal fun GenerationParamsQuickDialog(
     fun parseInt(label: String, value: String, min: Int, max: Int): Int? {
         val parsed = value.trim().toIntOrNull()
         if (parsed == null || parsed !in min..max) {
-            errorText = "$label 请输入 $min 到 $max 之间的整数"
+            errorText = "$label Please enter $min Present $max Integer between"
             return null
         }
         return parsed
@@ -63,7 +63,7 @@ internal fun GenerationParamsQuickDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("当前模型参数") },
+        title = { Text("Current model parameters") },
         text = {
             Column(
                 modifier = Modifier
@@ -73,7 +73,7 @@ internal fun GenerationParamsQuickDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    "只影响当前模型，切换模型后会自动恢复该模型的设置。",
+                    "Impacts only the current model, which is automatically restored after switching to it.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -81,21 +81,21 @@ internal fun GenerationParamsQuickDialog(
                 OutlinedTextField(value = topPText, onValueChange = { topPText = it; errorText = null }, label = { Text("top_p") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = topKText, onValueChange = { topKText = it; errorText = null }, label = { Text("top_k") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = minPText, onValueChange = { minPText = it; errorText = null }, label = { Text("min_p") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = repeatPenaltyText, onValueChange = { repeatPenaltyText = it; errorText = null }, label = { Text("重复惩罚") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = nPredictText, onValueChange = { nPredictText = it; errorText = null }, label = { Text("最大输出 tokens") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = repeatPenaltyText, onValueChange = { repeatPenaltyText = it; errorText = null }, label = { Text("Repetition penalty") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = nPredictText, onValueChange = { nPredictText = it; errorText = null }, label = { Text("Maximum output tokens") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(
                     value = nCtxText,
                     onValueChange = { nCtxText = it; errorText = null },
-                    label = { Text("上下文 n_ctx") },
+                    label = { Text("Context n_ctx") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    "n_ctx 决定单次可用的上下文窗口，必须大于最大输出 tokens；修改后需重新加载模型。DSH 标准工具模式建议 12288 以上。",
+                    "n_ctx determines that the context window available for a single time must be greater than the maximum output tokens; the model will need to be reloaded with modifications. DSH standard tool model recommends more than 12288.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Text("思考模式", style = MaterialTheme.typography.labelLarge)
+                Text("Reasoning mode", style = MaterialTheme.typography.labelLarge)
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     ReasoningMode.entries.forEach { mode ->
                         McaChip(
@@ -114,8 +114,8 @@ internal fun GenerationParamsQuickDialog(
                 val topP = parseFloat("top_p", topPText, 0f, 1f) ?: return@McaButton
                 val topK = parseInt("top_k", topKText, 0, 1000) ?: return@McaButton
                 val minP = parseFloat("min_p", minPText, 0f, 1f) ?: return@McaButton
-                val repeatPenalty = parseFloat("重复惩罚", repeatPenaltyText, 0.5f, 2f) ?: return@McaButton
-                val nPredict = parseInt("最大输出 tokens", nPredictText, 16, 65_536) ?: return@McaButton
+                val repeatPenalty = parseFloat("Repetition penalty", repeatPenaltyText, 0.5f, 2f) ?: return@McaButton
+                val nPredict = parseInt("Maximum output tokens", nPredictText, 16, 65_536) ?: return@McaButton
                 val nCtxError = validateChatContextLength(nCtxText, nPredict)
                 if (nCtxError != null) {
                     errorText = nCtxError
@@ -123,8 +123,8 @@ internal fun GenerationParamsQuickDialog(
                 }
                 val nCtx = nCtxText.trim().toInt()
                 onApply(params.copy(temperature = temperature, topP = topP, topK = topK, minP = minP, repeatPenalty = repeatPenalty, nPredict = nPredict, nCtx = nCtx, reasoningMode = reasoningMode, hideReasoning = reasoningMode == ReasoningMode.OFF))
-            }) { Text("应用") }
+            }) { Text("Apply") }
         },
-        dismissButton = { McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("取消") } }
+        dismissButton = { McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("Cancel") } }
     )
 }

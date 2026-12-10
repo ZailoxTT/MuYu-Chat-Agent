@@ -346,7 +346,7 @@ internal fun installImageFileDigestStore(directory: File) = ImageFileDigestStore
 /** Cache only an observation made in this process, never a persisted/source hash. */
 internal fun observedLocalImageFileSha256(file: File, checkCancelled: () -> Unit = {}, force: Boolean = false): String {
     checkCancelled()
-    require(file.isFile && file.canRead()) { "模型组件不存在或不可读：${file.name}" }
+    require(file.isFile && file.canRead()) { "Model components do not exist or are not readable: ${file.name}" }
     val path = file.canonicalPath
     val bytes = file.length()
     val modified = file.lastModified()
@@ -377,7 +377,7 @@ if (Thread.currentThread().name == "main" && bytes > 64L * 1_024L * 1_024L) {
     checkCancelled()
     val finalChangeKey = runCatching { Files.readAttributes(file.toPath(), "unix:ctime,ino").toString() }.getOrDefault("")
     require(file.length() == bytes && file.lastModified() == modified && finalChangeKey == changeKey) {
-        "模型组件在校验期间发生变化，请重试：${file.name}"
+        "The model component changes during the test, and please try again: ${file.name}"
     }
     val sha = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
     val hashTookMs = android.os.SystemClock.elapsedRealtime() - hashStartedAt
@@ -400,13 +400,13 @@ internal fun captureLocalImageContentSnapshot(
     manifestOverride: JSONObject? = null
 ): LocalImageContentSnapshot {
     val primary = File(record.path).canonicalFile
-    require(primary.isFile && primary.length() > 0L) { "模型主文件不存在或为空：${primary.name}" }
+    require(primary.isFile && primary.length() > 0L) { "Model master file does not exist or is empty: ${primary.name}" }
     val root = record.bundleRoot?.takeIf(String::isNotBlank)?.let { File(it).canonicalFile }
     val components = if (root == null) {
         listOf(LocalImageComponentSnapshot("MODEL", "", primary.length(), primary.lastModified(),
             observedLocalImageFileSha256(primary, checkCancelled, force)))
     } else {
-        require(root.isDirectory && primary.toPath().startsWith(root.toPath())) { "模型主文件位于组件包目录之外。" }
+        require(root.isDirectory && primary.toPath().startsWith(root.toPath())) { "The model master file is located outside the package directory." }
         val directManifest = File(root, "manifest.json").takeIf { it.isFile }
         val manifest = manifestOverride ?: directManifest?.let {
             runCatching { JSONObject(it.readText(Charsets.UTF_8)) }.getOrNull()

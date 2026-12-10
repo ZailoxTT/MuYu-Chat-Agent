@@ -37,7 +37,7 @@ internal suspend fun ChatImagePromptBridge.translateChatImagePrompt(
     if (original.isBlank() || original.length > LocalImagePromptExecution.MAX_ORIGINAL_PROMPT_CHARS) {
         return Result.Failed(
             Code.INVALID_INPUT,
-            "图片描述为空或超过 ${LocalImagePromptExecution.MAX_ORIGINAL_PROMPT_CHARS} 字符上限。"
+            "Pictures are described as empty or more ${LocalImagePromptExecution.MAX_ORIGINAL_PROMPT_CHARS} character ceiling."
         )
     }
     val inputParts = chatImagePromptParseInput(original)
@@ -55,7 +55,7 @@ internal suspend fun ChatImagePromptBridge.translateChatImagePrompt(
     // preservation of an explicitly authored ASCII negative branch below.
     val translationSource = if (requireModelSummary) original else inputParts.translationSource()
     if (translationSource.isBlank()) {
-        return failed(Code.INVALID_INPUT, "没有找到可用于生图的正向描述。")
+        return failed(Code.INVALID_INPUT, "No positive description was found for the living map.")
     }
     if (!requireModelSummary && !shouldBridgeChatImagePrompt(translationSource)) {
         val positive = inputParts.englishPositivePrompt ?: inputParts.positivePrompt
@@ -65,7 +65,7 @@ internal suspend fun ChatImagePromptBridge.translateChatImagePrompt(
         ) {
             return failed(
                 Code.UNSAFE_OUTPUT,
-                "图片描述或负面提示词超过 ${LocalImagePromptExecution.MAX_EFFECTIVE_PROMPT_CHARS} 字符上限。"
+                "Picture description or negative hints more than ${LocalImagePromptExecution.MAX_EFFECTIVE_PROMPT_CHARS} character ceiling."
             )
         }
         return Result.Prepared(
@@ -109,27 +109,27 @@ internal suspend fun ChatImagePromptBridge.translateChatImagePrompt(
             }
         }
     } catch (error: kotlinx.coroutines.TimeoutCancellationException) {
-        return failed(Code.TIMEOUT, "聊天模型翻译图片描述超时，请重试或直接输入英文提示词。")
+        return failed(Code.TIMEOUT, "Chat model translates a picture of a timeout, either by retrying or by directly entering an English hint.")
     } catch (error: CancellationException) {
         throw error
     } catch (error: ChatImagePromptBridgeException) {
         return failed(
             error.code,
-            error.message ?: "聊天模型无法完成图片描述转换。请重试或直接输入英文提示词。"
+            error.message ?: "Chat mode cannot complete the image description conversion. Please try again or enter a hint in English."
         )
     } catch (error: Throwable) {
         return failed(
             Code.MODEL_ERROR,
-            "聊天模型无法完成图片描述转换：${error.message.orEmpty().ifBlank { "未知错误" }}"
+            "Chat mode cannot complete the image description conversion: ${error.message.orEmpty().ifBlank { "Unknown error" }}"
         )
     }
 
     val normalizedParts = chatImagePromptNormalizeResponse(output.toString())
-        ?: return failed(Code.EMPTY_OUTPUT, "聊天模型没有返回可用的英文图片描述，请重试。")
+        ?: return failed(Code.EMPTY_OUTPUT, "The chat model does not return the available English image description, please try again.")
     var normalized = normalizedParts.positive
     var normalizedNegative = normalizedParts.negative
     if (normalized.containsHanScript() || normalizedNegative?.containsHanScript() == true) {
-        return failed(Code.NON_ASCII_OUTPUT, "聊天模型返回了中文，未直接提交给英文图像模型。请重试。")
+        return failed(Code.NON_ASCII_OUTPUT, "Chat model returns Chinese and is not submitted directly to the English image model. Please try again.")
     }
     // Every protected marker stands for semantics that cannot be reconstructed safely after
     // translation (counts, ordinals, LoRA/embedding tags, or explicit weights). Require each
@@ -151,7 +151,7 @@ internal suspend fun ChatImagePromptBridge.translateChatImagePrompt(
     if (branchViolations.isNotEmpty()) {
         return failed(
             Code.PROTECTED_SYNTAX_LOST,
-            "聊天模型移动了正负向分支中的 LoRA 或权重标记，未启动生图。请重试。"
+            "Chat model moves the loga or weight tag in the positive-to-negative branch, without starting the raw map. Try again."
         )
     }
     val missingOrDuplicated = protected.replacements.filter { (marker, original) ->
@@ -171,7 +171,7 @@ internal suspend fun ChatImagePromptBridge.translateChatImagePrompt(
     if (missingOrDuplicated.isNotEmpty()) {
         return failed(
             Code.PROTECTED_SYNTAX_LOST,
-            "聊天模型没有完整保留图片数量、序号、LoRA 或权重信息，未启动生图。请重试。"
+            "The chat model does not keep complete information about the number of pictures, serial numbers, LoRAs or weights, and does not start the raw map. Try again."
         )
     }
     val restoredPositive = chatImagePromptRestoreProtectedPart(normalized, protected)
@@ -179,7 +179,7 @@ internal suspend fun ChatImagePromptBridge.translateChatImagePrompt(
     if (restoredPositive == null || (normalizedNegative != null && restoredNegative == null)) {
         return failed(
             Code.PROTECTED_SYNTAX_LOST,
-            "聊天模型没有完整保留 LoRA、权重或数量信息，未启动生图。请重试。"
+            "The chat model does not keep the LoRA, weight or quantity information in its entirety, and does not start the raw map. Please try again."
         )
     }
     normalized = restoredPositive
@@ -208,7 +208,7 @@ internal suspend fun ChatImagePromptBridge.translateChatImagePrompt(
     if (restoredMismatch) {
         return failed(
             Code.PROTECTED_SYNTAX_LOST,
-            "聊天模型重复或改写了图片数量、LoRA 或权重信息，未启动生图。请重试。"
+            "Chat model repeats or rewrites the number of pictures, LoRA or weight information, and does not start the raw map. Try again."
         )
     }
     // An image-skill invocation always asks the selected chat model to summarize the complete
@@ -247,7 +247,7 @@ internal suspend fun ChatImagePromptBridge.translateChatImagePrompt(
                 }
                 ?: return failed(
                     Code.PROTECTED_SYNTAX_LOST,
-                    "聊天模型没有保留负面提示词，未启动生图。请重试。"
+                    "The chat model does not keep a negative hint and does not start the raw map. Please try again."
                 )
             // The original Chinese branch is only source material and must never be sent to an
             // English-only image encoder. Keep any already-ASCII authored tags from a mixed
@@ -274,24 +274,24 @@ internal suspend fun ChatImagePromptBridge.translateChatImagePrompt(
         else -> explicitNegative
     }
     if (effectivePositive.containsHanScript() || effectiveNegative?.containsHanScript() == true) {
-        return failed(Code.NON_ASCII_OUTPUT, "生图提示词中仍包含中文，未直接提交给英文图像模型。请重试。")
+        return failed(Code.NON_ASCII_OUTPUT, "You still have Chinese in the graphic tipword, which is not submitted directly to the English image model. Try again.")
     }
     if (!effectivePositive.isSafeAsciiDiffusionPrompt()) {
-        return failed(Code.UNSAFE_OUTPUT, "聊天模型返回的图片描述包含不支持的字符，未启动生图。请重试。")
+        return failed(Code.UNSAFE_OUTPUT, "Chat model returns a picture description that contains unsupported characters and does not start a raw map. Try again.")
     }
     if (effectiveNegative != null && !effectiveNegative.isSafeAsciiDiffusionPrompt()) {
-        return failed(Code.UNSAFE_OUTPUT, "聊天模型返回的负面图片描述包含不支持的字符，未启动生图。请重试。")
+        return failed(Code.UNSAFE_OUTPUT, "Chat mode returns negative picture descriptions that contain unsupported characters, and no raw maps are started. Try again.")
     }
     if (effectiveNegative != null &&
         effectiveNegative.length > LocalImagePromptExecution.MAX_EFFECTIVE_PROMPT_CHARS
     ) {
         return failed(
             Code.UNSAFE_OUTPUT,
-            "英文负面图片描述过长，未启动生图。请缩短描述后重试。"
+            "The English negative picture is too long and does not start the sketch."
         )
     }
     if (effectivePositive.length > LocalImagePromptExecution.MAX_EFFECTIVE_PROMPT_CHARS) {
-        return failed(Code.UNSAFE_OUTPUT, "英文图片描述过长，未启动生图。请缩短描述后重试。")
+        return failed(Code.UNSAFE_OUTPUT, "In English, the picture is too long to start. Please shorten it and try again.")
     }
     val protectedTokens = chatImagePromptProtectedTokens(
         translationSource,
@@ -306,7 +306,7 @@ internal suspend fun ChatImagePromptBridge.translateChatImagePrompt(
         // the caller retry the bounded translation pass.
         return failed(
             Code.PROTECTED_SYNTAX_LOST,
-            "聊天模型没有完整保留 LoRA、权重或数量信息，未启动生图。请重试。"
+            "The chat model does not keep the LoRA, weight or quantity information in its entirety, and does not start the raw map. Please try again."
         )
     }
     val effective = effectivePositive
@@ -315,7 +315,7 @@ internal suspend fun ChatImagePromptBridge.translateChatImagePrompt(
     ) {
         return failed(
             Code.PROTECTED_SYNTAX_LOST,
-            "聊天模型没有完整保留 LoRA 或权重标记，未启动生图。请重试或直接输入英文提示词。"
+            "The chat model does not keep the LoRA or weight tag in its entirety and does not start the raw map. Please try again or enter the English hint directly."
         )
     }
     return Result.Prepared(

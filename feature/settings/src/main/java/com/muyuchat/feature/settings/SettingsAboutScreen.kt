@@ -93,7 +93,7 @@ internal fun SettingsAboutScreen(
     var showStarGuide by rememberSaveable { mutableStateOf(false) }
 
     val update = state.appUpdate
-    val currentVersion = update.currentVersionName.ifBlank { "未知" }
+    val currentVersion = update.currentVersionName.ifBlank { "Unknown" }
     val latestVersion = update.latestVersionName
     val status = update.status.uppercase()
     val hasUpdate = aboutHasUpdate(status)
@@ -152,13 +152,13 @@ internal fun SettingsAboutScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "已跳过 v${latestVersion.orEmpty()}，可在检查更新后重新查看。",
+                        "Skipped v ${latestVersion.orEmpty()}, you can re-examine it after checking for updates.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f)
                     )
                     McaButton(style = McaButtonStyle.Text, onClick = onCheckUpdate) {
-                        Text("检查更新")
+                        Text("Check for updates")
                     }
                 }
             }
@@ -173,12 +173,12 @@ internal fun SettingsAboutScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        update.message?.takeIf { it.isNotBlank() } ?: "检查更新失败，请稍后重试。",
+                        update.message?.takeIf { it.isNotBlank() } ?: "Checking for updates failed, please try again later.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer
                     )
                     McaButton(style = McaButtonStyle.Text, onClick = onCheckUpdate) {
-                        Text("重试")
+                        Text("Retry")
                     }
                 }
             }
@@ -190,14 +190,14 @@ internal fun SettingsAboutScreen(
         ) {
             AboutLinkCard(
                 icon = McaIcons.Person,
-                title = "主作者",
+                title = "Main Author",
                 subtitle = ABOUT_AUTHOR,
                 modifier = Modifier.weight(1f),
                 onClick = { onOpenWebPage(ABOUT_AUTHOR_URL) }
             )
             AboutLinkCard(
                 icon = McaIcons.Code,
-                title = "开源仓库",
+                title = "Open Source Warehouse",
                 subtitle = ABOUT_REPOSITORY,
                 modifier = Modifier.weight(1f),
                 onClick = { onOpenWebPage(ABOUT_REPOSITORY_URL) }
@@ -209,15 +209,15 @@ internal fun SettingsAboutScreen(
         ) {
             AboutLinkCard(
                 icon = McaIcons.Favorite,
-                title = "赞助支持",
-                subtitle = "支持项目持续开发",
+                title = "Sponsoring support",
+                subtitle = "Support for ongoing project development",
                 modifier = Modifier.weight(1f),
                 onClick = { showSponsor = true }
             )
             AboutLinkCard(
                 icon = McaIcons.Feedback,
-                title = "意见反馈",
-                subtitle = "报告问题或提交建议",
+                title = "Feedback",
+                subtitle = "Reporting issues or submission of recommendations",
                 modifier = Modifier.weight(1f),
                 onClick = { onOpenWebPage(ABOUT_ISSUES_URL) }
             )
@@ -310,7 +310,7 @@ private fun AboutHero(
                 fontWeight = FontWeight.Bold
             )
             Text(
-                "MuYu Chat Agent · 本地优先 · 模型与算力由你掌控",
+                "MuYu Chat Agent, local priority... models and algorithms are in your hands",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -331,16 +331,16 @@ private fun AboutHero(
                 }
                 McaButton(style = McaButtonStyle.Outlined, onClick = onCheckUpdate) {
                     Icon(McaIcons.Refresh, contentDescription = null)
-                    Text("检查更新", modifier = Modifier.padding(start = 6.dp))
+                    Text("Check for updates", modifier = Modifier.padding(start = 6.dp))
                 }
                 McaButton(style = McaButtonStyle.Text, onClick = onOpenRelease) {
                     Icon(McaIcons.History, contentDescription = null)
-                    Text("更新记录", modifier = Modifier.padding(start = 6.dp))
+                    Text("Update records", modifier = Modifier.padding(start = 6.dp))
                 }
             }
             if (!latestVersion.isNullOrBlank() && latestVersion != currentVersion) {
                 Text(
-                    "最新版本 v$latestVersion",
+                    "Latest version v $latestVersion",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -378,12 +378,12 @@ private fun AboutUpdateCard(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                "发现新版本 v${latestVersion.orEmpty()}",
+                "New version found v ${latestVersion.orEmpty()}",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                "当前 v$currentVersion · 最新 v${latestVersion.orEmpty()}",
+                "Current v $currentVersion • Newest v ${latestVersion.orEmpty()}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -392,7 +392,7 @@ private fun AboutUpdateCard(
             }
             update.apkSizeText.takeIf { it.isNotBlank() }?.let { size ->
                 Text(
-                    "安装包：$size",
+                    "Installation package: $size",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -427,20 +427,20 @@ private fun AboutUpdateCard(
                     }
                     Text(
                         when {
-                            readyToInstall -> "安装更新"
-                            busy -> "处理中…"
-                            else -> "立即更新"
+                            readyToInstall -> "Install Updates"
+                            busy -> "Processing…"
+                            else -> "Update immediately"
                         },
                         modifier = Modifier.padding(start = 6.dp)
                     )
                 }
                 McaButton(style = McaButtonStyle.Outlined, onClick = onSkip, enabled = !busy) {
-                    Text("跳过此版本")
+                    Text("Skip This Version")
                 }
             }
             McaButton(style = McaButtonStyle.Text, onClick = onOpenRelease) {
                 Icon(McaIcons.OpenInNew, contentDescription = null)
-                Text("打开 GitHub Release", modifier = Modifier.padding(start = 6.dp))
+                Text("Open GitHub Release", modifier = Modifier.padding(start = 6.dp))
             }
         }
     }
@@ -512,18 +512,18 @@ private fun AboutStarBanner(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        "如果 MCA 帮到了你",
+                        "If MCA helps you,",
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                     Text(
-                        "请在 GitHub 点个 Star，这对我们意义重大",
+                        "Please order at GitHub. It means a lot to us",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 }
                 McaIconButton(
-                    contentDescription = "关闭 Star 提示",
+                    contentDescription = "Close Star Hint",
                     onClick = onDismiss
                 ) {
                     Icon(McaIcons.Close, contentDescription = null)
@@ -535,10 +535,10 @@ private fun AboutStarBanner(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 McaButton(style = McaButtonStyle.Text, onClick = onShowGuide) {
-                    Text("怎么点 Star？")
+                    Text("What do you want, Star?")
                 }
                 McaButton(style = McaButtonStyle.Outlined, onClick = onOpenGithub) {
-                    Text("去点 Star")
+                    Text("Go ahead, Star")
                 }
             }
         }
@@ -562,12 +562,12 @@ private fun AboutBuildInfo(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("版本信息", fontWeight = FontWeight.SemiBold)
-            AboutInfoRow("当前版本", "v$currentVersion")
-            AboutInfoRow("最新版本", latestVersion?.let { "v$it" } ?: "尚未检查")
-            AboutInfoRow("上次检查", lastCheckedText.ifBlank { "—" })
-            AboutInfoRow("自动检查", if (autoCheckEnabled) "已开启" else "已关闭")
-            AboutInfoRow("开源许可", "Apache-2.0")
+            Text("Version Information", fontWeight = FontWeight.SemiBold)
+            AboutInfoRow("Current Version", "v$currentVersion")
+            AboutInfoRow("Latest version", latestVersion?.let { "v$it" } ?: "Not yet checked")
+            AboutInfoRow("Last Check", lastCheckedText.ifBlank { "—" })
+            AboutInfoRow("Autocheck", if (autoCheckEnabled) "On" else "Off")
+            AboutInfoRow("Open Source Licence", "Apache-2.0")
         }
     }
 }
@@ -606,13 +606,13 @@ private fun AboutSponsorDialog(
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, "MCA — MuYu Chat Agent\n$url")
         }
-        val chooser = Intent.createChooser(send, "分享 MCA").apply {
+        val chooser = Intent.createChooser(send, "Share MCA").apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         runCatching { context.startActivity(chooser) }.onFailure {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
             clipboard?.setPrimaryClip(ClipData.newPlainText("MCA", url))
-            Toast.makeText(context, "链接已复制", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Link copied", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -630,14 +630,14 @@ private fun AboutSponsorDialog(
                     modifier = Modifier.size(40.dp)
                 )
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("赞助支持", fontWeight = FontWeight.Bold)
+                    Text("Sponsoring support", fontWeight = FontWeight.Bold)
                     Text(
-                        "如果 MCA 帮到了你",
+                        "If MCA helps you,",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                McaIconButton(contentDescription = "关闭赞助支持", onClick = onDismiss) {
+                McaIconButton(contentDescription = "Close Sponsorship Support", onClick = onDismiss) {
                     Icon(McaIcons.Close, contentDescription = null)
                 }
             }
@@ -650,7 +650,7 @@ private fun AboutSponsorDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    "开源项目的持续维护离不开每一份支持。可以点 Star、分享项目，或前往 GitHub 赞助页支持持续开发。",
+                    "The continuous maintenance of the open source project requires every support. You can click Star, share the project or go to GitHub to support ongoing development.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -660,31 +660,31 @@ private fun AboutSponsorDialog(
                 ) {
                     McaButton(style = McaButtonStyle.Primary, onClick = onOpenDonatePage) {
                         Icon(McaIcons.Favorite, contentDescription = null)
-                        Text("去赞助", modifier = Modifier.padding(start = 6.dp))
+                        Text("To sponsor it", modifier = Modifier.padding(start = 6.dp))
                     }
                     McaButton(style = McaButtonStyle.Outlined, onClick = onOpenGithub) {
                         Icon(McaIcons.Star, contentDescription = null)
-                        Text("去点 Star", modifier = Modifier.padding(start = 6.dp))
+                        Text("Go ahead, Star", modifier = Modifier.padding(start = 6.dp))
                     }
                     McaButton(style = McaButtonStyle.Outlined, onClick = ::shareProject) {
                         Icon(McaIcons.Share, contentDescription = null)
-                        Text("分享项目", modifier = Modifier.padding(start = 6.dp))
+                        Text("Share items", modifier = Modifier.padding(start = 6.dp))
                     }
                     McaButton(style = McaButtonStyle.Outlined, onClick = onOpenIssues) {
                         Icon(McaIcons.Feedback, contentDescription = null)
-                        Text("意见反馈", modifier = Modifier.padding(start = 6.dp))
+                        Text("Feedback", modifier = Modifier.padding(start = 6.dp))
                     }
                 }
                 Text(
-                    "赞助完全自愿，不影响任何功能。感谢每一份支持！",
+                    "The sponsorship is entirely voluntary and does not affect any function. Thank you for every support!",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 McaButton(style = McaButtonStyle.Text, onClick = onOpenStarGuide) {
-                    Text("不知道怎么点 Star？查看教程")
+                    Text("I don't know how, Star? Check the tutorial")
                 }
                 McaButton(style = McaButtonStyle.Text, onClick = { showQr = !showQr }) {
-                    Text(if (showQr) "收起离线赞赏码" else "扫码赞助（国内可直连）")
+                    Text(if (showQr) "Zoom out of line" else "Scanning sponsorship (in-country direct connection)")
                 }
                 if (showQr) {
                     Row(
@@ -693,17 +693,17 @@ private fun AboutSponsorDialog(
                     ) {
                         AboutQrCode(
                             drawable = R.drawable.about_alipay_qr,
-                            label = "支付宝",
+                            label = "Pay the treasure",
                             modifier = Modifier.weight(1f)
                         )
                         AboutQrCode(
                             drawable = R.drawable.about_wechat_qr,
-                            label = "微信支付",
+                            label = "Micro-credit payments",
                             modifier = Modifier.weight(1f)
                         )
                     }
                     Text(
-                        "GitHub 访问不稳定时，可直接使用上方离线赞赏码。",
+                        "GitHub can directly use the upper offline acclaim code when visiting instability.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -713,7 +713,7 @@ private fun AboutSponsorDialog(
         confirmButton = {},
         dismissButton = {
             McaButton(style = McaButtonStyle.Outlined, onClick = onDismiss) {
-                Text("关闭")
+                Text("Close")
             }
         }
     )
@@ -729,7 +729,7 @@ private fun AboutStarGuideDialog(
     fun copyRepositoryLink() {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.setPrimaryClip(ClipData.newPlainText("MCA GitHub", ABOUT_REPOSITORY_URL))
-        Toast.makeText(context, "仓库链接已复制", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Repository Link Copyed", Toast.LENGTH_SHORT).show()
     }
 
     McaDialog(
@@ -744,7 +744,7 @@ private fun AboutStarGuideDialog(
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
-                Text("给 MCA 点个 Star", fontWeight = FontWeight.Bold)
+                Text("MCA. Order Star", fontWeight = FontWeight.Bold)
             }
         },
         text = {
@@ -755,27 +755,27 @@ private fun AboutStarGuideDialog(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    "Star 完全免费，只需要一个 GitHub 账号。三步即可完成：",
+                    "Star is completely free of charge, with only one GitHub account. Three steps can be completed: ",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 AboutStarStep(
                     index = 1,
-                    title = "打开项目主页",
-                    detail = "下方按钮打开 GitHub 官方仓库；如果加载较慢，请稍等或稍后重试。"
+                    title = "Open Project Home Page",
+                    detail = "The bottom button opens the GitHub official repository; if loads are slow, try again later."
                 )
                 AboutStarStep(
                     index = 2,
-                    title = "登录或注册 GitHub",
-                    detail = "没有账号可以现场注册，只需一个邮箱。"
+                    title = "Login or Register GitHub",
+                    detail = "There is no account number to register on site, only one mailbox."
                 )
                 AboutStarStep(
                     index = 3,
-                    title = "点击右上角的 Star",
-                    detail = "按钮变成 Starred 就表示点 Star 成功。"
+                    title = "Click on the top right corner, Star",
+                    detail = "The button becomes Starred, which means Star is successful."
                 )
                 Text(
-                    "点 Star 只需要登录 GitHub，不会修改代码，也不会产生任何费用。",
+                    "Point Star only needs to log in to GitHub, not to change the code, and not to incur any cost.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -784,16 +784,16 @@ private fun AboutStarGuideDialog(
         confirmButton = {
             McaButton(style = McaButtonStyle.Primary, onClick = onOpenRepository) {
                 Icon(McaIcons.Star, contentDescription = null)
-                Text("打开仓库并点 Star", modifier = Modifier.padding(start = 6.dp))
+                Text("Open the warehouse and do it, Star", modifier = Modifier.padding(start = 6.dp))
             }
         },
         dismissButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 McaButton(style = McaButtonStyle.Text, onClick = ::copyRepositoryLink) {
-                    Text("复制链接")
+                    Text("Copy Link")
                 }
                 McaButton(style = McaButtonStyle.Text, onClick = onDismiss) {
-                    Text("关闭")
+                    Text("Close")
                 }
             }
         }
@@ -839,7 +839,7 @@ private fun AboutQrCode(drawable: Int, label: String, modifier: Modifier = Modif
     ) {
         Image(
             painter = painterResource(drawable),
-            contentDescription = "${label}收款码",
+            contentDescription = "${label} paycode",
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
@@ -863,7 +863,7 @@ private fun AboutReleaseNotesDialog(
 ) {
     McaDialog(
         onDismissRequest = onDismiss,
-        title = { Text("更新记录 · v$version", fontWeight = FontWeight.Bold) },
+        title = { Text("Update records. v $version", fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier
@@ -871,7 +871,7 @@ private fun AboutReleaseNotesDialog(
                     .verticalScroll(rememberScrollState())
             ) {
                 if (notes.isBlank()) {
-                    Text("该版本没有填写发布说明。", style = MaterialTheme.typography.bodySmall)
+                    Text("The release note was not filled in.", style = MaterialTheme.typography.bodySmall)
                 } else {
                     ReleaseNotes(notes)
                 }
@@ -879,12 +879,12 @@ private fun AboutReleaseNotesDialog(
         },
         confirmButton = {
             McaButton(style = McaButtonStyle.Text, onClick = onOpenRelease) {
-                Text("打开 GitHub Release")
+                Text("Open GitHub Release")
             }
         },
         dismissButton = {
             McaButton(style = McaButtonStyle.Text, onClick = onDismiss) {
-                Text("关闭")
+                Text("Close")
             }
         }
     )
@@ -892,27 +892,27 @@ private fun AboutReleaseNotesDialog(
 
 private fun aboutHasUpdate(status: String): Boolean =
     status == "AVAILABLE" || status == "DOWNLOADING" || status == "VERIFYING" ||
-        status == "READY_TO_INSTALL" || status == "READY" || status.contains("可更新")
+        status == "READY_TO_INSTALL" || status == "READY" || (status.contains("可更新") || status.contains("update available", ignoreCase = true))
 
 private fun aboutReadyToInstall(status: String): Boolean =
-    status == "READY_TO_INSTALL" || status == "READY" || status.contains("可安装")
+    status == "READY_TO_INSTALL" || status == "READY" || (status.contains("可安装") || status.contains("ready to install", ignoreCase = true))
 
 private fun aboutBusy(status: String): Boolean =
     status == "CHECKING" || status == "DOWNLOADING" || status == "VERIFYING" ||
-        status.contains("检查中") || status.contains("下载中") || status.contains("校验中")
+        (status.contains("检查中") || status.contains("checking", ignoreCase = true)) || (status.contains("下载中") || status.contains("downloading", ignoreCase = true)) || (status.contains("校验中") || status.contains("verifying", ignoreCase = true))
 
 private fun aboutStatusLabel(update: AppUpdateSettingsUiState): String {
     val status = update.status.uppercase()
     val latest = update.latestVersionName
     return when {
-        status == "IDLE" || status.isBlank() -> "尚未检查更新"
-        status == "CHECKING" -> "正在检查 GitHub Releases…"
-        status == "UP_TO_DATE" -> "已是最新版本 v${latest ?: update.currentVersionName.ifBlank { "—" }}"
-        status == "AVAILABLE" -> "发现新版本 v${latest.orEmpty()}"
-        status == "DOWNLOADING" -> "正在下载更新…"
-        status == "VERIFYING" -> "正在校验更新包…"
-        status == "READY_TO_INSTALL" || status == "READY" -> "更新包已就绪，可安装"
-        status == "ERROR" -> update.message?.takeIf { it.isNotBlank() } ?: "检查更新失败"
+        status == "IDLE" || status.isBlank() -> "No update check yet"
+        status == "CHECKING" -> "Checking GitHub Releases…"
+        status == "UP_TO_DATE" -> "Updated V ${latest ?: update.currentVersionName.ifBlank { "—" }}"
+        status == "AVAILABLE" -> "New version found v ${latest.orEmpty()}"
+        status == "DOWNLOADING" -> "Downloading update…"
+        status == "VERIFYING" -> "Verifying update package…"
+        status == "READY_TO_INSTALL" || status == "READY" -> "Update ready to install"
+        status == "ERROR" -> update.message?.takeIf { it.isNotBlank() } ?: "Update check failed"
         else -> update.message?.takeIf { it.isNotBlank() } ?: update.status
     }
 }

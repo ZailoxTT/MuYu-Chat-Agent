@@ -100,17 +100,17 @@ class DshConsoleViewModel(private val port: DshConsolePort) : ViewModel() {
             if (current != null) _state.value = current.copy(busy = false)
             result.exceptionOrNull()?.let { error ->
                 if (error is CancellationException) throw error
-                postNotice("控制台操作失败，请重试。")
+                postNotice("Console operation failed, please try again.")
                 return@launch
             }
             when (val outcome = result.getOrNull()) {
                 is DshConsoleIntentResult.Applied -> {
-                    postNotice(outcome.message ?: "已执行。")
+                    postNotice(outcome.message ?: "Implemented.")
                     load(showLoading = false)
                 }
 
                 is DshConsoleIntentResult.Pending -> {
-                    postNotice(outcome.message ?: "已提交，等待完成。")
+                    postNotice(outcome.message ?: "Submitted, awaiting completion.")
                     load(showLoading = false)
                 }
 
@@ -119,10 +119,10 @@ class DshConsoleViewModel(private val port: DshConsolePort) : ViewModel() {
                 }
 
                 is DshConsoleIntentResult.Failed -> {
-                    postNotice(outcome.message ?: "操作失败，请重试。")
+                    postNotice(outcome.message ?: "Operation failed, please try again.")
                 }
 
-                null -> postNotice("控制台操作没有返回结果。")
+                null -> postNotice("The console operation did not return results.")
             }
         }
     }
@@ -152,7 +152,7 @@ class DshConsoleViewModel(private val port: DshConsolePort) : ViewModel() {
             } catch (error: Throwable) {
                 if (previous != null) {
                     _state.value = previous.copy(refreshing = false)
-                    postNotice("刷新控制台失败。")
+                    postNotice("Could not close temporary folder: %s")
                 } else {
                     _state.value = DshConsoleUiState.Failure("SNAPSHOT_UNAVAILABLE", retryable = true)
                 }

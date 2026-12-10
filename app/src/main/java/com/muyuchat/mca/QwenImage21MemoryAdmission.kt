@@ -63,7 +63,7 @@ internal object QwenImage21MemoryAdmissionPolicy {
     }
 
     private fun advisoryMessage(availableMemoryMb: Int, requiredMemoryMb: Int, width: Int, height: Int): String =
-        "Qwen-Image-2.1 在 ${width}×${height} 的峰值内存估算约 ${requiredMemoryMb} MB，" +
-            "系统当前报告可用内存约 ${availableMemoryMb.coerceAtLeast(0)} MB（并非手机总内存）。" +
-            "估算仅作提示，将按所选尺寸尝试真实生成；如真实分配失败，可先释放聊天模型和后台应用后重试。"
+        "Qwen-Image-2.1 is in ${width} × ${height} %1 estimated peak memory ${requiredMemoryMb} MB，" +
+            "System Current Report Available Memory ${availableMemoryMb.coerceAtLeast(0)} MB (not total memory of mobile phones)." +
+            "The estimate is only indicative, and an attempt is made to produce real results by the size selected; if the real distribution fails, the chat model and the backstage application can be released and retried."
 }

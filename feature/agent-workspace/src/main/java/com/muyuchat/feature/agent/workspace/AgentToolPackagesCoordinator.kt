@@ -158,7 +158,7 @@ internal class AgentToolPackagesCoordinator(
         } catch (_: Throwable) {
             AgentToolPackageListResult.Rejected(
                 code = "TOOL_PACKAGE_ADMIN_FAILED",
-                safeMessage = "工具包列表暂时无法载入，请稍后重试。"
+                safeMessage = "The Toolkit list cannot be loaded for the time being, please try again later."
             )
         }
         when (result) {
@@ -272,7 +272,7 @@ internal class AgentToolPackagesCoordinator(
         } catch (_: Throwable) {
             AgentToolPackagePreviewResult.Rejected(
                 code = "TOOL_PACKAGE_ADMIN_FAILED",
-                safeMessage = "工具包预览失败，请重试。"
+                safeMessage = "The Toolkit preview failed, please try again."
             )
         }
         when (result) {
@@ -281,7 +281,7 @@ internal class AgentToolPackagesCoordinator(
                     it.copy(
                         previewing = false,
                         preview = projectToolPackagePreview(result.preview),
-                        notice = "预览已载入：仅用于检查，不会启用，也不会加入运行目录。",
+                        notice = "Preview is loaded: only for checking, not enabled, and not added to the running directory.",
                         error = null
                     )
                 }

@@ -31,9 +31,9 @@ internal fun ImageWorkspaceEmptyState(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         ImageGalleryTitleBar(onBack = onBack)
-        Text("还没有可用的生图模型", style = MaterialTheme.typography.titleMedium)
-        McaButton(style = McaButtonStyle.Primary,onClick = onOpenModels) { Text("选择推荐模型") }
-        McaButton(style = McaButtonStyle.Outlined,onClick = onImportModel) { Text("导入已有模型") }
+        Text("No image generation models available yet", style = MaterialTheme.typography.titleMedium)
+        McaButton(style = McaButtonStyle.Primary,onClick = onOpenModels) { Text("Select Recommended Model") }
+        McaButton(style = McaButtonStyle.Outlined,onClick = onImportModel) { Text("Import Existing Models") }
         ImageTranslationDownloadRow(
             status = offlineTranslationStatus,
             installed = offlineTranslationInstalled,

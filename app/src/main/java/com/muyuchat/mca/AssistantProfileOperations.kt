@@ -79,7 +79,7 @@ internal fun saveAssistantProfileFor(
     fileContextEnabled: Boolean,
     generationOverrideFields: Set<String> = emptySet()
 ): Boolean {
-    val cleanName = name.trim().take(36).ifBlank { "未命名助手" }
+    val cleanName = name.trim().take(36).ifBlank { "Unnamed Assistant" }
     val cleanAvatar = avatar.trim().take(4)
     val cleanTag = tag.trim().take(24)
     val cleanPrompt = boundedManualAssistantSystemPrompt(systemPrompt)
@@ -90,7 +90,7 @@ internal fun saveAssistantProfileFor(
     val state = store.state.value
     if (rejectWhileConversationMutationInProgress() || state.isGenerating ||
         hasActiveAssistantImageExecution(state.activeChatSessionId)) {
-        showStatus("请先结束当前角色请求，再保存角色卡。")
+        showStatus("Please close the current role request and save the role card.")
         return false
     }
     val currentModelKey = GenerationPreferences.modelGenerationProfileKey(
@@ -175,10 +175,10 @@ internal fun saveAssistantProfileFor(
             params = if (shouldSelectAssistant && existing != null) updatedParams else state.params,
             chatSessions = updatedSessions,
             statusMessage = when {
-                existing == null -> "已创建助手：${assistant.name}"
+                existing == null -> "Created assistant: ${assistant.name}"
                 applyToActiveConversation ->
-                    "已更新助手：${assistant.name}；当前对话已应用新的角色卡。"
-                else -> "已更新助手：${assistant.name}"
+                    "Updated Assistant: ${assistant.name} ;The current dialogue has already used a new rolecard."
+                else -> "Updated Assistant: ${assistant.name}"
             }
         )
     }
@@ -192,7 +192,7 @@ internal fun saveAssistantProfileFor(
     if (existing == null) {
         selectAssistant(assistant.id)
         persistChatSessions(null)
-        showStatus("已创建助手：${assistant.name}")
+        showStatus("Created assistant: ${assistant.name}")
     } else if (shouldSelectAssistant) {
         applyAssistantDefaultModel(assistant)
     }
@@ -221,11 +221,11 @@ internal fun deleteAssistantFor(
     val state = store.state.value
     if (rejectWhileConversationMutationInProgress()) return
     if (state.isGenerating || hasActiveAssistantImageExecution(state.activeChatSessionId)) {
-        showStatus("请先结束当前角色请求，再删除助手。")
+        showStatus("Please close the current role request and then delete the assistant.")
         return
     }
     if (assistantId == AssistantRecord.DEFAULT_ID || state.assistants.size <= 1) {
-        showStatus("默认助手不能删除")
+        showStatus("Default Assistant cannot delete")
         return
     }
     val removed = state.assistants.firstOrNull { it.id == assistantId } ?: return
@@ -240,7 +240,7 @@ internal fun deleteAssistantFor(
     } catch (error: Throwable) {
         store.update {
             it.copy(
-                statusMessage = "删除助手失败，助手和关联世界书均未修改：${error.message ?: "存储错误"}"
+                statusMessage = "The deletion of the assistant failed, and neither the assistant nor the association world book was changed: ${error.message?: "Storage Error"}"
             )
         }
         return
@@ -266,14 +266,14 @@ internal fun deleteAssistantFor(
             selectedAssistantId = if (deletingSelectedAssistant) next.id else it.selectedAssistantId,
             params = updatedParams,
             chatSessions = updatedSessions,
-            statusMessage = "已删除助手：${removed.name}"
+            statusMessage = "${removed.name}Z"
         )
     }
     scope.launch(Dispatchers.IO) {
         runCatching { chatSessionStore.deleteAssistantMemoryData(assistantId) }
             .onFailure { error ->
                 store.update {
-                    it.copy(statusMessage = "助手已删除，但关联记忆清理失败：${error.message ?: "存储错误"}")
+                    it.copy(statusMessage = "The assistant was deleted, but the connection memory cleanup failed: ${error.message?: "Storage Error"}")
                 }
             }
     }
@@ -316,23 +316,23 @@ internal suspend fun finishCharacterCardImportFor(
         val failure = result as CharacterCardParseResult.Failure
         val nextStep = when (failure.error.code) {
             CharacterCardParseErrorCode.MISSING_CARD_METADATA ->
-                "请确认选择的是带 chara/ccv3 角色卡元数据的 PNG，而不是普通图片。"
+                "Please confirm that you have selected PNG with chara/ccv3 role card metadata instead of normal pictures."
             CharacterCardParseErrorCode.INVALID_PNG,
             CharacterCardParseErrorCode.PNG_TOO_LARGE ->
-                "请重新导出 PNG 角色卡，或改用同一角色卡的 JSON 文件。"
+                "Please re-export the PNG card or use the JSON file for the same card."
             CharacterCardParseErrorCode.INVALID_CARD_METADATA,
             CharacterCardParseErrorCode.CARD_METADATA_TOO_LARGE ->
-                "请使用标准 Character Card v2/v3 导出文件；如果来自其他应用，请先重新导出。"
+                "Use standard Charactor Card v2/v3 to export files; re-export if you come from other applications."
             CharacterCardParseErrorCode.INVALID_JSON,
             CharacterCardParseErrorCode.UNSUPPORTED_CARD,
             CharacterCardParseErrorCode.MISSING_CARD_DATA ->
-                "请导入标准角色卡 JSON（chara_card_v2/chara_card_v3）后重试。"
+                "Please import the standard role card JSON (chara_card_v2/chara_card_v3) and try again."
             CharacterCardParseErrorCode.IO_ERROR ->
-                "请重新选择文件并允许文件读取权限。"
-            else -> "请换用标准 PNG/JSON 角色卡后重试。"
+                "Please re-select the file and allow access to the file."
+            else -> "Please try again after using the standard PNG/JSON role card."
         }
         store.update {
-            it.copy(statusMessage = "角色卡导入失败：${failure.error.message} 下一步：$nextStep")
+            it.copy(statusMessage = "Could not close temporary folder: %s ${failure.error.message} Next steps: ${nextStep}")
         }
         return false
     }
@@ -345,7 +345,7 @@ internal suspend fun finishCharacterCardImportFor(
     val now = System.currentTimeMillis()
     val assistant = imported.copy(
         id = commitId,
-        name = imported.name.ifBlank { "导入助手" }.take(36),
+        name = imported.name.ifBlank { "Import Assistant" }.take(36),
         systemPrompt = imported.systemPrompt.ifBlank { characterCardFallbackSystemPrompt(imported.name) },
         createdAt = now,
         updatedAt = now
@@ -359,7 +359,7 @@ internal suspend fun finishCharacterCardImportFor(
     } catch (error: Throwable) {
         if (error is CancellationException) throw error
         store.update {
-            it.copy(statusMessage = "角色卡导入失败：${error.message ?: "无法保存角色"}")
+            it.copy(statusMessage = "Could not close temporary folder: %s ${error.message?: "Could not Save Role"}")
         }
         return false
     }
@@ -371,7 +371,7 @@ internal suspend fun finishCharacterCardImportFor(
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
             embeddedWorldBookSaveError = error.message?.trim()?.takeIf(String::isNotBlank)
-                ?: "无法保存到本机"
+                ?: "Cannot save to current"
         }
     }
     val currentState = store.state.value
@@ -385,12 +385,12 @@ internal suspend fun finishCharacterCardImportFor(
             chatSessions = updatedSessions,
             worldBooks = updatedWorldBooks,
             statusMessage = buildString {
-                append("已导入")
+                append("Imported")
                 append(if (success.source == CharacterCardSource.JSON) " JSON " else " PNG ")
-                append("角色卡：")
+                append("Role card:")
                 append(assistant.name)
                 if (!selectImportedAssistant) {
-                    append("；当前对话未切换角色")
+                    append(";current conversations do not change roles")
                 }
                 append(embeddedCharacterBookStatusSuffix(embeddedWorldBookImport, embeddedWorldBookSaveError))
             }
@@ -407,7 +407,7 @@ internal suspend fun finishCharacterCardImportFor(
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
             store.update {
-                it.copy(statusMessage = "$importStatus；角色卡已保存，自动切换会话失败：${error.message ?: "请手动选择角色卡"}")
+                it.copy(statusMessage = "${importStatus} ;card saved, automatically switching session failed: ${error.message?: "Please select a role card manually."}")
             }
         }
     }
@@ -431,7 +431,7 @@ internal suspend fun finishCharacterCardImportFor(
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
             store.update {
-                it.copy(statusMessage = "${it.statusMessage.orEmpty()}；角色卡已保存，但新会话保存失败：${error.message ?: "存储错误"}")
+                it.copy(statusMessage = "${it.statusMessage.orEmpty()} ;card saved but new session saved failed: ${error.message?: "Storage Error"}")
             }
         }
     }

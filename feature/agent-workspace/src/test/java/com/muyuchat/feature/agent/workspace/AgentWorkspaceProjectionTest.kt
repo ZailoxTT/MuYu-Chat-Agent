@@ -224,7 +224,7 @@ class AgentWorkspaceProjectionTest {
                 selectedModelKey = modelChoiceKey(noneModel)
             )
         )
-        assertEquals("不支持 Agent 协议", state.models.selected?.protocolLabel)
+        assertEquals("Unsupported Agent protocol", state.models.selected?.protocolLabel)
         assertEquals(
             AgentWorkspaceStatus.PROTOCOL_UNSUPPORTED,
             state.models.blockedStatus
@@ -303,9 +303,9 @@ class AgentWorkspaceProjectionTest {
         assertTrue(state.models.localOptions.isEmpty())
         val option = state.models.cloudOptions.single()
         assertEquals("Unsupported Cloud", option.displayName)
-        assertEquals("不支持 Agent 协议", option.protocolLabel)
+        assertEquals("Unsupported Agent protocol", option.protocolLabel)
         assertFalse(option.selectable)
-        assertEquals("该协议暂不支持 Agent", state.models.selectionReason)
+        assertEquals("This agreement is not supported, Agent", state.models.selectionReason)
         assertEquals(AgentWorkspaceStatus.PROTOCOL_UNSUPPORTED, state.models.blockedStatus)
         assertFalse(state.models.canCreate)
     }
@@ -676,7 +676,7 @@ class AgentWorkspaceProjectionTest {
             )
         )
         assertEquals(AgentWorkspaceStatus.FAILED, requireNotNull(failed.detail).status)
-        assertEquals("运行状态暂时无法载入", requireNotNull(failed.detail).loadErrorMessage)
+        assertEquals("Operation status is temporarily unloaded", requireNotNull(failed.detail).loadErrorMessage)
     }
 
     @Test

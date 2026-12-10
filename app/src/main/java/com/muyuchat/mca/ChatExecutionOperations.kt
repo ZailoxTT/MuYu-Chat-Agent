@@ -44,7 +44,7 @@ internal suspend fun ChatGenerationExecutionPort.runChatGeneration(
     }
     var terminalEventSeen = false
     var continuationCompleted = false
-    var continuationFailureMessage = "角色回复未完成，可点击继续角色回复重试。"
+    var continuationFailureMessage = "If the role response is not complete, you can retry the role by clicking to continue."
     val preparedUiVisionFiles = mutableListOf<File>()
     fun generationStillOwnsUi(): Boolean =
         chatRuns.matches(generationRunId)
@@ -72,7 +72,7 @@ internal suspend fun ChatGenerationExecutionPort.runChatGeneration(
     val initialState = uiState.value
     if (!canWriteToActiveAssistantSession(initialState)) {
         terminalEventSeen = true
-        settleGenerationUi(engine.stats.value, "此对话的角色归属不明确，无法继续生成；请先手动分支。")
+        settleGenerationUi(engine.stats.value, "The role of this dialogue is unclear and cannot continue to be generated; please start with a manual branch.")
         return
     }
     val frozenSession = initialState.chatSessions.first { it.id == initialState.activeChatSessionId }
@@ -201,11 +201,11 @@ internal suspend fun ChatGenerationExecutionPort.runChatGeneration(
     val contextAdmission = admitTurnContextFor(summaryTurn.effectiveMessages, requestParams, requestMessages, runtimeSystemContextForTurn)
     if (!contextAdmission.isAccepted) {
         appendAssistant(
-            "\n${contextAdmission.userMessage ?: "当前请求超过模型上下文窗口，请压缩历史对话或缩短输入后重试。"}",
+            "\n${contextAdmission.userMessage ?: "The current request exceeds the context window of the model, either by compressing the history dialogue or shortening the input and retrying."}",
             generationRunId = generationRunId
         )
         generationUiPublisher.refuseGenerationBeforeStream(
-            contextAdmission.userMessage ?: "当前请求超过模型上下文窗口"
+            contextAdmission.userMessage ?: "Current request exceeds model context window"
         )
         persistChatSessions(generationRunId = generationRunId)
         return
@@ -233,10 +233,10 @@ internal suspend fun ChatGenerationExecutionPort.runChatGeneration(
         } ?: selectedChatCloudConfig(state))?.normalized()
         if (cloudConfig == null) {
             appendAssistant(
-                "\n请先在模型管理 > 云端 加载一个对话推理模型。",
+                "\n Please load a dialogue reasoning model first on the model management > cloud.",
                 generationRunId = generationRunId
             )
-            generationUiPublisher.refuseGenerationBeforeStream("未加载云端推理模型")
+            generationUiPublisher.refuseGenerationBeforeStream("Unmounted cloud-based reasoning model")
             persistChatSessions(generationRunId = generationRunId)
             return
         }
@@ -248,10 +248,10 @@ internal suspend fun ChatGenerationExecutionPort.runChatGeneration(
         )
         if (hasImageAttachments && !cloudConfig.supportsVision) {
             appendAssistant(
-                "\n当前云端推理引擎未开启图片输入。请在模型管理中编辑该云端推理引擎，打开“支持图片输入”后再发送图片。",
+                "\n's current cloud reasoning engine does not open the photo input. Please edit the cloud reasoning engine in the model management and open the Support Picture Input before sending the picture.",
                 generationRunId = generationRunId
             )
-            generationUiPublisher.refuseGenerationBeforeStream("云端识图未启用")
+            generationUiPublisher.refuseGenerationBeforeStream("Cloud Awareness Map Not Enabled")
             persistChatSessions(generationRunId = generationRunId)
             return
         }
@@ -259,10 +259,10 @@ internal suspend fun ChatGenerationExecutionPort.runChatGeneration(
             withInlineImageDataForCloud(admittedRequestMessages)
         }.getOrElse { error ->
             appendAssistant(
-                "\n图片读取失败：无法读取或压缩这张图片。请换一张本地图片，或检查文件权限。${error.message?.let { "\n原因：$it" } ?: ""}",
+                "\n Pictures can not be read or compressed. Please change a local picture or check file permissions. ${error.message?.let { "\n Reason: ${it}" }?: ""}",
                 generationRunId = generationRunId
             )
-            generationUiPublisher.refuseGenerationBeforeStream("图片读取失败")
+            generationUiPublisher.refuseGenerationBeforeStream("Failed to read pictures")
             persistChatSessions(generationRunId = generationRunId)
             return
         }
@@ -290,7 +290,7 @@ internal suspend fun ChatGenerationExecutionPort.runChatGeneration(
                 "\n${localVisionUnavailableMessage(state)}",
                 generationRunId = generationRunId
             )
-            generationUiPublisher.refuseGenerationBeforeStream("本地视觉 runner 未启用")
+            generationUiPublisher.refuseGenerationBeforeStream("Local visual runner is not enabled")
             persistChatSessions(generationRunId = generationRunId)
             return
         }
@@ -298,10 +298,10 @@ internal suspend fun ChatGenerationExecutionPort.runChatGeneration(
             runCatching { withLocalImageFilesForVision(admittedRequestMessages, preparedUiVisionFiles) }
                 .getOrElse { error ->
                     appendAssistant(
-                        "\n本地图片预处理失败：图片压缩或缓存失败，请换一张本地图片后重试。${error.message?.let { "\n原因：$it" } ?: ""}",
+                        "\n Local image preprocessing failed: the image compression or cache failed. Please try again after replacing the local picture. ${error.message?.let { "\n Reason: ${it}" }?: ""}",
                         generationRunId = generationRunId
                     )
-                    generationUiPublisher.refuseGenerationBeforeStream("本地图片预处理失败")
+                    generationUiPublisher.refuseGenerationBeforeStream("Local image preprocessing failed")
                     persistChatSessions(generationRunId = generationRunId)
                     return
                 }
@@ -462,10 +462,10 @@ internal suspend fun ChatGenerationExecutionPort.runChatGeneration(
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Throwable) {
-                    continuationFailureMessage = "角色回复收尾失败：${error.message ?: "未知错误"}"
+                    continuationFailureMessage = "Could not close temporary folder: %s ${error.message?: "Unknown error"}"
                     settleGenerationUi(
                         event.stats,
-                        "生成已完成，但收尾处理失败：${error.message ?: "未知错误"}"
+                        "Generate completed, but terminal processing failed: ${error.message?: "Unknown error"}"
                     )
                 }
             }
@@ -502,10 +502,10 @@ internal suspend fun ChatGenerationExecutionPort.runChatGeneration(
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Throwable) {
-                    continuationFailureMessage = "角色回复收尾失败：${error.message ?: "未知错误"}"
+                    continuationFailureMessage = "Could not close temporary folder: %s ${error.message?: "Unknown error"}"
                     settleGenerationUi(
                         event.stats,
-                        "${event.message}；生成收尾失败：${error.message ?: "未知错误"}"
+                        "${event.message} ;producing end-of-life failure: ${error.message?: "Unknown error"}"
                     )
                 }
             }
@@ -522,15 +522,15 @@ internal suspend fun ChatGenerationExecutionPort.runChatGeneration(
         terminalEventSeen = true
         val message = error.message?.takeIf { it.isNotBlank() }
             ?: error::class.java.simpleName
-        continuationFailureMessage = "角色回复失败：$message"
+        continuationFailureMessage = "Could not close temporary folder: %s ${message}"
         val stats = engine.stats.value.copy(lastError = message)
-        settleGenerationUi(stats, "生成失败：$message")
+        settleGenerationUi(stats, "Could not close temporary folder: %s ${message}")
         if (!generationStillOwnsUi()) return
         try {
             flushPendingAssistantOutput(generationRunId)
             if (!generationStillOwnsUi()) return
             appendAssistant(
-                "\n生成失败：$message",
+                "\n Could not close temporary folder: %s ${message}",
                 forcePublish = true,
                 generationRunId = generationRunId
             )
@@ -556,7 +556,7 @@ internal suspend fun ChatGenerationExecutionPort.runChatGeneration(
             val fallbackStats = engine.stats.value
             generationUiPublisher.publishFallbackTermination(
                 fallbackStats,
-                "生成流已结束，但运行时未返回完成状态，请重试。",
+                "The generation stream has ended, but is not returned to completion while running. Please try again.",
                 { replyMetrics.finish() }
             )
             try {

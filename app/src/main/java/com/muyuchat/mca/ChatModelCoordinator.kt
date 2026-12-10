@@ -114,15 +114,15 @@ internal class ChatModelCoordinator(
             cancelDirectParameterStageJob()
             store.update {
                 it.copy(
-                    statusMessage = "正在重新加载 ${target.displayName}（${backendLabel(family, backendId)}）…"
+                    statusMessage = "Reloading ${target.displayName} （ ${backendLabel(family, backendId)} ）…"
                 )
             }
             loadModel(target)
         } else {
             store.update { state ->
                 state.copy(
-                    statusMessage = "已保存 ${target.displayName} 的 " +
-                        "${backendLabel(family, backendId)} 设置；下次加载该模型时生效。"
+                    statusMessage = "Saved ${target.displayName} It's... " +
+                        "${backendLabel(family, backendId)} settings; next time the model is loaded."
                 )
             }
         }
@@ -137,7 +137,7 @@ internal class ChatModelCoordinator(
             store.update { state ->
                 state.copy(
                     busy = false,
-                    statusMessage = "$message：${error.message.orEmpty()}。请检查模型文件和存储空间后重试。",
+                    statusMessage = "${message} ： ${error.message.orEmpty()}. Please check the model file and storage space and try again.",
                     engineLifecycle = if (state.engineLifecycle == AgentEngineLifecycle.LOADING) {
                         if (state.stats.loaded) AgentEngineLifecycle.READY else AgentEngineLifecycle.ERROR
                     } else state.engineLifecycle
@@ -184,7 +184,7 @@ internal class ChatModelCoordinator(
         )
 
     fun loadModel(requestedModel: ModelManifest) {
-        launchModelOperation("模型操作未完成") {
+        launchModelOperation("Model operation not completed") {
             loadModelBody(requestedModel)
         }
     }

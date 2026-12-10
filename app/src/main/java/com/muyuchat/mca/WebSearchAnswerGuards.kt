@@ -53,7 +53,7 @@ private fun ChatMessage.withWebSearchCitationAuditGuard(): WebSearchAnswerGuardR
         .toList()
     val appendedFallback = validIndicesAfterRepair.isEmpty() && repairedContent.isNotBlank()
     if (appendedFallback) {
-        repairedContent = repairedContent.trimEnd() + "\n\n参考来源：[1]"
+        repairedContent = repairedContent.trimEnd() + "\n \n Source of reference: [1]"
         repaired = true
     }
     val finalCitedIndices = webSearchCitationRegex.findAll(repairedContent)

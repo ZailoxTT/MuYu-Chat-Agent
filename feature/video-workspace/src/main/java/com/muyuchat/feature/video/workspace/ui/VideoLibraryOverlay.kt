@@ -103,10 +103,10 @@ internal fun VideoLibraryHost(
             }
             savingMediaId = null
             outcome.onSuccess { copied ->
-                notice = "已另存 ${formatVideoBytes(copied)} 到所选位置。"
+                notice = "Saved ${formatVideoBytes(copied)} To the selected position."
             }.onFailure { failure ->
                 if (failure is CancellationException) throw failure
-                notice = "另存失败：${failure.message ?: failure.javaClass.simpleName}"
+                notice = "Save failed: ${failure.message ?: failure.javaClass.simpleName}"
             }
         }
     }
@@ -127,7 +127,7 @@ internal fun VideoLibraryHost(
         canRetry = viewModel.executionWired,
         onRetry = viewModel::refreshMedia,
         onPlay = { item -> playingMediaId = item.mediaId.value },
-        onShare = { item -> notice = shareVideo(context, item) ?: "已打开分享面板。" },
+        onShare = { item -> notice = shareVideo(context, item) ?: "Opened the shared panel." },
         onSave = { item ->
             if (savingMediaId == null) {
                 pendingSave = item
@@ -135,7 +135,7 @@ internal fun VideoLibraryHost(
                     saveLauncher.launch(defaultVideoExportName())
                 } catch (failure: Throwable) {
                     pendingSave = null
-                    notice = "另存失败：${failure.message ?: failure.javaClass.simpleName}"
+                    notice = "Save failed: ${failure.message ?: failure.javaClass.simpleName}"
                 }
             }
         },
@@ -167,15 +167,15 @@ internal fun VideoLibraryHost(
                             is VideoDeleteResult.Deleted -> {
                                 deleteMediaId = null
                                 deleteError = null
-                                notice = "已删除 MCA 私有副本，不影响已导出副本或原始输入。"
+                                notice = "MCA private copy has been deleted without prejudice to exported copy or original input."
                             }
 
                             is VideoDeleteResult.Unknown -> {
-                                deleteError = "媒体记录不存在或已被移除（${result.mediaId.value}），列表以端口返回为准。"
+                                deleteError = "Media records do not exist or have been removed (${result.mediaId.value}), the list is based on the port return."
                             }
 
                             is VideoDeleteResult.Failed -> {
-                                deleteError = "删除失败：${result.code.name} — ${result.detail}"
+                                deleteError = "Could not initialise Bonobo: ${result.code.name} — ${result.detail}"
                             }
                         }
                     }
@@ -223,10 +223,10 @@ private fun VideoLibraryDialog(
                 containerColor = MaterialTheme.colorScheme.background,
                 topBar = {
                     TopAppBar(
-                        title = { Text("作品", style = MaterialTheme.typography.titleMedium) },
+                        title = { Text("Works", style = MaterialTheme.typography.titleMedium) },
                         navigationIcon = {
                             McaIconButton(
-                                contentDescription = "关闭作品库",
+                                contentDescription = "Close the collection",
                                 onClick = onDismiss,
                                 glyphSize = McaIconSize.M,
                                 modifier = Modifier.testTag("video.library_close"),
@@ -237,7 +237,7 @@ private fun VideoLibraryDialog(
                         actions = {
                             if (loaded && loadError == null && media.isNotEmpty()) {
                                 Text(
-                                    "${media.size} 个视频",
+                                    "${media.size} A video",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(end = 16.dp),
@@ -256,7 +256,7 @@ private fun VideoLibraryDialog(
                         Text(
                             notice,
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (notice.contains("失败") || notice.contains("已阻止")) {
+                            color = if ((notice.contains("失败") || notice.contains("failed", ignoreCase = true)) || (notice.contains("已阻止") || notice.contains("blocked", ignoreCase = true))) {
                                 MaterialTheme.colorScheme.error
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
@@ -305,7 +305,7 @@ private fun LibraryLoadingState() {
         CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
         Spacer(Modifier.height(12.dp))
         Text(
-            "正在读取作品…",
+            "Reading works…",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -326,10 +326,10 @@ private fun LibraryEmptyState() {
             modifier = Modifier.size(40.dp),
         )
         Spacer(Modifier.height(12.dp))
-        Text("还没有已发布的视频", style = MaterialTheme.typography.titleSmall)
+        Text("No video released yet", style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(6.dp))
         Text(
-            "完成一次视频生成并成功发布后，成片会出现在这里。",
+            "Once a video is produced and successfully released, a film will appear here.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -351,7 +351,7 @@ private fun LibraryErrorState(message: String, canRetry: Boolean, onRetry: () ->
             modifier = Modifier.size(32.dp),
         )
         Spacer(Modifier.height(10.dp))
-        Text("作品读取失败", style = MaterialTheme.typography.titleSmall)
+        Text("Failed to read", style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(6.dp))
         Text(
             message,
@@ -362,7 +362,7 @@ private fun LibraryErrorState(message: String, canRetry: Boolean, onRetry: () ->
         Spacer(Modifier.height(12.dp))
         if (canRetry) {
             A11yLabeledControl(
-                contentDescription = "重新读取作品库",
+                contentDescription = "Reread Library",
                 onClick = onRetry,
             ) {
                 McaButton(
@@ -370,12 +370,12 @@ private fun LibraryErrorState(message: String, canRetry: Boolean, onRetry: () ->
                     style = McaButtonStyle.Outlined,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("video.library_retry"),
                 ) {
-                    Text("重试")
+                    Text("Retry")
                 }
             }
         } else {
             Text(
-                "接入视频端口后可重新读取。",
+                "Read again with access to the video port.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -423,7 +423,7 @@ private fun VideoMediaCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        "创建于 ${formatVideoCreatedAt(media.createdAtMs)}",
+                        "Created on ${formatVideoCreatedAt(media.createdAtMs)}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -434,7 +434,7 @@ private fun VideoMediaCard(
                 modifier = Modifier.padding(top = 8.dp),
             )
             val mediaIdentity =
-                "${formatVideoResolution(media.width, media.height)}，创建于 ${formatVideoCreatedAt(media.createdAtMs)}"
+                "${formatVideoResolution(media.width, media.height)}, created on ${formatVideoCreatedAt(media.createdAtMs)}"
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
@@ -442,38 +442,38 @@ private fun VideoMediaCard(
             ) {
                 if (saving) {
                     Text(
-                        "正在另存…",
+                        "Saving…",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(end = 4.dp),
                     )
                 }
                 MediaAction(
-                    label = "播放",
+                    label = "Play",
                     icon = McaIcons.PlayArrow,
-                    contentDescription = "播放视频，$mediaIdentity",
+                    contentDescription = "Play the video, $mediaIdentity",
                     testTag = "video.media_play",
                     onClick = onPlay,
                 )
                 MediaAction(
-                    label = "分享",
+                    label = "Share",
                     icon = McaIcons.Share,
-                    contentDescription = "分享视频，$mediaIdentity",
+                    contentDescription = "The video is shared $mediaIdentity",
                     testTag = "video.media_share",
                     onClick = onShare,
                 )
                 MediaAction(
-                    label = if (saving) "另存中" else "另存",
+                    label = if (saving) "Saving" else "Save",
                     icon = McaIcons.FileDownload,
-                    contentDescription = if (saving) "正在另存视频，$mediaIdentity" else "另存视频，$mediaIdentity",
+                    contentDescription = if (saving) "The video is being saved $mediaIdentity" else "We need to save the video $mediaIdentity",
                     testTag = "video.media_save",
                     onClick = onSave,
                     enabled = !saving,
                 )
                 MediaAction(
-                    label = "删除",
+                    label = "Delete",
                     icon = McaIcons.Delete,
-                    contentDescription = "删除视频，$mediaIdentity",
+                    contentDescription = "Delete the video, $mediaIdentity",
                     testTag = "video.media_delete",
                     onClick = onDelete,
                     enabled = deleteEnabled,

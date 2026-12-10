@@ -477,7 +477,7 @@ class AssistantImageToolTurnOperationsTest {
         assertEquals(pending.requestId, request.id)
         assertEquals("a red bird", request.prompt)
         assertEquals(ChatGeneratedImageStatus.AWAITING_APPROVAL, request.status)
-        assertEquals("角色请求生成一张图片。", request.message)
+        assertEquals("Role requests to generate a picture.", request.message)
         assertEquals(ChatGeneratedImageOrigin.ASSISTANT_TOOL, request.origin)
         assertEquals("CLOUD", request.backendId)
         assertEquals("image-model-1", request.modelId)

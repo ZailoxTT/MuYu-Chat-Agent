@@ -151,18 +151,18 @@ internal fun buildWebSearchTriggerReasons(
     queries: List<String>
 ): List<String> =
     buildList {
-        if (directUrls.isNotEmpty()) add("包含 ${directUrls.size} 个网页链接")
-        if (explicitSearchRequested) add("用户明确要求搜索/联网")
+        if (directUrls.isNotEmpty()) add("Organisation ${directUrls.size} Web links")
+        if (explicitSearchRequested) add("Clear user requirement for search/networking")
         if (question.isDeviceClockOnlyQuestion()) {
-            add("仅询问设备当前日期、时间或时区，无需联网")
+            add("Ask only the current date, time or time zone of the device and do not need to be connected")
         } else if (question.containsAnySearchHint(freshnessSearchHints)) {
-            add("包含实时或最新信息词")
+            add("Include real-time or up-to-date messages")
         }
-        if (question.containsAnySearchHint(officialSearchHints)) add("包含官网、文档、接口或下载类线索")
-        if (question.containsAnySearchHint(comparisonSearchHints)) add("包含对比、推荐或选择类线索")
-        if (question.containsAnySearchHint(factualSearchHints)) add("包含事实状态类查询线索")
-        if (queries.size > 1) add("已扩展为 ${queries.size} 组检索词")
-        if (isEmpty() && question.isNotBlank()) add("普通问题，未命中智能联网线索")
+        if (question.containsAnySearchHint(officialSearchHints)) add("Include network, document, interface or download type threads")
+        if (question.containsAnySearchHint(comparisonSearchHints)) add("Include contrasting, recommending or selecting categories")
+        if (question.containsAnySearchHint(factualSearchHints)) add("Include fact-state type query threads")
+        if (queries.size > 1) add("_Other Organiser ${queries.size} Group Search Words")
+        if (isEmpty() && question.isNotBlank()) add("Normal problem. Unfailed intel.")
     }
 
 // P7/S9: shared with WebSearchProvider.kt.
@@ -172,18 +172,18 @@ internal fun WebSearchPlan.webSearchDecisionReasons(
     assistantWebSearchEnabled: Boolean
 ): List<String> =
     buildList {
-        if (oneShotEnabled) add("本轮手动开启联网")
-        if (assistantWebSearchEnabled) add("当前助手默认开启联网")
+        if (oneShotEnabled) add("This wheel is manually connected.")
+        if (assistantWebSearchEnabled) add("The current assistant defaults to open the network")
         when (config.triggerMode) {
-            WebSearchTriggerMode.ALWAYS -> add("触发方式为始终联网")
-            WebSearchTriggerMode.SMART -> add("触发方式为智能判断")
-            WebSearchTriggerMode.MANUAL -> if (!oneShotEnabled && !assistantWebSearchEnabled) add("触发方式为手动")
+            WebSearchTriggerMode.ALWAYS -> add("The trigger is always connected.")
+            WebSearchTriggerMode.SMART -> add("The trigger is smart judgment.")
+            WebSearchTriggerMode.MANUAL -> if (!oneShotEnabled && !assistantWebSearchEnabled) add("Trigger by manual")
         }
         addAll(triggerReasons)
         if (config.configured) {
-            add("搜索服务已配置：${config.providerLabel}")
+            add("Search services configured: ${config.providerLabel}")
         } else if (config.canReadDirectUrls && directUrls.isNotEmpty()) {
-            add("未配置搜索服务，仅读取网页链接")
+            add("No search service configured, web links read only")
         }
     }.distinct()
 

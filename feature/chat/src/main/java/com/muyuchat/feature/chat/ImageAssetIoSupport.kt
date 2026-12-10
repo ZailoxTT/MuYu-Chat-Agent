@@ -234,12 +234,12 @@ private fun copyImageAssetToGallery(context: Context, image: ImageAssetUiItem): 
             }
         }
         val outputUri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-            ?: error("无法创建系统图片文件")
+            ?: error("Could not create system picture file")
         try {
             openImageAssetInputStream(context, image.uriString).use { input ->
                 resolver.openOutputStream(outputUri)?.use { output ->
                     input.copyTo(output)
-                } ?: error("无法写入系统图片库")
+                } ?: error("Unable to write to System Gallery")
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 values.clear()
@@ -260,9 +260,9 @@ private fun copyImageAssetToGallery(context: Context, image: ImageAssetUiItem): 
 private fun openImageAssetInputStream(context: Context, uriString: String): InputStream {
     val uri = Uri.parse(uriString)
     return if (uri.scheme.equals("file", ignoreCase = true)) {
-        File(requireNotNull(uri.path) { "图片路径无效" }).inputStream()
+        File(requireNotNull(uri.path) { "Image path invalid" }).inputStream()
     } else {
-        requireNotNull(context.contentResolver.openInputStream(uri)) { "无法读取图片文件" }
+        requireNotNull(context.contentResolver.openInputStream(uri)) { "Could not read photo file" }
     }
 }
 
@@ -294,14 +294,14 @@ private fun String.imageMimeType(): String =
 // P9/S4: private→internal（纯工具；跨文件被 ImageWorkspaceScreens 复合区引用）
 internal fun String.displayImageSource(): String =
     when {
-        startsWith("upscaled:", ignoreCase = true) -> "高清放大"
+        startsWith("upscaled:", ignoreCase = true) -> "Upscale"
         startsWith("generated:", ignoreCase = true) -> removePrefix("generated:")
             .replace('-', ' ')
             .replace('_', ' ')
-            .ifBlank { "生成图片" }
-        equals("generated", ignoreCase = true) -> "生成图片"
-        equals("uploaded", ignoreCase = true) -> "上传图片"
-        isBlank() -> "图片"
+            .ifBlank { "Generate image" }
+        equals("generated", ignoreCase = true) -> "Generate image"
+        equals("uploaded", ignoreCase = true) -> "Upload image"
+        isBlank() -> "Images"
         else -> this
     }
 

@@ -253,7 +253,7 @@ class MemoryManagementStateHolder(
                         spaces = current.spaces.map { space ->
                             if (space.spaceId == spaceId && wasLive) space.decrement() else space
                         },
-                        notice = "已删除该条目；开启「显示已删除」后可恢复。"
+                        notice = "The entry has been deleted; it can be restored when it is enabled to \"show deleted\"."
                     )
                 }
             }
@@ -293,7 +293,7 @@ class MemoryManagementStateHolder(
                         spaces = current.spaces.map { space ->
                             if (space.spaceId == spaceId && wasRevoked) space.increment() else space
                         },
-                        notice = "已恢复该条目。"
+                        notice = "The entry has been reinstated."
                     )
                 }
             }
@@ -312,14 +312,14 @@ class MemoryManagementStateHolder(
         val row = snapshot.items.firstOrNull { it.itemId == itemId } ?: return
         if (row.revoked) {
             mutable.update {
-                it.copy(actionError = MemoryManagementErrorUi(CODE_READ_UNAVAILABLE, "已删除的条目不支持编辑；请先恢复。"))
+                it.copy(actionError = MemoryManagementErrorUi(CODE_READ_UNAVAILABLE, "Deleted entries do not support editing; please restore first."))
             }
             return
         }
         val source = reader
         if (source == null) {
             mutable.update {
-                it.copy(actionError = MemoryManagementErrorUi(CODE_READ_UNAVAILABLE, "记忆全文读取尚未接入，暂时无法编辑条目。"))
+                it.copy(actionError = MemoryManagementErrorUi(CODE_READ_UNAVAILABLE, "Full memory reading is not yet accessible and cannot be edited for the time being."))
             }
             return
         }
@@ -423,7 +423,7 @@ class MemoryManagementStateHolder(
                 current.copy(editor = open.copy(saving = false, error = result.toUi()))
             }
             is AgentMemoryUpdateResult.Updated -> {
-                mutable.update { it.copy(editor = null, notice = "已保存条目改动。") }
+                mutable.update { it.copy(editor = null, notice = "Saved entry changes.") }
                 loadItemsLocked(reset = true)
             }
         }
@@ -444,7 +444,7 @@ class MemoryManagementStateHolder(
         val spaceId = snapshot.selectedSpaceId
         if (spaceId == null) {
             mutable.update {
-                it.copy(actionError = MemoryManagementErrorUi(CODE_SPACE_NOT_SELECTED, "请先选择一个记忆空间。"))
+                it.copy(actionError = MemoryManagementErrorUi(CODE_SPACE_NOT_SELECTED, "Please choose a memory space first."))
             }
             return
         }
@@ -470,11 +470,11 @@ class MemoryManagementStateHolder(
                         candidates = rows,
                         candidatesError = null,
                         extractionInput = "",
-                        candidatesSubmittedLabel = "刚刚",
+                        candidatesSubmittedLabel = "Just now",
                         notice = if (result.truncated) {
-                            "候选较多，仅显示前 ${rows.size} 条；接受后才会写入。"
+                            "Showing the first ${rows.size} candidates. Review them to see more."
                         } else {
-                            "已生成 ${rows.size} 条待审核候选；接受后才会写入。"
+                            "Generated ${rows.size} A list of candidates is pending; they will not be included until accepted."
                         }
                     )
                 }
@@ -595,7 +595,7 @@ class MemoryManagementStateHolder(
                     current.copy(
                         candidateActionInFlight = false,
                         candidates = current.candidates.filterNot { it.candidateId in removed },
-                        notice = "已忽略 ${result.dismissed} 条候选。"
+                        notice = "Ignored ${result.dismissed} Candidatures."
                     )
                 }
             }
@@ -647,19 +647,19 @@ class MemoryManagementStateHolder(
 
     private fun diagnosticsLabel(diagnostics: AgentMemorySemanticDiagnostics): String =
         if (diagnostics.mode == AgentMemorySemanticDiagnostics.MODE_HYBRID) {
-            "混合检索（${diagnostics.fingerprint ?: "已配置"}）"
+            "Mixed Searches ${diagnostics.fingerprint ?: "Configured"})"
         } else {
-            "仅词法检索（${reasonLabel(diagnostics.degradedReason)}）"
+            "Phrase-only Searches (${reasonLabel(diagnostics.degradedReason)})"
         }
 
     private fun reasonLabel(reason: String?): String = when (reason) {
-        null -> "未说明"
-        "NOT_CONFIGURED" -> "未配置本地向量"
-        "DISABLED_BY_POLICY" -> "已按设置关闭"
-        "INDEX_UNAVAILABLE" -> "向量索引不可用"
-        "EMBEDDING_FAILED" -> "本地向量生成失败"
-        "FINGERPRINT_MISMATCH" -> "向量指纹不匹配"
-        "DIMENSION_MISMATCH" -> "向量维度不匹配"
+        null -> "Not specified"
+        "NOT_CONFIGURED" -> "No local vector configured"
+        "DISABLED_BY_POLICY" -> "Closed by Settings"
+        "INDEX_UNAVAILABLE" -> "Vector Index Not Available"
+        "EMBEDDING_FAILED" -> "Local vector generation failed"
+        "FINGERPRINT_MISMATCH" -> "Vector fingerprint mismatch"
+        "DIMENSION_MISMATCH" -> "Vector dimension mismatch"
         else -> reason
     }
 
@@ -690,17 +690,17 @@ class MemoryManagementStateHolder(
         title = item.title,
         text = item.text,
         confidenceLabel = when (item.confidence) {
-            AgentMemoryCandidateConfidence.LOW -> "低"
-            AgentMemoryCandidateConfidence.MEDIUM -> "中"
-            AgentMemoryCandidateConfidence.HIGH -> "高"
+            AgentMemoryCandidateConfidence.LOW -> "Low"
+            AgentMemoryCandidateConfidence.MEDIUM -> "Medium"
+            AgentMemoryCandidateConfidence.HIGH -> "High"
         },
         originLabel = if (item.originLabel.startsWith("model:")) {
-            "模型：${item.originLabel.removePrefix("model:")}"
+            "Models: ${item.originLabel.removePrefix("model:")}"
         } else {
-            "规则：${item.originLabel}"
+            "Rules: ${item.originLabel}"
         },
         duplicateLabel = item.duplicateOfItemId?.let {
-            if (item.duplicateRevoked) "已存在于已删除条目" else "已存在于该空间"
+            if (item.duplicateRevoked) "Exists in Deleted Entry" else "Exists in that space"
         }
     )
 
@@ -715,9 +715,9 @@ class MemoryManagementStateHolder(
     }
 
     private fun decisionSummary(result: AgentMemoryCandidateDecisionResult.Applied): String = buildString {
-        append("已接受 ${result.stored} 条候选")
-        if (result.alreadyPresent > 0) append("；${result.alreadyPresent} 条已存在")
-        if (result.rejected > 0) append("；${result.rejected} 条被拒绝")
+        append("Accepted ${result.stored} Candidates")
+        if (result.alreadyPresent > 0) append(". ${result.alreadyPresent} already present")
+        if (result.rejected > 0) append(". ${result.rejected} rejected")
         append("。")
     }
 
@@ -760,12 +760,12 @@ class MemoryManagementStateHolder(
     private fun MemoryItemReadResult.Rejected.toUi(): MemoryManagementErrorUi =
         MemoryManagementErrorUi(code, safeMessage)
 
-    private fun itemsLabel(count: Int): String = "$count 条记忆"
+    private fun itemsLabel(count: Int): String = "$count A memory"
 
     private fun sourceKindLabel(sourceKind: String): String = when (sourceKind) {
-        "AUTO_EXTRACTION" -> "自动提取"
-        "FILE_IMPORT" -> "文件导入"
-        "USER_TEXT" -> "手动记录"
+        "AUTO_EXTRACTION" -> "Autoextract"
+        "FILE_IMPORT" -> "File Import"
+        "USER_TEXT" -> "Manual Recording"
         else -> sourceKind
     }
 
@@ -776,23 +776,23 @@ class MemoryManagementStateHolder(
 
         val ADMIN_FAILURE: MemoryManagementErrorUi = MemoryManagementErrorUi(
             code = "MEMORY_ADMIN_FAILED",
-            message = "记忆空间列表暂时无法载入，请稍后重试。"
+            message = "The list of memory spaces cannot be loaded for the time being. Please try again later."
         )
         val ITEMS_FAILURE: MemoryManagementErrorUi = MemoryManagementErrorUi(
             code = "MEMORY_ITEMS_FAILED",
-            message = "记忆条目暂时无法载入，请稍后重试。"
+            message = "The memory entry cannot be loaded for the time being. Please try again later."
         )
         val CANDIDATES_FAILURE: MemoryManagementErrorUi = MemoryManagementErrorUi(
             code = "MEMORY_CANDIDATES_FAILED",
-            message = "待审核候选暂时无法载入，请稍后重试。"
+            message = "The candidate whose appointment is pending is temporarily unavailable, please try again at a later stage."
         )
         val ACTION_FAILURE: MemoryManagementErrorUi = MemoryManagementErrorUi(
             code = "MEMORY_ACTION_FAILED",
-            message = "记忆操作失败，请稍后重试。"
+            message = "Memory operation failed. Please try again later."
         )
         val READ_FAILURE: MemoryManagementErrorUi = MemoryManagementErrorUi(
             code = "MEMORY_READ_FAILED",
-            message = "记忆全文读取失败，请稍后重试。"
+            message = "Full memory reading failed, please try again later."
         )
     }
 }

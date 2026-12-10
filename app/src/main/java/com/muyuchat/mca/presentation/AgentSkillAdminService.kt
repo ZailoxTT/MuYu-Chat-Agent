@@ -95,7 +95,7 @@ class AgentSkillAdminService(
             ?: throw AgentSkillException(
                 com.muyuchat.mca.agent.extensions.skills.AgentSkillError(
                     com.muyuchat.mca.agent.extensions.skills.AgentSkillErrorCode.STORE_FAILURE,
-                    "无法读取所选 Skill 包。"
+                    "Could not close temporary folder: %s"
                 )
             )
         input.use { source ->
@@ -110,7 +110,7 @@ class AgentSkillAdminService(
                         throw AgentSkillException(
                             com.muyuchat.mca.agent.extensions.skills.AgentSkillError(
                                 com.muyuchat.mca.agent.extensions.skills.AgentSkillErrorCode.PACKAGE_TOO_LARGE,
-                                "Skill 包超过大小上限。"
+                                "The Skill package exceeds the maximum size."
                             )
                         )
                     }
@@ -136,13 +136,13 @@ class AgentSkillAdminService(
         if (failure is AgentSkillException) {
             AgentSkillAdminOutcome.Rejected(failure.error.code.name, failure.error.message)
         } else {
-            AgentSkillAdminOutcome.Rejected("SKILL_ADMIN_FAILED", "Skills 操作失败，请重试。")
+            AgentSkillAdminOutcome.Rejected("SKILL_ADMIN_FAILED", "Skills operation failed, please try again.")
         }
 
     private fun rejectedList(failure: Throwable): AgentSkillAdminListResult =
         if (failure is AgentSkillException) {
             AgentSkillAdminListResult.Rejected(failure.error.code.name, failure.error.message)
         } else {
-            AgentSkillAdminListResult.Rejected("SKILL_ADMIN_FAILED", "无法读取 Skills 列表。")
+            AgentSkillAdminListResult.Rejected("SKILL_ADMIN_FAILED", "Could not close temporary folder: %s")
         }
 }

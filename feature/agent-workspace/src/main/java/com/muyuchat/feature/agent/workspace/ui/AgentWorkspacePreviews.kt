@@ -136,35 +136,35 @@ private fun previewEvent(
 )
 
 private fun previewTimelineEvents(): List<AgentEvent> = listOf(
-    previewEvent(1, AgentEventTypes.MODEL_ATTEMPT_STARTED, "开始生成下一步"),
+    previewEvent(1, AgentEventTypes.MODEL_ATTEMPT_STARTED, "Start Generating Next"),
     previewEvent(
         2,
         AgentEventTypes.TOOL_PROPOSED,
-        """{"tool":"workspace.read_text","source":"builtin","state":"proposed","summary":"读取 inputs/notes.md"}""",
+        """{"tool":"workspace.read_text","source":"builtin","state":"proposed","summary":"Read inputs/notes.md"}""",
         causationId = "invocation-builtin"
     ),
     previewEvent(
         3,
         AgentEventTypes.TOOL_APPROVAL_REQUESTED,
-        """{"tool":"workspace.read_text","source":"builtin","action":"读取任务资料","read":["inputs/notes.md"],"state":"waiting_approval"}""",
+        """{"tool":"workspace.read_text","source":"builtin","action":"Read task files","read":["inputs/notes.md"],"state":"waiting_approval"}""",
         causationId = "invocation-builtin"
     ),
     previewEvent(
         4,
         AgentEventTypes.TOOL_APPROVAL_RESOLVED,
-        """{"tool":"workspace.read_text","source":"builtin","state":"approved","summary":"已允许一次"}""",
+        """{"tool":"workspace.read_text","source":"builtin","state":"approved","summary":"Allowed once"}""",
         causationId = "invocation-builtin"
     ),
     previewEvent(
         5,
         AgentEventTypes.TOOL_STARTED,
-        """{"tool":"workspace.read_text","source":"builtin","state":"running","summary":"读取 inputs/notes.md"}""",
+        """{"tool":"workspace.read_text","source":"builtin","state":"running","summary":"Read inputs/notes.md"}""",
         causationId = "invocation-builtin"
     ),
     previewEvent(
         6,
         AgentEventTypes.TOOL_RESULT,
-        """{"tool":"workspace.read_text","source":"builtin","state":"succeeded","summary":"已读取 2.1 KB"}""",
+        """{"tool":"workspace.read_text","source":"builtin","state":"succeeded","summary":"Read 2.1 KB"}""",
         causationId = "invocation-builtin"
     ),
     previewEvent(
@@ -176,41 +176,41 @@ private fun previewTimelineEvents(): List<AgentEvent> = listOf(
     previewEvent(
         8,
         AgentEventTypes.TOOL_APPROVAL_REQUESTED,
-        """{"tool":"package:research-basics@1.0.0:read_brief","source":"package:research-basics@1.0.0","action":"读取任务包资源","read":["inputs/brief.txt"],"state":"waiting_approval"}""",
+        """{"tool":"package:research-basics@1.0.0:read_brief","source":"package:research-basics@1.0.0","action":"Read task package resources","read":["inputs/brief.txt"],"state":"waiting_approval"}""",
         causationId = "invocation-package"
     ),
     previewEvent(
         9,
         AgentEventTypes.TOOL_APPROVAL_RESOLVED,
-        """{"tool":"package:research-basics@1.0.0:read_brief","source":"package:research-basics@1.0.0","state":"denied","summary":"用户拒绝"}""",
+        """{"tool":"package:research-basics@1.0.0:read_brief","source":"package:research-basics@1.0.0","state":"denied","summary":"Denied by user"}""",
         causationId = "invocation-package"
     ),
     previewEvent(
         10,
         AgentEventTypes.TOOL_RESULT,
-        """{"tool":"package:research-basics@1.0.0:read_brief","source":"package:research-basics@1.0.0","state":"denied","summary":"授权被拒绝，未执行"}""",
+        """{"tool":"package:research-basics@1.0.0:read_brief","source":"package:research-basics@1.0.0","state":"denied","summary":"Approval denied. Tool did not run."}""",
         causationId = "invocation-package"
     ),
     previewEvent(
         11,
         AgentEventTypes.TOOL_STARTED,
-        """{"tool":"mcp:docs:search","source":"mcp:docs","state":"running","summary":"检索文档"}""",
+        """{"tool":"mcp:docs:search","source":"mcp:docs","state":"running","summary":"Search documentation"}""",
         causationId = "invocation-mcp"
     ),
     previewEvent(
         12,
         AgentEventTypes.TOOL_RESULT,
-        """{"tool":"mcp:docs:search","source":"mcp:docs","state":"cancelled","summary":"用户取消，远程执行可能未停止"}""",
+        """{"tool":"mcp:docs:search","source":"mcp:docs","state":"cancelled","summary":"Cancelled by user. Remote execution may still be running."}""",
         causationId = "invocation-mcp"
     ),
     previewEvent(
         13,
         AgentEventTypes.TOOL_RESULT,
-        """{"tool":"skill:summarize:condense","source":"skill:summarize","state":"succeeded","summary":"已压缩为三条结论"}""",
+        """{"tool":"skill:summarize:condense","source":"skill:summarize","state":"succeeded","summary":"Summarized in three conclusions"}""",
         causationId = "invocation-skill"
     ),
     previewEvent(14, AgentEventTypes.ARTIFACT_COMMITTED, "artifacts/summary.md"),
-    previewEvent(15, AgentEventTypes.RUN_TERMINAL, "已整理 notes.md 的要点并写入 summary.md。")
+    previewEvent(15, AgentEventTypes.RUN_TERMINAL, "The main points of notes.md have been collated and written into the submary.md.")
 )
 
 private fun previewArtifact(
@@ -247,7 +247,7 @@ private fun previewApprovalEvent(): AgentEvent = previewEvent(
     3,
     AgentEventTypes.TOOL_APPROVAL_REQUESTED,
     """
-    {"tool":"artifact.write_text","action":"覆盖已有概要文件","source":"package:research-basics@1.0.0","read":["inputs/notes.md"],"write":["artifacts/summary.md"],"network":[],"path":"artifacts/summary.md","args":"path=artifacts/summary.md; content=32 KiB text","principal":"local-user","oldHash":"${"d".repeat(64)}","newHash":"${"e".repeat(64)}"}
+    {"tool":"artifact.write_text","action":"Overwrite the existing summary file","source":"package:research-basics@1.0.0","read":["inputs/notes.md"],"write":["artifacts/summary.md"],"network":[],"path":"artifacts/summary.md","args":"path=artifacts/summary.md; content=32 KiB text","principal":"local-user","oldHash":"${"d".repeat(64)}","newHash":"${"e".repeat(64)}"}
     """.trimIndent(),
     causationId = "invocation-1"
 )
@@ -256,8 +256,8 @@ private fun previewQuestion(): AgentQuestion = AgentQuestion(
     questionId = "question-1",
     runId = "run-task-1",
     stepIndex = 4,
-    text = "概要比原文长，需要保留完整细节还是只保留结论？",
-    options = listOf("保留完整细节", "只保留结论"),
+    text = "Is the outline longer than the original text and does it need to be kept in full detail or only conclusions?",
+    options = listOf("Keep Full Details", "Retain conclusions only"),
     status = AgentQuestionStatus.OPEN,
     askedAtMillis = PREVIEW_NOW - 15_000L
 )
@@ -273,7 +273,7 @@ private fun previewState(
     spentBudget: AgentSpentBudget = AgentSpentBudget(),
     ephemeral: AgentWorkspaceEphemeralState = AgentWorkspaceEphemeralState()
 ): AgentWorkspaceUiState {
-    val task = previewTask(displayStatus, "task-1", "整理 notes.md，输出结构化摘要")
+    val task = previewTask(displayStatus, "task-1", "Collapse notes.md, output structured summary")
     val run = runState?.let { previewRun(it, reason, spentBudget) }
     val snapshot = run?.let {
         AgentRunSnapshot(
@@ -358,12 +358,12 @@ private fun PreviewHomeTasks() {
     val running = previewTask(
         AgentDisplayStatus.RUNNING,
         "task-running",
-        "检查 inputs 下的资料并生成摘要"
+        "Check information under inputs and generate summary"
     )
     val recent = previewTask(
         AgentDisplayStatus.SUCCEEDED,
         "task-recent",
-        "把上次的摘要改写成三条结论"
+        "Renumber the last summary as three conclusions"
     )
     PreviewFrame {
         AgentWorkspaceContent(state = homeState(listOf(recent, running)), actions = AgentWorkspaceActions())
@@ -379,7 +379,7 @@ private fun PreviewHomeNoModel() {
 @Preview(name = "Home protocol unsupported NONE", showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun PreviewHomeProtocolUnsupported() {
-    val noneModel = previewChoice("无工具模型", AgentProtocolMode.NONE, offline = true)
+    val noneModel = previewChoice("No Tool Model", AgentProtocolMode.NONE, offline = true)
     PreviewFrame {
         AgentWorkspaceContent(
             state = homeState(emptyList(), listOf(noneModel)),
@@ -503,25 +503,25 @@ private fun PreviewDetailToolLifecycleStates() {
         previewEvent(
             3,
             AgentEventTypes.TOOL_RESULT,
-            """{"tool":"workspace.read_text","source":"builtin","state":"succeeded","summary":"已读取 2.1 KB"}""",
+            """{"tool":"workspace.read_text","source":"builtin","state":"succeeded","summary":"Read 2.1 KB"}""",
             causationId = "invocation-a"
         ),
         previewEvent(
             4,
             AgentEventTypes.TOOL_RESULT,
-            """{"tool":"mcp:docs:search","source":"mcp:docs","state":"denied","summary":"授权被拒绝，未执行"}""",
+            """{"tool":"mcp:docs:search","source":"mcp:docs","state":"denied","summary":"Approval denied. Tool did not run."}""",
             causationId = "invocation-b"
         ),
         previewEvent(
             5,
             AgentEventTypes.TOOL_RESULT,
-            """{"tool":"skill:summarize:condense","source":"skill:summarize","state":"cancelled","summary":"用户取消"}""",
+            """{"tool":"skill:summarize:condense","source":"skill:summarize","state":"cancelled","summary":"Cancelled by user"}""",
             causationId = "invocation-c"
         ),
         previewEvent(
             6,
             AgentEventTypes.TOOL_RESULT,
-            """{"tool":"custom.do_thing","state":"succeeded","summary":"完成"}""",
+            """{"tool":"custom.do_thing","state":"succeeded","summary":"Completed"}""",
             causationId = "invocation-d"
         )
     )
@@ -583,7 +583,7 @@ private fun PreviewApprovalSheetMcpSource() {
     val request = previewEvent(
         3,
         AgentEventTypes.TOOL_APPROVAL_REQUESTED,
-        """{"tool":"mcp:docs:search","source":"mcp:docs","action":"搜索文档","read":[],"network":["https://docs.example.com/mcp"],"principal":"local-user","state":"waiting_approval"}""",
+        """{"tool":"mcp:docs:search","source":"mcp:docs","action":"Search documentation","read":[],"network":["https://docs.example.com/mcp"],"principal":"local-user","state":"waiting_approval"}""",
         causationId = "invocation-1"
     )
     val approval = previewState(
@@ -739,7 +739,7 @@ private fun PreviewDetailMcpOffline() {
                 events = previewTimelineEvents() + previewEvent(
                     12,
                     AgentEventTypes.TOOL_RESULT,
-                    "MCP_OFFLINE: server docs 已断线，调用未执行"
+                    "MCP_OFFFLINE: service docs disconnected, call not executed"
                 )
             ),
             actions = AgentWorkspaceActions()
@@ -756,7 +756,7 @@ private fun PreviewDetailSkillMissingTool() {
                 events = previewTimelineEvents() + previewEvent(
                     12,
                     AgentEventTypes.TOOL_RESULT,
-                    "SKILL_MISSING_TOOL: Skill 声明的 bash 工具当前不可用"
+                    "SKILL_MISSING_TOOL: Skill declared bash tool is not currently available"
                 )
             ),
             actions = AgentWorkspaceActions()
@@ -882,7 +882,7 @@ private fun PreviewHomePackageImportFailed() {
             operation = AgentPackageOperationUi(
                 kind = AgentPackageOperationKind.IMPORT,
                 status = AgentWorkspaceStatus.PACKAGE_FAILED,
-                message = "任务包校验失败：manifest 与产物不匹配。"
+                message = "Job package verification failed: Mismatch with product."
             )
         )
     )
@@ -914,7 +914,7 @@ private fun PreviewDeleteTaskConfirmation() {
         packageState = AgentPackageUiState(
             deleteConfirmation = AgentDeleteConfirmationUi(
                 taskId = "task-1",
-                goal = "整理 notes.md，输出结构化摘要"
+                goal = "Collapse notes.md, output structured summary"
             )
         )
     )

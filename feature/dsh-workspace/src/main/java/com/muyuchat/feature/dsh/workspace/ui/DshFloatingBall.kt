@@ -177,7 +177,7 @@ internal fun DshFloatingBall(
             ) {
                 Column {
                     BallActionRow(
-                        label = "返回 MCA",
+                        label = "returns MCA",
                         icon = McaIcons.Back,
                         onClick = {
                             expanded = false
@@ -187,7 +187,7 @@ internal fun DshFloatingBall(
                     if (modelSwitch != null) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
                         BallActionRow(
-                            label = "模型",
+                            label = "Model",
                             icon = McaIcons.List,
                             onClick = {
                                 expanded = false
@@ -198,7 +198,7 @@ internal fun DshFloatingBall(
                     if (showConsole) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
                         BallActionRow(
-                            label = "DSH 控制台",
+                            label = "DSH Console",
                             icon = McaIcons.Settings,
                             onClick = {
                                 expanded = false
@@ -247,14 +247,14 @@ internal fun DshFloatingBall(
                     alpha = ballIdleAlpha.value
                 }
                 .semantics(mergeDescendants = true) {
-                    contentDescription = "DSH 悬浮球。点击${if (expanded) "收起" else "展开"}操作，可拖动位置。"
-                    stateDescription = if (expanded) "操作已展开" else "操作已收起"
+                    contentDescription = "DSH suspended ball. Click ${if (expanded) "Collapse" else "Expand"} operation, drag position."
+                    stateDescription = if (expanded) "Operation has been expanded" else "Operation closed"
                     role = Role.Button
                     customActions = listOf(
-                        CustomAccessibilityAction("向左移动悬浮球") { moveBy(-0.15f, 0f) },
-                        CustomAccessibilityAction("向右移动悬浮球") { moveBy(0.15f, 0f) },
-                        CustomAccessibilityAction("向上移动悬浮球") { moveBy(0f, -0.15f) },
-                        CustomAccessibilityAction("向下移动悬浮球") { moveBy(0f, 0.15f) }
+                        CustomAccessibilityAction("Move a suspended ball to the left") { moveBy(-0.15f, 0f) },
+                        CustomAccessibilityAction("Move suspended ball right") { moveBy(0.15f, 0f) },
+                        CustomAccessibilityAction("Move a suspended ball up") { moveBy(0f, -0.15f) },
+                        CustomAccessibilityAction("Move suspended ball down") { moveBy(0f, 0.15f) }
                     )
                 }
                 .pointerInput(horizontalTravelPx, verticalTravelPx, ballSize) {

@@ -169,11 +169,11 @@ internal object SendChatImageRequestOperations {
     ) {
         val initialState = port.uiState()
         if (!port.canWriteToActiveAssistantSession(initialState)) {
-            port.showStatus("此会话仅供查看，请先创建角色分支。")
+            port.showStatus("This session is available for viewing only. Please create a role branch first.")
             return
         }
         if (initialState.isGenerating) {
-            port.showStatus("当前聊天仍在生成，请等本轮结束后再发送图片请求。")
+            port.showStatus("The chat is still being generated and please wait for the photo request to be sent after the end of this round.")
             return
         }
         if (port.rejectWhileConversationMutationInProgress()) return
@@ -214,7 +214,7 @@ internal object SendChatImageRequestOperations {
                 port.updateUiState {
                     it.copy(
                         input = visibleUserText,
-                        statusMessage = "图片描述整理结果已过期，未启动生图。请重试。"
+                        statusMessage = "The image description is out of date and no living drawing has been started. Please try again."
                     )
                 }
                 return
@@ -224,7 +224,7 @@ internal object SendChatImageRequestOperations {
             id = requestId,
             prompt = prompt,
             status = ChatGeneratedImageStatus.QUEUED,
-            message = "正在准备图片生成。",
+            message = "Preparing pictures for generation.",
             currentJobId = jobId,
             backendId = initialState.selectedImageBackend.name,
             modelId = initialImageModelId,
@@ -238,7 +238,7 @@ internal object SendChatImageRequestOperations {
         val user = ChatMessage(Role.USER, visibleUserText)
         val assistant = ChatMessage(
             role = Role.ASSISTANT,
-            content = "正在准备图片生成。",
+            content = "Preparing pictures for generation.",
             generatedImageRequest = request,
             contextAssemblyTraceJson = contextTraceJson
         )
@@ -287,7 +287,7 @@ internal object SendChatImageRequestOperations {
                 requestId = requestId,
                 request = request.copy(
                     status = ChatGeneratedImageStatus.FAILED,
-                    message = port.uiState().statusMessage ?: "无法开始图片生成，请检查已选模型。"
+                    message = port.uiState().statusMessage ?: "Could not start image generation. Check the selected model."
                 )
             )
             port.updateUiState { state ->
@@ -315,17 +315,17 @@ internal fun resolveCurrentLocalImageLorasFor(
     records: List<LocalImageLoraRecord>
 ): List<LocalImagePreparedLora> {
     require(selections.size <= LocalImagePreparedLora.MAX_COUNT) {
-        "单次最多使用 ${LocalImagePreparedLora.MAX_COUNT} 个 LoRA。"
+        "The most important thing is to use ${LocalImagePreparedLora.MAX_COUNT} as a single-time basis."
     }
     require(selections.map { it.first }.distinct().size == selections.size) {
-        "同一个 LoRA 不能重复选择。"
+        "The same LoRA cannot repeat the selection."
     }
     val recordsById = records.associateBy(LocalImageLoraRecord::id)
     return selections.map { (id, multiplier) ->
         val record = recordsById[id]
             ?: throw LocalImageProductContractException(
                 "image_lora_not_found",
-                "所选 LoRA 已删除或不可用：$id"
+                "Selected LoRA deleted or not available: ${id}"
             )
         record.toPrepared(multiplier)
     }
@@ -370,14 +370,14 @@ internal fun chatImageSubmissionBlockMessageFor(
     val modelMessage = when (state.selectedImageBackend) {
         ImageBackend.LOCAL -> {
             val model = state.selectedLocalImageModel()
-                ?: return "尚未选择可用的本地图像模型，请前往模型管理选择并配置一个模型。"
-            model.localImageStructuralReadinessMessage()?.let { "本地图像模型暂不可用：$it" }
+                ?: return "No available local image model has been selected, please go to the model management selection and configure a model."
+            model.localImageStructuralReadinessMessage()?.let { "Local image models are not available for the time being: ${it}" }
         }
         ImageBackend.CLOUD -> {
             val config = state.selectedImageCloudConfig()
-                ?: return "尚未选择云端生图模型，请先在模型管理中添加并配置一个模型。"
+                ?: return "No cloud-mapping models have been selected. Please add a model to the model management and configure it."
             if (!config.imageConfigured) {
-                "当前云端生图模型尚未配置完整，请检查接口地址、模型名称和认证信息。"
+                "The current cloud map model is not fully configured. Please check the interface address, model name and authentication information."
             } else null
         }
     }
@@ -385,7 +385,7 @@ internal fun chatImageSubmissionBlockMessageFor(
     if (admission.imageGenerationJob?.isActive == true || admission.activeImageGenerationJobId != null ||
         admission.activeLocalApiImageModelId != null || coordinator.activeRequestId() != null
     ) {
-        return "已有图片任务正在运行，请等它完成或取消后再发送新的生图请求。"
+        return "A photo job is already running and please wait for it to be completed or cancelled before sending a new graphic request."
     }
     return null
 }

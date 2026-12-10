@@ -3,22 +3,22 @@ package com.muyuchat.mca
 fun MainViewModel.toggleApi(enabled: Boolean) {
     val restEnabled = if (enabled) uiStateStore.current.restEnabled else false
     persistApiPreferences(apiEnabled = enabled, restEnabled = restEnabled)
-    showStatus(if (enabled) "正在启动本机 API..." else "正在停止本机 API...")
+    showStatus(if (enabled) "Starting on-line API..." else "Stopping on-line API...")
     requestLocalApiState(
         enabled = enabled,
         restEnabled = restEnabled,
-        failurePrefix = "本机 API 启动失败"
+        failurePrefix = "The API setup failed"
     )
 }
 
 fun MainViewModel.toggleRest(enabled: Boolean) {
     val apiEnabled = enabled || uiStateStore.current.apiEnabled
     persistApiPreferences(apiEnabled = apiEnabled, restEnabled = enabled)
-    showStatus(if (enabled) "正在开放局域网 REST..." else "正在关闭局域网 REST...")
+    showStatus(if (enabled) "Opening LAN RET..." else "Closing LAN RET...")
     requestLocalApiState(
         enabled = apiEnabled,
         restEnabled = enabled,
-        failurePrefix = "REST 启动失败"
+        failurePrefix = "ResT startup failed"
     )
 }
 

@@ -140,8 +140,8 @@ internal fun CompactInputActionMenu(
                     // R12 a11y: this scrim IS the dismiss affordance for every user, so it must be
                     // named. As a bare clickable it showed up in the accessibility tree as a
                     // full-screen unlabelled control (caught by scripts/audit-a11y-naming.ps1).
-                    .semantics { contentDescription = "关闭菜单" }
-                    .clickable(onClickLabel = "关闭") { menu.dismiss() }
+                    .semantics { contentDescription = "Close Menu" }
+                    .clickable(onClickLabel = "Close") { menu.dismiss() }
             )
         }
         // R05：the cap is the height the host really leaves above the composer (IME, safe area and
@@ -221,7 +221,7 @@ internal fun CompactInputActionMenu(
                     ) {
                         CompactInputActionRow(
                             icon = { Icon(McaIcons.Image, contentDescription = null, modifier = Modifier.size(ComposerMenuMetrics.ROW_ICON_GLYPH_DP.dp)) },
-                            label = if (imagePromptMode) "退出聊天生图" else "在聊天中生成图片",
+                            label = if (imagePromptMode) "Quit Chat Live" else "Generate pictures in chats",
                             actionable = menu.menu.acceptsActions,
                             onClick = {
                                 haptics.tick()
@@ -231,15 +231,15 @@ internal fun CompactInputActionMenu(
                         CompactInputActionRow(
                             icon = { Icon(McaIcons.Image, contentDescription = null, modifier = Modifier.size(ComposerMenuMetrics.ROW_ICON_GLYPH_DP.dp)) },
                             label = if (assistantImageToolAutoApproval) {
-                                "角色生图：本对话自动授权"
+                                "Roles: This Dialogue is auto-authorized"
                             } else {
-                                "角色生图：每次询问"
+                                "RoleStudy: Every Ask"
                             },
                             subtitle = when {
                                 !assistantImageToolAvailable -> assistantImageToolUnavailableReason
-                                !assistantImageToolCanChange -> "发送一条消息创建对话后即可设置"
-                                assistantImageToolAutoApproval -> "Responses 角色请求将直接生成，可随时关闭"
-                                else -> "Responses 角色请求会先显示确认卡片"
+                                !assistantImageToolCanChange -> "Setup after sending a message to create a dialogue"
+                                assistantImageToolAutoApproval -> "Responses character requests will be generated directly and can be closed at any time"
+                                else -> "Responses character requests show confirmation cards first"
                             },
                             enabled = assistantImageToolAvailable && assistantImageToolCanChange,
                             actionable = menu.menu.acceptsActions,
@@ -254,7 +254,7 @@ internal fun CompactInputActionMenu(
                         )
                         CompactInputActionRow(
                             icon = { Icon(McaIcons.PhotoCamera, contentDescription = null, modifier = Modifier.size(ComposerMenuMetrics.ROW_ICON_GLYPH_DP.dp)) },
-                            label = "相机",
+                            label = "Camera",
                             actionable = menu.menu.acceptsActions,
                             onClick = {
                                 haptics.tick()
@@ -263,7 +263,7 @@ internal fun CompactInputActionMenu(
                         )
                         CompactInputActionRow(
                             icon = { Icon(McaIcons.PhotoLibrary, contentDescription = null, modifier = Modifier.size(ComposerMenuMetrics.ROW_ICON_GLYPH_DP.dp)) },
-                            label = "照片",
+                            label = "Photos",
                             actionable = menu.menu.acceptsActions,
                             onClick = {
                                 haptics.tick()
@@ -272,7 +272,7 @@ internal fun CompactInputActionMenu(
                         )
                         CompactInputActionRow(
                             icon = { Icon(McaIcons.Folder, contentDescription = null, modifier = Modifier.size(ComposerMenuMetrics.ROW_ICON_GLYPH_DP.dp)) },
-                            label = "文件",
+                            label = "File",
                             actionable = menu.menu.acceptsActions,
                             onClick = {
                                 haptics.tick()
@@ -281,7 +281,7 @@ internal fun CompactInputActionMenu(
                         )
                         CompactInputActionRow(
                             icon = { Icon(McaIcons.Folder, contentDescription = null, modifier = Modifier.size(ComposerMenuMetrics.ROW_ICON_GLYPH_DP.dp)) },
-                            label = "从文件库添加",
+                            label = "Add from File Library",
                             actionable = menu.menu.acceptsActions,
                             onClick = {
                                 haptics.tick()
@@ -291,19 +291,19 @@ internal fun CompactInputActionMenu(
                         CompactInputActionRow(
                             icon = { Icon(McaIcons.Search, contentDescription = null, modifier = Modifier.size(ComposerMenuMetrics.ROW_ICON_GLYPH_DP.dp)) },
                             label = when {
-                                !webSearchEnabled -> "联网检索：去启用"
-                                !webSearchConfigured && webSearchProviderLabel.contains("协议自检源") -> "联网检索：协议自检"
-                                !webSearchConfigured -> "联网检索：网页直读"
-                                webSearchTurnModeLabel.isNotBlank() -> "联网检索：$webSearchTurnModeLabel"
-                                webSearchProviderLabel.contains("智能") -> "联网检索：智能判断"
-                                webSearchProviderLabel.contains("始终") -> "联网检索：始终开启"
-                                webSearchEnabledForTurn -> "联网检索：本轮开启"
-                                else -> "联网检索：手动开启"
+                                !webSearchEnabled -> "Web search (enable in settings)"
+                                !webSearchConfigured && (webSearchProviderLabel.contains("协议自检源") || webSearchProviderLabel.contains("protocol self-check", ignoreCase = true)) -> "Web search (protocol self-check)"
+                                !webSearchConfigured -> "Web search (read links)"
+                                webSearchTurnModeLabel.isNotBlank() -> "Online access: $webSearchTurnModeLabel"
+                                (webSearchProviderLabel.contains("智能") || webSearchProviderLabel.contains("smart", ignoreCase = true)) -> "Web search (smart)"
+                                (webSearchProviderLabel.contains("始终") || webSearchProviderLabel.contains("always", ignoreCase = true)) -> "Web search (always on)"
+                                webSearchEnabledForTurn -> "Web search (enabled for this turn)"
+                                else -> "Web search (manual)"
                             },
                             subtitle = when {
-                                !webSearchEnabled -> "设置中开启"
-                                !webSearchConfigured && webSearchProviderLabel.contains("协议自检源") -> "可直读链接 · 关键词搜索未接入"
-                                !webSearchConfigured -> "可读取链接 · 搜索未配置"
+                                !webSearchEnabled -> "Settings are open"
+                                !webSearchConfigured && (webSearchProviderLabel.contains("协议自检源") || webSearchProviderLabel.contains("protocol self-check", ignoreCase = true)) -> "Read links directly. Keyword search is unavailable."
+                                !webSearchConfigured -> "Readable links. Search not configured"
                                 else -> webSearchProviderLabel.takeIf { it.isNotBlank() }
                             },
                             actionable = menu.menu.acceptsActions,
@@ -314,11 +314,11 @@ internal fun CompactInputActionMenu(
                         )
                         CompactInputActionRow(
                             icon = { Icon(McaIcons.Psychology, contentDescription = null, modifier = Modifier.size(ComposerMenuMetrics.ROW_ICON_GLYPH_DP.dp)) },
-                            label = "研究模式：${webSearchResearchModeLabel.ifBlank { "自动" }}",
+                            label = "Research model: ${webSearchResearchModeLabel.ifBlank { "Auto" }}",
                             subtitle = when {
-                                !webSearchEnabled -> "先启用联网检索"
-                                webSearchResearchOverridden -> "仅影响下一轮发送"
-                                else -> "跟随联网检索默认设置"
+                                !webSearchEnabled -> "Enable web search first"
+                                webSearchResearchOverridden -> "Only affect the next round of sending"
+                                else -> "Use default web search settings"
                             },
                             actionable = menu.menu.acceptsActions,
                             onClick = {

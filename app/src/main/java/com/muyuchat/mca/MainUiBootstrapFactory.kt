@@ -125,7 +125,7 @@ internal object MainUiBootstrapFactory {
             localImageModels = initialLocalImageModels,
             localImageLoras = initialLocalImageLoras,
             localImageTextualInversionLoading = true,
-            localImageTextualInversionMessage = "正在加载 Textual Inversion 库…",
+            localImageTextualInversionMessage = "Loading Textual Inversion Library...",
             localImageUpscalers = initialLocalImageUpscalers,
             selectedLocalImageUpscalerId = initialSelectedLocalImageUpscalerId,
             selectedLocalImageModelId = initialSelectedLocalImageModelId,

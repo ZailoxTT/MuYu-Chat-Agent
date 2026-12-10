@@ -76,7 +76,7 @@ import java.util.LinkedHashMap
                 socket,
                 "400 Bad Request",
                 "invalid_tuning_job_route",
-                "调优任务路径必须是 /v1/tuning/jobs/{id}，id 只能包含字母、数字、点、下划线、冒号或连字符。"
+                "Use /v1/tuning/jobs/{id}. The ID may contain only letters, digits, periods, underscores, colons, or hyphens."
             )
             return
         }
@@ -91,7 +91,7 @@ import java.util.LinkedHashMap
             return
         }
         val root = runCatching { JSONObject(body) }.getOrElse {
-            writeError(socket, "400 Bad Request", "invalid_json", "调优任务请求体必须是有效 JSON。")
+            writeError(socket, "400 Bad Request", "invalid_json", "The tuning job request body must be valid JSON.")
             return
         }
         val allowedFields = TUNING_CREATE_FIELDS
@@ -101,7 +101,7 @@ import java.util.LinkedHashMap
                 socket,
                 "400 Bad Request",
                 "unsupported_tuning_fields",
-                "调优任务包含不支持的字段：${unknownFields.sorted().joinToString(", ")}。"
+                "Unsupported tuning job fields: ${unknownFields.sorted().joinToString(", ")}."
             )
             return
         }
@@ -113,15 +113,15 @@ import java.util.LinkedHashMap
             .takeIf(String::isNotBlank)
         when {
             modelId.isBlank() || modelId.length > MAX_TUNING_MODEL_ID_LENGTH -> {
-                writeError(socket, "400 Bad Request", "invalid_model_id", "modelId 不能为空且长度必须合法。")
+                writeError(socket, "400 Bad Request", "invalid_model_id", "Provide a nonempty modelId within the length limit.")
                 return
             }
             mode !in TUNING_MODES -> {
-                writeError(socket, "400 Bad Request", "invalid_tuning_mode", "mode 必须是 quick、standard、deep 或 power_save。")
+                writeError(socket, "400 Bad Request", "invalid_tuning_mode", "mode must be quick, standard, deep, or power_save.")
                 return
             }
             autoApplyValue !is Boolean -> {
-                writeError(socket, "400 Bad Request", "invalid_auto_apply", "autoApply 必须是布尔值。")
+                writeError(socket, "400 Bad Request", "invalid_auto_apply", "autoApply must be a boolean.")
                 return
             }
             performancePreference != null &&
@@ -131,7 +131,7 @@ import java.util.LinkedHashMap
                     socket,
                     "400 Bad Request",
                     "invalid_performance_preference",
-                    "performancePreference 只能包含安全的短标识字符。"
+                    "performancePreference must be a short identifier using allowed characters."
                 )
                 return
             }
@@ -189,7 +189,7 @@ import java.util.LinkedHashMap
                 socket,
                 "400 Bad Request",
                 "invalid_tuning_job_route",
-                "调优控制路径必须是 /v1/tuning/jobs/{id}/pause、/resume、/cancel 或 /apply。"
+                "Use /v1/tuning/jobs/{id}/pause, /resume, /cancel, or /apply."
             )
             return
         }
@@ -199,7 +199,7 @@ import java.util.LinkedHashMap
                 socket,
                 "400 Bad Request",
                 "invalid_tuning_job_id",
-                "调优控制需要具体的任务 id，不能使用 current。"
+                "Provide a specific tuning job ID in place of current."
             )
             return
         }
@@ -216,7 +216,7 @@ import java.util.LinkedHashMap
                 socket,
                 "404 Not Found",
                 "tuning_action_not_found",
-                "不支持的调优任务操作：${segments[1]}。"
+                "Unsupported tuning job action: ${segments[1]}."
             )
             return
         }
@@ -246,7 +246,7 @@ import java.util.LinkedHashMap
                 socket,
                 "400 Bad Request",
                 "invalid_json",
-                "调优控制请求体必须为空或是空 JSON 对象。"
+                "The tuning control request body must be empty or an empty JSON object."
             )
             return false
         }
@@ -255,7 +255,7 @@ import java.util.LinkedHashMap
                 socket,
                 "400 Bad Request",
                 "unsupported_tuning_fields",
-                "该调优控制操作不接受请求字段。"
+                "This tuning control action does not accept request fields."
             )
             return false
         }
@@ -309,7 +309,7 @@ import java.util.LinkedHashMap
     ): LocalApiControlResult.Rejected = LocalApiControlResult.Rejected(
         httpStatus = 409,
         code = "idempotency_key_conflict",
-        message = "Idempotency-Key 已用于不同的调优控制请求。",
+        message = "This Idempotency-Key was already used for a different tuning control request.",
         detailsJson = JSONObject()
             .put("originalRequestFingerprint", originalFingerprint)
             .put("conflictingRequestFingerprint", conflictingFingerprint)
@@ -362,7 +362,7 @@ import java.util.LinkedHashMap
                 socket,
                 "400 Bad Request",
                 "idempotency_key_required",
-                "调优控制写操作必须携带 Idempotency-Key。"
+                "Include an Idempotency-Key for tuning control writes."
             )
             return false
         }
@@ -372,7 +372,7 @@ import java.util.LinkedHashMap
                 socket,
                 "400 Bad Request",
                 "invalid_idempotency_key",
-                "Idempotency-Key 长度或字符无效。"
+                "Invalid Idempotency-Key length or characters."
             )
             return false
         }

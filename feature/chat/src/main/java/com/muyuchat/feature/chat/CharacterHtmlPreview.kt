@@ -112,7 +112,7 @@ internal fun characterHtmlBlocks(content: String): List<CharacterHtmlBlock>? {
     statusElements.forEach { details ->
         val summary = details.children().firstOrNull { it.normalName() == "summary" }
         val status = CharacterHtmlBlock.Details(
-            title = summary?.let { readable(it.childNodes()) }?.ifBlank { "状态栏" } ?: "状态栏",
+            title = summary?.let { readable(it.childNodes()) }?.ifBlank { "Status Bar" } ?: "Status Bar",
             content = readable(details.childNodes().filterNot { it === summary }),
             initiallyOpen = details.hasAttr("open")
         )

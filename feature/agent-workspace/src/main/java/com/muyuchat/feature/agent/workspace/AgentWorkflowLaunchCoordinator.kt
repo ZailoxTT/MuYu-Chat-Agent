@@ -132,7 +132,7 @@ internal class AgentWorkflowLaunchCoordinator(
                         preview = null,
                         error = AgentWorkflowErrorUi(
                             code = "WORKFLOW_MODEL_UNAVAILABLE",
-                            message = "没有可用模型；请先在首页选择模型。"
+                            message = "No model is available; please select the model first on the first page."
                         )
                     )
                 }
@@ -146,7 +146,7 @@ internal class AgentWorkflowLaunchCoordinator(
         } catch (_: Throwable) {
             AgentWorkflowLaunchPreviewResult.Rejected(
                 code = "WORKFLOW_ADMIN_FAILED",
-                safeMessage = "任务模板预览暂时无法载入，请稍后重试。"
+                safeMessage = "The task template preview cannot be loaded for the time being. Please try again later."
             )
         }
         if (token != previewToken || mutable.value.selectedRecipeId != recipeId) return
@@ -181,7 +181,7 @@ internal class AgentWorkflowLaunchCoordinator(
         } catch (_: Throwable) {
             AgentWorkflowLaunchOutcome.Rejected(
                 code = "WORKFLOW_ADMIN_FAILED",
-                safeMessage = "任务模板未能启动，请稍后重试。"
+                safeMessage = "The task template could not be started, please try again later."
             )
         }
         when (outcome) {
@@ -189,7 +189,7 @@ internal class AgentWorkflowLaunchCoordinator(
                 it.copy(
                     busy = false,
                     error = null,
-                    notice = "已创建任务并开始运行；可在任务列表打开。",
+                    notice = "Created and started running; can be opened in the task list.",
                     lastCreatedTaskId = outcome.taskId
                 )
             }
@@ -200,7 +200,7 @@ internal class AgentWorkflowLaunchCoordinator(
                     notice = null,
                     error = AgentWorkflowErrorUi(
                         code = outcome.code,
-                        message = outcome.safeMessage + "（任务已创建，未开始运行）"
+                        message = outcome.safeMessage + "(Tasks created, not started)"
                     ),
                     lastCreatedTaskId = outcome.taskId
                 )
@@ -230,7 +230,7 @@ internal class AgentWorkflowLaunchCoordinator(
                 preview = null,
                 error = AgentWorkflowErrorUi(
                     code = "WORKFLOW_MODEL_UNAVAILABLE",
-                    message = "没有可用模型；请先在首页选择模型。"
+                    message = "No model is available; please select the model first on the first page."
                 )
             )
         }

@@ -34,7 +34,7 @@ internal suspend fun verifyQnnImageRuntime(
                 ?.let(::File)
                 ?.takeIf(File::isDirectory)
                 ?: File(model.path).parentFile?.takeIf(File::isDirectory)
-                ?: error("QNN 图像引擎缺少完整组件目录。")
+                ?: error("The QNN image engine lacks a complete catalogue of components.")
             val seedOptions = LocalImageGenerationOptions(seed = 1234)
             val baseResolution = resolveLocalImageExecutionProfile(model, seedOptions, bundleRoot)
             val options = seedOptions.copy(
@@ -83,13 +83,13 @@ internal suspend fun verifyQnnImageRuntime(
                 output = result.bytes
             )
             QnnRuntimeVerificationResult(true to buildString {
-                append("QNN 产品生图校验通过：${resolved.width}x${resolved.height}，${resolved.steps} step")
-                execution.optLong("elapsedMs").takeIf { it > 0L }?.let { append("，耗时 ${it}ms") }
+                append("QNN product is certified: ${resolved.width} x ${resolved.height} ， ${resolved.steps} step")
+                execution.optLong("elapsedMs").takeIf { it > 0L }?.let { append("Time-consuming ${it} ms") }
                 execution.optLong("unetExecuteMsAvg").takeIf { it > 0L }?.let { append("，UNet ${it}ms/step") }
-                append("，NPU/native/fallback 证据完整。")
+                append(", NPU/native/fallback complete evidence.")
             }, evidence)
         }.getOrElse { error ->
-            QnnRuntimeVerificationResult(false to (error.message ?: "QNN 图像引擎校验异常。"))
+            QnnRuntimeVerificationResult(false to (error.message ?: "QNN image engine verification anomaly."))
         }
 
 internal suspend fun verifyMnnDiffusionImageRuntime(
@@ -101,11 +101,11 @@ internal suspend fun verifyMnnDiffusionImageRuntime(
                 ?.let(::File)
                 ?.takeIf(File::isDirectory)
                 ?: File(model.path).parentFile?.takeIf(File::isDirectory)
-                ?: error("MNN-Diffusion 缺少完整组件目录。")
+                ?: error("MNN-Diffusion lacks a complete catalogue of components.")
             val seedOptions = LocalImageGenerationOptions(seed = 42)
             val baseResolution = resolveLocalImageExecutionProfile(model, seedOptions, bundleRoot)
             require(baseResolution.profile.task == ImageTask.TEXT_TO_IMAGE) {
-                "该 MNN 图像编辑模型需要源图片，不能用纯文本生成校验代替。"
+                "The MNN image editing model requires a source image and cannot be replaced by a simple text-generated validation."
             }
             val resolved = baseResolution.layers.resolved
             val options = seedOptions.copy(
@@ -158,8 +158,8 @@ internal suspend fun verifyMnnDiffusionImageRuntime(
                 bitmap.recycle()
             }
             require(quality.passed) { "MNN-Diffusion PNG quality smoke failed: ${quality.message}." }
-            true to "MNN-Diffusion 产品 worker ${resolved.width}x${resolved.height}、" +
-                "${resolved.steps}-step direct/OpenCL 校验通过，执行合同与像素质量一致。"
+            true to "MNN-Diffusion product ${resolved.width} x ${resolved.height} 、" +
+                "${resolved.steps} -step direct/OpenCL verification was passed and the performance contract was consistent with pixel quality."
         }.getOrElse { error ->
-            false to (error.message ?: "MNN-Diffusion 校验异常。")
+            false to (error.message ?: "MNN-Diffusion verification failed.")
         }

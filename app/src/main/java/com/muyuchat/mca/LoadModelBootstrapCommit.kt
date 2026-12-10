@@ -126,9 +126,9 @@ internal suspend fun persistBootstrapProfileFor(
             "FORMAL_LOAD_VALIDATED"
         )
         val signatures = engine.parameterSignatureSnapshot()
-            ?: error("安全基线缺少参数签名快照")
+            ?: error("The security baseline lacks a signature snapshot of the parameters")
         require(profile.matchesExactParameterSignatures(signatures)) {
-            "正式加载参数签名与待提交 profile 不一致"
+            "The formally loaded parameter signature is inconsistent with the pending file profile"
         }
         runtimeProfileStore.commitCandidate(
             transactionId = transactionId,

@@ -49,7 +49,7 @@ internal fun AgentTimelineRowItem(
 ) {
     val clickModifier = if (row.expandable) {
         Modifier.clickable(
-            onClickLabel = if (row.expanded) "收起活动详情" else "展开活动详情",
+            onClickLabel = if (row.expanded) "Collapse Activity Details" else "Details of activities undertaken",
             role = Role.Button,
             onClick = onToggle
         )
@@ -58,7 +58,7 @@ internal fun AgentTimelineRowItem(
     }
     // Only expandable rows are controls; a non-interactive row must not announce an expansion state.
     val expansionStateModifier = if (row.expandable) {
-        Modifier.semantics { stateDescription = if (row.expanded) "已展开" else "已折叠" }
+        Modifier.semantics { stateDescription = if (row.expanded) "Expanded" else "Collapse" }
     } else {
         Modifier
     }
@@ -181,28 +181,28 @@ private fun TimelineStatusGlyph(tone: AgentStatusTone) {
         AgentStatusTone.ACTIVE -> CircularProgressIndicator(
             modifier = Modifier
                 .size(14.dp)
-                .semantics { contentDescription = "正在运行" },
+                .semantics { contentDescription = "Running" },
             color = MaterialTheme.colorScheme.primary,
             strokeWidth = 1.5.dp
         )
 
         AgentStatusTone.SUCCESS -> Icon(
             imageVector = McaIcons.Check,
-            contentDescription = "已完成",
+            contentDescription = "Completed",
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(McaIconSize.Xs)
         )
 
         AgentStatusTone.ERROR -> Icon(
             imageVector = McaIcons.Error,
-            contentDescription = "执行失败",
+            contentDescription = "Implementation Failed",
             tint = MaterialTheme.colorScheme.error,
             modifier = Modifier.size(McaIconSize.Xs)
         )
 
         AgentStatusTone.WARNING -> Icon(
             imageVector = McaIcons.Warning,
-            contentDescription = "需要处理",
+            contentDescription = "It needs to be handled",
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(McaIconSize.Xs)
         )

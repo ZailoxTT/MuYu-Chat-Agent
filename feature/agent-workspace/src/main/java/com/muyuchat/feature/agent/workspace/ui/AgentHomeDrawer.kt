@@ -95,19 +95,19 @@ internal fun AgentHomeDrawerContent(
                 modifier = Modifier.size(McaIconSize.Optical.Compact)
             )
             Spacer(Modifier.width(8.dp))
-            Text("新任务", style = MaterialTheme.typography.bodyMedium)
+            Text("New Task", style = MaterialTheme.typography.bodyMedium)
         }
         Spacer(Modifier.height(8.dp))
 
         DrawerExpandableRow(
             icon = McaIcons.AutoAwesome,
-            label = "插件",
+            label = "Plugin",
             expanded = pluginsExpanded,
             onClick = { pluginsExpanded = !pluginsExpanded }
         )
         if (pluginsExpanded) {
             DrawerSubActionRow(
-                label = "工具包",
+                label = "Toolkit",
                 enabled = !state.settings.toolPackages.loading,
                 onClick = { closeThen(actions.settings.onOpenToolPackages) }
             )
@@ -117,7 +117,7 @@ internal fun AgentHomeDrawerContent(
                 onClick = { closeThen(actions.onOpenSkills) }
             )
             DrawerSubActionRow(
-                label = "MCP 服务器",
+                label = "MCP Server",
                 enabled = state.mcp.busy == null,
                 onClick = { closeThen(actions.onOpenMcp) }
             )
@@ -126,18 +126,18 @@ internal fun AgentHomeDrawerContent(
         // Memory is its own Agent domain, not a plugin; the plan keeps it out of the 插件 group.
         DrawerDirectRow(
             icon = McaIcons.Psychology,
-            label = "记忆空间",
+            label = "Memory space",
             onClick = { closeThen(actions.settings.onOpenMemory) }
         )
         DrawerDirectRow(
             icon = McaIcons.AccountTree,
-            label = "工作流",
+            label = "Workflows",
             onClick = { closeThen(actions.settings.onOpenWorkflows) }
         )
 
         DrawerExpandableRow(
             icon = McaIcons.History,
-            label = "自动化任务",
+            label = "Automation missions",
             expanded = automationExpanded,
             onClick = { automationExpanded = !automationExpanded }
         )
@@ -148,7 +148,7 @@ internal fun AgentHomeDrawerContent(
                 onToggle = actions.onToggleIncludeArchived
             )
             DrawerSubActionRow(
-                label = "导入任务包",
+                label = "Import task package",
                 enabled = !state.packageState.busy,
                 onClick = { closeThen(actions.onImportTaskPackage) }
             )
@@ -179,7 +179,7 @@ internal fun AgentHomeDrawerContent(
                         onClick = actions.onRetryTasks,
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
-                        Text("重试")
+                        Text("Retry")
                     }
                 }
             }
@@ -189,7 +189,7 @@ internal fun AgentHomeDrawerContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "正在载入任务…",
+                        text = "Loading tasks…",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -222,12 +222,12 @@ internal fun AgentHomeDrawerContent(
             Spacer(Modifier.width(10.dp))
             Column {
                 Text(
-                    text = "本地工作区 · 仅本地",
+                    text = "Local workspace ",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "任务与产物保存在本机",
+                    text = "Tasks and products are stored on this machine",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -241,10 +241,10 @@ private fun DrawerBackToChatRow(onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = "返回对话", onClick = onClick)
+            .clickable(onClickLabel = "Back to conversation", onClick = onClick)
             .heightIn(min = 48.dp)
             .testTag("agent.drawer.exit")
-            .semantics { contentDescription = "返回对话" }
+            .semantics { contentDescription = "Back to conversation" }
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -256,7 +256,7 @@ private fun DrawerBackToChatRow(onClick: () -> Unit) {
         )
         Spacer(Modifier.width(14.dp))
         Text(
-            text = "返回对话",
+            text = "Back to conversation",
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
@@ -295,7 +295,7 @@ private fun DrawerBrandHeader(onClose: () -> Unit) {
         }
         Spacer(Modifier.weight(1f))
         McaIconButton(
-            contentDescription = "关闭抽屉",
+            contentDescription = "Close the drawer",
             onClick = onClose
         ) {
             Icon(McaIcons.Close, contentDescription = null)
@@ -416,7 +416,7 @@ private fun DrawerArchivedRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "显示已导入归档",
+            text = "Show Imported Archive",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
@@ -428,7 +428,7 @@ private fun DrawerArchivedRow(
             modifier = Modifier
                 .heightIn(min = 48.dp)
                 .testTag("agent.drawer.archived")
-                .semantics { contentDescription = "显示已导入归档" }
+                .semantics { contentDescription = "Show Imported Archive" }
         )
     }
 }
@@ -442,13 +442,13 @@ private fun WorkspaceHeader(taskCount: Int) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "工作区",
+            text = "Workspace",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
         )
         Text(
-            text = "$taskCount 个任务",
+            text = "$taskCount Tasks",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -471,7 +471,7 @@ private fun TaskHistoryList(
     ) {
         if (state.home.activeTasks.isNotEmpty()) {
             item("drawer.active.header") {
-                DrawerSectionHeader("进行中", state.home.activeTasks.size)
+                DrawerSectionHeader("In progress", state.home.activeTasks.size)
             }
             items(state.home.activeTasks, key = { "active-${it.taskId}" }) { task ->
                 DrawerTaskRow(
@@ -483,12 +483,12 @@ private fun TaskHistoryList(
             }
         }
         item("drawer.recent.header") {
-            DrawerSectionHeader("最近", state.home.recentTasks.size)
+            DrawerSectionHeader("Recent", state.home.recentTasks.size)
         }
         if (state.home.recentTasks.isEmpty()) {
             item("drawer.recent.empty") {
                 Text(
-                    text = "暂无其他任务。",
+                    text = "There are no further tasks.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)
@@ -514,7 +514,7 @@ private fun TaskHistoryList(
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
                 ) {
-                    Text(if (state.home.loadingMore) "正在载入…" else "加载更多")
+                    Text(if (state.home.loadingMore) "Loading…" else "Load More")
                 }
             }
         }
@@ -532,12 +532,12 @@ private fun EmptyTaskHistory() {
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            text = "暂无任务",
+            text = "No assignment",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
-            text = "从上方新任务开始",
+            text = "Start with a new task above",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
         )
@@ -578,7 +578,7 @@ private fun DrawerTaskRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClickLabel = "打开任务") {
+                .clickable(onClickLabel = "Open Task") {
                     closeThen { actions.onOpenTask(task.taskId) }
                 }
                 .heightIn(min = 48.dp)
@@ -613,7 +613,7 @@ private fun DrawerTaskRow(
             }
             Box {
                 McaIconButton(
-                    contentDescription = "任务操作：${task.goal}",
+                    contentDescription = "Task Operations: ${task.goal}",
                     onClick = { menuOpen = true },
                     glyphSize = McaIconSize.L,
                 ) {
@@ -621,7 +621,7 @@ private fun DrawerTaskRow(
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
-                        text = { Text("导出任务包") },
+                        text = { Text("Export task package") },
                         enabled = !packageBusy,
                         onClick = {
                             menuOpen = false
@@ -631,7 +631,7 @@ private fun DrawerTaskRow(
                     )
                     DropdownMenuItem(
                         text = {
-                            Text("删除任务", color = MaterialTheme.colorScheme.error)
+                            Text("Delete task", color = MaterialTheme.colorScheme.error)
                         },
                         onClick = {
                             menuOpen = false

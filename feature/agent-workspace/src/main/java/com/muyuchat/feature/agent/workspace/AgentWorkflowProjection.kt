@@ -27,7 +27,7 @@ data class AgentWorkflowRecipeUi(
     val goalTemplatePreview: String,
     val versionLabel: String,
     val updatedLabel: String?,
-    val manualLabel: String = "手动"
+    val manualLabel: String = "Manual"
 )
 
 /**
@@ -91,20 +91,20 @@ internal fun projectWorkflowRecipe(item: AgentWorkflowRecipeItem): AgentWorkflow
  */
 internal fun workflowDraftValidationError(name: String, goalTemplate: String): String? {
     val trimmedName = name.trim()
-    if (trimmedName.isEmpty()) return "请输入配方名称。"
+    if (trimmedName.isEmpty()) return "Please enter the name of the formulation."
     if (trimmedName.length > AgentWorkflowLimits.MAX_NAME_CHARS) {
-        return "配方名称不能超过 ${AgentWorkflowLimits.MAX_NAME_CHARS} 个字符。"
+        return "Formula name cannot exceed ${AgentWorkflowLimits.MAX_NAME_CHARS} a character."
     }
     if (trimmedName.any { it == '\n' || it == '\r' || it.isISOControl() }) {
-        return "配方名称只能是一行，不能包含控制字符。"
+        return "The formula name can only be one line and cannot contain control characters."
     }
     val trimmedGoal = goalTemplate.trim()
-    if (trimmedGoal.isEmpty()) return "请输入任务目标。"
+    if (trimmedGoal.isEmpty()) return "Please enter the task target."
     if (trimmedGoal.length > AgentWorkflowLimits.MAX_GOAL_TEMPLATE_CHARS) {
-        return "任务目标不能超过 ${AgentWorkflowLimits.MAX_GOAL_TEMPLATE_CHARS} 个字符。"
+        return "Mission targets cannot be exceeded ${AgentWorkflowLimits.MAX_GOAL_TEMPLATE_CHARS} a character."
     }
     if (trimmedGoal.any { it.isISOControl() && it != '\n' && it != '\t' }) {
-        return "任务目标不能包含控制字符。"
+        return "Task target cannot contain control characters."
     }
     return null
 }

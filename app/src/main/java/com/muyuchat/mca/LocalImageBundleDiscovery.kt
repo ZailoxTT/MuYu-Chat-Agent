@@ -280,6 +280,6 @@ internal fun LocalImageModelStore.persistModels(
         catalogRecoveryRaw?.let { editor.putString("catalog_recovery_raw", it) }
         selectedBackend?.let { editor.putString(KEY_SELECTED_BACKEND, it.name) }
         check(editor.commit()) {
-            "无法保存模型列表。请释放存储空间后刷新或重试导入，模型文件已保留。"
+            "Cannot save the model list. Please release the storage space to refresh or retry import, and the model file is saved."
         }
     }

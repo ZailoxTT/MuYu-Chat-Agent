@@ -177,9 +177,9 @@ internal suspend fun McaInferenceService.loadModelImpl(
                             nThreads = effectiveLoadParams.nThreads,
                             nCtx = effectiveLoadParams.nCtx,
                             maxAllTokens = effectiveLoadParams.nCtx,
-                            lastError = "QAIRT 隔离安全启动未取得 NPU 执行证据。"
+                            lastError = "The isolated QAIRT startup check did not verify NPU execution."
                         )
-                        error("QAIRT 隔离安全启动未取得 NPU 执行证据。")
+                        error("The isolated QAIRT startup check did not verify NPU execution.")
                     }
                     // A missing diagnostic identity must not stop a concrete
                     // native smoke. It only means this result cannot be cached
@@ -356,7 +356,7 @@ internal suspend fun McaInferenceService.reloadActiveSessionForNextRequestLocked
             session.runtime != LocalChatRuntime.GENIEX_QAIRT &&
             session.runtime != LocalChatRuntime.LITERT_LM
         ) {
-            return "当前运行时不支持隔离文本 worker 会话恢复，请重新加载模型。"
+            return "The current runtime cannot restore an isolated text worker session. Reload the model."
         }
         val runner = runnerFor(session.runtime)
         if (!runner.isAvailable) {
@@ -480,7 +480,7 @@ internal suspend fun McaInferenceService.reloadCoordinatedProfileLocked(
         commitAfterLoad: Boolean
     ): String? {
         if (session.runtimeIdentity.identityHash != target.runtimeIdentity.identityHash) {
-            return "受控重载目标与当前模型身份不一致，请通过模型切换流程重新加载。"
+            return "The reload target differs from the active model. Reload it using the model switcher."
         }
         val runner = runnerFor(session.runtime)
         if (!runner.isAvailable) {
@@ -517,7 +517,7 @@ internal suspend fun McaInferenceService.reloadCoordinatedProfileLocked(
             }.getOrNull()
             activeLoadSession = null
             val message = buildString {
-                append("受控模型重载失败：").append(rc)
+                append("Controlled model reload failed: ").append(rc)
                 if (!nativeError.isNullOrBlank()) append("；").append(nativeError)
             }
             _stats.value = _stats.value.copy(loaded = false, lastError = message)
@@ -530,7 +530,7 @@ internal suspend fun McaInferenceService.reloadCoordinatedProfileLocked(
                 runCatching { runner.unloadModel() }
                 parameterCoordinator.markUnloaded()
                 activeLoadSession = null
-                val message = "QAIRT 受控重载未取得 NPU 执行证据，拒绝发布 execution profile。"
+                val message = "The QAIRT reload did not verify NPU execution, so the execution profile was withheld."
                 _stats.value = _stats.value.copy(loaded = false, lastError = message)
                 return message
             }
@@ -543,7 +543,7 @@ internal suspend fun McaInferenceService.reloadCoordinatedProfileLocked(
             runCatching { runner.unloadModel() }
             parameterCoordinator.markUnloaded()
             activeLoadSession = null
-            val message = "受控重载后的参数回读不一致：${signatureError.message}"
+            val message = "Parameters read back after the controlled reload did not match: ${signatureError.message}"
             _stats.value = _stats.value.copy(loaded = false, lastError = message)
             return message
         }
@@ -590,16 +590,16 @@ internal enum class SessionReloadReason(
         val signatureFailurePrefix: String
     ) {
         MNN_CONTEXT_RESET(
-            missingSessionMessage = "MNN 会话需要刷新，但没有可恢复的模型加载记录。请重新加载本地模型后再试。",
+            missingSessionMessage = "The MNN session needs a refresh, but no model load record is available. Reload the local model and retry.",
             reloadingStatus = "Refreshing MNN session before next request.",
-            loadFailurePrefix = "MNN 会话刷新失败：",
-            signatureFailurePrefix = "MNN 会话刷新后的参数回读不一致："
+            loadFailurePrefix = "MNN session refresh failed: ",
+            signatureFailurePrefix = "Parameters read back after the MNN session refresh did not match: "
         ),
         WORKER_SESSION_LOST(
-            missingSessionMessage = "隔离文本 worker 已退出，且没有可恢复的模型加载记录。请重新加载本地模型后再试。",
+            missingSessionMessage = "The isolated text worker exited and no model load record is available. Reload the local model and retry.",
             reloadingStatus = "Restoring model after isolated text worker loss.",
-            loadFailurePrefix = "隔离文本 worker 会话恢复失败：",
-            signatureFailurePrefix = "隔离文本 worker 会话恢复后的参数回读不一致："
+            loadFailurePrefix = "Could not restore the isolated text worker session: ",
+            signatureFailurePrefix = "Parameters read back after restoring the isolated text worker did not match: "
         )
     }
 

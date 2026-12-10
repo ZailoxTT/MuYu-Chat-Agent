@@ -153,11 +153,11 @@ internal fun buildAssistantUiItems(state: MainUiState): List<AssistantUiItem> =
             tag = assistant.tag,
             systemPrompt = assistant.systemPrompt,
             modelSummary = when (assistant.defaultModelMode) {
-                "local" -> state.models.firstOrNull { it.id == assistant.defaultModelId }?.displayName ?: "指定本地模型"
+                "local" -> state.models.firstOrNull { it.id == assistant.defaultModelId }?.displayName ?: "Selected local model"
                 "cloud" -> state.cloudModels.firstOrNull {
                     it.id == assistant.defaultModelId && it.kind == CloudModelKind.CHAT
-                }?.modelName ?: "指定云端模型"
-                else -> "跟随当前模型"
+                }?.modelName ?: "Selected cloud model"
+                else -> "Use current model"
             },
             defaultModelMode = assistant.defaultModelMode,
             defaultModelId = assistant.defaultModelId,
@@ -198,9 +198,9 @@ internal fun buildWorldBookUiItems(state: MainUiState): List<WorldBookUiItem> =
                 name = book.name,
                 entryCount = book.entries.size,
                 scopeLabel = when (book.scope) {
-                    WorldBookScope.GLOBAL -> "全局"
-                    WorldBookScope.ASSISTANT -> "当前角色"
-                    WorldBookScope.CHAT -> "当前对话"
+                    WorldBookScope.GLOBAL -> "Global"
+                    WorldBookScope.ASSISTANT -> "Current character"
+                    WorldBookScope.CHAT -> "Current chat"
                 },
                 enabled = book.enabled,
                 constantEntryCount = book.entries.count { it.enabled && it.constant },
@@ -216,11 +216,11 @@ internal fun buildKnowledgeBaseUiItems(state: MainUiState): List<KnowledgeBaseUi
             description = knowledgeBase.description,
             selected = knowledgeBase.id in state.selectedKnowledgeBaseIds,
             indexStateLabel = when (knowledgeBase.indexState) {
-                KnowledgeIndexState.LEXICAL_READY -> "本地检索已就绪"
-                KnowledgeIndexState.EMBEDDING_PENDING -> "等待向量索引"
-                KnowledgeIndexState.EMBEDDING_READY -> "向量索引已就绪"
-                KnowledgeIndexState.REINDEX_REQUIRED -> "需要重建索引"
-                KnowledgeIndexState.FAILED -> "索引失败"
+                KnowledgeIndexState.LEXICAL_READY -> "Local search ready"
+                KnowledgeIndexState.EMBEDDING_PENDING -> "Waiting for the vector index"
+                KnowledgeIndexState.EMBEDDING_READY -> "Vector index ready"
+                KnowledgeIndexState.REINDEX_REQUIRED -> "Index needs rebuilding"
+                KnowledgeIndexState.FAILED -> "Indexing failed"
             },
             documentCount = state.knowledgeDocumentCounts[knowledgeBase.id] ?: 0,
             importing = knowledgeBase.id in state.knowledgeBaseImportingIds
@@ -229,11 +229,11 @@ internal fun buildKnowledgeBaseUiItems(state: MainUiState): List<KnowledgeBaseUi
 
 internal fun buildContextSummaryModelOptions(state: MainUiState): List<ContextSummaryModelOption> =
     buildList {
-        add(ContextSummaryModelOption("current", "当前聊天模型"))
-        add(ContextSummaryModelOption("deterministic", "规则整理"))
-        add(ContextSummaryModelOption("local", "已加载的本地模型"))
+        add(ContextSummaryModelOption("current", "Current chat model"))
+        add(ContextSummaryModelOption("deterministic", "Rule-based summary"))
+        add(ContextSummaryModelOption("local", "Loaded local model"))
         state.cloudModels.filter { it.kind == CloudModelKind.CHAT && it.configured }.forEach { model ->
-            add(ContextSummaryModelOption("cloud:${model.id}", "云端 · ${model.displayName}"))
+            add(ContextSummaryModelOption("cloud:${model.id}", "Cloud · ${model.displayName}"))
         }
     }
 

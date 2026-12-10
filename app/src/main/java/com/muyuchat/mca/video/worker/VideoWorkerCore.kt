@@ -219,7 +219,7 @@ class VideoWorkerCore(
     companion object {
         /** Honest pre-V1-03 body: no bridge, no fake stages, no fake frames. */
         val UNAVAILABLE_EXECUTOR: suspend (Execution) -> Unit = { execution ->
-            execution.complete(WorkerOutcome.Failed(VideoErrorCode.BACKEND_UNAVAILABLE, "视频 native bridge 尚未接入（V1-03）"))
+            execution.complete(WorkerOutcome.Failed(VideoErrorCode.BACKEND_UNAVAILABLE, "The native video bridge is unavailable (V1-03)"))
         }
     }
 }

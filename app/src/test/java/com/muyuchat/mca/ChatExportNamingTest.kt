@@ -26,9 +26,9 @@ class ChatExportNamingTest {
 
     @Test
     fun `a conversation without a user turn falls back to a generic title`() {
-        assertEquals("新对话", emptyList<ChatMessage>().chatTitle())
-        assertEquals("新对话", listOf(ChatMessage(Role.ASSISTANT, "only a reply")).chatTitle())
-        assertEquals("新对话", listOf(ChatMessage(Role.SYSTEM, "system prompt")).chatTitle())
+        assertEquals("New chat", emptyList<ChatMessage>().chatTitle())
+        assertEquals("New chat", listOf(ChatMessage(Role.ASSISTANT, "only a reply")).chatTitle())
+        assertEquals("New chat", listOf(ChatMessage(Role.SYSTEM, "system prompt")).chatTitle())
     }
 
     @Test
@@ -60,7 +60,7 @@ class ChatExportNamingTest {
 
     @Test
     fun `a title that compacts to nothing falls back to a generic title`() {
-        assertEquals("新对话", listOf(ChatMessage(Role.USER, "***")).chatTitle())
+        assertEquals("New chat", listOf(ChatMessage(Role.USER, "***")).chatTitle())
     }
 
     @Test

@@ -47,8 +47,8 @@ data class AgentUiSelector(
     }
 
     fun summary(): String = when {
-        text != null -> "文本 \"${text.take(60)}\""
-        contentDescription != null -> "描述 \"${contentDescription.take(60)}\""
+        text != null -> "Text \" ${text.take(60)} \""
+        contentDescription != null -> "Description \" ${contentDescription.take(60)} \""
         else -> "viewId $viewId"
     }
 
@@ -84,10 +84,10 @@ object AgentAccessibilityBridge {
 
     fun input(selector: AgentUiSelector, text: String, index: Int = 0): AgentUiActionOutcome {
         if (text.length > MAX_INPUT_CHARS) {
-            return AgentUiActionOutcome.Refused("DEVICE_UI_INPUT_TOO_LARGE", "输入文本过长。")
+            return AgentUiActionOutcome.Refused("DEVICE_UI_INPUT_TOO_LARGE", "Enter a text that is too long.")
         }
         if (text.any { it.isISOControl() && it != '\n' && it != '\t' }) {
-            return AgentUiActionOutcome.Refused("DEVICE_UI_INPUT_INVALID", "输入文本包含控制字符。")
+            return AgentUiActionOutcome.Refused("DEVICE_UI_INPUT_INVALID", "Enter the text that contains the control character.")
         }
         return act(selector, index) { node ->
             val arguments = android.os.Bundle().apply {
@@ -103,24 +103,24 @@ object AgentAccessibilityBridge {
         action: (AccessibilityNodeInfo) -> Boolean
     ): AgentUiActionOutcome {
         val service = serviceRef?.get()
-            ?: return AgentUiActionOutcome.Refused("DEVICE_UI_UNAVAILABLE", "无障碍服务未启用。")
+            ?: return AgentUiActionOutcome.Refused("DEVICE_UI_UNAVAILABLE", "Accessibility services are not available.")
         if (index !in 0..AgentUiSelector.MAX_MATCHES) {
-            return AgentUiActionOutcome.Refused("DEVICE_UI_SELECTOR_INVALID", "index 超出范围。")
+            return AgentUiActionOutcome.Refused("DEVICE_UI_SELECTOR_INVALID", "The index is out of range.")
         }
         val root = service.rootInActiveWindow
-            ?: return AgentUiActionOutcome.Refused("DEVICE_UI_NO_WINDOW", "当前没有可访问窗口。")
+            ?: return AgentUiActionOutcome.Refused("DEVICE_UI_NO_WINDOW", "No windows are currently available.")
         val matches = ArrayList<AccessibilityNodeInfo>(4)
         collect(root, selector, matches)
         if (matches.isEmpty()) {
-            return AgentUiActionOutcome.Refused("DEVICE_UI_NOT_FOUND", "没有匹配的控件。")
+            return AgentUiActionOutcome.Refused("DEVICE_UI_NOT_FOUND", "No matching controls.")
         }
         val target = matches.getOrNull(index)
-            ?: return AgentUiActionOutcome.Refused("DEVICE_UI_NOT_FOUND", "index 超出匹配数量。")
+            ?: return AgentUiActionOutcome.Refused("DEVICE_UI_NOT_FOUND", "The index exceeds the number of matches.")
         val performed = runCatching { action(target) }.getOrDefault(false)
         return if (performed) {
             AgentUiActionOutcome.Done(matches.size)
         } else {
-            AgentUiActionOutcome.Refused("DEVICE_UI_ACTION_FAILED", "控件不支持该动作。")
+            AgentUiActionOutcome.Refused("DEVICE_UI_ACTION_FAILED", "The control does not support this action.")
         }
     }
 

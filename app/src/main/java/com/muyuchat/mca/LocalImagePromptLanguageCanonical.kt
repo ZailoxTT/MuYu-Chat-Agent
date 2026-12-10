@@ -10,17 +10,17 @@ internal fun missingProtectedPromptFragments(
     if (!source.containsHanScript()) return emptyList()
     val missing = mutableListOf<String>()
     if (source.promptStructureEscapeSignature() != translated.promptStructureEscapeSignature()) {
-        missing += "保护结构或转义位置"
+        missing += "Protection structure or transposition position"
     }
     if (source.promptSeparatorSignature(topLevelOnly = true) !=
         translated.promptSeparatorSignature(topLevelOnly = true)
     ) {
-        missing += "子句分隔符类型或顺序"
+        missing += "Sub-Separator Type or Order"
     }
     if (source.promptSeparatorSignature(topLevelOnly = false) !=
         translated.promptSeparatorSignature(topLevelOnly = false)
     ) {
-        missing += "保护结构内分隔符类型或顺序"
+        missing += "The type or order of separator within the protection structure"
     }
     fun requireMultiset(
         label: String,
@@ -41,42 +41,42 @@ internal fun missingProtectedPromptFragments(
         }
         if (rejectUnexpectedValues) {
             (actual.keys - expected.keys).forEach { value ->
-                missing += "$label:新增:$value"
+                missing += "${label} : Add: ${value}"
             }
         }
     }
     requireMultiset(
-        "数字",
+        "Numbers",
         Regex("(?<![A-Za-z0-9_])[+-]?\\d+(?:\\.\\d+)?"),
         rejectUnexpectedValues = true
     )
     requireMultiset(
-        "控制标点",
+        "Control Points",
         Regex("[|=@#%&*/\\\\\"+_-]"),
         rejectUnexpectedValues = true
     )
     val expectedColonCount = source.count { it == ':' || it == '：' }
     if (translated.count { it == ':' } != expectedColonCount) {
-        missing += "控制标点::"
+        missing += "Control point(s):"
     }
     val sourceNonContractionApostrophes = source.count { it == '\'' } -
         CONTROLLED_APOSTROPHE_CONTRACTION.findAll(source).count()
     val translatedNonContractionApostrophes = translated.count { it == '\'' } -
         CONTROLLED_APOSTROPHE_CONTRACTION.findAll(translated).count()
     if (sourceNonContractionApostrophes != translatedNonContractionApostrophes) {
-        missing += "控制标点:'"
+        missing += "Control Punctuation: '"
     }
     val sourceClauses = source.promptClauses()
     val translatedClauses = translated.promptClauses()
     if (sourceClauses.size == translatedClauses.size) {
         sourceClauses.zip(translatedClauses).forEachIndexed { index, (sourceClause, translatedClause) ->
             if (!sourceClause.containsHanScript() && sourceClause != translatedClause) {
-                missing += "子句${index + 1}:纯ASCII片段未逐字保留"
+                missing += "Sub sentences ${index + 1} : pure ASCII clips are not kept word for word"
             } else if (!translatedClause.containsAsciiLiteralRunsInOrder(
                     sourceClause.asciiLiteralRuns()
                 )
             ) {
-                missing += "子句${index + 1}:ASCII片段顺序或大小写"
+                missing += "Sub sentences ${index + 1} ASCII Snippet Order or Case"
             }
             if (enforceAsciiLiteralEntityNeighborhoods) {
                 missing += missingAsciiLiteralEntityNeighborhoods(
@@ -88,7 +88,7 @@ internal fun missingProtectedPromptFragments(
             val expected = sourceClause.protectedPromptFragments()
             val actual = translatedClause.protectedPromptFragments()
             if (expected.size != actual.size) {
-                missing += "子句${index + 1}:保护片段数量"
+                missing += "Sub sentences ${index + 1} Number of protected clips"
                 return@forEachIndexed
             }
             expected.zip(actual).forEach { (expectedFragment, actualFragment) ->
@@ -97,7 +97,7 @@ internal fun missingProtectedPromptFragments(
                         expectedFragment.value.promptLiteralPunctuationSignature() !=
                         actualFragment.value.promptLiteralPunctuationSignature()
                     ) {
-                        missing += "子句${index + 1}:中文保护片段结构:${expectedFragment.value.take(32)}"
+                        missing += "Sub sentences ${index + 1} : Chinese protection segment structure: ${expectedFragment.value.take(32)}"
                     }
                     val expectedBindings = CANONICAL_TRANSLATION_ANCHORS
                         .associate { anchor ->
@@ -110,12 +110,12 @@ internal fun missingProtectedPromptFragments(
                         }
                         .filterValues { it > 0 }
                     if (expectedBindings != actualBindings) {
-                        missing += "子句${index + 1}:中文保护片段语义:${expectedFragment.value.take(32)}"
+                        missing += "Sub sentences ${index + 1} @save_sa: #save_save_sa #save_save_sa #save_save_sa #save_save_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_sa_ @sa_sa_sa_sa_sa_sa @sa_sa ${expectedFragment.value.take(32)}"
                     }
                     return@forEach
                 }
                 if (expectedFragment.value != actualFragment.value) {
-                    missing += "子句${index + 1}:ASCII保护片段:${expectedFragment.value.take(32)}"
+                    missing += "Sub sentences ${index + 1} @ASCII: #Scene ${expectedFragment.value.take(32)}"
                     return@forEach
                 }
                 val expectedBinding = sourceClause.protectedFragmentEntityBinding(
@@ -131,7 +131,7 @@ internal fun missingProtectedPromptFragments(
                         .map { occurrence -> PromptEntityOccurrence(occurrence.anchor.label, occurrence.range) }
                 )
                 if (expectedBinding != actualBinding) {
-                    missing += "子句${index + 1}:ASCII保护片段实体绑定:${expectedFragment.value.take(32)}"
+                    missing += "Sub sentences ${index + 1} The ASCII protection segment is bound by: ${expectedFragment.value.take(32)}"
                 }
             }
 
@@ -149,7 +149,7 @@ internal fun missingProtectedPromptFragments(
                     PromptEntityOccurrence(occurrence.anchor.label, occurrence.range)
                 }
             if (expectedScopes.size != actualScopes.size) {
-                missing += "子句${index + 1}:嵌套保护片段数量"
+                missing += "Sub sentences ${index + 1} Number of embedded protective clips"
             } else {
                 expectedScopes.zip(actualScopes).forEachIndexed { scopeIndex, (expectedScope, actualScope) ->
                     if (!expectedScope.value.containsHanScript()) return@forEachIndexed
@@ -160,7 +160,7 @@ internal fun missingProtectedPromptFragments(
                         anchor.label to canonicalTargetCount(actualScope.value, anchor)
                     }.filterValues { count -> count > 0 }
                     if (expectedBindings != actualBindings) {
-                        missing += "子句${index + 1}:嵌套保护语义${scopeIndex + 1}"
+                        missing += "Sub sentences ${index + 1} : Embedded protected semantics ${scopeIndex + 1}"
                     }
                     val expectedEntityIdentities = sourceScopeEntities
                         .filter { entity -> expectedScope.range.contains(entity.range) }
@@ -169,7 +169,7 @@ internal fun missingProtectedPromptFragments(
                         .filter { entity -> actualScope.range.contains(entity.range) }
                         .map { entity -> entity.identityIn(targetScopeEntities) }
                     if (expectedEntityIdentities != actualEntityIdentities) {
-                        missing += "子句${index + 1}:嵌套保护实体${scopeIndex + 1}"
+                        missing += "Sub sentences ${index + 1} : Embedded Protector Entities ${scopeIndex + 1}"
                     }
                     if (expectedScope.value.controlledPunctuationEntityNeighborhoods(
                             sourceLanguage = true
@@ -177,7 +177,7 @@ internal fun missingProtectedPromptFragments(
                             sourceLanguage = false
                         )
                     ) {
-                        missing += "子句${index + 1}:嵌套控制标点位置${scopeIndex + 1}"
+                        missing += "Sub sentences ${index + 1} : Embedded control point position ${scopeIndex + 1}"
                     }
                 }
             }
@@ -279,7 +279,7 @@ internal fun missingAsciiLiteralEntityNeighborhoods(
                 )
             }
             if (accepted == null) {
-                add("子句$clauseNumber:ASCII片段实体位置:${fragment.value.take(32)}")
+                add("Sub sentences ${clauseNumber} : ASCII Snippet Entity Location: ${fragment.value.take(32)}")
             } else {
                 cursor = accepted.range.last + 1
             }

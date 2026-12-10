@@ -280,7 +280,7 @@ internal fun AssistantCapabilityChip(label: String, enabled: Boolean) {
         shape = RoundedCornerShape(999.dp)
     ) {
         Text(
-            "$label${if (enabled) "开" else "关"}",
+            "$label${if (enabled) "On" else "Off"}",
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             style = MaterialTheme.typography.labelSmall,
             color = when {

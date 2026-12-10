@@ -30,7 +30,7 @@ internal fun ImageEditorLoadFailure(message: String, onBack: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("无法编辑这张图片", style = MaterialTheme.typography.titleMedium)
+        Text("Could not close temporary folder: %s", style = MaterialTheme.typography.titleMedium)
         Text(
             message,
             modifier = Modifier.padding(top = 8.dp),
@@ -41,7 +41,7 @@ internal fun ImageEditorLoadFailure(message: String, onBack: () -> Unit) {
             modifier = Modifier
                 .padding(top = 16.dp)
                 .heightIn(min = 48.dp)
-        ) { Text("返回") }
+        ) { Text("Back") }
     }
 }
 
@@ -52,13 +52,13 @@ internal fun DiscardImageEditsDialog(
 ) {
     McaDialog(
         onDismissRequest = onKeepEditing,
-        title = { Text("放弃本次编辑？") },
-        text = { Text("未保存的裁剪或蒙版笔画将丢失。") },
+        title = { Text("Give up the editor?") },
+        text = { Text("Unsaved cut or masked brushes will be lost.") },
         confirmButton = {
-            McaButton(style = McaButtonStyle.Text,onClick = onDiscard) { Text("放弃") }
+            McaButton(style = McaButtonStyle.Text,onClick = onDiscard) { Text("Give up") }
         },
         dismissButton = {
-            McaButton(style = McaButtonStyle.Text,onClick = onKeepEditing) { Text("继续编辑") }
+            McaButton(style = McaButtonStyle.Text,onClick = onKeepEditing) { Text("Continue editing") }
         }
     )
 }

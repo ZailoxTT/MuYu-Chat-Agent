@@ -15,11 +15,11 @@ internal suspend fun runLocalApiModelsSelfTest(baseUrl: String, apiKey: String):
                 apiKey = apiKey
             )
             response.toSelfTestMessage(
-                successPrefix = "模型列表请求成功",
-                knownFailureHint = "请确认本机调用已开启，Base URL 填到 /v1，API Key 正确。"
+                successPrefix = "Model List Request Successful",
+                knownFailureHint = "Please confirm that this call is active and Base URL is filled to /v1, API Key correctly."
             )
         }.getOrElse { error ->
-            "请求失败：${error.message ?: error.javaClass.simpleName}\n$url"
+            "Request failed: ${error.message ?: error.javaClass.simpleName}\n$url"
         }
     }
 
@@ -44,14 +44,14 @@ internal suspend fun runLocalApiChatSelfTest(
                 accept = "text/event-stream"
             )
             if (response.code in 200..299 && !response.body.contains("data: [DONE]")) {
-                return@runCatching "聊天接口已连接，但流式响应缺少 [DONE] 终止帧，请检查本地 API 服务状态。"
+                return@runCatching "Chat interface is connected, but the flow response lacks [DONE] frame termination, check the local API service status."
             }
             response.toSelfTestMessage(
-                successPrefix = "流式聊天接口请求成功",
-                knownFailureHint = "如果返回 503，说明接口已连通但本地聊天模型尚未加载。"
+                successPrefix = "Stream chat interface requested successful",
+                knownFailureHint = "If you return 503, indicate that the interface is connected but the local chat model is not loaded."
             )
         }.getOrElse { error ->
-            "请求失败：${error.message ?: error.javaClass.simpleName}\n$url"
+            "Request failed: ${error.message ?: error.javaClass.simpleName}\n$url"
         }
     }
 
@@ -70,7 +70,7 @@ internal suspend fun runLocalApiVisionSelfTest(
                 {
                   "role": "user",
                   "content": [
-                    {"type": "text", "text": "请用一句中文说明这张测试图。"},
+                    {"type": "text", "text": "Describe this test image in one sentence."},
                     {
                       "type": "image_url",
                       "image_url": {
@@ -96,11 +96,11 @@ internal suspend fun runLocalApiVisionSelfTest(
                 readTimeoutMillis = 120_000
             )
             response.toSelfTestMessage(
-                successPrefix = "识图接口请求成功",
-                knownFailureHint = "若提示未启用识图，请先加载 MNN 多模态包，或加载多模态 GGUF 并绑定匹配 mmproj。"
+                successPrefix = "Map interface requested success",
+                knownFailureHint = "If the hint is not enabled, load the MNN polymodular package, or load the multimodular GGUF and bind to match mmproj."
             )
         }.getOrElse { error ->
-            "请求失败：${error.message ?: error.javaClass.simpleName}\n$url"
+            "Request failed: ${error.message ?: error.javaClass.simpleName}\n$url"
         }
     }
 
@@ -187,11 +187,11 @@ private fun ApiHttpResponse.toSelfTestMessage(successPrefix: String, knownFailur
         .joinToString(" ")
         .replace(Regex("\\s+"), " ")
         .let { if (it.length > 220) it.take(217) + "..." else it }
-        .ifBlank { "无响应正文" }
+        .ifBlank { "No Response Body" }
     return if (code in 200..299) {
-        "$successPrefix：HTTP $code\n$shortBody"
+        "$successPrefix: HTTP $code\n$shortBody"
     } else {
-        "请求返回 HTTP $code\n$shortBody\n$knownFailureHint"
+        "Request to return HTTP $code\n$shortBody\n$knownFailureHint"
     }
 }
 

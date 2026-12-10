@@ -174,11 +174,11 @@ internal fun ImageGenerationHistoryMetadata.displayDetails(): String = buildList
             if (options.width != null && options.height != null) add("${options.width}×${options.height}")
             options.steps?.let { add("$it steps") }
             options.cfgScale?.let { add("CFG ${it.toCompactText()}") }
-            add(options.seed?.let { "seed $it" } ?: "随机 seed")
+            add(options.seed?.let { "seed $it" } ?: "random sawd")
             options.sampleMethod?.takeIf(String::isNotBlank)?.let { add(it) }
-            if (options.batchCount > 1) add("${options.batchCount} 张")
-            batchLineage?.let { add("批次 ${it.index + 1}/${it.count}") }
-            if (elapsedMs > 0L) add("用时 ${"%.1f".format(elapsedMs / 1000.0)} 秒")
+            if (options.batchCount > 1) add("${options.batchCount} Chang!")
+            batchLineage?.let { add("Batch ${it.index + 1} / ${it.count}") }
+            if (elapsedMs > 0L) add("Time used ${"%.1f".format(elapsedMs / 1000.0)} sec")
         }
         if (parameters.isNotEmpty()) add(parameters.joinToString(" · "))
         val controls = buildList {
@@ -186,11 +186,11 @@ internal fun ImageGenerationHistoryMetadata.displayDetails(): String = buildList
             options.ultraFix?.let { ultraFix ->
                 add(
                     "UltraFix ${ultraFix.targetWidth}×${ultraFix.targetHeight} · " +
-                        "反演 ${ultraFix.inversionSteps} / 精修 ${ultraFix.refinementSteps} · " +
-                        "分块 ${ultraFix.tileSize}/${ultraFix.overlap.toCompactText()}"
+                        "Invert ${ultraFix.inversionSteps} / Fine ${ultraFix.refinementSteps} · " +
+                        "Segment ${ultraFix.tileSize} / ${ultraFix.overlap.toCompactText()}"
                 )
             } ?: options.vaeTiling?.let {
-                add("VAE 分块 ${it.tileSize}/${it.overlap.toCompactText()}")
+                add("VAE Segment ${it.tileSize} / ${it.overlap.toCompactText()}")
             }
             if (loras.isNotEmpty()) {
                 add(
@@ -200,19 +200,19 @@ internal fun ImageGenerationHistoryMetadata.displayDetails(): String = buildList
                 )
             }
             if (options.textualInversionIds.isNotEmpty()) {
-                add("Textual Inversion ${options.textualInversionIds.size} 个")
+                add("Textual Inversion ${options.textualInversionIds.size} individual")
             }
-            if (!inputDraft.inputImageReference.isNullOrBlank()) add("原图")
-            if (!inputDraft.maskImageReference.isNullOrBlank()) add("蒙版")
-            if (!inputDraft.controlImageReference.isNullOrBlank()) add("控制图")
+            if (!inputDraft.inputImageReference.isNullOrBlank()) add("Original Chart")
+            if (!inputDraft.maskImageReference.isNullOrBlank()) add("Mask")
+            if (!inputDraft.controlImageReference.isNullOrBlank()) add("Control Chart")
             if (options.ultraFix == null) {
-                inputDraft.strength?.let { add("重绘强度 ${it.toCompactText()}") }
+                inputDraft.strength?.let { add("Repainting ${it.toCompactText()}") }
             }
-            inputDraft.controlStrength?.let { add("控制强度 ${it.toCompactText()}") }
+            inputDraft.controlStrength?.let { add("Control intensity ${it.toCompactText()}") }
             when (val negative = options.negativePrompt) {
-                null -> add("模型默认负向提示词")
-                "" -> add("无负向提示词")
-                else -> add("负向：$negative")
+                null -> add("Model default negative hint")
+                "" -> add("No negative hints")
+                else -> add("Negative: ${negative}")
             }
         }
         if (controls.isNotEmpty()) add(controls.joinToString(" · "))

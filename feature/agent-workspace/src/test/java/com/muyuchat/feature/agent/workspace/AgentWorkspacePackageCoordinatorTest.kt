@@ -118,7 +118,7 @@ class AgentWorkspacePackageCoordinatorTest {
         harness.launcher.pickCreate(destination)
 
         assertEquals(listOf("task-1" to destination), harness.actions.exportCalls)
-        assertEquals(listOf("任务包已导出"), harness.notices)
+        assertEquals(listOf("Task package exported"), harness.notices)
         assertNull(harness.coordinator.state.value.operation)
         assertFalse(harness.coordinator.state.value.busy)
     }
@@ -130,7 +130,7 @@ class AgentWorkspacePackageCoordinatorTest {
 
         assertEquals(listOf("task-1"), harness.actions.downloadCalls)
         assertEquals(0, harness.launcher.createCount)
-        assertEquals(listOf("任务包已保存到下载目录"), harness.notices)
+        assertEquals(listOf("Task package saved to download directory"), harness.notices)
         assertFalse(harness.coordinator.state.value.busy)
     }
 
@@ -141,7 +141,7 @@ class AgentWorkspacePackageCoordinatorTest {
         harness.launcher.pickCreate(null)
 
         assertTrue(harness.actions.exportCalls.isEmpty())
-        assertEquals(listOf("已取消导出"), harness.notices)
+        assertEquals(listOf("Cancelled Export"), harness.notices)
         assertNull(harness.coordinator.state.value.operation)
     }
 
@@ -225,7 +225,7 @@ class AgentWorkspacePackageCoordinatorTest {
         assertEquals(listOf("task-1"), harness.actions.deleteCalls)
         assertEquals(listOf("task-1"), harness.deletedTasks)
         assertEquals(1, harness.taskRefreshes.size)
-        assertEquals(listOf("任务已删除"), harness.notices)
+        assertEquals(listOf("Task deleted"), harness.notices)
         assertNull(harness.coordinator.state.value.deleteConfirmation)
         assertNull(harness.coordinator.state.value.operation)
     }

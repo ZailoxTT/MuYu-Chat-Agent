@@ -83,17 +83,17 @@ internal fun mediaTekAnimaRequestFromOptions(
     if (unsupported.isNotEmpty()) {
         throw LocalImageProductContractException(
             code = MEDIATEK_ANIMA_UNSUPPORTED_OPTIONS,
-            message = "MediaTek Anima 当前仅支持单张文本生图；不支持的设置：${unsupported.joinToString(", ")}。尚未运行 NPU 图。"
+            message = "MediaTek Anima currently supports only single text drawings; settings not supported: ${unsupported.joinToString(", ")}. No NPU chart has been run yet."
         )
     }
     if (requirePrompt && prompt.isBlank()) {
-        throw LocalImageProductContractException("invalid_image_prompt", "Anima 提示词不能为空。")
+        throw LocalImageProductContractException("invalid_image_prompt", "Anima hint cannot be empty.")
     }
     val seed = options.seed?.toLong() ?: randomSeed
     if (seed < 0L) {
         throw LocalImageProductContractException(
             code = "invalid_image_seed",
-            message = "MediaTek Anima seed 必须为非负整数。"
+            message = "MediaTek Anima saw must be a non-negative integer."
         )
     }
     return MediaTekAnimaRequest(
@@ -195,10 +195,10 @@ internal fun executeMediaTekAnimaGeneration(
                     LocalImageProgress(
                         phase = "mediatek_${progress.stage}",
                         message = when (progress.stage) {
-                            "text_conditioning" -> "正在编码正向和负向提示词。"
-                            "denoise" -> "正在执行 Anima 去噪步骤 ${progress.completed}/$currentSteps（已请求 NPU，实际分区待确认）。"
-                            "complete" -> "Anima 图像已生成，NPU 分区证据待设备侧确认。"
-                            else -> "正在执行 MediaTek Anima。"
+                            "text_conditioning" -> "Encoding positive and negative hints."
+                            "denoise" -> "It's on the way to Annima, the noose steps. ${progress.completed} / ${currentSteps} (NPU requested, actual partition to be confirmed)."
+                            "complete" -> "Anima images have been generated, and evidence of NPU partitioning is pending on the side of the device."
+                            else -> "MediaTek Anima is being implemented."
                         },
                         step = progress.completed,
                         steps = progress.total,
@@ -225,7 +225,7 @@ internal fun executeMediaTekAnimaGeneration(
         val detail = error.message?.take(600).orEmpty().ifBlank { error.javaClass.simpleName }
         throw LocalImageProductContractException(
             code = "mediatek_anima_execution_failed",
-            message = "MediaTek Anima 执行失败，未切换到其他 runtime：$detail"
+            message = "MediaTek Anima execution failed, not switched to other runtime: ${detail}"
         )
     }
     if (isCancellationRequested()) throw LocalImageWorkerCancelledException()
@@ -363,7 +363,7 @@ internal fun executeMediaTekAotGeneration(
         onProgress(
             LocalImageProgress(
                 phase = "mediatek_npug_context",
-                message = "该 NPUG 包使用固定 ACTX 上下文，提示词不会生效。",
+                message = "The NPUG package uses a fixed ACTX context and the hint does not take effect.",
                 step = 0,
                 steps = steps,
                 elapsedMs = 0,
@@ -396,7 +396,7 @@ internal fun executeMediaTekAotGeneration(
                     onProgress(
                         LocalImageProgress(
                             phase = "mediatek_npug_denoise",
-                            message = "正在执行 NPUG 去噪步骤 $completed/$total（Neuron DLA 真机分区待确认）。",
+                            message = "NPG is in the process of implementation. ${completed} / ${total} (Neuron DLA Real Time Division pending confirmation)",
                             step = completed,
                             steps = total,
                             elapsedMs = elapsedMs,
@@ -427,7 +427,7 @@ internal fun executeMediaTekAotGeneration(
         val detail = error.message?.take(600).orEmpty().ifBlank { error.javaClass.simpleName }
         throw LocalImageProductContractException(
             "mediatek_aot_execution_failed",
-            "MediaTek NPUG/AOT 执行失败，未切换到其他 runtime：$detail"
+            "MediaTek NPG/AOT failed, not switched to other runtime: ${detail}"
         )
     }
     if (isCancellationRequested()) throw LocalImageWorkerCancelledException()
@@ -538,7 +538,7 @@ private fun encodeMediaTekAotText(
         onProgress(
             LocalImageProgress(
                 phase = "mediatek_text_encode",
-                message = "文本编码命中缓存（lk=$lk）。",
+                message = "Text encoding hit cache (lk=${lk}).",
                 step = 0,
                 steps = steps,
                 elapsedMs = cached.encoding.elapsedMs,
@@ -561,7 +561,7 @@ private fun encodeMediaTekAotText(
     onProgress(
         LocalImageProgress(
             phase = "mediatek_text_encode",
-            message = "正在运行 Qwen3 端上文本编码（CPU），首次运行需要读取 1.4 GB 文本权重。",
+            message = "Runs the Qwen3 end top text code (CPU), which requires reading 1.4 GB text weights for the first run.",
             step = 0,
             steps = steps,
             elapsedMs = 0,
@@ -587,7 +587,7 @@ private fun encodeMediaTekAotText(
                 onProgress(
                     LocalImageProgress(
                         phase = "mediatek_text_encode",
-                        message = "提示词超长：Qwen $rawQwen/$lk，T5 $rawT5/$lk，超出部分未进入模型。",
+                        message = "Plugin is too long: Qwen ${rawQwen} / ${lk} ，T5 ${rawT5} / ${lk}, the excess is not entered into the model.",
                         step = 0,
                         steps = steps,
                         elapsedMs = encoding.elapsedMs,
@@ -629,7 +629,7 @@ private fun encodeMediaTekAotText(
         val detail = error.message?.take(600).orEmpty().ifBlank { error.javaClass.simpleName }
         throw LocalImageProductContractException(
             "mediatek_aot_text_encoding_failed",
-            "MediaTek 文本编码失败，未回退到固定 ctx：$detail"
+            "MediaTek text encoding failed, not returning to fixed ctx: ${detail}"
         )
     }
 }
@@ -819,8 +819,8 @@ internal suspend fun runLocalImageGeneration(
         var textualInversionLease: TextualInversionSelectionLease? = null
         try {
             model.localImageStructuralReadinessMessage()?.let { message -> error(message) }
-            require(prompt.isNotBlank()) { "请输入图片描述。" }
-            require(!cancellationRequested.get()) { "本地生图已停止" }
+            require(prompt.isNotBlank()) { "Please enter a picture description." }
+            require(!cancellationRequested.get()) { "Local map stopped." }
             options.validateProductInputContract()
             validateLocalImageRuntimeProductOptions(model.runtime, options)
             if (port.activeRuntime != model.runtime) port.begin(model.runtime)
@@ -873,7 +873,7 @@ internal suspend fun runLocalImageGeneration(
             }
         }
         require(model.runtime != LocalImageRuntime.QNN_HTP) {
-            "QNN/QAIRT 本地生图 runner 尚未打包。该引擎包需要骁龙 NPU runtime、完整 QNN context/bin 组件，并通过 1-step smoke test 后才能生成。"
+            "QNN/QAIRT local graphic runner has not yet been packed. The engine package requires a Quilloon NPU runtime, a complete QNN contact/bin component, which can be generated only after 1-step smoke test."
         }
         if (model.runtime == LocalImageRuntime.MNN_DIFFUSION) {
             val mnnLeaseCell = LocalImageTextualInversionLeaseCell()
@@ -895,7 +895,7 @@ internal suspend fun runLocalImageGeneration(
             }
         }
         require(model.runtime == LocalImageRuntime.STABLE_DIFFUSION_CPP) {
-            "当前仅支持 stable-diffusion.cpp 或 MNN-Diffusion 本地图像引擎。"
+            "Only stable-diffusion.cpp or MNN-Diffusion local image engine is currently supported."
         }
         val sdcppLeaseCell = LocalImageTextualInversionLeaseCell()
         return@withContext try {

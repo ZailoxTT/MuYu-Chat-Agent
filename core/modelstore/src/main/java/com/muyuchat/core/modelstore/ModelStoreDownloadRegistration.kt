@@ -23,12 +23,12 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
             )
         }
         require(runtime == ChatModelRuntime.LLAMA_CPP || runtime == ChatModelRuntime.GENIEX_LLAMA_CPP) {
-            "下载的 GGUF 聊天模型不支持运行时 ${runtime.label}。"
+            "The downloaded GGUF chat model does not support ${runtime.label}."
         }
         require(file.exists()) { "Downloaded file does not exist: ${file.absolutePath}" }
-        require(file.extension.equals("gguf", ignoreCase = true)) { "下载完成的聊天模型不是 GGUF。" }
+        require(file.extension.equals("gguf", ignoreCase = true)) { "The downloaded chat model is not GGUF." }
         val metadata = GgufMetadataReader.read(file)
-        require(metadata.isGguf) { "下载完成的文件不是 GGUF。" }
+        require(metadata.isGguf) { "The downloaded file is not GGUF." }
         val compatibility = ModelCompatibility.check(file, metadata)
         require(compatibility.canLoad) { compatibility.message }
         val manifest = ModelManifest(
@@ -99,7 +99,7 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
             bundleDir = bundleDir,
             additionalRequiredComponents = declaredRequiredFiles
         )
-        require(readiness.canLoad) { "MNN 模型包不完整：${readiness.diagnosticSummary()}" }
+        require(readiness.canLoad) { "The MNN model bundle is incomplete: ${readiness.diagnosticSummary()}" }
         val fingerprintFiles = (readiness.requiredComponentPaths + declaredRequiredFiles).distinct()
         val coreSizeBytes = mnnBundleSize(bundleDir, fingerprintFiles)
         val coreSha256 = sha256MnnBundle(bundleDir, fingerprintFiles, checkCancelled, onProgress)
@@ -161,12 +161,12 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
      * containing one complete QAIRT bundle directory. Ambiguous archives remain invalid.
      */
     internal fun ModelStoreRepository.resolveQairtBundleRootImpl(bundleDir: File): File = findQairtBundleRoot(bundleDir)
-        ?: error("QAIRT 模型包根目录不明确或不完整：${bundleDir.absolutePath}")
+        ?: error("The QAIRT bundle root is ambiguous or incomplete: ${bundleDir.absolutePath}")
 
     internal fun ModelStoreRepository.attachVisionProjectorImpl(modelId: String, uri: Uri, displayNameOverride: String? = null): ModelManifest =
         synchronized(MODEL_IMPORT_LOCK) {
             val models = listModels()
-            val model = models.firstOrNull { it.id == modelId } ?: error("未找到要绑定视觉文件的本地模型。")
+            val model = models.firstOrNull { it.id == modelId } ?: error("No local model was found for this vision file.")
             val providedName = displayNameOverride?.takeIf { it.isNotBlank() } ?: queryDisplayName(uri) ?: "mmproj"
             val fileName = normalizedGgufImportName(providedName)
 
@@ -176,18 +176,18 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
             var ownsTarget = false
             try {
                 val sourceDigest = appContext.contentResolver.openInputStream(uri).use { input ->
-                    requireNotNull(input) { "无法读取所选视觉文件。" }
+                    requireNotNull(input) { "Could not read the selected vision file." }
                     copyWithSha256(input, staging)
                 }
                 verifyProviderCopyAgainstAdvisorySize(querySize(uri), staging.length())
                 val copiedMetadata = GgufMetadataReader.read(staging)
                 require(copiedMetadata.isGguf && isVisionProjectorCandidate(fileName, copiedMetadata)) {
-                    "视觉投影器复制后文件头或类型校验失败。"
+                    "Vision projector header or type validation failed after copying."
                 }
                 require(sha256(staging).equals(sourceDigest, ignoreCase = true)) {
-                    "视觉投影器复制后 SHA-256 校验失败。"
+                    "Vision projector SHA-256 verification failed after copying."
                 }
-                require(commitAtomicImportPath(staging, target)) { "无法原子提交视觉投影器。" }
+                require(commitAtomicImportPath(staging, target)) { "Could not commit the vision projector file." }
                 ownsTarget = true
                 val updated = model.copy(
                     visionProjectorPath = target.absolutePath,
@@ -208,14 +208,14 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
     internal fun ModelStoreRepository.attachVisionProjectorFileImpl(modelId: String, file: File, displayNameOverride: String? = null): ModelManifest =
         synchronized(MODEL_IMPORT_LOCK) {
             val models = listModels()
-            val model = models.firstOrNull { it.id == modelId } ?: error("未找到要绑定视觉文件的本地模型。")
-            require(file.exists() && file.isFile && file.canRead()) { "无法读取视觉投影器文件：${file.absolutePath}" }
+            val model = models.firstOrNull { it.id == modelId } ?: error("No local model was found for this vision file.")
+            require(file.exists() && file.isFile && file.canRead()) { "Could not read the vision projector file: ${file.absolutePath}" }
             val fileName = displayNameOverride?.takeIf { it.isNotBlank() } ?: file.name
-            require(fileName.endsWith(".gguf", ignoreCase = true)) { "请选择 .gguf 视觉投影器文件（通常文件名包含 mmproj）。" }
+            require(fileName.endsWith(".gguf", ignoreCase = true)) { "Select a .gguf vision projector file. Most filenames include mmproj." }
             val metadata = GgufMetadataReader.read(file)
-            require(metadata.isGguf) { "文件头不是 GGUF，可能不是 llama.cpp 可加载的视觉投影器。" }
+            require(metadata.isGguf) { "Invalid GGUF header. The file may not be a vision projector that llama.cpp can load." }
             require(isVisionProjectorCandidate(fileName, metadata)) {
-                "这个 GGUF 不像视觉投影器。请选择与主模型匹配的 mmproj / projector 文件。"
+                "This GGUF file does not appear to be a vision projector. Select the mmproj or projector file that matches the base model."
             }
 
             managedModelDir.mkdirs()
@@ -227,11 +227,11 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
                 val staging = atomicImportStagingFile(destination)
                 try {
                     val sourceDigest = file.inputStream().use { input -> copyWithSha256(input, staging) }
-                    require(staging.length() == file.length()) { "视觉投影器复制不完整。" }
+                    require(staging.length() == file.length()) { "The vision projector copy is incomplete." }
                     require(sha256(staging).equals(sourceDigest, ignoreCase = true)) {
-                        "视觉投影器复制后 SHA-256 校验失败。"
+                        "Vision projector SHA-256 verification failed after copying."
                     }
-                    require(commitAtomicImportPath(staging, destination)) { "无法原子提交视觉投影器。" }
+                    require(commitAtomicImportPath(staging, destination)) { "Could not commit the vision projector file." }
                     ownsTarget = true
                     destination
                 } finally {

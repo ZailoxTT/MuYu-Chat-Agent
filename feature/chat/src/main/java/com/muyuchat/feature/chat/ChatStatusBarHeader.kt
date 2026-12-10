@@ -101,10 +101,10 @@ internal fun ChatStatusBar(
             shadowElevation = 2.dp
         ) {
             McaIconButton(
-                contentDescription = "打开历史",
+                contentDescription = "Open history",
                 onClick = onOpenHistory,
                 glyphSize = McaIconSize.L,
-                onClickLabel = "打开历史",
+                onClickLabel = "Open history",
                 // Preserve the previous IconButton content colour (the Surface's onSurface),
                 // instead of the shared component's lower-emphasis default tint.
                 tint = LocalContentColor.current,
@@ -129,7 +129,7 @@ internal fun ChatStatusBar(
                     .clickable(
                         interactionSource = modelCapsuleInteraction,
                         indication = ripple(bounded = true),
-                        onClickLabel = "切换模型"
+                        onClickLabel = "Switch model"
                     ) {
                         focusManager.clearFocus(force = true)
                         keyboardController?.hide()
@@ -153,7 +153,7 @@ internal fun ChatStatusBar(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = displayModelName(state.selectedModelName) ?: "选择模型",
+                            text = displayModelName(state.selectedModelName) ?: "Select model",
                             // Only the large-font layout gets a second line so the name stays
                             // readable instead of clipping; the default layout keeps one line.
                             // One ellipsised line: at 2.0x font scale the narrow capsule turned the name
@@ -268,10 +268,10 @@ internal fun ChatStatusBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 McaIconButton(
-                    contentDescription = "新建聊天",
+                    contentDescription = "New chat",
                     onClick = onNewConversation,
                     glyphSize = McaIconSize.M,
-                    onClickLabel = "新建聊天",
+                    onClickLabel = "New chat",
                     // Previous IconButton content colour; keeps the header icons unchanged.
                     tint = LocalContentColor.current,
                 ) {
@@ -282,10 +282,10 @@ internal fun ChatStatusBar(
                     )
                 }
                 McaIconButton(
-                    contentDescription = "打开应用菜单",
+                    contentDescription = "Open app menu",
                     onClick = onOpenAppMenu,
                     glyphSize = 28.dp,
-                    onClickLabel = "打开应用菜单",
+                    onClickLabel = "Open app menu",
                 ) {
                     McaLogoMark(size = 28.dp, cornerRadius = 10.dp)
                 }

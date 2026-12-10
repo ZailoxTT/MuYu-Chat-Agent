@@ -54,16 +54,16 @@ data class QairtBundleReadiness(
 
     fun diagnosticSummary(): String = when (status) {
         QairtBundleReadinessStatus.READY ->
-            "QAIRT 模型包完整性校验通过（${rootBinPaths.size} 个 context/bin 文件${if (supportsVision) "，含视觉管线" else ""}）。"
+            "QAIRT model bundle verification passed (${rootBinPaths.size} context/bin files${if (supportsVision) ", including the vision pipeline" else ""})."
 
         QairtBundleReadinessStatus.BLOCKED -> buildString {
-            append("QAIRT 模型包不完整")
+            append("The QAIRT model bundle is incomplete")
             if (missingRequiredComponents.isNotEmpty()) {
-                append("：缺少 ")
+                append(": missing ")
                 append(missingRequiredComponents.joinToString(", "))
             }
             if (invalidRequiredComponents.isNotEmpty()) {
-                append(if (missingRequiredComponents.isEmpty()) "：不可用 " else "；不可用 ")
+                append(if (missingRequiredComponents.isEmpty()) ": unavailable " else ", unavailable ")
                 append(invalidRequiredComponents.joinToString(", "))
             }
             if (missingRequiredComponents.isEmpty() && invalidRequiredComponents.isEmpty()) {

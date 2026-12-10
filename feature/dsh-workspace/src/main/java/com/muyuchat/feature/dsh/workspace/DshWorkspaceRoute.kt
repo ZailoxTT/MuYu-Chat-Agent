@@ -117,9 +117,9 @@ fun DshWorkspaceRoute(
         val browserPort = latestExternalBrowserPort.value
         if (browserPort == null) {
             if (request.kind == com.muyuchat.core.dsh.contract.console.DshPopupKind.ACCOUNT_AUTH) {
-                viewModel.postNotice("未接入账号登录浏览器，已阻止该登录窗口。")
+                viewModel.postNotice("The login browser, which did not take the account number, prevented the login window.")
             } else if (!openExternalLink(context, request.url, latestOnOpenExternal.value)) {
-                viewModel.postNotice("无法打开外部链接。")
+                viewModel.postNotice("Can not open message")
             }
             return
         }
@@ -130,7 +130,7 @@ fun DshWorkspaceRoute(
                 is DshPopupOutcome.Notify -> viewModel.postNotice(mapped.text)
                 is DshPopupOutcome.FallbackExternal -> {
                     if (!openExternalLink(context, mapped.url, latestOnOpenExternal.value)) {
-                        viewModel.postNotice("无法打开外部链接。")
+                        viewModel.postNotice("Can not open message")
                     }
                 }
 
@@ -143,7 +143,7 @@ fun DshWorkspaceRoute(
         object : DshWebHostCallbacks {
             override fun onExternalLink(url: String) {
                 if (!openExternalLink(context, url, latestOnOpenExternal.value)) {
-                    viewModel.postNotice("无法打开外部链接。")
+                    viewModel.postNotice("Can not open message")
                 }
             }
 
@@ -186,10 +186,10 @@ fun DshWorkspaceRoute(
                 latestAccountLogin.value?.onPopupAbandoned()
                 when (reason) {
                     DshPopupAbandonReason.TIMEOUT ->
-                        viewModel.postNotice("登录窗口等待超时，请重新发起登录。")
+                        viewModel.postNotice("The login window is waiting for timeout, please re-start the login.")
 
                     DshPopupAbandonReason.REJECTED ->
-                        viewModel.postNotice("已阻止该弹窗链接。")
+                        viewModel.postNotice("The link to the bullet window has been stopped.")
 
                     DshPopupAbandonReason.PAGE_CLOSED -> Unit
                 }

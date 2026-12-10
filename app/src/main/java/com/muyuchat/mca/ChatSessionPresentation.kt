@@ -88,7 +88,7 @@ internal fun List<ChatSessionRecord>.withInterruptedChatImageRequests(): List<Ch
                 changed = true
                 val interrupted = request.copy(
                     status = ChatGeneratedImageStatus.INTERRUPTED,
-                    message = "应用未保留运行中的图片任务，请重试。",
+                    message = "The image task was interrupted. Try again.",
                     toolContinuationStatus = if (
                         request.toolContinuationStatus == ChatImageToolContinuationStatus.RUNNING
                     ) ChatImageToolContinuationStatus.FAILED else request.toolContinuationStatus,
@@ -103,7 +103,7 @@ internal fun List<ChatSessionRecord>.withInterruptedChatImageRequests(): List<Ch
                 val recoverable = request.copy(
                     toolContinuationStatus = ChatImageToolContinuationStatus.FAILED,
                     toolContinuationStarted = false,
-                    message = "图片已保存，但角色后续回复中断；点击“继续角色回复”可重试。"
+                    message = "The image was saved, but the character's reply was interrupted. Tap Continue character reply to retry."
                 )
                 message.copy(
                     content = recoverable.assistantTranscriptText(),
@@ -121,15 +121,15 @@ internal fun List<ChatSessionRecord>.withInterruptedChatImageRequests(): List<Ch
     }
 
 internal fun ChatGeneratedImageRequest.assistantTranscriptText(): String = when (status) {
-    ChatGeneratedImageStatus.AWAITING_APPROVAL -> "角色请求生成图片，等待你的确认。"
-    ChatGeneratedImageStatus.QUEUED -> "正在准备图片生成。"
-    ChatGeneratedImageStatus.GENERATING -> "正在生成图片。"
+    ChatGeneratedImageStatus.AWAITING_APPROVAL -> "The character is waiting for your approval to generate an image."
+    ChatGeneratedImageStatus.QUEUED -> "Preparing image generation."
+    ChatGeneratedImageStatus.GENERATING -> "Generating an image."
     ChatGeneratedImageStatus.DONE -> if (imageAssetIds.size > 1) {
-        "已生成 ${imageAssetIds.size} 张图片。"
+        "Generated ${imageAssetIds.size} images."
     } else {
-        "图片已生成。"
+        "Image generated."
     }
-    ChatGeneratedImageStatus.FAILED -> "图片生成失败：${message.ifBlank { "请检查模型并重试。" }}"
-    ChatGeneratedImageStatus.CANCELLED -> "图片生成已取消。"
-    ChatGeneratedImageStatus.INTERRUPTED -> "上次图片生成中断，可重试。"
+    ChatGeneratedImageStatus.FAILED -> "Image generation failed: ${message.ifBlank { "Check the model and try again." }}"
+    ChatGeneratedImageStatus.CANCELLED -> "Image generation was cancelled."
+    ChatGeneratedImageStatus.INTERRUPTED -> "The last image generation was interrupted. You can retry it."
 }

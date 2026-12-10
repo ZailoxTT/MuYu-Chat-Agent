@@ -56,12 +56,12 @@ internal class LocalImageLibraryAndModelCoordinator(
                 match.groupValues.getOrNull(2)?.trim() == image.uriString.trim()
             }
             if (alreadyAttached) {
-                return@update state.copy(statusMessage = "这张图片已在当前消息中：${image.name}")
+                return@update state.copy(statusMessage = "This image is already in the current message: ${image.name}")
             }
             val separator = if (state.input.isBlank()) "" else "\n\n"
             state.copy(
                 input = state.input + separator + image.toInputAttachment(),
-                statusMessage = "已插入图片：${image.name}"
+                statusMessage = "Inserted picture: ${image.name}"
             )
         }
     }
@@ -72,7 +72,7 @@ internal class LocalImageLibraryAndModelCoordinator(
             val separator = if (state.input.isBlank()) "" else "\n\n"
             state.copy(
                 input = state.input + separator + file.toInputAttachment(),
-                statusMessage = "已插入文件：${file.name}"
+                statusMessage = "Inserted file: ${file.name}"
             )
         }
     }
@@ -115,8 +115,8 @@ internal class LocalImageLibraryAndModelCoordinator(
         store.update {
             it.copy(
                 localImageTextualInversionMessage =
-                    "所选 Textual Inversion 已删除，请重新选择。",
-                statusMessage = "所选 Textual Inversion 已删除，请重新选择。"
+                    "The selected Textual Inversion has been deleted, please recheck.",
+                statusMessage = "The selected Textual Inversion has been deleted, please recheck."
             )
         }
     }
@@ -132,8 +132,8 @@ internal class LocalImageLibraryAndModelCoordinator(
 
 
     fun importLocalImageModel(uri: Uri) {
-        launchModelOperation("模型操作未完成") {
-            busy("正在导入本地图像生成引擎...")
+        launchModelOperation("Model operation not completed") {
+            busy("Importing local image generation engine...")
             runCatching {
                 localImageModelStore.importFromUri(uri)
             }
@@ -152,18 +152,18 @@ internal class LocalImageLibraryAndModelCoordinator(
                             selectedImageBackend = selection.selectedBackend,
                             busy = false,
                             statusMessage = if (readiness != null) {
-                                "已导入 ${model.displayName}，但暂不能生成：$readiness"
+                                "Imported ${model.displayName}, but not yet: ${readiness}"
                             } else if (diagnostic != null) {
-                                "已导入本地图像生成引擎：${model.displayName}；$diagnostic"
+                                "Imported local image generation engine: ${model.displayName} ； ${diagnostic}"
                             } else {
-                                "已导入本地图像生成引擎：${model.displayName}"
+                                "Imported local image generation engine: ${model.displayName}"
                             }
                         )
                     }
                 }
                 .onFailure { error ->
                     if (error is CancellationException) throw error
-                    fail(error.message ?: "本地图像生成引擎导入失败")
+                    fail(error.message ?: "Local image generation engine import failed")
                 }
         }
     }
@@ -185,9 +185,9 @@ internal class LocalImageLibraryAndModelCoordinator(
     }
 
     fun removeLocalImageModelRecord(modelId: String) {
-        launchModelOperation("模型记录操作未完成") {
+        launchModelOperation("Model log operation not completed") {
             if (activeImageGenerationModelId() == modelId || activeLocalApiImageModelId() == modelId) {
-                showStatus("当前图片任务正在使用该模型，请结束后再移除记录。")
+                showStatus("The model is currently being used for the photo job, please remove the record after you have finished.")
                 return@launchModelOperation
             }
             val removed = store.state.value.localImageModels.firstOrNull { it.matchesCatalogId(modelId) }
@@ -197,8 +197,8 @@ internal class LocalImageLibraryAndModelCoordinator(
                 localImageModelStore = localImageModelStore,
                 context = application,
                 managedRuntimeReadinessRefreshGate = managedRuntimeReadinessRefreshGate,
-                statusMessage = if (success) "已移除目录记录：${removed?.displayName ?: "模型"}；文件仍保留。"
-                    else "未找到本地图像模型记录。"
+                statusMessage = if (success) "Removed directory record: ${removed?.displayName?: "Model"} ; documents remain in place."
+                    else "No local image model records found."
             )
         }
     }

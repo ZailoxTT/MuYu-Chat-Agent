@@ -20,8 +20,8 @@ class ContentImportPreviewTest {
             .withSystemPromptProvenance(AssistantPromptProvenance.USER_AUTHORED).toJson().toString()
         val authored = characterCardPreview(CharacterCardCodec.parseJson(authoredRaw) as CharacterCardParseResult.Success, owner)
 
-        assertEquals("根据导入角色卡生成", derived.fields.single { it.first == "提示词来源" }.second)
-        assertEquals("用户编写的提示词", authored.fields.single { it.first == "提示词来源" }.second)
+        assertEquals("Generate by Importing Role Card", derived.fields.single { it.first == "_Other Organiser" }.second)
+        assertEquals("User-written hints", authored.fields.single { it.first == "_Other Organiser" }.second)
         assertEquals(derivedRaw, derived.rawSource)
         assertEquals(authoredRaw, authored.rawSource)
     }
@@ -68,7 +68,7 @@ class ContentImportPreviewTest {
         assertEquals(raw, preview.rawSource)
         assertTrue(preview.warnings.any { it.contains("世界书") || it.contains("character_book") })
         assertFalse(preview.warnings.any { it.contains("Unknown fields") })
-        assertTrue(preview.fields.any { it.first == "对话提示词" && it.second.contains("保留未知字段") })
+        assertTrue(preview.fields.any { it.first == "Chat prompt" && it.second.contains("保留未知字段") })
         assertEquals(owner, preview.owner)
     }
 
@@ -122,8 +122,8 @@ class ContentImportPreviewTest {
 
         assertEquals("欢迎登船。", preview.fields.single { it.first == "开场白" }.second)
         assertEquals("2", preview.fields.single { it.first == "character_book" }.second)
-        assertEquals("1", preview.fields.single { it.first == "可自动触发的世界书条目" }.second)
-        assertEquals("开场白：\n欢迎登船。", preview.fields.single { it.first == "对话提示词" }.second)
+        assertEquals("1", preview.fields.single { it.first == "Automatically triggerable world book entries" }.second)
+        assertEquals("Opening message:\n欢迎登船。", preview.fields.single { it.first == "Chat prompt" }.second)
         assertTrue(preview.warnings.isEmpty())
     }
 
@@ -135,7 +135,7 @@ class ContentImportPreviewTest {
 
         val preview = characterCardPreview(card, owner)
 
-        assertEquals(sourcePrompt, preview.fields.single { it.first == "原卡 system_prompt" }.second)
+        assertEquals(sourcePrompt, preview.fields.single { it.first == "original cardsystem_prompt" }.second)
         assertEquals(
             "你是高贵丝袜舞蹈勇妈的堕落。请保持角色身份，自然回应。",
             preview.fields.single { it.first == "对话提示词" }.second

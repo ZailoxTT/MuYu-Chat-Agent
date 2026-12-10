@@ -149,7 +149,7 @@ class AgentRunStatsProjectionContractTest {
         )
         assertNull(stats.cacheHitPercent)
         assertNull(formatRunCacheHitPercent(null))
-        assertEquals("缓存命中 37%", formatRunCacheHitPercent(37))
+        assertEquals("缓存命Medium 37%", formatRunCacheHitPercent(37))
     }
 
     @Test

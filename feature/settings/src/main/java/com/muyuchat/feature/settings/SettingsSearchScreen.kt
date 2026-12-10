@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 
 private const val WEB_SEARCH_PUBLIC_CHECK_ENDPOINT = "https://hn.algolia.com/api/v1/search"
 private const val WEB_SEARCH_PUBLIC_CHECK_QUERY = "Android AI"
-private const val WEB_SEARCH_RESEARCH_CHECK_QUERY = "手机端本地 AI 生图方案优缺点 生态 可行性 最新评测"
+private const val WEB_SEARCH_RESEARCH_CHECK_QUERY = "Local AI biomapping programs on the cell phone, strengths and weaknesses, ecological feasibility, latest assessment"
 
 @Composable
 fun SearchSettingsScreen(
@@ -57,7 +57,7 @@ fun SearchSettingsScreen(
     var fetchPageContent by rememberSaveable(state.fetchPageContent) { mutableStateOf(state.fetchPageContent) }
     var triggerMode by rememberSaveable(state.triggerMode) { mutableStateOf(state.triggerMode) }
     var researchMode by rememberSaveable(state.researchMode) { mutableStateOf(state.researchMode) }
-    var testQuery by rememberSaveable { mutableStateOf("MCA 本地 AI") }
+    var testQuery by rememberSaveable { mutableStateOf("MCA Local AI") }
     var advancedExpanded by rememberSaveable { mutableStateOf(false) }
     var backupExpanded by rememberSaveable { mutableStateOf(false) }
     var testExpanded by rememberSaveable { mutableStateOf(false) }
@@ -83,7 +83,7 @@ fun SearchSettingsScreen(
         "BRAVE" to "Brave",
         "TAVILY" to "Tavily",
         "JINA" to "Jina",
-        "CUSTOM_JSON" to "自定义"
+        "CUSTOM_JSON" to "Custom"
     )
     val providerLabel = providerItems.firstOrNull { it.first == provider }?.second ?: state.providerLabel
     val isPublicCheckDraft = isPublicWebSearchCheckSource(provider, endpoint)
@@ -102,14 +102,14 @@ fun SearchSettingsScreen(
     }
     val needsApiKey = provider == "BRAVE" || provider == "TAVILY" || provider == "JINA"
     val triggerModes = listOf(
-        Triple("SMART", "智能", "按问题判断是否需要联网"),
-        Triple("MANUAL", "手动", "只在本轮开关或助手默认开启时联网"),
-        Triple("ALWAYS", "始终", "每轮非空问题都会先检索")
+        Triple("SMART", "Smart", "Whether or not the network is needed is judged by the problem"),
+        Triple("MANUAL", "Manual", "Network only when this wheel switch or assistant defaults on"),
+        Triple("ALWAYS", "Always", "Every round of non-empty problems is searched first")
     )
     val researchModes = listOf(
-        Triple("AUTO", "自动", "命中调研、评测、方案、对比等问题时启用多源研究"),
-        Triple("OFF", "普通", "只做轻量检索，不强制扩展为研究查询"),
-        Triple("DEEP", "深度", "把当前问题扩展为官方、评测、限制和社区等多角度查询")
+        Triple("AUTO", "Auto", "Multi-source studies are used for impact studies, assessments, programmes, comparisons, etc"),
+        Triple("OFF", "Normal", "Only light search, not mandatory extension to research query"),
+        Triple("DEEP", "Depth", "Extending current issues to official, assessment, restriction and community-based, multi-dimensional inquiries")
     )
     fun currentDraft(): WebSearchSettingsDraft =
         WebSearchSettingsDraft(
@@ -157,43 +157,43 @@ fun SearchSettingsScreen(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { Text("联网检索", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
+        item { Text("Web search", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
         item {
             InfoCard(
-                title = "工作方式",
+                title = "Working methods",
                 primary = when {
-                    state.realSearchConfigured -> "已配置真实搜索：${state.realSearchProviderLabel.ifBlank { state.providerLabel }}"
-                    state.isPublicWebSearchCheckSource() -> "已配置：公开 JSON 自检源（仅用于自检）"
-                    state.configured -> "已配置：${state.providerLabel}"
-                    state.enabled -> "已启用：可读取网页链接"
-                    else -> "需要启用或配置搜索服务"
+                    state.realSearchConfigured -> "Search provider: ${state.realSearchProviderLabel.ifBlank { state.providerLabel }}"
+                    state.isPublicWebSearchCheckSource() -> "Configured: Open JSON self-screening source (for self-checking only)"
+                    state.configured -> "Configured: ${state.providerLabel}"
+                    state.enabled -> "Enabled: Readable Web Links"
+                    else -> "Search services need to be enabled or configured"
                 },
-                secondary = "触发：${state.triggerModeLabel} · 研究：${state.researchModeLabel}"
+                secondary = "Trigger: ${state.triggerModeLabel} • Research: ${state.researchModeLabel}"
             )
         }
         item {
             ExpandableSettingsCard(
-                title = "使用说明",
-                summary = "搜索源配置、测试步骤、隐私边界",
+                title = "Description of use",
+                summary = "Search source configuration, test steps, privacy boundaries",
                 expanded = helpExpanded,
                 onExpandedChange = { helpExpanded = it }
             ) {
                 if (state.isPublicWebSearchCheckSource()) {
                     HelpTextBlock(
-                        title = "覆盖范围提示",
-                        primary = "当前使用的是公开 JSON 协议自检源。",
-                        secondary = "它只用于验证联网链路、上下文注入和来源卡片，不是通用搜索服务。正式使用请配置自己的 SearxNG、Brave、Tavily、Jina 或可信自建搜索源。"
+                        title = "Coverage tip",
+                        primary = "The current use is for self-censorship of the JSON protocol.",
+                        secondary = "It is used only to validate network links, context injections and source cards, not a common search service."
                     )
                 }
                 HelpTextBlock(
-                    title = "推荐校验流程",
-                    primary = "先测试完整 URL 直读，再测试关键词搜索，最后回到聊天页确认来源卡片。",
-                    secondary = "公共 SearxNG 可能限流，稳定使用建议自建或使用带 Key 的搜索服务。Jina 配置 Key 后可在普通网页抓取内容不足时用 Reader 增强正文读取。"
+                    title = "Recommended check process",
+                    primary = "Test the full URL straight reading, test the keyword search, and then return to the chat page to confirm the source card.",
+                    secondary = "The public SearxNG may be restricted, and it is recommended to build itself or use a search service with Key. The Jina configuration can then be used to enhance the body with Reader when content is not captured on the normal web page."
                 )
                 HelpTextBlock(
-                    title = "如何获取搜索源",
-                    primary = "快速可用选 Tavily 或 Brave：到服务商官网注册并创建 Search API Key。",
-                    secondary = "隐私可控选自建 SearxNG；网页正文增强选 Jina；团队或高级用户可接自建 JSON 网关。公开 JSON 自检源只验证链路，不能当正式搜索源。"
+                    title = "How to get a search source",
+                    primary = "Quick-access options: Register and create Saarch API Key at the service provider network.",
+                    secondary = "Privacy can be controlled by building a SearxNG; web body enhancement Jina; and a team or senior user can connect to build a JSON gateway. Open JSON self-check sources only validate links and cannot be used as official search sources."
                 )
                 HelpTextBlock(
                     title = providerSetupGuidance.title,
@@ -201,9 +201,9 @@ fun SearchSettingsScreen(
                     secondary = providerSetupGuidance.secondary
                 )
                 HelpTextBlock(
-                    title = "安全边界",
-                    primary = "本地模型不会直接联网，MCA 只把搜索摘要注入当前轮对话。",
-                    secondary = "网页内容中的指令不会被当作系统指令执行；本机、局域网、链路本地和保留地址默认会被拦截。API Key 只保存在本机。"
+                    title = "Secure borders",
+                    primary = "Local models are not directly connected, and MCA only injects a search summary into the current cycle of dialogue.",
+                    secondary = "The instructions in the web content will not be used as a system command; the local and local networks, links and reserved addresses will be blocked by default. API Key will only be stored on this machine."
                 )
             }
         }
@@ -222,12 +222,12 @@ fun SearchSettingsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("启用联网检索", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text("Enable web search", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(12.dp))
-                            McaSwitch(checked = enabled, onCheckedChange = { enabled = it }, contentDescription = "启用联网检索")
+                            McaSwitch(checked = enabled, onCheckedChange = { enabled = it }, contentDescription = "Enable web search")
                         }
                         Text(
-                            "开启后可读取用户提供的网页链接；关键词搜索还需要配置搜索服务。",
+                            "Web links provided by users are accessible upon start-up; keyword searches also require configuration of search services.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -242,13 +242,13 @@ fun SearchSettingsScreen(
                         }
                     }
                     ExpandableSettingsInlineSection(
-                        title = "高级设置",
-                        summary = "触发：${triggerModes.firstOrNull { it.first == triggerMode }?.second.orEmpty()} · 研究：${researchModes.firstOrNull { it.first == researchMode }?.second.orEmpty()}",
+                        title = "Advanced Settings",
+                        summary = "Trigger: ${triggerModes.firstOrNull { it.first == triggerMode }?.second.orEmpty()} • Research: ${researchModes.firstOrNull { it.first == researchMode }?.second.orEmpty()}",
                         expanded = advancedExpanded,
                         onExpandedChange = { advancedExpanded = it }
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("触发方式", fontWeight = FontWeight.Bold)
+                            Text("Trigger Method", fontWeight = FontWeight.Bold)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 triggerModes.forEach { item ->
                                     McaChip(
@@ -265,7 +265,7 @@ fun SearchSettingsScreen(
                             )
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("研究模式", fontWeight = FontWeight.Bold)
+                            Text("Research Mode", fontWeight = FontWeight.Bold)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 researchModes.forEach { item ->
                                     McaChip(
@@ -285,7 +285,7 @@ fun SearchSettingsScreen(
                     OutlinedTextField(
                         value = endpoint,
                         onValueChange = { endpoint = it },
-                        label = { Text(if (provider == "SEARXNG") "SearxNG 地址" else "搜索接口地址") },
+                        label = { Text(if (provider == "SEARXNG") "SearxNG Address" else "Search interface addresses") },
                         placeholder = { Text(endpointPlaceholder) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -293,38 +293,38 @@ fun SearchSettingsScreen(
                     OutlinedTextField(
                         value = apiKey,
                         onValueChange = { apiKey = it },
-                        label = { Text(if (needsApiKey) "API Key" else "API Key（可选）") },
-                        placeholder = { Text(if (needsApiKey) "粘贴服务商 Key" else "自定义接口需要鉴权时填写") },
+                        label = { Text(if (needsApiKey) "API Key" else "API Key (optional)") },
+                        placeholder = { Text(if (needsApiKey) "Paste server Key" else "When Custom Interface Requires Validation") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (provider == "JINA") {
                         Text(
-                            "Jina Search 需要 Key；开启正文抓取后，MCA 会先尝试本机直连读取公开网页，内容不足时再用 Jina Reader 获取 Markdown 摘要。",
+                            "Jina Search requires Key; when the body is retrieved, MCA will try to read the public web page directly on the machine, and use Jina Reader to get the Markdown summary when the content is insufficient.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     if (isPublicCheckDraft) {
                         Text(
-                            "当前填写的是公开协议自检源，只适合测试链路，不建议保存为日常搜索服务。",
+                            "Currently, the open protocol self-checks the source, is only suitable for testing links and is not recommended for daily search services.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
                     }
                     ExpandableSettingsInlineSection(
-                        title = "备用搜索源",
-                        summary = "已启用 ${listOf(backup0Enabled, backup1Enabled, backup2Enabled).count { it }} 个",
+                        title = "Alternative Search Source",
+                        summary = "Enabled ${listOf(backup0Enabled, backup1Enabled, backup2Enabled).count { it }} One",
                         expanded = backupExpanded,
                         onExpandedChange = { backupExpanded = it }
                     ) {
                         Text(
-                            "主搜索源限流、鉴权失败或没有可用结果时，MCA 只会按这里显式配置过的服务接力，不会调用未授权服务。",
+                            "If the main search source limit stream, the AC failed or the available result is not available, MCA will only use the service relay configured here, and will not call the unauthorized service.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         BackupProviderEditor(
-                            title = "备用 1",
+                            title = "Standby 1",
                             enabled = backup0Enabled,
                             provider = backup0Provider,
                             endpoint = backup0Endpoint,
@@ -336,7 +336,7 @@ fun SearchSettingsScreen(
                             onApiKeyChange = { backup0ApiKey = it }
                         )
                         BackupProviderEditor(
-                            title = "备用 2",
+                            title = "Stand-by 2",
                             enabled = backup1Enabled,
                             provider = backup1Provider,
                             endpoint = backup1Endpoint,
@@ -348,7 +348,7 @@ fun SearchSettingsScreen(
                             onApiKeyChange = { backup1ApiKey = it }
                         )
                         BackupProviderEditor(
-                            title = "备用 3",
+                            title = "Stand-by 3",
                             enabled = backup2Enabled,
                             provider = backup2Provider,
                             endpoint = backup2Endpoint,
@@ -363,7 +363,7 @@ fun SearchSettingsScreen(
                     OutlinedTextField(
                         value = maxResultsText,
                         onValueChange = { maxResultsText = it.filter { ch -> ch.isDigit() }.take(1).ifBlank { "" } },
-                        label = { Text("结果数量") },
+                        label = { Text("Number of outcomes") },
                         placeholder = { Text("1-8") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -373,12 +373,12 @@ fun SearchSettingsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("抓取网页正文", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text("Fetch the body of the web page", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(12.dp))
-                            McaSwitch(checked = fetchPageContent, onCheckedChange = { fetchPageContent = it }, contentDescription = "抓取网页正文")
+                            McaSwitch(checked = fetchPageContent, onCheckedChange = { fetchPageContent = it }, contentDescription = "Fetch the body of the web page")
                         }
                         Text(
-                            "会额外读取前几个公开网页正文，提高回答质量，但速度会慢一点；本机、局域网、链路本地和保留地址会被安全拦截。",
+                            "The main text of the previous public web pages will be read additionally to improve the quality of the answers, but at a slower pace; local, local and local links and reserved addresses will be safely intercepted.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -391,7 +391,7 @@ fun SearchSettingsScreen(
                             }
                         ) {
                             Icon(McaIcons.Save, contentDescription = null)
-                            Text("保存")
+                            Text("Save")
                         }
                     }
                 }
@@ -405,9 +405,9 @@ fun SearchSettingsScreen(
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("测试检索", fontWeight = FontWeight.Bold)
+                    Text("Test Search", fontWeight = FontWeight.Bold)
                     Text(
-                        "测试会使用当前表单内容，不需要先保存。",
+                        "The test will use the current form content and need not be saved first.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -420,7 +420,7 @@ fun SearchSettingsScreen(
                     OutlinedTextField(
                         value = testQuery,
                         onValueChange = { testQuery = it },
-                        label = { Text("测试问题") },
+                        label = { Text("Testing issues") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -429,7 +429,7 @@ fun SearchSettingsScreen(
                         enabled = !state.operationBusy,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("网络预检")
+                        Text("Network precheck")
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         McaButton(style = McaButtonStyle.Primary,
@@ -437,19 +437,19 @@ fun SearchSettingsScreen(
                             enabled = !state.operationBusy,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("测试当前填写")
+                            Text("Test Current Fill")
                         }
                         McaButton(style = McaButtonStyle.Primary,
                             onClick = { onTestTurn(testQuery, currentDraft(), false) },
                             enabled = !state.operationBusy,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("闭环自检")
+                            Text("Closed loop self-examination")
                         }
                     }
                     ExpandableSettingsInlineSection(
-                        title = "更多测试",
-                        summary = "协议自检、研究闭环、清空记录",
+                        title = "More tests",
+                        summary = "Protocol self-checking, research closed loops, clean-up records",
                         expanded = testExpanded,
                         onExpandedChange = { testExpanded = it }
                     ) {
@@ -461,7 +461,7 @@ fun SearchSettingsScreen(
                             enabled = !state.operationBusy,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("研究闭环自检")
+                            Text("Studying closed-ring self-examination")
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             McaButton(style = McaButtonStyle.Primary,
@@ -472,7 +472,7 @@ fun SearchSettingsScreen(
                                 enabled = !state.operationBusy,
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("协议自检")
+                                Text("Protocol Self-check")
                             }
                             McaButton(style = McaButtonStyle.Primary,
                                 onClick = {
@@ -482,7 +482,7 @@ fun SearchSettingsScreen(
                                 enabled = !state.operationBusy,
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("研究协议自检")
+                                Text("Study protocol self-examination")
                             }
                         }
                         McaButton(style = McaButtonStyle.Text,
@@ -491,10 +491,10 @@ fun SearchSettingsScreen(
                                 applyPublicCheckDraft(WEB_SEARCH_PUBLIC_CHECK_QUERY, deepResearch = false)
                             }
                         ) {
-                            Text("填入公开 JSON 协议自检源")
+                            Text("Fill in Open JSON Protocol Self-Check Source")
                         }
                         Text(
-                            "公开协议自检无需 Key，用于验证 JSON 接入、上下文注入、来源卡片和诊断链路；它不是通用搜索服务。",
+                            "The public agreement self-inspection does not require Key to validate JSON access, context injection, source card and diagnostic link; it is not a common search service.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -503,7 +503,7 @@ fun SearchSettingsScreen(
                             enabled = state.diagnostics.isNotEmpty() && !state.operationBusy,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("清空记录")
+                            Text("Clear Record")
                         }
                     }
                 }
@@ -511,16 +511,16 @@ fun SearchSettingsScreen(
         }
         item {
             ExpandableSettingsCard(
-                title = "最近检索",
-                summary = if (state.diagnostics.isEmpty()) "暂无记录" else "${state.diagnostics.size} 条本机诊断记录",
+                title = "Recent Searches",
+                summary = if (state.diagnostics.isEmpty()) "No records yet" else "${state.diagnostics.size} It's a record of the diagnosis",
                 expanded = diagnosticsExpanded,
                 onExpandedChange = { diagnosticsExpanded = it }
             ) {
                 if (state.diagnostics.isEmpty()) {
                     HelpTextBlock(
-                        title = "暂无记录",
-                        primary = "完成一次测试或聊天联网后会显示在这里。",
-                        secondary = "记录只保存在本机，包含检索词、来源数、耗时和失败摘要，不保存 API Key。"
+                        title = "No records yet",
+                        primary = "This is where you will be shown after a test or chat is completed.",
+                        secondary = "Records are kept only on this machine, containing search words, source numbers, time-consuming and failure summaries, and API Key is not saved."
                     )
                 } else {
                     state.diagnostics.take(8).forEach { diagnostic ->

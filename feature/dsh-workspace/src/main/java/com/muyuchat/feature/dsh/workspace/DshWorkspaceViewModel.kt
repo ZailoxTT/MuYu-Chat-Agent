@@ -496,7 +496,7 @@ class DshWorkspaceViewModel(
             restoreRequest = null
         )
         _page.value = DshPageUiState(loading = true)
-        postNotice("DSH 页面渲染进程已重启，正在重新加载。")
+        postNotice("The DSH page rendering process has been restarted and is being reloaded.")
         // The renderer, not the runtime, died. If the client can still issue an entry for the same
         // generation, prefer it (the frozen contract normally returns null after the first handoff);
         // otherwise the recreated WebView resumes on the persisted HttpOnly cookie.
@@ -570,7 +570,7 @@ class DshWorkspaceViewModel(
         )
         if (action == DshWebRecoveryAction.RELOAD_CURRENT_PAGE) {
             requestPageReload()
-            postNotice("DSH 页面在后台被中断，已重新加载。")
+            postNotice("The DSH page was interrupted in the background and reloaded.")
         }
     }
 

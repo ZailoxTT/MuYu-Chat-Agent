@@ -39,7 +39,7 @@ class DshOverlayAction(
         if (!after.granted) {
             val failure = DshAndroidActionFailure.of(
                 DshAndroidActionErrorCode.PERMISSION_DENIED,
-                "未授予悬浮窗权限（SYSTEM_ALERT_WINDOW）"
+                "Display over other apps permission has not been granted (SYSTEM_ALERT_WINDOW)"
             )
             return refused(body, failure)
         }
@@ -52,7 +52,7 @@ class DshOverlayAction(
         if (action !in ALLOWED_ACTIONS) {
             throw badRequest(
                 DshAndroidActionErrorCode.INVALID_REQUEST,
-                "action 必须是 show、hide 或 status"
+                "action must be show, hide, or status"
             )
         }
         return action

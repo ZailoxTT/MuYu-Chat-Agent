@@ -46,10 +46,10 @@ internal data class ChatDeviceTemperatureSample(
  * on every device, in every orientation.
  */
 internal enum class FloatingDeviceStatusSize(val dp: Float, val label: String) {
-    SMALL(28f, "小"),
-    MEDIUM(36f, "中"),
-    LARGE(44f, "大"),
-    EXTRA_LARGE(52f, "特大");
+    SMALL(28f, "Small"),
+    MEDIUM(36f, "Medium"),
+    LARGE(44f, "Large"),
+    EXTRA_LARGE(52f, "Super Large");
 
     companion object {
         fun nearest(storedDp: Float): FloatingDeviceStatusSize =

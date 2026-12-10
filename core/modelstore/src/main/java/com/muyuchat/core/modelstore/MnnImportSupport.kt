@@ -193,8 +193,8 @@ internal fun findMnnImportBundleRoot(root: File, mode: MnnImportMode, checkCance
     }
     val ready = results.filter { it.second.canLoad }
     require(ready.size == 1) {
-        if (ready.size > 1) "MNN 包包含多个完整模型根目录，请只选择一个模型目录。"
-        else "MNN 包未通过完整性预检：" + if (results.isEmpty()) "缺少 config.json；请选择完整模型目录或 ZIP。"
+        if (ready.size > 1) "The MNN bundle contains multiple complete models. Select one model directory."
+        else "The MNN bundle failed the integrity preflight: " + if (results.isEmpty()) "config.json is missing. Select the complete model directory or ZIP."
             else results.take(4).joinToString("；") { (candidate, readiness) ->
                 "${candidate.relativeTo(root).path.ifBlank { "." }}: ${readiness.diagnosticSummary()} " +
                     readiness.diagnostics.take(3).joinToString { it.message }

@@ -135,7 +135,7 @@ class ExecutionProfileMergingTest {
             .exceptionOrNull()
 
         assertTrue("expected the identity guard to fire, got $thrown", thrown is IllegalArgumentException)
-        assertEquals("用户参数候选与当前运行身份不一致", thrown?.message)
+        assertEquals("The user parameter candidate does not match the current running identity", thrown?.message)
     }
 
     @Test

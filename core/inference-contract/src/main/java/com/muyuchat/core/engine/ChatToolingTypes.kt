@@ -10,9 +10,9 @@ enum class Role {
 }
 
 enum class ReasoningMode(val label: String) {
-    OFF("关闭"),
-    STANDARD("标准"),
-    ADVANCED("进阶")
+    OFF("Off"),
+    STANDARD("Standard"),
+    ADVANCED("Advanced")
 }
 
 enum class ChatGeneratedImageStatus {

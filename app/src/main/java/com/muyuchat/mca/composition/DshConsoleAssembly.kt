@@ -111,29 +111,29 @@ internal class DshConsolePortAdapter(
                 runtime.snapshot.value.phase != DshRuntimePhase.READY ->
                     DshConsoleIntentResult.Rejected(
                         reason = DshConsoleRejection.HOST_NOT_READY,
-                        message = "DSH 运行时未就绪，无法申请屏幕捕获"
+                        message = "DSH is not ready to apply for screen capture"
                     )
 
                 consent.phase == DshScreenCaptureConsentPhase.GRANTED ->
                     DshConsoleIntentResult.Rejected(
                         reason = DshConsoleRejection.SCREEN_CAPTURE_ALREADY_GRANTED,
-                        message = "屏幕捕获已授权，可直接创建虚拟屏"
+                        message = "Screen capture is authorized to create virtual screens directly"
                     )
 
                 consent.isPending ->
                     DshConsoleIntentResult.Rejected(
                         reason = DshConsoleRejection.SCREEN_CAPTURE_PENDING,
-                        message = "屏幕捕获授权请求正在进行中"
+                        message = "Screen capture authorization is in progress."
                     )
 
                 screenCapture.request() ->
                     // Pending, not Applied: the owner has only recorded the request. The grant
                     // exists after the Activity result is accepted, never at this point.
-                    DshConsoleIntentResult.Pending("已请求屏幕捕获授权，请在系统对话框中允许")
+                    DshConsoleIntentResult.Pending("Screen capture authorization requested, please allow in the system dialogue box")
 
                 else -> DshConsoleIntentResult.Rejected(
                     reason = DshConsoleRejection.SCREEN_CAPTURE_PENDING,
-                    message = "屏幕捕获授权请求未能开始，请稍后重试"
+                    message = "Screen capture authorization request failed. Please try again later."
                 )
             }
         }
@@ -142,12 +142,12 @@ internal class DshConsolePortAdapter(
             runtime.stop()
             val snapshot = runtime.snapshot.value
             if (snapshot.phase == DshRuntimePhase.STOPPED) {
-                DshConsoleIntentResult.Applied("DSH 已确认停止")
+                DshConsoleIntentResult.Applied("DSH confirmed stop")
             } else {
                 DshConsoleIntentResult.Failed(
                     code = "STOP_UNKNOWN",
                     retryable = true,
-                    message = "停止结果未确认，服务保持可重试"
+                    message = "The end result is not confirmed and the service remains retryable"
                 )
             }
         }
@@ -155,7 +155,7 @@ internal class DshConsolePortAdapter(
         DshConsoleIntent.RestartRuntime -> {
             val snapshot = runtime.restart()
             if (snapshot.phase == DshRuntimePhase.READY) {
-                DshConsoleIntentResult.Applied("DSH 已重新启动")
+                DshConsoleIntentResult.Applied("DSH restarted")
             } else {
                 DshConsoleIntentResult.Failed(
                     code = snapshot.failure?.code?.name ?: "RESTART_FAILED",
@@ -166,21 +166,21 @@ internal class DshConsolePortAdapter(
 
         DshConsoleIntent.AcquireMaintenanceBarrier ->
             if (maintenance.acquireConsoleBarrier()) {
-                DshConsoleIntentResult.Applied("维护写屏障已持有")
+                DshConsoleIntentResult.Applied("Maintenance of writing barrier held")
             } else {
                 DshConsoleIntentResult.Rejected(
                     reason = DshConsoleRejection.MAINTENANCE_ACTIVE,
-                    message = "仍有写入或读取租约，无法获取维护屏障"
+                    message = "Still write to or read the lease and cannot access the maintenance barrier"
                 )
             }
 
         DshConsoleIntent.ReleaseMaintenanceBarrier ->
             if (maintenance.releaseConsoleBarrier()) {
-                DshConsoleIntentResult.Applied("维护写屏障已释放")
+                DshConsoleIntentResult.Applied("Maintenance of writing barriers released")
             } else {
                 DshConsoleIntentResult.Rejected(
                     reason = DshConsoleRejection.MAINTENANCE_NOT_HELD,
-                    message = "当前控制台没有持有维护屏障"
+                    message = "The current console does not hold a maintenance barrier"
                 )
             }
 
@@ -190,15 +190,15 @@ internal class DshConsolePortAdapter(
                 // No typed same-origin route or WebView navigation seam exists for the official
                 // account UI; naming a path would be a guess and JS injection is not allowed.
                 DshConsoleOfficialSurface.ACCOUNT ->
-                    "官方账号页面没有可用的控制台路由，请在 DSH 官方页面内打开"
+                    "No console route available on the official account page, please open on the DSH official page"
 
-                else -> "官方页面跳转尚未接入，请在 DSH 页面内使用官方导航"
+                else -> "The official page jump has not yet been accessed, please use the official navigation on the DSH page"
             }
         )
 
         DshConsoleIntent.ExportDiagnostics -> DshConsoleIntentResult.Rejected(
             reason = DshConsoleRejection.NOT_AVAILABLE,
-            message = "诊断导出尚未接入"
+            message = "Diagnosis Export Not Accessed"
         )
     }
 

@@ -103,12 +103,12 @@ interface AgentSkillAdminPort {
 
             private fun rejected() = AgentSkillAdminOutcome.Rejected(
                 code = "SKILL_ADMIN_UNAVAILABLE",
-                safeMessage = "Skills 管理尚未接入。"
+                safeMessage = "Skills management is not yet connected."
             )
 
             private fun rejectedList() = AgentSkillAdminListResult.Rejected(
                 code = "SKILL_ADMIN_UNAVAILABLE",
-                safeMessage = "Skills 管理尚未接入。"
+                safeMessage = "Skills management is not yet connected."
             )
         }
     }

@@ -90,23 +90,23 @@ class DshShellAction(
         val channel = DshShellPolicy.selectChannel(channels)
             ?: return failure(
                 DshAndroidActionErrorCode.CAPABILITY_UNAVAILABLE,
-                "未授予 root 或 Shizuku 特权通道，无法执行特权命令"
+                "A privileged command requires root or Shizuku access"
             )
 
         when (requestConsentDecision(command)) {
             DshCapabilityConsentDecision.ALLOW -> Unit
             DshCapabilityConsentDecision.DENY -> return failure(
                 DshAndroidActionErrorCode.CONSENT_DENIED,
-                "用户拒绝了本次特权命令，未执行任何内容"
+                "The user denied the privileged command. It did not run."
             )
             DshCapabilityConsentDecision.TIMEOUT -> return failure(
                 DshAndroidActionErrorCode.CONSENT_TIMEOUT,
-                "等待用户确认超时，未执行任何内容"
+                "User confirmation timed out. The command did not run."
             )
         }
 
         if (!slot.tryAcquire()) {
-            return failure(DshAndroidActionErrorCode.BUSY, "已有特权命令在执行，请稍后重试")
+            return failure(DshAndroidActionErrorCode.BUSY, "A privileged command is already running. Try again shortly.")
         }
         try {
             val invocation = DshShellInvocation(
@@ -124,7 +124,7 @@ class DshShellAction(
 
     private suspend fun requestConsentDecision(command: String): DshCapabilityConsentDecision {
         val prompt = DshCapabilityConsentPrompt(
-            title = "执行特权命令？",
+            title = "Run privileged command?",
             detail = DshShellPolicy.consentDetail(command),
             capability = DshCapability.PRIVILEGED_SHELL
         )
@@ -154,7 +154,7 @@ class DshShellAction(
             handleRef.get()?.kill()
             return failure(
                 DshAndroidActionErrorCode.TIMEOUT,
-                "命令超时（${invocation.timeoutMillis}ms）被强制终止"
+                "The command timed out after ${invocation.timeoutMillis} ms and was terminated"
             )
         }
 
@@ -172,7 +172,7 @@ class DshShellAction(
             )
         result.failure?.let { body.put("error", it.wireMessage) }
         if (result.failure == null && !result.ok) {
-            body.put("error", "命令退出码 " + reportedExit)
+            body.put("error", "Command exit code " + reportedExit)
         }
         return DshAndroidWire.response(body)
     }

@@ -49,11 +49,11 @@ internal class StreamingChunkQueue(capacity: Int = 64) {
 }
 
 enum class LocalChatRuntime(val backendId: String, val label: String) {
-    MNN_CPU("mnn_cpu", "MNN 高速引擎"),
-    LLAMA_CPP("llama_cpp", "GGUF 兼容引擎"),
-    GENIEX_LLAMA_CPP("geniex_llama_cpp", "GenieX llama.cpp / 骁龙 HTP"),
+    MNN_CPU("mnn_cpu", "High-speed MNN engine"),
+    LLAMA_CPP("llama_cpp", "GGUF compatibility engine"),
+    GENIEX_LLAMA_CPP("geniex_llama_cpp", "GenieX llama.cpp / Snapdragon HTP"),
     GENIEX_QAIRT("geniex_qairt", "GenieX QAIRT NPU"),
-    LITERT_LM("litert_lm", "LiteRT-LM 引擎")
+    LITERT_LM("litert_lm", "LiteRT-LM engine")
 }
 
 

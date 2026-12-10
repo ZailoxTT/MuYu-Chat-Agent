@@ -53,9 +53,9 @@ data class WorldBookUiItem(
 
 /** Scope selected before the host launches a world-book document picker. */
 enum class WorldBookImportScope(val label: String) {
-    GLOBAL("全局"),
-    ASSISTANT("当前角色"),
-    CHAT("当前对话")
+    GLOBAL("Global"),
+    ASSISTANT("Current Role"),
+    CHAT("Current Dialogue")
 }
 
 @Immutable
@@ -74,7 +74,7 @@ internal fun imageAssetBadgeText(image: ImageAssetUiItem): String = when {
         image.upscaleTargetScale
             ?.takeIf(IMAGE_UPSCALE_TARGET_SCALES::contains)
             ?.let { scale -> "ESRGAN ${scale}×" }
-            ?: "高清放大"
+            ?: "Upscale"
     image.width > 0 && image.height > 0 -> "${image.width}×${image.height}"
     else -> ""
 }

@@ -11,12 +11,12 @@ class ImageAssetUiContractTest {
             width = 1536,
             height = 1536,
             upscaleTargetScale = 3,
-            generationDetails = "Local model · 文生图\n512×512 · 20 steps\nESRGAN 3x | upscaler"
+            generationDetails = "Local model · Vincent\n512×512 · 20 steps\nESRGAN 3x | upscaler"
         )
 
         assertEquals("ESRGAN 3×", imageAssetBadgeText(image))
         assertEquals(
-            "高清放大",
+            "Upscale",
             imageAssetBadgeText(image.copy(upscaleTargetScale = null))
         )
     }

@@ -18,7 +18,7 @@ class ChatTouchTargetContractTest {
         val status = source("ChatStatusBarHeader.kt")
         assertTrue(status.contains("Modifier.size(48.dp)"))
         assertTrue(status.contains("compactForLargeText"))
-        assertTrue(status.contains("contentDescription = \"打开应用菜单\""))
+        assertTrue(status.contains("contentDescription = \"Open app menu\""))
         assertFalse(status.contains("Modifier.size(38.dp)"))
 
         // The three small icon actions must share the press-scale + bounded-ripple primitive
@@ -72,7 +72,7 @@ class ChatTouchTargetContractTest {
         val capsule = source("ChatComposerResearchModeViews.kt")
         assertTrue(capsule.contains("ComposerMenuMetrics.CAPSULE_CLOSE_GLYPH_DP.dp"))
         assertTrue(capsule.contains("ComposerMenuMetrics.CAPSULE_CLOSE_TARGET_DP.dp"))
-        assertTrue(capsule.contains("contentDescription = \"\${McaActionLabels.CLOSE}研究模式选择\""))
+        assertTrue(capsule.contains("contentDescription = \"\${McaActionLabels.CLOSE} study Mode Selection\""))
 
         // Composer "more": visible 40dp circle unchanged, shared press scale + role + action label.
         val composer = source("ChatComposerScreens.kt")
@@ -84,9 +84,9 @@ class ChatTouchTargetContractTest {
         // User message actions: the pin carries its state-dependent name on the 48dp button, and
         // the copy confirmation is the same in-place check as the assistant actions (no Toast).
         val bubble = source("ChatMessageBubbleScreens.kt")
-        assertTrue(bubble.contains("\"取消固定上下文\""))
-        assertTrue(bubble.contains("\"固定到上下文\""))
-        assertTrue(bubble.contains("contentDescription = if (copied) \"已复制\" else \"复制提示词\""))
+        assertTrue(bubble.contains("\"Unfixed Context\""))
+        assertTrue(bubble.contains("\"Pin to context\""))
+        assertTrue(bubble.contains("contentDescription = if (copied) \"已复制\" else \"Duplicate Phrasing\""))
         assertFalse("user copy must not fall back to a Toast", bubble.contains("Toast.makeText"))
     }
 
@@ -109,10 +109,10 @@ class ChatTouchTargetContractTest {
     @Test
     fun `clipped message-action slivers are named buttons not separate controls`() {
         val actions = source("ChatAssistantActionViews.kt")
-        assertTrue(actions.contains("contentDescription = \"更多消息操作\""))
+        assertTrue(actions.contains("contentDescription = \"Can not open message\""))
 
         // The left sliver is the context-source TextButton; it is named by its visible text.
-        assertTrue(source("ChatBubbleMessageBlocks.kt").contains("Text(\"上下文来源\""))
+        assertTrue(source("ChatBubbleMessageBlocks.kt").contains("Text(\"Context Source\""))
 
         // No hard-coded exclusion may hide real controls from accessibility instead of naming them.
         for (file in listOf("ChatAssistantActionViews.kt", "ChatMessageBubbleScreens.kt", "ChatComposerScreens.kt")) {
@@ -132,13 +132,13 @@ class ChatTouchTargetContractTest {
         val actions = source("ChatAssistantActionViews.kt")
         assertTrue(actions.contains("contentDescription = McaActionLabels.REGENERATE"))
         assertTrue(
-            actions.contains("contentDescription = if (copied) \"已复制\" else \"\${McaActionLabels.COPY}回答\"")
+            actions.contains("contentDescription = if (copied) \"已复制\" else \"\${McaActionLabels.COPY} answer!\"")
         )
-        assertTrue(actions.contains("contentDescription = \"更多消息操作\""))
+        assertTrue(actions.contains("contentDescription = \"Can not open message\""))
 
         // The same copy action must not be "复制消息" in the row and "复制回答" in the menu.
-        assertFalse("the assistant copy action keeps one wording", actions.contains("复制消息"))
-        assertTrue(actions.contains("Text(\"复制回答\")"))
+        assertFalse("the assistant copy action keeps one wording", actions.contains("Copy消息"))
+        assertTrue(actions.contains("Text(\"Copy Answer\")"))
 
         // Icons stay decorative: the button carries the name, so an icon description would double
         // announce and the label would vanish again whenever the icon child is pruned.
@@ -210,8 +210,8 @@ class ChatTouchTargetContractTest {
     fun `ex-03 code copy keeps its registered minimum and name`() {
         val renderer = source("ChatMarkdownBlockRenderers.kt")
         assertTrue(renderer.contains("modifier = Modifier.heightIn(min = 30.dp)"))
-        assertTrue(renderer.contains("contentDescription = if (copied) \"已复制代码\" else \"复制代码\""))
-        assertTrue(renderer.contains("\"已复制\" else \"复制\""))
+        assertTrue(renderer.contains("contentDescription = if (copied) \"Copyed Code\" else \"复制代码\""))
+        assertTrue(renderer.contains("\"Copied\" else \"复制\""))
     }
 
     @Test
@@ -221,37 +221,37 @@ class ChatTouchTargetContractTest {
         assertTrue(composer.contains("else -> McaActionLabels.SEND"))
         assertTrue(composer.contains("if (!sendFabEnabled) disabled()"))
         // The transient preflight ring has no glyph name, so the FAB names that state explicitly.
-        assertTrue(composer.contains("contentDescription = \"正在检查附件\""))
+        assertTrue(composer.contains("contentDescription = \"Checking attachments\""))
         // The visible "more" affordance is a bare clickable, so its action label is explicit.
         assertTrue(composer.contains("onClickLabel = McaActionLabels.OPEN_MORE"))
 
         val status = source("ChatStatusBarHeader.kt")
-        assertTrue(status.contains("onClickLabel = \"切换模型\""))
-        assertTrue(status.contains("onClickLabel = \"打开历史\""))
-        assertTrue(status.contains("onClickLabel = \"新建聊天\""))
-        assertTrue(status.contains("onClickLabel = \"打开应用菜单\""))
+        assertTrue(status.contains("onClickLabel = \"Switch model\""))
+        assertTrue(status.contains("onClickLabel = \"Open history\""))
+        assertTrue(status.contains("onClickLabel = \"New chat\""))
+        assertTrue(status.contains("onClickLabel = \"Open app menu\""))
 
         val capsule = source("ChatComposerResearchModeViews.kt")
-        assertTrue(capsule.contains("onClickLabel = \"\${McaActionLabels.CLOSE}研究模式选择\""))
+        assertTrue(capsule.contains("onClickLabel = \"\${McaActionLabels.CLOSE} study Mode Selection\""))
         assertTrue(capsule.contains("enabled = acceptsActions"))
     }
 
     /** One verb per action across chat and the shared design system, not drifting literals. */
     @Test
     fun `shared accessibility vocabulary keeps one verb per action`() {
-        assertEquals("关闭", McaActionLabels.CLOSE)
-        assertEquals("取消", McaActionLabels.CANCEL)
-        assertEquals("重试", McaActionLabels.RETRY)
-        assertEquals("复制", McaActionLabels.COPY)
-        assertEquals("重新生成", McaActionLabels.REGENERATE)
+        assertEquals("Close", McaActionLabels.CLOSE)
+        assertEquals("Cancel", McaActionLabels.CANCEL)
+        assertEquals("Retry", McaActionLabels.RETRY)
+        assertEquals("Copy", McaActionLabels.COPY)
+        assertEquals("Regenerated", McaActionLabels.REGENERATE)
         assertEquals("发送", McaActionLabels.SEND)
-        assertEquals("停止", McaActionLabels.STOP)
-        assertEquals("打开更多操作", McaActionLabels.OPEN_MORE)
+        assertEquals("Stop", McaActionLabels.STOP)
+        assertEquals("打开More Operations", McaActionLabels.OPEN_MORE)
 
         // The controlled surfaces consume the shared verbs instead of re-typing them.
         assertTrue(source("ChatComposerScreens.kt").contains("import com.muyuchat.core.designsystem.McaActionLabels"))
         assertTrue(source("ChatAssistantActionViews.kt").contains("McaActionLabels.REGENERATE"))
-        assertTrue(source("ChatMessageBubbleScreens.kt").contains("contentDescription = if (copied) \"已复制\" else \"复制提示词\""))
+        assertTrue(source("ChatMessageBubbleScreens.kt").contains("contentDescription = if (copied) \"已复制\" else \"Duplicate Phrasing\""))
         assertTrue(source("ChatStatusBarHeader.kt").contains("McaIconButton("))
     }
 

@@ -40,32 +40,32 @@ internal fun AgentHomePlusSheet(
         containerColor = MaterialTheme.colorScheme.surface
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
-            PlusSectionHeader("添加")
+            PlusSectionHeader("Add")
             PlusActionRow(
-                label = "文件",
-                subtitle = "导入任务包",
+                label = "File",
+                subtitle = "Import task package",
                 onClick = onImportFile
             )
             PlusActionRow(
-                label = "目标",
-                subtitle = "聚焦到输入框",
+                label = "Objective",
+                subtitle = "Focus on Input Box",
                 onClick = onFocusGoal
             )
             PlusActionRow(
-                label = "权限",
-                subtitle = "网络与运行授权说明",
+                label = "Permissions",
+                subtitle = "Networks and operational authorization instructions",
                 onClick = onPermissions
             )
             Spacer(Modifier.height(8.dp))
-            PlusSectionHeader("指令")
+            PlusSectionHeader("Command")
             PlusActionRow(
-                label = "模型",
-                subtitle = "选择本次运行使用的模型",
+                label = "Model",
+                subtitle = "Select the model used for this operation",
                 onClick = onModel
             )
             PlusActionRow(
-                label = "任务历史",
-                subtitle = "打开左侧抽屉",
+                label = "Mission history",
+                subtitle = "Open the left drawer",
                 onClick = onTaskHistory
             )
         }

@@ -62,7 +62,7 @@ data class AgentExecutablePackagesUiState(
     val canInstall: Boolean get() = supported && !busy
 
     val countLabel: String
-        get() = String.format(Locale.ROOT, "%d 个可执行包", items.size)
+        get() = String.format(Locale.ROOT, "%d executable packages", items.size)
 
     val enabledCount: Int get() = items.count { it.enabled }
 }
@@ -98,10 +98,10 @@ internal fun projectExecutablePackageItem(
     busyPackageId: String? = null
 ): AgentExecutablePackageUiItem {
     val statusLabel = when {
-        item.revoked -> "已撤销"
-        !item.contentVerified -> "校验失败"
-        item.enabled -> "已开启"
-        else -> "已停用"
+        item.revoked -> "Revoked"
+        !item.contentVerified -> "Verify Failed"
+        item.enabled -> "On"
+        else -> "Disabled"
     }
     return AgentExecutablePackageUiItem(
         packageId = item.packageId.take(AgentToolPackageLimits.MAX_VERSION_CHARS + 8),
@@ -111,7 +111,7 @@ internal fun projectExecutablePackageItem(
         problemLabel = item.problemCode
             ?.takeIf { !item.contentVerified }
             ?.take(AgentToolPackageLimits.MAX_SIDE_EFFECT_CHARS)
-            ?.let { "校验问题：$it" },
+            ?.let { "Validation question: $it" },
         enabled = item.enabled && item.contentVerified && !item.revoked,
         revoked = item.revoked,
         rollbackAvailable = item.rollbackAvailable,
@@ -131,42 +131,42 @@ internal fun executablePackageConfirmation(
         packageId = packageId,
         displayName = displayName,
         action = action,
-        title = "启用工具包？",
-        body = "启用后，该工具包的工具可在下一次运行中使用；需要写权限的宿主操作仍会逐次询问，" +
-            "声明写能力的包会被拒绝启用。",
-        confirmLabel = "启用"
+        title = "Use the toolkit?",
+        body = "The tool will be used in the next operation after it is enabled; the host operation, which requires permission to write, will be asked in turn" +
+            "The package that will declare writing capacity will be refused access.",
+        confirmLabel = "Enable"
     )
     AgentExecutablePackageAction.DISABLE -> AgentExecutablePackageConfirmation(
         packageId = packageId,
         displayName = displayName,
         action = action,
-        title = "停用工具包？",
-        body = "停用后下一次运行不再提供该包工具；已安装内容会保留，可随时再次启用。",
-        confirmLabel = "停用"
+        title = "Disable the kit?",
+        body = "The package is no longer available for the next run after disablement; the installed contents will be retained and can be activated again at any time.",
+        confirmLabel = "Disable"
     )
     AgentExecutablePackageAction.ROLLBACK -> AgentExecutablePackageConfirmation(
         packageId = packageId,
         displayName = displayName,
         action = action,
-        title = "回滚到上一版本？",
-        body = "当前版本会保留为新的回滚目标；正在运行的运行仍使用其启动时冻结的工具快照。",
-        confirmLabel = "回滚"
+        title = "Roll back to the previous version?",
+        body = "The current version will remain the new rollback target; running operations still use the tool snapshot that they freeze when they start.",
+        confirmLabel = "Roll back"
     )
     AgentExecutablePackageAction.REVOKE -> AgentExecutablePackageConfirmation(
         packageId = packageId,
         displayName = displayName,
         action = action,
-        title = "撤销工具包？",
-        body = "撤销会立即停用该包并阻止再次启用，直到手动解除撤销；本地内容不会删除。",
-        confirmLabel = "撤销"
+        title = "Unload the kit?",
+        body = "Undoing will immediately disable the package and prevent re-enabled until manual undoing; local content will not be deleted.",
+        confirmLabel = "Revoke"
     )
     AgentExecutablePackageAction.UNINSTALL -> AgentExecutablePackageConfirmation(
         packageId = packageId,
         displayName = displayName,
         action = action,
-        title = "卸载工具包？",
-        body = "卸载会先停用再删除该包的本地记录与内容（可重新安装）。此操作不会回滚已发生的工具副作用。",
-        confirmLabel = "卸载"
+        title = "Unload the kit?",
+        body = "Unmounting will disable the local records and contents of the package (which can be re-installed). This operation does not roll back the tool side effects that already occur.",
+        confirmLabel = "Unload"
     )
     AgentExecutablePackageAction.CLEAR_REVOCATION -> null
 }

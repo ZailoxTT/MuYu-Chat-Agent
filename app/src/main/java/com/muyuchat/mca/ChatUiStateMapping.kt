@@ -237,7 +237,7 @@ internal fun buildChatUiState(
                                     ChatModelChoice(
                                         id = MainViewModel.LOCAL_IMAGE_MODEL_CHOICE_PREFIX + model.id,
                                         displayName = model.displayName,
-                                        quant = if (readiness == null) "本地生图" else readinessLabel,
+                                        quant = if (readiness == null) "Local Images" else readinessLabel,
                                         sizeBytes = model.sizeBytes,
                                         loaded = state.selectedImageBackend == ImageBackend.LOCAL && model.id == state.selectedLocalImageModelId,
                                         subtitle = if (readiness == null) {
@@ -305,7 +305,7 @@ internal fun buildChatUiState(
                                     ChatModelChoice(
                                         id = MainViewModel.CLOUD_IMAGE_MODEL_CHOICE_PREFIX + model.id,
                                         displayName = model.displayName.ifBlank { model.modelName },
-                                        quant = "云端生图",
+                                        quant = "Cloudside Maps",
                                         loaded = state.selectedImageBackend == ImageBackend.CLOUD && model.id == state.selectedCloudImageModelId,
                                         subtitle = model.protocolLabel,
                                         cloud = true
@@ -432,9 +432,9 @@ internal fun buildChatUiState(
                             append(" · ")
                             append(state.webSearchConfig.triggerMode.label)
                         } else if (state.webSearchConfig.isPublicCheckSource) {
-                            append("协议自检源 · 网页直读")
+                            append("The protocol self-censored the source.")
                         } else if (state.webSearchConfig.enabled) {
-                            append("网页直读 · ")
+                            append("Read the page straight. ")
                             append(state.webSearchConfig.triggerMode.label)
                         } else {
                             append(state.webSearchConfig.providerLabel)

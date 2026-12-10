@@ -14,11 +14,11 @@ import java.security.MessageDigest
 
 internal fun LocalImageModelStore.inputStreamFor(uri: Uri): InputStream {
         if (uri.scheme.equals("file", ignoreCase = true)) {
-            val path = uri.path ?: error("无法读取图像生成引擎文件。")
+            val path = uri.path ?: error("Could not close temporary folder: %s")
             return File(path).inputStream()
         }
         return requireNotNull(appContext.contentResolver.openInputStream(uri)) {
-            "无法读取图像生成引擎文件。"
+            "Could not close temporary folder: %s"
         }
     }
 

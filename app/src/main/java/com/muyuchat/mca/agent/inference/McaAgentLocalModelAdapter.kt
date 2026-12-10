@@ -104,7 +104,7 @@ internal class McaAgentLocalModelAdapter(
             ?: return AgentInferenceErrors.failure(
                 code = AgentErrorCodes.INTERNAL_INVARIANT,
                 category = AgentErrorCategory.INTERNAL,
-                safeMessage = "同一模型尝试被重复执行；requestId 不可复用。",
+                safeMessage = "The same model is tried repeatedly; requestId is not reused.",
                 attempt = attempt,
                 retryability = AgentRetryability.NEVER
             )
@@ -121,7 +121,7 @@ internal class McaAgentLocalModelAdapter(
             return AgentInferenceErrors.failure(
                 code = AgentInferenceErrorCodes.MODEL_GENERATION_FAILED,
                 category = AgentErrorCategory.MODEL,
-                safeMessage = "本地模型生成异常：" + (failure.message ?: "未知错误").take(160),
+                safeMessage = "Local model generation anomalies:" + (failure.message ?: "Unknown error").take(160),
                 attempt = attempt
             )
         } finally {
@@ -205,7 +205,7 @@ internal class McaAgentLocalModelAdapter(
             return AgentInferenceErrors.failure(
                 code = AgentErrorCodes.MODEL_BINDING_CHANGED,
                 category = AgentErrorCategory.MODEL,
-                safeMessage = "采样参数包含不允许的加载绑定字段：${preValidation.field}",
+                safeMessage = "Sample parameters contain impermissible load-tightening fields: ${preValidation.field}",
                 attempt = attempt,
                 retryability = AgentRetryability.AFTER_USER_ACTION
             )
@@ -218,7 +218,7 @@ internal class McaAgentLocalModelAdapter(
                     AgentInferenceErrors.failure(
                         code = AgentErrorCodes.RESOURCE_BUSY,
                         category = AgentErrorCategory.RESOURCE,
-                        safeMessage = "等待本地模型资源超过 ${resourceWaitTimeoutMillis / 1000} 秒，任务已暂停。",
+                        safeMessage = "Waiting for local model resources to exceed ${resourceWaitTimeoutMillis / 1000} Seconds, the mission has been suspended.",
                         attempt = attempt,
                         retryability = AgentRetryability.AFTER_USER_ACTION
                     )
@@ -229,7 +229,7 @@ internal class McaAgentLocalModelAdapter(
                     AgentInferenceErrors.failure(
                         code = AgentErrorCodes.RESOURCE_BUSY,
                         category = AgentErrorCategory.RESOURCE,
-                        safeMessage = "本地模型资源获取失败：" + (acquisition.reason ?: "未知原因").take(160),
+                        safeMessage = "Local model resource acquisition failed:" + (acquisition.reason ?: "Unknown cause").take(160),
                         attempt = attempt
                     )
                 }
@@ -260,7 +260,7 @@ internal class McaAgentLocalModelAdapter(
                 return AgentInferenceErrors.failure(
                     code = AgentErrorCodes.MODEL_NOT_LOADED,
                     category = AgentErrorCategory.MODEL,
-                    safeMessage = "本地模型尚未加载。",
+                    safeMessage = "Local models have not yet been loaded.",
                     attempt = attempt,
                     retryability = AgentRetryability.AFTER_USER_ACTION
                 )
@@ -279,7 +279,7 @@ internal class McaAgentLocalModelAdapter(
                 return AgentInferenceErrors.failure(
                     code = AgentErrorCodes.MODEL_BINDING_CHANGED,
                     category = AgentErrorCategory.MODEL,
-                    safeMessage = "采样参数包含不允许的加载绑定字段：${parsed.field}",
+                    safeMessage = "Sample parameters contain impermissible load-tightening fields: ${parsed.field}",
                     attempt = attempt,
                     retryability = AgentRetryability.AFTER_USER_ACTION
                 )
@@ -366,7 +366,7 @@ internal class McaAgentLocalModelAdapter(
             return AgentInferenceErrors.failure(
                 code = AgentErrorCodes.MODEL_TERMINAL_UNVERIFIED,
                 category = AgentErrorCategory.MODEL,
-                safeMessage = "本地模型流已结束但未收到完整成功 Done，结果未采用。",
+                safeMessage = "The local model stream was closed but not fully successful Done, and the results were not used.",
                 attempt = request.attempt,
                 retryability = AgentRetryability.SAFE_RETRY
             )
@@ -596,12 +596,12 @@ internal class McaAgentLocalModelAdapter(
             ?: return rejected(
                 request,
                 AgentErrorCodes.MODEL_BINDING_CHANGED,
-                "冻结的运行时 ${binding.runtime} 不是当前可执行的本地后端。"
+                "Freezing ${binding.runtime} is not an currently enforceable local backend."
             )
         val activeProfile = engine.activeExecutionProfile()
-            ?: return rejected(request, AgentErrorCodes.MODEL_NOT_LOADED, "本地模型尚未加载。")
+            ?: return rejected(request, AgentErrorCodes.MODEL_NOT_LOADED, "Local models have not yet been loaded.")
         val signatures = engine.parameterSignatureSnapshot()
-            ?: return rejected(request, AgentErrorCodes.MODEL_NOT_LOADED, "本地模型运行参数尚未就绪。")
+            ?: return rejected(request, AgentErrorCodes.MODEL_NOT_LOADED, "Local model running parameters are not ready.")
         if (activeProfile.runtimeIdentity.identityHash != binding.assetFingerprint ||
             activeProfile.modelId != binding.modelId ||
             activeProfile.runtimeIdentity.runtime != runtime
@@ -617,7 +617,7 @@ internal class McaAgentLocalModelAdapter(
             return rejected(
                 request,
                 AgentErrorCodes.MODEL_BINDING_CHANGED,
-                "当前加载的本地模型与任务冻结绑定不一致。"
+                "The currently loaded local model does not match the task freeze binding."
             )
         }
         if (signatures.active == null || signatures.effective == null) {
@@ -626,14 +626,14 @@ internal class McaAgentLocalModelAdapter(
                 "binding rejected signatures active=${signatures.active != null} " +
                     "effective=${signatures.effective != null}"
             )
-            return rejected(request, AgentErrorCodes.MODEL_NOT_LOADED, "本地模型执行配置尚未完成加载。")
+            return rejected(request, AgentErrorCodes.MODEL_NOT_LOADED, "Local model execution configuration has not yet been loaded.")
         }
         if (pendingProfiles.hasPendingTransaction(binding.assetFingerprint)) {
             Log.e("McaAgentDiag", "binding rejected pending profile ${binding.assetFingerprint}")
             return rejected(
                 request,
                 AgentErrorCodes.RESOURCE_BUSY,
-                "模型存在未完成的参数事务，Agent 不会提交或回滚该候选。"
+                "The model has an unfinished parameter service, and Agent will not submit or roll back the candidate."
             )
         }
         return BindingCheck.Ok

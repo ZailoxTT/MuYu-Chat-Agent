@@ -59,43 +59,43 @@ internal fun formatVideoCreatedAt(
     .withZone(zoneId)
     .format(Instant.ofEpochMilli(createdAtMs))
 
-/** Chinese label of a run state (text carries the state, colour only reinforces it). */
+/** Label for a run state (text carries the state, colour only reinforces it). */
 internal fun videoRunStateLabel(state: VideoRunState): String = when (state) {
-    VideoRunState.DRAFT -> "草稿"
-    VideoRunState.QUEUED -> "排队中"
-    VideoRunState.PREPARING -> "准备中"
-    VideoRunState.CONDITIONING -> "条件编码中"
-    VideoRunState.SAMPLING -> "采样中"
-    VideoRunState.DECODING -> "解码中"
-    VideoRunState.ENCODING -> "编码中"
-    VideoRunState.PUBLISHING -> "发布中"
-    VideoRunState.COMPLETED -> "已完成"
-    VideoRunState.CANCEL_REQUESTED -> "已请求取消"
-    VideoRunState.CANCELLED -> "已取消"
-    VideoRunState.FAILED -> "失败"
-    VideoRunState.INTERRUPTED -> "已中断"
-    VideoRunState.UNKNOWN -> "状态未知"
-    VideoRunState.RECONCILING -> "核对恢复中"
+    VideoRunState.DRAFT -> "Draft"
+    VideoRunState.QUEUED -> "Queued"
+    VideoRunState.PREPARING -> "Preparing"
+    VideoRunState.CONDITIONING -> "Encoding conditioning"
+    VideoRunState.SAMPLING -> "Sampling"
+    VideoRunState.DECODING -> "Decoding"
+    VideoRunState.ENCODING -> "Encoding"
+    VideoRunState.PUBLISHING -> "Publishing"
+    VideoRunState.COMPLETED -> "Completed"
+    VideoRunState.CANCEL_REQUESTED -> "Cancellation requested"
+    VideoRunState.CANCELLED -> "Cancelled"
+    VideoRunState.FAILED -> "Failed"
+    VideoRunState.INTERRUPTED -> "Interrupted"
+    VideoRunState.UNKNOWN -> "Unknown status"
+    VideoRunState.RECONCILING -> "Reconciling run status"
 }
 
 internal fun videoRunStageLabel(stage: VideoRunStage): String = when (stage) {
-    VideoRunStage.NONE -> "无阶段"
-    VideoRunStage.PREPARE_INPUTS -> "准备输入"
-    VideoRunStage.LOAD_MODEL -> "加载模型"
-    VideoRunStage.TEXT_ENCODE -> "文本编码"
-    VideoRunStage.SAMPLE -> "采样"
-    VideoRunStage.DECODE -> "解码"
-    VideoRunStage.ENCODE -> "编码"
-    VideoRunStage.VERIFY -> "校验"
-    VideoRunStage.PUBLISH -> "发布"
-    VideoRunStage.FINALIZE -> "收尾"
+    VideoRunStage.NONE -> "No stage"
+    VideoRunStage.PREPARE_INPUTS -> "Prepare inputs"
+    VideoRunStage.LOAD_MODEL -> "Load model"
+    VideoRunStage.TEXT_ENCODE -> "Encode text"
+    VideoRunStage.SAMPLE -> "Sample"
+    VideoRunStage.DECODE -> "Decode"
+    VideoRunStage.ENCODE -> "Encode"
+    VideoRunStage.VERIFY -> "Verify"
+    VideoRunStage.PUBLISH -> "Publish"
+    VideoRunStage.FINALIZE -> "Finalize"
 }
 
 internal fun videoResourceStateLabel(state: VideoResourceState): String = when (state) {
-    VideoResourceState.HELD -> "资源占用中"
-    VideoResourceState.STOPPING -> "正在停止"
-    VideoResourceState.RELEASED -> "资源已释放"
-    VideoResourceState.UNCONFIRMED -> "释放未确认"
+    VideoResourceState.HELD -> "Resources held"
+    VideoResourceState.STOPPING -> "Stopping"
+    VideoResourceState.RELEASED -> "Resources released"
+    VideoResourceState.UNCONFIRMED -> "Resource release unconfirmed"
 }
 
 /**
@@ -104,9 +104,9 @@ internal fun videoResourceStateLabel(state: VideoResourceState): String = when (
  */
 internal fun videoRunProgress(step: Long?, stepTotal: Long?): String? {
     if (step == null) return null
-    if (stepTotal == null || stepTotal <= 0L) return "步骤 $step"
+    if (stepTotal == null || stepTotal <= 0L) return "Step $step"
     val percent = ((step.toDouble() / stepTotal.toDouble()) * 100.0).toInt().coerceIn(0, 100)
-    return "步骤 $step / $stepTotal（$percent%）"
+    return "Step $step / $stepTotal ($percent%)"
 }
 
 /** Also used by the player's position text; milliseconds are converted at the call site. */
@@ -114,35 +114,35 @@ internal fun formatVideoClock(positionMs: Long, durationMs: Long): String =
     "${formatVideoDuration(positionMs * 1_000L)} / ${formatVideoDuration(durationMs * 1_000L)}"
 
 internal fun importSeverityLabel(severity: VideoImportSeverity): String = when (severity) {
-    VideoImportSeverity.INFO -> "提示"
-    VideoImportSeverity.WARNING -> "警告"
-    VideoImportSeverity.ERROR -> "错误"
+    VideoImportSeverity.INFO -> "Info"
+    VideoImportSeverity.WARNING -> "Warning"
+    VideoImportSeverity.ERROR -> "Error"
 }
 
 /** One diagnostic line: severity, node/path anchors when present, then the real message. */
 internal fun importDiagnosticLine(diagnostic: VideoImportDiagnostic): String {
     val anchors = buildList {
-        diagnostic.nodeId?.takeIf { it.isNotBlank() }?.let { add("节点 $it") }
-        diagnostic.path?.takeIf { it.isNotBlank() }?.let { add("路径 $it") }
+        diagnostic.nodeId?.takeIf { it.isNotBlank() }?.let { add("Node $it") }
+        diagnostic.path?.takeIf { it.isNotBlank() }?.let { add("Path $it") }
     }
     val prefix = "[${importSeverityLabel(diagnostic.severity)}]"
     return if (anchors.isEmpty()) {
         "$prefix ${diagnostic.message}"
     } else {
-        "$prefix ${anchors.joinToString(" · ")}：${diagnostic.message}"
+        "$prefix ${anchors.joinToString(" · ")}: ${diagnostic.message}"
     }
 }
 
 /** `3 条诊断：1 个错误、1 个警告、1 个提示`; empty diagnostics read `无诊断`. */
 internal fun importDiagnosticSummary(diagnostics: List<VideoImportDiagnostic>): String {
-    if (diagnostics.isEmpty()) return "无诊断"
+    if (diagnostics.isEmpty()) return "No diagnostics"
     val errors = diagnostics.count { it.severity == VideoImportSeverity.ERROR }
     val warnings = diagnostics.count { it.severity == VideoImportSeverity.WARNING }
     val infos = diagnostics.count { it.severity == VideoImportSeverity.INFO }
     val parts = buildList {
-        if (errors > 0) add("$errors 个错误")
-        if (warnings > 0) add("$warnings 个警告")
-        if (infos > 0) add("$infos 个提示")
+        if (errors > 0) add("$errors ${if (errors == 1) "error" else "errors"}")
+        if (warnings > 0) add("$warnings ${if (warnings == 1) "warning" else "warnings"}")
+        if (infos > 0) add("$infos info")
     }
-    return "${diagnostics.size} 条诊断：${parts.joinToString("、")}"
+    return "${diagnostics.size} diagnostics: ${parts.joinToString(", ")}"
 }

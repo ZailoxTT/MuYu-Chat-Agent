@@ -138,7 +138,7 @@ internal fun HistoryRow(
                             shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
-                                "置顶",
+                                "Pin",
                                 modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
                                 color = MaterialTheme.colorScheme.primary,
@@ -148,7 +148,7 @@ internal fun HistoryRow(
                     }
                     if (item.mixedAssistantHistory) {
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("混合", style = MaterialTheme.typography.labelSmall,
+                        Text("Mixed", style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.error)
                     }
                 }
@@ -162,7 +162,7 @@ internal fun HistoryRow(
                     )
                 }
                 Text(
-                    "${item.updatedAtText} · ${item.messageCount} 条消息",
+                    "${item.updatedAtText} · ${item.messageCount} Message",
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp, lineHeight = 12.sp),
@@ -171,7 +171,7 @@ internal fun HistoryRow(
             }
             Box {
                 McaIconButton(
-                    contentDescription = "更多操作",
+                    contentDescription = "More Operations",
                     onClick = {
                         haptics.tick()
                         menuExpanded = true
@@ -204,7 +204,7 @@ internal fun HistoryRow(
                         verticalArrangement = Arrangement.spacedBy(1.dp)
                     ) {
                         HistoryMenuItem(
-                            text = "重命名",
+                            text = "Rename",
                             icon = { Icon(McaIcons.Edit, contentDescription = null, modifier = Modifier.size(McaIconSize.M)) },
                             onClick = {
                                 haptics.tick()
@@ -213,7 +213,7 @@ internal fun HistoryRow(
                             }
                         )
                         HistoryMenuItem(
-                            text = if (item.pinned) "取消置顶" else "置顶",
+                            text = if (item.pinned) "Untop" else "Pin",
                             icon = { Icon(McaIcons.PushPin, contentDescription = null, modifier = Modifier.size(McaIconSize.M)) },
                             onClick = {
                                 haptics.tick()
@@ -223,7 +223,7 @@ internal fun HistoryRow(
                         )
                         if (item.mixedAssistantHistory) {
                             HistoryMenuItem(
-                                text = "创建角色分支",
+                                text = "Create Role Branch",
                                 icon = { Icon(McaIcons.Add, contentDescription = null, modifier = Modifier.size(McaIconSize.M)) },
                                 onClick = {
                                     haptics.tick()
@@ -237,7 +237,7 @@ internal fun HistoryRow(
                             color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
                         )
                         HistoryMenuItem(
-                            text = "删除",
+                            text = "Delete",
                             icon = {
                                 Icon(
                                     McaIcons.Delete,

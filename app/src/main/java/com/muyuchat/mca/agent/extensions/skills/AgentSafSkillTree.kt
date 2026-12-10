@@ -78,7 +78,7 @@ class AgentSafSkillTree(
             } catch (failure: Exception) {
                 skillFailure(
                     AgentSkillErrorCode.INVALID_PATH,
-                    "无法读取所选 Skills 目录。"
+                    "Could not close temporary folder: %s"
                 )
             }
             return children
@@ -88,11 +88,11 @@ class AgentSafSkillTree(
             val uri = DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId)
             return try {
                 resolver.openInputStream(uri)
-                    ?: skillFailure(AgentSkillErrorCode.STORE_FAILURE, "无法打开 Skill 文件。")
+                    ?: skillFailure(AgentSkillErrorCode.STORE_FAILURE, "Cannot open Skill file.")
             } catch (failure: AgentSkillException) {
                 throw failure
             } catch (failure: Exception) {
-                skillFailure(AgentSkillErrorCode.STORE_FAILURE, "无法读取 Skill 文件。")
+                skillFailure(AgentSkillErrorCode.STORE_FAILURE, "Could not close temporary folder: %s")
             }
         }
     }

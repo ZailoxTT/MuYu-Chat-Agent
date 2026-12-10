@@ -101,9 +101,9 @@ fun WorkflowRunScreen(
     modifier: Modifier = Modifier
 ) {
     AgentSettingsScaffold(
-        title = "工作流运行",
+        title = "Workflow running",
         listTestTag = TAG_SCREEN,
-        backDescription = "返回工作流",
+        backDescription = "Back to workflows",
         onBack = actions.onBack,
         onRefresh = actions.onRefresh,
         refreshEnabled = state.canRefresh,
@@ -130,8 +130,8 @@ fun WorkflowRunScreen(
 
         item("workflow.run.definitions.header") {
             AgentSectionHeader(
-                title = "工作流定义",
-                trailing = "${state.definitions.size} 个"
+                title = "Workflow Definition",
+                trailing = "${state.definitions.size} One"
             )
         }
         state.definitionsError?.let { error ->
@@ -148,15 +148,15 @@ fun WorkflowRunScreen(
         when {
             state.loadingDefinitions && state.definitions.isEmpty() -> item("workflow.run.definitions.loading") {
                 AgentStaticLoading(
-                    message = "正在载入工作流定义…",
+                    message = "Loading workflow definition…",
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
 
             state.definitionsEmpty -> item("workflow.run.definitions.empty") {
                 AgentSettingsEmptyState(
-                    title = "尚无工作流定义",
-                    body = "请先在「工作流」页创建任务配方，再回到这里手动运行。"
+                    title = "No Workflow Definition",
+                    body = "Please create a task formulation on the Workflow page and then go back here and run it manually."
                 )
             }
 
@@ -172,7 +172,7 @@ fun WorkflowRunScreen(
         item("workflow.run.submit") {
             Column(Modifier.padding(top = 12.dp)) {
                 AgentPrimaryButton(
-                    text = if (state.running) "正在运行…" else "运行所选工作流",
+                    text = if (state.running) "Running…" else "Run selected workflow",
                     onClick = actions.onRun,
                     enabled = state.canRun,
                     busy = state.running,
@@ -181,9 +181,9 @@ fun WorkflowRunScreen(
                         .testTag(TAG_RUN)
                         .semantics {
                             contentDescription = if (state.running) {
-                                "工作流正在运行，运行按钮暂不可用"
+                                "A workflow is already running."
                             } else {
-                                "运行所选工作流"
+                                "Run selected workflow"
                             }
                         }
                 )
@@ -191,7 +191,7 @@ fun WorkflowRunScreen(
                 if (selected != null && !selected.runnable) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "该定义版本标签「${selected.versionLabel}」无法解析为具体版本，不能运行。",
+                        text = "This definition version of the label \" ${selected.versionLabel}* Can not parse as a specific version, cannot run.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.testTag(TAG_VERSION_HINT)
@@ -205,7 +205,7 @@ fun WorkflowRunScreen(
         }
 
         item("workflow.run.history.header") {
-            AgentSectionHeader(title = "运行历史", trailing = "${state.history.size} 条")
+            AgentSectionHeader(title = "Run History", trailing = "${state.history.size} runs")
         }
         state.historyError?.let { error ->
             item("workflow.run.history.error") {
@@ -221,15 +221,15 @@ fun WorkflowRunScreen(
         when {
             state.loadingHistory && state.history.isEmpty() -> item("workflow.run.history.loading") {
                 AgentStaticLoading(
-                    message = "正在载入运行历史…",
+                    message = "Loading running history…",
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
 
             state.historyEmpty -> item("workflow.run.history.empty") {
                 AgentSettingsEmptyState(
-                    title = "尚无运行记录",
-                    body = "运行一次工作流后，运行编号、状态、触发方式和时间会显示在这里。"
+                    title = "No running record yet",
+                    body = "After running a workflow, the running number, status, trigger method and time will be shown here."
                 )
             }
 
@@ -238,14 +238,14 @@ fun WorkflowRunScreen(
 
         item("workflow.run.note") {
             AgentSettingsNote(
-                text = "这里只发起手动运行并读取既有运行历史；定时触发由后台调度负责。" +
-                    "重复点击同一操作会复用上次 receipt，不会创建第二次运行。"
+                text = "Only manual running and reading of existing operating history are initiated here; the timing trigger is the backstage dispatch." +
+                    "Repeats the same operation and recaptulates the previous operation, without creating a second run."
             )
         }
         state.lastRefreshLabel?.let { label ->
             item("workflow.run.refreshed") {
                 Text(
-                    text = "上次刷新 $label",
+                    text = "Last Refresh $label",
                     modifier = Modifier.testTag(TAG_REFRESHED),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -274,9 +274,9 @@ private fun DefinitionRow(
                 )
                 .semantics(mergeDescendants = true) {
                     contentDescription = if (definition.runnable) {
-                        "工作流 ${definition.displayName}，版本 ${definition.versionLabel}"
+                        "Workflow ${definition.displayName} version ${definition.versionLabel}"
                     } else {
-                        "工作流 ${definition.displayName}，版本 ${definition.versionLabel}，版本无法解析"
+                        "Workflow ${definition.displayName} version ${definition.versionLabel} version could not be parsed"
                     }
                 },
             verticalAlignment = Alignment.CenterVertically
@@ -300,13 +300,13 @@ private fun DefinitionRow(
                 Spacer(Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     AgentTag(
-                        text = "版本 ${definition.versionLabel}",
+                        text = "Version ${definition.versionLabel}",
                         modifier = Modifier.testTag(TAG_VERSION)
                     )
                     definition.updatedLabel?.let { label ->
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "更新 $label",
+                            text = "Update $label",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -339,10 +339,10 @@ private fun ReceiptCard(receipt: WorkflowRunReceiptUi) {
             .testTag(TAG_RECEIPT)
             .semantics(mergeDescendants = true) {
                 contentDescription = buildString {
-                    append("运行结果：").append(receipt.statusLabel)
-                    receipt.runId?.let { append("，运行编号 ").append(it) }
-                    receipt.errorCode?.let { append("，错误 ").append(it) }
-                    if (receipt.replay) append("，复用了上次结果")
+                    append("Run result: ").append(receipt.statusLabel)
+                    receipt.runId?.let { append(",Run Number ").append(it) }
+                    receipt.errorCode?.let { append(", Error ").append(it) }
+                    if (receipt.replay) append("It's the last result")
                 }
             }
     ) {
@@ -363,7 +363,7 @@ private fun ReceiptCard(receipt: WorkflowRunReceiptUi) {
         receipt.runId?.let { runId ->
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "运行编号 $runId",
+                text = "Run Number $runId",
                 modifier = Modifier.testTag(TAG_RECEIPT_RUN_ID),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface
@@ -400,7 +400,7 @@ private fun HistoryRow(row: WorkflowRunHistoryRowUi) {
             .padding(vertical = 8.dp)
             .testTag(TAG_HISTORY_ITEM_PREFIX + row.runId)
             .semantics(mergeDescendants = true) {
-                contentDescription = "运行 ${row.runId}，${row.statusLabel}，" +
+                contentDescription = "Run ${row.runId}, ${row.statusLabel}, " +
                     "${row.triggerLabel}，${row.timeLabel}"
             }
     ) {

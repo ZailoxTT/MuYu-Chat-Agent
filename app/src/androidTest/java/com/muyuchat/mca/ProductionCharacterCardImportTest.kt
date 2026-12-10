@@ -206,7 +206,7 @@ class ProductionCharacterCardImportTest {
         val preview = requireNotNull(model().uiState.value.contentImportPreview)
         assertEquals(CharacterCardSource.PNG_CHARA, preview.sourceKind)
         assertEquals(raw, preview.rawSource)
-        assertEquals(boilerplate, preview.fields.single { it.first == "原卡 system_prompt" }.second)
+        assertEquals(boilerplate, preview.fields.single { it.first == "original cardsystem_prompt" }.second)
         val prompt = preview.fields.single { it.first == "对话提示词" }.second
         assertTrue(prompt.contains(name))
         assertTrue(prompt.contains("海边"))

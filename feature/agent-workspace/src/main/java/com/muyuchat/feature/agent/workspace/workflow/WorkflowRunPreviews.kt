@@ -18,18 +18,18 @@ import com.muyuchat.core.designsystem.McaTheme
 private fun previewDefinitions(): List<WorkflowRunDefinitionUi> = listOf(
     WorkflowRunDefinitionUi(
         definitionId = "recipe-weekly-review",
-        displayName = "每周回顾",
+        displayName = "Weekly review",
         version = 3L,
         versionLabel = "v3",
-        goalPreview = "总结工作区中的记录，并列出三项下周行动。",
-        updatedLabel = "今天 09:12"
+        goalPreview = "Summarizes the records in the workspace and lists the three next week's actions.",
+        updatedLabel = "Today, 09:12"
     ),
     WorkflowRunDefinitionUi(
         definitionId = "recipe-brief",
-        displayName = "简报整理",
+        displayName = "Briefing collation",
         version = 1L,
         versionLabel = "v1",
-        goalPreview = "整理 inputs/brief.md 的要点。",
+        goalPreview = "The main points of the article are organized inputs/brief.md.",
         updatedLabel = null
     )
 )
@@ -38,17 +38,17 @@ private fun previewHistory(): List<WorkflowRunHistoryRowUi> = listOf(
     WorkflowRunHistoryRowUi(
         runId = "wfrun-2f4c9a1b",
         status = WorkflowRunStatus.COMPLETED,
-        statusLabel = "已完成",
-        triggerLabel = "手动",
-        timeLabel = "2 分钟前",
+        statusLabel = "Completed",
+        triggerLabel = "Manual",
+        timeLabel = "Two minutes ago",
         detailLabel = "recipe-weekly-review · v3"
     ),
     WorkflowRunHistoryRowUi(
         runId = "wfrun-8d3e0c77",
         status = WorkflowRunStatus.FAILED,
-        statusLabel = "失败",
-        triggerLabel = "手动",
-        timeLabel = "1 小时前",
+        statusLabel = "Failed",
+        triggerLabel = "Manual",
+        timeLabel = "1 hour ago",
         detailLabel = "recipe-brief · v1",
         errorCode = "WF_TOOL_NOT_REGISTERED"
     )
@@ -60,14 +60,14 @@ private fun loadedState(): WorkflowRunState = WorkflowRunState(
     history = previewHistory(),
     receipt = WorkflowRunReceiptUi(
         status = WorkflowRunReceiptStatus.COMPLETED,
-        statusLabel = "已完成",
+        statusLabel = "Completed",
         runId = "wfrun-2f4c9a1b",
-        finishedLabel = "2 分钟前"
+        finishedLabel = "Two minutes ago"
     ),
     lastRefreshLabel = "10:24"
 )
 
-@Preview(name = "工作流运行-已加载", showBackground = true, widthDp = 400, heightDp = 900)
+@Preview(name = "Workflow Run - Loaded", showBackground = true, widthDp = 400, heightDp = 900)
 @Composable
 private fun WorkflowRunLoadedPreview() {
     McaTheme {
@@ -77,7 +77,7 @@ private fun WorkflowRunLoadedPreview() {
     }
 }
 
-@Preview(name = "工作流运行-空态", showBackground = true, widthDp = 400, heightDp = 700)
+@Preview(name = "Workflow running - empty state", showBackground = true, widthDp = 400, heightDp = 700)
 @Composable
 private fun WorkflowRunEmptyPreview() {
     McaTheme {
@@ -87,7 +87,7 @@ private fun WorkflowRunEmptyPreview() {
     }
 }
 
-@Preview(name = "工作流运行-进行中", showBackground = true, widthDp = 400, heightDp = 800)
+@Preview(name = "Workflow running - ongoing", showBackground = true, widthDp = 400, heightDp = 800)
 @Composable
 private fun WorkflowRunRunningPreview() {
     McaTheme {
@@ -104,7 +104,7 @@ private fun WorkflowRunRunningPreview() {
     }
 }
 
-@Preview(name = "工作流运行-错误与重放", showBackground = true, widthDp = 400, heightDp = 900)
+@Preview(name = "Workflow running - error and replay", showBackground = true, widthDp = 400, heightDp = 900)
 @Composable
 private fun WorkflowRunErrorPreview() {
     McaTheme {
@@ -114,11 +114,11 @@ private fun WorkflowRunErrorPreview() {
                     actionError = WorkflowRunStateHolder.RUN_FAILED,
                     receipt = WorkflowRunReceiptUi(
                         status = WorkflowRunReceiptStatus.REJECTED,
-                        statusLabel = "已拒绝",
+                        statusLabel = "Denied",
                         runId = null,
                         errorCode = "WF_VERSION_NOT_FOUND",
-                        safeMessage = "请求的工作流版本不存在。",
-                        finishedLabel = "刚刚",
+                        safeMessage = "The requested workflow version does not exist.",
+                        finishedLabel = "Just now",
                         replay = true
                     )
                 ),

@@ -68,16 +68,16 @@ fun LogsApiScreen(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { Text("日志/诊断", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
+        item { Text("Log/diagnosis", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 McaButton(style = McaButtonStyle.Primary, onClick = onRefreshLogs, modifier = Modifier.weight(1f)) {
                     Icon(McaIcons.Refresh, contentDescription = null)
-                    Text("刷新", modifier = Modifier.padding(start = 6.dp))
+                    Text("Refresh", modifier = Modifier.padding(start = 6.dp))
                 }
                 McaButton(style = McaButtonStyle.Primary, onClick = onRefreshDiagnostics, modifier = Modifier.weight(1f)) {
                     Icon(McaIcons.Description, contentDescription = null)
-                    Text("生成诊断", modifier = Modifier.padding(start = 6.dp))
+                    Text("Generate diagnostics", modifier = Modifier.padding(start = 6.dp))
                 }
             }
         }
@@ -87,7 +87,7 @@ fun LogsApiScreen(
                     onClick = {
                         scope.launch {
                             clipboard.setClipEntry(
-                                ClipEntry(ClipData.newPlainText("MCA 诊断报告", state.diagnosticReport))
+                                ClipEntry(ClipData.newPlainText("MCA Diagnostic Report", state.diagnosticReport))
                             )
                         }
                     },
@@ -95,7 +95,7 @@ fun LogsApiScreen(
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(McaIcons.ContentCopy, contentDescription = null)
-                    Text("复制", modifier = Modifier.padding(start = 6.dp))
+                    Text("Copy", modifier = Modifier.padding(start = 6.dp))
                 }
                 McaButton(style = McaButtonStyle.Primary,
                     onClick = onExportDiagnostics,
@@ -103,7 +103,7 @@ fun LogsApiScreen(
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(McaIcons.FileDownload, contentDescription = null)
-                    Text("导出", modifier = Modifier.padding(start = 6.dp))
+                    Text("Export", modifier = Modifier.padding(start = 6.dp))
                 }
             }
         }
@@ -113,16 +113,16 @@ fun LogsApiScreen(
         if (state.diagnosticReport.isNotBlank()) {
             item {
                 InfoCard(
-                    title = "诊断报告",
-                    primary = "已生成，可复制或导出",
-                    secondary = "报告包含引擎、模型、内存、参数和最近错误，默认不直接展示。"
+                    title = "Diagnostic reports",
+                    primary = "Generated, can copy or export",
+                    secondary = "The report contains engines, models, memory, parameters and recent errors, which are not shown directly by default."
                 )
             }
         }
         if (state.logs.isNotEmpty()) {
             item {
                 Text(
-                    "运行记录（最近 ${visibleLogs.size} 条 / 共 ${state.logs.size} 条）",
+                    "Run history · ${visibleLogs.size} of ${state.logs.size}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -145,7 +145,7 @@ fun LogsApiScreen(
         if (state.agentLogs.isNotEmpty()) {
             item {
                 Text(
-                    "调参记录（最近 ${visibleAgentLogs.size} 条 / 共 ${state.agentLogs.size} 条）",
+                    "Agent activity · ${visibleAgentLogs.size} of ${state.agentLogs.size}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -156,9 +156,9 @@ fun LogsApiScreen(
                     modifier = Modifier.animateItem(McaMotion.fade(), McaMotion.pageSlide, McaMotion.fade())
                 ) {
                     InfoCard(
-                        title = "智能调参",
+                        title = "Automatic tuning",
                         primary = primary,
-                        secondary = "完整记录只保存在本机，可按需导出。"
+                        secondary = "The complete record is kept on this machine only and can be exported as required."
                     )
                 }
             }
@@ -187,29 +187,29 @@ fun PrivacyDataScreen(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { Text("隐私与数据", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
+        item { Text("Privacy and data", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
         item {
             InfoCard(
-                title = "记忆管理",
-                primary = "已预留助手记忆入口",
-                secondary = "当前版本先提供助手侧的记忆开关；后续会在这里集中查看、编辑和删除本机记忆。"
+                title = "Memory management",
+                primary = "The assistant memory portal has been set aside",
+                secondary = "The current version provides the assistant side memory switch; this will be the place to focus on looking at, editing and removing the memory."
             )
         }
         item {
             val localDataText = remember(state.imageAssetBytes, state.fileAssetBytes) {
-                "图片占用 ${formatBytes(state.imageAssetBytes)} · 文件索引 ${formatBytes(state.fileAssetBytes)}。使用云端模型时，发送的消息、图片和启用的上下文会按所选服务商接口规则传输。"
+                "Picture occupation ${formatBytes(state.imageAssetBytes)} • Index of documents ${formatBytes(state.fileAssetBytes)}. When using cloud-based models, messages, pictures and enabling context are transmitted according to the selected server interface rules."
             }
             InfoCard(
-                title = "本地数据",
-                primary = "聊天 ${state.chatSessionCount} 条 · 图片 ${state.imageAssetCount} 张 · 文件 ${state.fileAssetCount} 个",
+                title = "Local Data",
+                primary = "${state.chatSessionCount} chats · ${state.imageAssetCount} images · ${state.fileAssetCount} files",
                 secondary = localDataText
             )
         }
         item {
             InfoCard(
-                title = "文件库索引",
-                primary = if (state.fileAssetCount > 0) "已索引 ${state.fileAssetCount} 个文件" else "暂无文件索引",
-                secondary = "上传的文本、Markdown、JSON、代码文件会保存为本机文本索引，便于从输入框重新添加到当前聊天。"
+                title = "Index to the File Library",
+                primary = if (state.fileAssetCount > 0) "Indexed ${state.fileAssetCount} A file" else "No index for files available",
+                secondary = "Uploaded text, Markdown, JSON, code files are saved as an index to this machine text, allowing for re-adding from the input box to the current chat."
             )
         }
         item {
@@ -287,7 +287,7 @@ private fun PersistentPrefixCacheCard(
     onRequestClear: () -> Unit
 ) {
     val usageText = remember(entryCount, bytes) {
-        "缓存项 $entryCount 个 · 占用 ${formatBytes(bytes)}"
+        "Cache Item $entryCount · Occupation ${formatBytes(bytes)}"
     }
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -302,17 +302,17 @@ private fun PersistentPrefixCacheCard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("持久化前缀缓存", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text("Prefix Cache for Enduring", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(12.dp))
                     McaSwitch(
                         checked = enabled,
                         onCheckedChange = if (busy) null else onEnabledChanged,
                         enabled = !busy,
-                        contentDescription = "持久化前缀缓存"
+                        contentDescription = "Prefix Cache for Enduring"
                     )
                 }
                 Text(
-                    "在本机保存 llama.cpp 的前缀 KV 缓存，用于减少重复预填充。",
+                    "Saves the prefix KV cache in this machine to reduce duplicate prefills.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -322,7 +322,7 @@ private fun PersistentPrefixCacheCard(
                 style = MaterialTheme.typography.bodyMedium
             )
             Text(
-                "仅缓存固定的系统提示词和角色设定前缀，且只保存在本机；每次请求中的消息、附件和其他请求范围内容不会写入缓存。",
+                "Only caches fixed system hints and role setting prefixes and saves them only on this machine; messages, attachments and other request ranges in each request will not be written in the cache.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -333,7 +333,7 @@ private fun PersistentPrefixCacheCard(
                 enabled = entryCount > 0 && !busy,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (confirmClear) "确认清空前缀缓存" else "清空前缀缓存")
+                Text(if (confirmClear) "Confirming the unprecedented pretence of the cache" else "Quite unprecedented")
             }
         }
     }
@@ -362,8 +362,8 @@ private fun PrivacyCleanupCard(
         shape = RoundedCornerShape(8.dp)
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("清理能力", fontWeight = FontWeight.Bold)
-            Text("清理只影响 MCA 本机数据；模型文件和云端 API 配置不会被删除。")
+            Text("Cleaning capacity", fontWeight = FontWeight.Bold)
+            Text("Clean-up only affects MCA on-line data; model files and cloud-end API configuration will not be deleted.")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 McaButton(style = McaButtonStyle.Text,
                     onClick = onRequestClearChats,
@@ -372,7 +372,7 @@ private fun PrivacyCleanupCard(
                     enabled = chatSessionCount > 0 && !anyBusy,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text(if (confirmClearChats) "确认清空聊天" else "清空聊天")
+                    Text(if (confirmClearChats) "Confirm empty chat" else "Clear Chat")
                 }
                 McaButton(style = McaButtonStyle.Text,
                     onClick = onRequestClearImages,
@@ -381,7 +381,7 @@ private fun PrivacyCleanupCard(
                     enabled = imageAssetCount > 0 && !anyBusy,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text(if (confirmClearImages) "确认清空图片" else "清空图片")
+                    Text(if (confirmClearImages) "Confirm emptied pictures" else "Empty Pictures")
                 }
             }
             McaButton(style = McaButtonStyle.Text,
@@ -391,10 +391,10 @@ private fun PrivacyCleanupCard(
                 enabled = fileAssetCount > 0 && !anyBusy,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (confirmClearFiles) "确认清空文件库" else "清空文件库")
+                Text(if (confirmClearFiles) "Confirm empty file library" else "Empty File Library")
             }
             Text(
-                "图片清理会移除 MCA 管理的本地图片副本；文件库清理只移除 MCA 保存的文本索引，不会删除外部原文件。",
+                "Picture cleanup removes a copy of the local image managed by MCA; the file library clears only text indexes saved by MCA and does not remove the external original file.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -419,33 +419,33 @@ fun ExperimentsScreen(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { Text("实验功能", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
+        item { Text("Experimental features", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
         item {
             InfoCard(
-                title = "本地生图",
-                primary = "实验功能",
-                secondary = "本地生图速度取决于设备、模型包和分辨率；生成任务应在图片页显示状态、耗时、取消和失败重试。"
+                title = "Local raw maps",
+                primary = "Experimental features",
+                secondary = "The speed of the local living map depends on the equipment, model package and resolution; the generation task should be displayed on the photo page in a state, time-consuming, cancelled and failed."
             )
         }
         item {
             InfoCard(
-                title = "本地多模态",
-                primary = if (visionReady) "视觉 runner 已就绪" else "需要 MNN 多模态包或 GGUF+mmproj",
-                secondary = "不是所有文本模型都能识图；MNN 需要完整多模态包，GGUF 需要匹配的视觉投影器。"
+                title = "Local Multimodular",
+                primary = if (visionReady) "Visual Runner Ready" else "MNN multimodule package or GGUF +mmproj required",
+                secondary = "Not all text models are visible; MNN requires a complete multimodular package, and GGUF requires a matching visual projector."
             )
         }
         item {
             InfoCard(
-                title = "联网检索",
-                primary = if (state.webSearch.configured) "已配置：${state.webSearch.providerLabel}" else "需要在联网检索页配置服务",
-                secondary = "可由助手默认开关或输入框本轮开关触发。MCA 会显示来源卡片，并只把搜索摘要注入当前轮。"
+                title = "Web search",
+                primary = if (state.webSearch.configured) "Configured: ${state.webSearch.providerLabel}" else "Need to configure web search pages",
+                secondary = "You can be triggered by the assistant's default switch or by entering a box-based wheel switch. MCA displays the source card and only injects the search summary into the current wheel."
             )
         }
         item {
             InfoCard(
-                title = "工具 / MCP",
-                primary = "后续扩展",
-                secondary = "当前优先保持 MCA 本地模型、API 服务和助手角色卡主线稳定。"
+                title = "Tools / MCP",
+                primary = "Subsequent expansion",
+                secondary = "The current priority is to stabilize the main lines of the MCA local model, API service and assistant role cards."
             )
         }
     }
@@ -464,9 +464,9 @@ private class RuntimeLogRowPresentation(
 private fun runtimeLogRowPresentation(log: RuntimeMetrics): RuntimeLogRowPresentation {
     val rssKb = log.processRssKb.takeIf { it > 0L }
     return RuntimeLogRowPresentation(
-        title = shortName(log.model).ifBlank { "运行记录" },
-        primary = "速度 ${"%.2f".format(log.decodeTps)} token/s · 首 token ${log.ttftMs} ms",
-        secondary = "输出 ${log.genTokens} · RSS ${formatKb(rssKb ?: log.nativePssKb)} · PSS ${formatKb(log.nativePssKb)}"
+        title = shortName(log.model).ifBlank { "Run Record" },
+        primary = "Speed ${"%.2f".format(log.decodeTps)} Token/s First token ${log.ttftMs} ms",
+        secondary = "Output ${log.genTokens} · RSS ${formatKb(rssKb ?: log.nativePssKb)} · PSS ${formatKb(log.nativePssKb)}"
     )
 }
 
@@ -498,12 +498,12 @@ private fun LogsEmptyState() {
                 modifier = Modifier.size(32.dp)
             )
             Text(
-                "暂无运行日志",
+                "No running log at this time",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                "点击刷新读取本机运行记录；生成诊断可收集引擎与设备信息，便于排查问题。",
+                "Tap to refresh the logs of running the machine; generate diagnostics to collect engine and equipment information to facilitate the sorting of problems.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center

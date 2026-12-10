@@ -55,8 +55,8 @@ object SafeBaselineFactory {
             ?.coerceAtMost(4)
             ?: minOf(device.cpuCores.coerceAtLeast(1), 4)
         val blockedAction = when {
-            !capabilities.metadataReadable -> "请重新导入可读取 metadata 的完整模型包"
-            !capabilities.chatTemplateReady -> "请补充或选择经过验证的 chat template"
+            !capabilities.metadataReadable -> "Reimport the complete model bundle with readable metadata"
+            !capabilities.chatTemplateReady -> "Add or select a verified chat template"
             else -> null
         }
         val backend = capabilities.preferredBackend
@@ -96,9 +96,9 @@ object SafeBaselineFactory {
             eligibility = if (blockedAction == null) ProfileEligibility.ELIGIBLE else ProfileEligibility.BLOCKED_WITH_ACTION,
             blockedAction = blockedAction,
             reason = if (unknown) {
-                "未知模型使用独立 CPU 安全基线；未继承其他模型的 GPU、MTP、量化 KV 或上下文参数。"
+                "Unknown models use a separate CPU baseline. GPU, MTP, quantized KV, and context settings from other models are ignored."
             } else {
-                "首次加载使用保守安全基线，正确性通过后再进入性能搜索。"
+                "The first load uses conservative settings. Performance tuning starts after correctness checks pass."
             },
             profileId = "safe-${runtimeIdentity.identityHash.take(16)}"
         )

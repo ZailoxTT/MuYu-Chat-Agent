@@ -49,7 +49,7 @@ class AgentWorkflowScheduleService(
             if (recipes.latest(recipeId) == null) {
                 return@withContext AgentWorkflowScheduleListResult.Rejected(
                     CODE_RECIPE_NOT_FOUND,
-                    "找不到要定时的配方；请刷新后重试。"
+                    "Cannot find the formulation to be timed; please refresh and try again."
                 )
             }
             val rows = try {
@@ -59,7 +59,7 @@ class AgentWorkflowScheduleService(
             } catch (_: Throwable) {
                 return@withContext AgentWorkflowScheduleListResult.Rejected(
                     CODE_STORE_FAILED,
-                    "定时计划暂时无法载入，请稍后重试。"
+                    "The schedule is not available for the time being and please try again later."
                 )
             }
             val newest = rows.maxByOrNull { it.version }
@@ -78,21 +78,21 @@ class AgentWorkflowScheduleService(
                 null
             } ?: return@withContext rejected(
                 CODE_RECIPE_NOT_FOUND,
-                "找不到要定时的配方；请刷新后重试。"
+                "Cannot find the formulation to be timed; please refresh and try again."
             )
             if (!record.active) {
                 return@withContext rejected(
                     CODE_RECIPE_INACTIVE,
-                    "该配方已停用，无法设置定时计划。"
+                    "The formulation is disabled and cannot be scheduled."
                 )
             }
             val schedule = command.toDomainSchedule() ?: return@withContext rejected(
                 WorkflowScheduleErrorCodes.PLAN_INVALID,
-                "定时计划参数无效；请检查间隔或时间。"
+                "The time schedule parameter is invalid; please check the interval or time."
             )
             val binding = activeBinding() ?: return@withContext rejected(
                 CODE_MODEL_NOT_LOADED,
-                "请先在聊天页加载一个本地模型。"
+                "Please load a local model on the chat page first."
             )
             val id = definitionId(command.recipeId)
             val outcome = try {
@@ -112,7 +112,7 @@ class AgentWorkflowScheduleService(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Throwable) {
-                return@withContext rejected(CODE_STORE_FAILED, "定时计划未能保存，请稍后重试。")
+                return@withContext rejected(CODE_STORE_FAILED, "The schedule cannot be saved. Please try again later.")
             }
             when (outcome) {
                 is WorkflowScheduleOutcome.Saved -> {
@@ -144,7 +144,7 @@ class AgentWorkflowScheduleService(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Throwable) {
-            return@withContext rejected(CODE_STORE_FAILED, "定时计划未能删除，请稍后重试。")
+            return@withContext rejected(CODE_STORE_FAILED, "Could not delete the schedule. Try again shortly.")
         }
         if (rows.isEmpty()) {
             return@withContext FeatureScheduleOutcome.Removed(recipeId, removed = false)
@@ -156,7 +156,7 @@ class AgentWorkflowScheduleService(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Throwable) {
-                return@withContext rejected(CODE_STORE_FAILED, "定时计划未能删除，请稍后重试。")
+                return@withContext rejected(CODE_STORE_FAILED, "The schedule could not be deleted, please try again later.")
             }
             when (outcome) {
                 is WorkflowScheduleOutcome.Removed -> if (outcome.removed) removed = true
@@ -248,10 +248,10 @@ class AgentWorkflowScheduleService(
 
     private fun safeMessageFor(code: String, fallback: String): String = when (code) {
         WorkflowScheduleErrorCodes.DEFINITION_NOT_FOUND ->
-            "该配方版本已更新，无法保存此计划；请先刷新配方再试。"
+            "This version of the formula has been updated and cannot be saved; please refresh the formula and try again."
 
-        WorkflowScheduleErrorCodes.PLAN_INVALID -> "定时计划参数无效；请检查间隔或时间。"
-        WorkflowScheduleErrorCodes.STORE_FAILED -> "定时计划未能保存，请稍后重试。"
+        WorkflowScheduleErrorCodes.PLAN_INVALID -> "The time schedule parameter is invalid; please check the interval or time."
+        WorkflowScheduleErrorCodes.STORE_FAILED -> "The schedule cannot be saved. Please try again later."
         else -> fallback
     }
 

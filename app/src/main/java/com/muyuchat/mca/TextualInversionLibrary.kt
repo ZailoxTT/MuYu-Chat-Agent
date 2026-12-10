@@ -27,10 +27,10 @@ internal suspend fun loadInitialTextualInversionLibraryState(
     throw cancelled
 } catch (error: Exception) {
     val detail = error.message?.trim()?.take(240).orEmpty()
-        .ifBlank { "清单损坏或文件不可读" }
+        .ifBlank { "List corrupted or documents not readable" }
     InitialTextualInversionLibraryState(
         records = emptyList(),
-        message = "Textual Inversion 库读取失败：$detail。原文件已保留，请修复后重试。"
+        message = "Textual Inversion library read: ${detail}. The original document is retained, please try again after repair."
     )
 }
 
@@ -45,7 +45,7 @@ internal fun requireTextualInversionPromptTriggers(
     val selected = ids.map { id ->
         recordsById[id] ?: throw LocalImageProductContractException(
             "image_textual_inversion_not_found",
-            "所选 Textual Inversion 已删除或不可用：$id"
+            "Selected Input deleted or not available: ${id}"
         )
     }
     val missing = TextualInversionContract.missingPromptTriggers(
@@ -55,7 +55,7 @@ internal fun requireTextualInversionPromptTriggers(
     if (missing.isNotEmpty()) {
         throw LocalImageProductContractException(
             "image_textual_inversion_trigger_missing",
-            "所选 Textual Inversion 的触发词未出现在提示词中：${missing.take(3).joinToString()}"
+            "The trigger for the selected Textual Investment does not appear in the hint: ${missing.take(3).joinToString()}"
         )
     }
 }
@@ -97,14 +97,14 @@ internal fun parseEmbeddedCharacterBook(
     val embedded = data.optJSONObject("character_book")
         ?: return EmbeddedCharacterBookImportResult(
             present = true,
-            error = "角色卡中的 character_book 不是有效的对象。"
+            error = "The character card's character_book is not a valid object."
         )
     return runCatching {
         WorldBookCodec.parseDetailed(
             root = embedded,
             scope = WorldBookScope.ASSISTANT,
             assistantId = assistantId,
-            fallbackName = "${card.name.ifBlank { "导入角色" }}的世界书"
+            fallbackName = "${card.name.ifBlank { "Import Role" }} World Book"
         )
     }.fold(
         onSuccess = { result ->
@@ -117,7 +117,7 @@ internal fun parseEmbeddedCharacterBook(
             } else {
                 EmbeddedCharacterBookImportResult(
                     present = true,
-                    error = result.error ?: "角色卡内置世界书没有可用条目。"
+                    error = result.error ?: "No entries are available for the World Books contained in the rolecard."
                 )
             }
         },
@@ -125,7 +125,7 @@ internal fun parseEmbeddedCharacterBook(
             EmbeddedCharacterBookImportResult(
                 present = true,
                 error = error.message?.trim()?.takeIf(String::isNotBlank)
-                    ?: "角色卡内置世界书格式无效。"
+                    ?: "The role card contains a world book format that is invalid."
             )
         }
     )
@@ -138,12 +138,12 @@ internal fun embeddedCharacterBookStatusSuffix(
     if (!result.present) return ""
     val book = result.book
     val status = when {
-        result.error != null -> "内置世界书导入失败：${result.error}（角色卡已成功导入）"
-        book == null -> "内置世界书导入失败：没有可用条目（角色卡已成功导入）"
-        !saveError.isNullOrBlank() -> "内置世界书保存失败：${saveError.trim().take(240)}（角色卡已成功导入）"
-        else -> "内置世界书已导入 ${book.entries.size} 条"
+        result.error != null -> "Inline world book import failed: ${result.error} (playcard successfully imported)"
+        book == null -> "Inline world book import failed: no entry available (playcard successfully imported)"
+        !saveError.isNullOrBlank() -> "Internal world book saving failed: ${saveError.trim().take(240)} (playcard successfully imported)"
+        else -> "Inline World Book Imported ${book.entries.size} Article"
     }
     val warnings = result.warnings.takeIf { book != null && saveError.isNullOrBlank() && it.isNotEmpty() }
         ?.joinToString("；")
-    return if (warnings.isNullOrBlank()) "；$status" else "；$status；提示：$warnings"
+    return if (warnings.isNullOrBlank()) "；$status" else "； ${status} ;tips: ${warnings}"
 }

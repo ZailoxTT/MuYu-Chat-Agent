@@ -15,14 +15,14 @@ import java.util.Locale
 
 // P7/S7: shared with WebSearchProvider.kt.
 internal fun WebSearchResult.toWebSearchResearchReport(): WebSearchResearchReport {
-    val usableDocuments = documents.filterNot { it.provider == "安全拦截" }
+    val usableDocuments = documents.filterNot { it.provider.isWebSearchSafetyBlock() }
     if (usableDocuments.isEmpty()) {
         return WebSearchResearchReport(
             confidenceScore = 0,
-            confidenceLabel = "无资料",
+            confidenceLabel = "No information available",
             evidenceGroups = emptyList(),
             conflictWarnings = warnings.take(4),
-            synthesisGuidance = listOf("没有获得可用网页资料时，不要给出确定性联网结论。")
+            synthesisGuidance = listOf("When no available web-page information is available, no definitive networking conclusions are given.")
         )
     }
     val hostCount = usableDocuments
@@ -48,36 +48,36 @@ internal fun WebSearchResult.toWebSearchResearchReport(): WebSearchResearchRepor
     if (years.size >= 2 && years.last() - years.first() >= 3) score -= 8
     score = score.coerceIn(0, 100)
     val confidenceLabel = when {
-        score >= 82 -> "高"
-        score >= 64 -> "中高"
-        score >= 46 -> "中"
-        score >= 28 -> "较低"
-        else -> "低"
+        score >= 82 -> "High"
+        score >= 64 -> "Moderately high"
+        score >= 46 -> "Medium"
+        score >= 28 -> "Moderately low"
+        else -> "Low"
     }
     val evidenceGroups = buildList {
-        if (searchedQueries.size >= 4) add("多角度检索 ${searchedQueries.size} 组")
+        if (searchedQueries.size >= 4) add("Multi-angle Search ${searchedQueries.size} Group")
         addAll(usableDocuments.toWebSearchSourceTrustSummary().take(5))
-        if (hostCount > 0) add("独立站点 $hostCount 个")
-        if (providerLabels.isNotEmpty()) add("搜索服务 ${providerLabels.joinToString(" / ")}")
-        if (years.isNotEmpty()) add("资料年份 ${years.first()}-${years.last()}")
+        if (hostCount > 0) add("Independent sites ${hostCount} individual")
+        if (providerLabels.isNotEmpty()) add("Search services ${providerLabels.joinToString(" / ")}")
+        if (years.isNotEmpty()) add("Year of information ${years.first()} - ${years.last()}")
     }.distinct().take(8)
     val conflictWarnings = buildList {
-        if (usableDocuments.size < 2) add("来源数量不足，结论需要保守表述")
-        if (hostCount < 2) add("独立站点不足，可能存在单站点偏差")
-        if (trustedCount == 0) add("未命中官方、开发者文档或可信模型社区来源")
+        if (usableDocuments.size < 2) add("Insufficient number of sources, conclusions need to be presented conservatively")
+        if (hostCount < 2) add("There are not enough stand-alone sites and there may be a single site deviation")
+        if (trustedCount == 0) add("Community sources of official, developer files or credible models not reached")
         if (years.size >= 2 && years.last() - years.first() >= 3) {
-            add("来源年份跨度较大：${years.first()}-${years.last()}，新旧资料可能不一致")
+            add("Source year is larger: ${years.first()} - Z${years.last()}, new and old information may not be consistent")
         }
-        if (warnings.isNotEmpty()) addAll(warnings.take(3).map { "检索警告：$it" })
+        if (warnings.isNotEmpty()) addAll(warnings.take(3).map { "Retrieving warning: ${it}" })
         if (usableDocuments.hasMixedCapabilityAndLimitationSignals()) {
-            add("来源中同时出现能力优势和限制问题，需要分开说明适用边界")
+            add("Capacity strengths and constraints arise from the sources at the same time, requiring a separate description of the applicable boundary")
         }
     }.distinct().take(8)
     val synthesisGuidance = buildList {
-        add("优先综合官方、开发者文档、模型社区和代码仓库来源")
-        add("把结论按来源支持强弱分层，不要把单一来源说法写成全局事实")
-        if (conflictWarnings.isNotEmpty()) add("遇到冲突或旧资料时，明确说明不确定性和资料时间范围")
-        if (confidenceLabel == "低" || confidenceLabel == "较低") add("资料不足时给出下一步验证建议，而不是强行下结论")
+        add("Prioritize the integration of official, developers ' files, model communities and code warehouse sources")
+        add("The conclusion supports the hierarchy of strength and weakness by source and does not make the single-source narrative a global reality")
+        if (conflictWarnings.isNotEmpty()) add("In case of conflict or old information, specify uncertainty and time frame of information")
+        if (confidenceLabel == "Low" || confidenceLabel == "Moderately low") add("Recommendations for the next validation when information is insufficient, rather than imposing conclusions")
     }.distinct()
     return WebSearchResearchReport(
         confidenceScore = score,
@@ -90,8 +90,8 @@ internal fun WebSearchResult.toWebSearchResearchReport(): WebSearchResearchRepor
 
 private fun List<WebSearchDocument>.hasMixedCapabilityAndLimitationSignals(): Boolean {
     val text = joinToString(" ") { "${it.title} ${it.snippet} ${it.content.take(800)}" }.lowercase(Locale.ROOT)
-    val positive = listOf("support", "supports", "available", "works", "recommended", "优势", "支持", "可用", "推荐", "提升")
-    val negative = listOf("limitation", "limitations", "issue", "issues", "not support", "slow", "risk", "限制", "问题", "缺点", "风险", "较慢")
+    val positive = listOf("support", "supports", "available", "works", "recommended", "Strengths", "Support", "Available", "Recommendations", "Raise")
+    val negative = listOf("limitation", "limitations", "issue", "issues", "not support", "slow", "risk", "Limits", "Problem", "Disadvantages", "Risk", "Slower")
     return positive.any { text.contains(it.lowercase(Locale.ROOT)) } &&
         negative.any { text.contains(it.lowercase(Locale.ROOT)) }
 }
@@ -103,28 +103,28 @@ internal fun WebSearchResult.toWebSearchHealthReport(): WebSearchHealthReport {
     var score = 88
     val reasons = mutableListOf<String>()
     if (documents.isNotEmpty()) {
-        reasons += "获得 ${documents.size} 个可用来源"
+        reasons += "Access ${documents.size} Available Source"
     } else {
         score -= 46
-        reasons += "没有可用来源"
+        reasons += "No available source"
     }
     if (searchedQueries.isNotEmpty()) {
-        reasons += "执行 ${searchedQueries.size} 组检索词"
+        reasons += "Implementation ${searchedQueries.size} Group Search Words"
     } else if (directUrls.isNotEmpty()) {
-        reasons += "仅执行网页直读"
+        reasons += "Only execute direct reading of web pages"
     }
-    if (cacheStatus.contains("命中")) {
+    if ((cacheStatus == WEB_SEARCH_CACHE_HIT || cacheStatus.contains("命中"))) {
         score += 4
-        reasons += "命中本机短缓存"
-    } else if (cacheStatus.contains("未使用")) {
-        reasons += "本轮未使用缓存"
+        reasons += "Local cache hit"
+    } else if ((cacheStatus == WEB_SEARCH_CACHE_NOT_USED || cacheStatus.contains("未使用"))) {
+        reasons += "Cache not used in current cycle"
     }
     if (elapsedMs > 0L) {
         when {
             elapsedMs <= 2_500L -> score += 3
             elapsedMs >= 15_000L -> {
                 score -= 10
-                reasons += "检索耗时较长"
+                reasons += "It's a long search."
             }
         }
     }
@@ -133,7 +133,7 @@ internal fun WebSearchResult.toWebSearchHealthReport(): WebSearchHealthReport {
         quality.score < 48 -> score -= 12
     }
     if (warningSignals.isEmpty()) {
-        reasons += "未发现 Provider 或相关性警告"
+        reasons += "No provider or relevance warnings"
     } else {
         warningSignals.distinctBy { it.label }.forEach { signal ->
             score -= signal.penalty
@@ -142,10 +142,10 @@ internal fun WebSearchResult.toWebSearchHealthReport(): WebSearchHealthReport {
     }
     score = score.coerceIn(0, 100)
     val label = when {
-        score >= 82 -> "健康"
-        score >= 58 -> "降级"
-        score >= 28 -> "需检查"
-        else -> "失败"
+        score >= 82 -> "Healthy"
+        score >= 58 -> "Degraded"
+        score >= 28 -> "Needs review"
+        else -> "Failed"
     }
     return WebSearchHealthReport(
         score = score,
@@ -164,31 +164,31 @@ internal data class WebSearchHealthSignal(
 internal fun String.toWebSearchHealthSignal(): WebSearchHealthSignal? {
     val text = lowercase(Locale.ROOT)
     return when {
-        "鉴权失败" in this || "401" in text || "403" in text ->
-            WebSearchHealthSignal("鉴权或权限需要检查", 38)
-        "404" in text || "路径不存在" in this ->
-            WebSearchHealthSignal("接口路径需要检查", 34)
-        "429" in text || "限流" in this ->
-            WebSearchHealthSignal("搜索服务限流", 30)
-        "500" in text || "502" in text || "503" in text || "504" in text || "服务端异常" in this ->
-            WebSearchHealthSignal("搜索服务端异常", 30)
+        "authentication failed" in this || "401" in text || "403" in text ->
+            WebSearchHealthSignal("Rights of attorney or authority need to be checked.", 38)
+        "404" in text || "endpoint path does not exist" in this ->
+            WebSearchHealthSignal("Interface path needs to be checked", 34)
+        "429" in text || "rate limit" in this ->
+            WebSearchHealthSignal("Search service limit", 30)
+        "500" in text || "502" in text || "503" in text || "504" in text || "server error" in this ->
+            WebSearchHealthSignal("Search Service Unusual", 30)
         "unable to resolve host" in text || "unknown host" in text || "no address associated" in text ||
-            "无法解析" in this || "dns" in text || "vpn" in text || "代理" in this ->
-            WebSearchHealthSignal("设备网络或 DNS 需要检查", 38)
-        "timeout" in text || "timed out" in text || "超时" in this ->
-            WebSearchHealthSignal("搜索请求超时", 28)
-        "failed to connect" in text || "connection refused" in text || "无法连接" in this ->
-            WebSearchHealthSignal("搜索服务连接失败", 32)
-        "全部失败" in this || "请求失败" in this ->
-            WebSearchHealthSignal("搜索请求失败", 42)
-        "低相关" in this || "相关性较弱" in this || "相关性过滤" in this ->
-            WebSearchHealthSignal("来源相关性不足，已降级处理", 16)
-        "空结果" in this || "无结果" in this ->
-            WebSearchHealthSignal("搜索服务返回空结果", 18)
-        "较早资料" in this ->
-            WebSearchHealthSignal("未检索到足够近期资料", 12)
-        "安全拦截" in this || "受限地址" in this ->
-            WebSearchHealthSignal("网页直读被安全拦截", 24)
+            "could not resolve" in this || "dns" in text || "vpn" in text || "proxy" in this ->
+            WebSearchHealthSignal("Device network or DNS needs to be checked", 38)
+        "timeout" in text || "timed out" in text || "timed out" in this ->
+            WebSearchHealthSignal("Search request timed out", 28)
+        "failed to connect" in text || "connection refused" in text || "could not connect" in this ->
+            WebSearchHealthSignal("Search service connection failed", 32)
+        "all providers failed" in this || "request failed" in this ->
+            WebSearchHealthSignal("Search request failed", 42)
+        "low relevance" in this || "weak relevance" in this || "relevance filtering" in this ->
+            WebSearchHealthSignal("Inadequate source relevance, downgraded", 16)
+        "empty results" in this || "no results" in this ->
+            WebSearchHealthSignal("Search service returns empty result", 18)
+        "older sources" in this ->
+            WebSearchHealthSignal("Not retrieved enough recent information", 12)
+        "Blocked for safety" in this || "restricted address" in this ->
+            WebSearchHealthSignal("Direct reading of the page is securely intercepted.", 24)
         else -> null
     }
 }
@@ -198,17 +198,17 @@ internal fun List<WebSearchDocument>.toWebSearchQualityReport(): WebSearchQualit
     if (isEmpty()) {
         return WebSearchQualityReport(
             score = 0,
-            label = "无资料",
-            reasons = listOf("没有可用来源")
+            label = "No usable sources",
+            reasons = listOf("No available source")
         )
     }
-    val blockedCount = count { it.provider == "安全拦截" }
-    val usableDocuments = filterNot { it.provider == "安全拦截" }
+    val blockedCount = count { it.provider.isWebSearchSafetyBlock() }
+    val usableDocuments = filterNot { it.provider.isWebSearchSafetyBlock() }
     if (usableDocuments.isEmpty()) {
         return WebSearchQualityReport(
             score = 8,
-            label = "低",
-            reasons = listOf("只有安全拦截记录", "没有可读取网页正文")
+            label = "Low",
+            reasons = listOf("Only security intercepts.", "No web-readable body")
         )
     }
     val sourceCount = usableDocuments.size
@@ -233,18 +233,18 @@ internal fun List<WebSearchDocument>.toWebSearchQualityReport(): WebSearchQualit
     if (blockedCount > 0) score -= 12
     score = score.coerceIn(0, 100)
     val label = when {
-        score >= 78 -> "高"
-        score >= 48 -> "中"
-        else -> "低"
+        score >= 78 -> "High"
+        score >= 48 -> "Medium"
+        else -> "Low"
     }
     val reasons = buildList {
-        add("${sourceCount} 个可用来源")
-        add("${hostCount} 个独立站点")
-        add("约 ${contentChars.coerceAtMost(99_999)} 字符资料")
-        if (contentRichCount > 0) add("${contentRichCount} 个正文较完整来源")
-        if (trustedHostCount > 0) add("${trustedHostCount} 个可信一手/开发者来源")
-        if (recentSourceCount > 0) add("${recentSourceCount} 个近年来源")
-        if (blockedCount > 0) add("${blockedCount} 个安全拦截结果")
+        add("${sourceCount} as a Available Source")
+        add("${hostCount} Independent site")
+        add("About ${contentChars.coerceAtMost(99_999)} Character Information")
+        if (contentRichCount > 0) add("${contentRichCount} ZELELE QUITED QUIET")
+        if (trustedHostCount > 0) add("${trustedHostCount} as a credible first-hand/developer source")
+        if (recentSourceCount > 0) add("${recentSourceCount} Zone Source of Recent Years")
+        if (blockedCount > 0) add("${blockedCount} security intercept results")
     }
     return WebSearchQualityReport(score = score, label = label, reasons = reasons)
 }
@@ -271,30 +271,30 @@ internal fun JSONObject.toWebSearchDiagnosticHealthReport(): WebSearchHealthRepo
     val reasons = mutableListOf<String>()
     if (sourceCount > 0) {
         score += (sourceCount * 6).coerceAtMost(16)
-        reasons += "历史记录：获得 $sourceCount 个来源"
+        reasons += "Historical records: obtained ${sourceCount} Source"
     } else {
         score -= 18
-        reasons += "历史记录：没有可用来源"
+        reasons += "Historical records: no available sources"
     }
     when {
         qualityScore >= 78 -> score += 8
         qualityScore in 48..77 -> score += 2
         qualityScore in 1..47 -> score -= 10
     }
-    if (cacheStatus.contains("命中")) {
-        reasons += "历史记录：命中本机短缓存"
+    if ((cacheStatus == WEB_SEARCH_CACHE_HIT || cacheStatus.contains("命中"))) {
+        reasons += "Historic record: short-cut machine cache"
     }
     warningSignals.distinctBy { it.label }.forEach { signal ->
         score -= signal.penalty
         reasons += signal.label
     }
-    if (warningSignals.isEmpty()) reasons += "历史记录：未发现 Provider 或相关性警告"
+    if (warningSignals.isEmpty()) reasons += "Historical record: No Provider or relevance warning found"
     score = score.coerceIn(0, 100)
     val label = when {
-        score >= 82 -> "健康"
-        score >= 58 -> "降级"
-        score >= 28 -> "需检查"
-        else -> "失败"
+        score >= 82 -> "Healthy"
+        score >= 58 -> "Degraded"
+        score >= 28 -> "Needs review"
+        else -> "Failed"
     }
     return WebSearchHealthReport(score = score, label = label, reasons = reasons.distinct().take(8))
 }

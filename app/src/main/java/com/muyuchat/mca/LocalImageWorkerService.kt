@@ -422,8 +422,8 @@ class LocalImageWorkerService : Service() {
         )
         val notification = NotificationCompat.Builder(this, FOREGROUND_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_mca_api)
-            .setContentTitle("MCA 本地图像任务")
-            .setContentText("正在执行 $operation，返回应用可查看进度")
+            .setContentTitle("MCA Local Image Task")
+            .setContentText("Under implementation ${operation}, return application to see progress")
             .setContentIntent(openApp)
             .setOngoing(true)
             .setSilent(true)
@@ -455,10 +455,10 @@ class LocalImageWorkerService : Service() {
         manager.createNotificationChannel(
             NotificationChannel(
                 FOREGROUND_CHANNEL_ID,
-                "本地图像任务",
+                "Local image tasks",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "本地生图和超分任务状态"
+                description = "Local living maps and hyperdrive status"
             }
         )
     }

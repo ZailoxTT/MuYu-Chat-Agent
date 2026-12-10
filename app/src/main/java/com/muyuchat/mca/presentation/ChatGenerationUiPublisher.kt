@@ -85,7 +85,7 @@ internal class ChatGenerationUiPublisher(
     /** The compressed-context notice after the summary pass rewrote this turn's messages. */
     fun publishContextCompressedStatus(compressedMessageCount: Int) {
         updateGenerationUi {
-            it.copy(statusMessage = "已压缩 $compressedMessageCount 条较早对话，保留角色设定和最近消息")
+            it.copy(statusMessage = "Compressed ${compressedMessageCount} Early dialogue, reserved role setting and recent news")
         }
     }
 
@@ -98,8 +98,8 @@ internal class ChatGenerationUiPublisher(
     fun publishWebSearchStartStatus(displayQuery: String) {
         updateGenerationUi {
             it.copy(
-                webSearchStatusMessage = "正在联网检索：${displayQuery.take(42)}",
-                statusMessage = "正在联网检索..."
+                webSearchStatusMessage = "Networking search: ${displayQuery.take(42)}",
+                statusMessage = "Networking search..."
             )
         }
     }

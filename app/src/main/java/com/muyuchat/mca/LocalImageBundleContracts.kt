@@ -21,10 +21,10 @@ enum class ImageBackend {
 enum class LocalImageRuntime(val label: String) {
     STABLE_DIFFUSION_CPP("stable-diffusion.cpp"),
     MNN_DIFFUSION("MNN Diffusion"),
-    QNN_HTP("骁龙 NPU"),
+    QNN_HTP("SnapSnapdragon NPU"),
     MEDIATEK_NEURON("MediaTek Neuron NPU"),
     ONNX_RUNTIME("ONNX Runtime"),
-    CUSTOM("自定义本地图像引擎");
+    CUSTOM("Customize local image engine");
 
     companion object {
         fun from(value: String?): LocalImageRuntime =
@@ -71,7 +71,7 @@ enum class LocalImageModelFamily(val label: String) {
     SD15("Stable Diffusion 1.5"),
     WAN("Wan"),
     ANIMA("Anima"),
-    CUSTOM("自定义");
+    CUSTOM("Custom");
 
     companion object {
         fun from(value: String?): LocalImageModelFamily {

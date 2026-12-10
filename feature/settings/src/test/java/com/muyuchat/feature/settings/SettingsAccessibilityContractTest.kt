@@ -24,25 +24,25 @@ class SettingsAccessibilityContractTest {
         assertTrue(web.contains("Icon(McaIcons.ContentCopy, contentDescription = null)"))
 
         val api = source("feature/settings/src/main/java/com/muyuchat/feature/settings/LocalApiToolScreen.kt")
-        assertFalse(api.contains("contentDescription = \"复制 Key\""))
-        assertFalse(api.contains("contentDescription = \"复制本机地址\""))
-        assertFalse(api.contains("contentDescription = \"复制局域网地址\""))
+        assertFalse(api.contains("contentDescription = \"Copy Key\""))
+        assertFalse(api.contains("contentDescription = \"复制On device地址\""))
+        assertFalse(api.contains("contentDescription = \"复制Local area network地址\""))
     }
 
     @Test
     fun `settings header back button uses the shared icon button`() {
         val screen = source("feature/settings/src/main/java/com/muyuchat/feature/settings/SettingsScreens.kt")
         assertTrue(screen.contains("McaIconButton("))
-        assertTrue(screen.contains("contentDescription = \"返回聊天\""))
+        assertTrue(screen.contains("contentDescription = \"Back to chat\""))
     }
 
     @Test
     fun `standalone switches expose their visible action name`() {
         val namedSources = mapOf(
-            "LocalApiToolScreen.kt" to listOf("本机调用", "开放端口"),
-            "SettingsSearchScreen.kt" to listOf("启用联网检索", "抓取网页正文"),
-            "SettingsLogsPrivacyScreens.kt" to listOf("持久化前缀缓存"),
-            "SettingsRuntimeScreen.kt" to listOf("应用更新"),
+            "LocalApiToolScreen.kt" to listOf("This is called", "Open Port"),
+            "SettingsSearchScreen.kt" to listOf("Enable web search", "Fetch the body of the web page"),
+            "SettingsLogsPrivacyScreens.kt" to listOf("Prefix Cache for Enduring"),
+            "SettingsRuntimeScreen.kt" to listOf("Apply Updates"),
         )
         namedSources.forEach { (file, names) ->
             val code = source("feature/settings/src/main/java/com/muyuchat/feature/settings/$file")

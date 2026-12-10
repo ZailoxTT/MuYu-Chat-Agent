@@ -82,9 +82,9 @@ internal fun chatTemperatureTone(celsius: Float): ChatDeviceStatusTone = when {
 }
 
 internal fun chatTemperatureBandLabel(celsius: Float): String = when {
-    celsius >= 65f -> "偏热，可能接近降频"
-    celsius >= 45f -> "偏热"
-    else -> "正常"
+    celsius >= 65f -> "Heated, probably near the down frequency"
+    celsius >= 45f -> "Heat"
+    else -> "Normal"
 }
 
 internal fun memoryUsedFraction(totalKb: Long, availableKb: Long): Float? =

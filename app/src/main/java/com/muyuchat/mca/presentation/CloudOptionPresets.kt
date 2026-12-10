@@ -41,9 +41,9 @@ internal fun cloudImageApiFormats(): List<CloudImageApiFormat> =
  * each other and are not duplicates, and neither was changed.
  */
 internal fun cloudProviderPresets(): List<CloudProviderPresetUi> = listOf(
-    CloudProviderPresetUi("openai", "OpenAI 协议", "自定义 OpenAI-compatible 接口"),
-    CloudProviderPresetUi("responses", "OpenAI Responses", "自定义 Responses 接口"),
-    CloudProviderPresetUi("anthropic", "Anthropic 协议", "自定义 Anthropic Messages 接口")
+    CloudProviderPresetUi("openai", "OpenAI Protocol", "Customize OpenAI-compatible interface"),
+    CloudProviderPresetUi("responses", "OpenAI Responses", "Customize Responses Interfaces"),
+    CloudProviderPresetUi("anthropic", "Anthropic protocol", "Custom Anthropic Messages Interface")
 )
 
 internal fun imageSizePresetsFor(format: CloudImageApiFormat): List<String> =

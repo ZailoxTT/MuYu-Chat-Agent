@@ -11,13 +11,13 @@ import com.muyuchat.core.video.contract.VideoErrorCode
 internal class RemoteComfyConfigException(message: String) : Exception(message)
 
 internal class RemoteComfyRedirectException(val statusCode: Int) :
-    Exception("远端返回重定向（HTTP $statusCode），已拒绝")
+    Exception("Remote Return Redirection (HTTP ${statusCode}), rejected")
 
 internal class RemoteComfyAuthException(val statusCode: Int) :
-    Exception("远端认证失败（HTTP $statusCode）")
+    Exception("Remote authentication failed (HTTP) ${statusCode} ）")
 
 internal class RemoteComfyStatusException(val statusCode: Int) :
-    Exception("远端请求失败（HTTP $statusCode）")
+    Exception("Remote Request Failed (HTTP) ${statusCode} ）")
 
 internal class RemoteComfyProtocolException(message: String) : Exception(message)
 
@@ -36,10 +36,10 @@ internal class RemoteComfyWorkflowException(
 internal object RemoteComfySafeText {
 
     fun errorSummary(nodeId: String?, errorType: String?): String = buildString {
-        append("远端执行失败")
+        append("Remote execution failed")
         val node = label(nodeId, 64)
         if (node != null) {
-            append("（节点 ")
+            append("(Node) ")
             append(node)
             append("）")
         }

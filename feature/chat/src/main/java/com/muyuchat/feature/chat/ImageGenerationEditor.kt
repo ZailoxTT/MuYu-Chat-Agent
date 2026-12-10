@@ -100,7 +100,7 @@ internal fun GenerationImageEditorScreen(
             throw cancelled
         } catch (error: Exception) {
             candidate?.bitmap?.takeUnless(Bitmap::isRecycled)?.recycle()
-            loadError = error.userFacingEditingMessage("无法打开图片。")
+            loadError = error.userFacingEditingMessage("Could not close temporary folder: %s")
         }
     }
     DisposableEffect(decoded) {
@@ -116,7 +116,7 @@ internal fun GenerationImageEditorScreen(
             )
             decoded == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(modifier = Modifier.semantics {
-                    contentDescription = "正在载入图片编辑器"
+                    contentDescription = "Loading picture editor"
                 })
             }
             request is GenerationImageEditorRequest.Crop -> CropEditor(
@@ -204,12 +204,12 @@ private fun CropEditor(
     BackHandler(enabled = !WindowInsets.isImeVisible, onBack = ::requestBack)
 
     ImageEditorScaffold(
-        title = "裁剪图片",
-        subtitle = "固定 ${targetWidth}:${targetHeight} 构图 · " +
+        title = "Crop Pictures",
+        subtitle = "Fixed ${targetWidth}:${targetHeight} Figure · " +
             boundedImageSubtitle(sourceWidth, sourceHeight, bitmap, sampleSize),
         saving = saving,
         confirmEnabled = validCrop && !saving,
-        confirmLabel = "使用裁剪",
+        confirmLabel = "Use cropping",
         onBack = ::requestBack,
         onConfirm = {
             saving = true
@@ -233,7 +233,7 @@ private fun CropEditor(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (saveError: Exception) {
-                    error = saveError.userFacingEditingMessage("无法保存裁剪图片。")
+                    error = saveError.userFacingEditingMessage("Could not close temporary folder: %s")
                     saving = false
                 }
             }
@@ -244,7 +244,7 @@ private fun CropEditor(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "裁剪框大小",
+                    "Crop Frame Size",
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -253,9 +253,9 @@ private fun CropEditor(
                     onClick = { crop = defaultCrop },
                     enabled = dirty && !saving,
                     modifier = Modifier.heightIn(min = 48.dp)
-                ) { Text("重置") }
+                ) { Text("Reset") }
                 McaIconButton(
-                    contentDescription = "缩小裁剪框，放大保留内容",
+                    contentDescription = "Zoom out the cropping box and zoom in on the retention content",
                     onClick = { crop = smallerCrop },
                     enabled = smallerCrop != crop && !saving,
                     modifier = Modifier.size(48.dp),
@@ -264,7 +264,7 @@ private fun CropEditor(
                     Icon(McaIcons.ZoomIn, contentDescription = null)
                 }
                 McaIconButton(
-                    contentDescription = "放大裁剪框，缩小保留内容",
+                    contentDescription = "Zoom in on the cropping box and narrow the retention content",
                     onClick = { crop = largerCrop },
                     enabled = largerCrop != crop && !saving,
                     modifier = Modifier.size(48.dp),
@@ -278,13 +278,13 @@ private fun CropEditor(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "移动裁剪框",
+                    "Move Clipbox",
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 McaIconButton(
-                    contentDescription = "向左移动裁剪框",
+                    contentDescription = "Move Cropbox Left",
                     onClick = { moveCrop(-1, 0) },
                     enabled = !saving,
                     modifier = Modifier.size(48.dp),
@@ -293,21 +293,21 @@ private fun CropEditor(
                     Icon(McaIcons.Previous, contentDescription = null)
                 }
                 McaIconButton(
-                    contentDescription = "向上移动裁剪框",
+                    contentDescription = "Move cropping box up",
                     onClick = { moveCrop(0, -1) },
                     enabled = !saving,
                     modifier = Modifier.size(48.dp),
                     glyphSize = McaIconSize.L
                 ) { Icon(McaIcons.KeyboardArrowUp, contentDescription = null) }
                 McaIconButton(
-                    contentDescription = "向下移动裁剪框",
+                    contentDescription = "Move Cropbox Down",
                     onClick = { moveCrop(0, 1) },
                     enabled = !saving,
                     modifier = Modifier.size(48.dp),
                     glyphSize = McaIconSize.L
                 ) { Icon(McaIcons.KeyboardArrowDown, contentDescription = null) }
                 McaIconButton(
-                    contentDescription = "向右移动裁剪框",
+                    contentDescription = "Move cropping box to the right",
                     onClick = { moveCrop(1, 0) },
                     enabled = !saving,
                     modifier = Modifier.size(48.dp),
@@ -317,7 +317,7 @@ private fun CropEditor(
                 }
             }
         },
-        error = error ?: if (!validCrop) "裁剪区域短边至少需要 32 像素。" else null
+        error = error ?: if (!validCrop) "Cutting the short edge of the area requires at least 32 pixels." else null
     ) {
         Box(
             modifier = Modifier
@@ -325,8 +325,8 @@ private fun CropEditor(
                 .background(Color.Black)
                 .onSizeChanged { canvasSize = it }
                 .semantics {
-                    contentDescription = "裁剪画布。拖动手指选择要保留的图片区域。"
-                    stateDescription = if (dirty) "已调整固定比例裁剪区域" else "当前为默认固定比例裁剪区域"
+                    contentDescription = "Cuts the canvas. Drags the finger to select the picture area that you want to keep."
+                    stateDescription = if (dirty) "Adjusted fixed-scale cropping area" else "Current is the default fixed scale cropping area"
                 }
                 .pointerInput(bitmap, canvasSize, saving) {
                     if (saving || canvasSize == IntSize.Zero) return@pointerInput
@@ -385,7 +385,7 @@ internal fun boundedImageSubtitle(
     bitmap: Bitmap,
     sampleSize: Int
 ): String = if (sampleSize > 1) {
-    "${sourceWidth}×${sourceHeight} 已安全缩放为 ${bitmap.width}×${bitmap.height} 编辑"
+    "${sourceWidth}×${sourceHeight} scaled to ${bitmap.width}×${bitmap.height} for editing"
 } else {
     "${bitmap.width}×${bitmap.height}"
 }

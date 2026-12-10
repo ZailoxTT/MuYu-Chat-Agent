@@ -37,7 +37,7 @@ internal suspend fun runImageGenerationExecution(
                         imageJobs = state.imageJobs.updateImageJob(
                             jobId,
                             ImageGenerationStatusRecord.GENERATING,
-                            if (requestedBackend == ImageBackend.LOCAL) "正在调用本地图像生成引擎，本地生成可能需要数分钟" else "正在调用云端图片模型"
+                            if (requestedBackend == ImageBackend.LOCAL) "Local image generation engine is being called, and local generation may take minutes" else "Calling cloud image model"
                         )
                     )
                 }
@@ -46,7 +46,7 @@ internal suspend fun runImageGenerationExecution(
                         "The queued local image model snapshot is missing."
                     }
                     model.localImageStructuralReadinessMessage()?.let { readiness ->
-                        val message = "图片生成尚未启动：$readiness"
+                        val message = "Image generation is not yet started: ${readiness}"
                         host.updateUiState { state ->
                             val updatedJobs = state.imageJobs.withLocalImagePromptPreparationFailureIfActive(
                                 activeJobId = host.activeImageGenerationJobId,
@@ -91,7 +91,7 @@ internal suspend fun runImageGenerationExecution(
                             } else {
                                 state.copy(
                                     imageJobs = updatedJobs,
-                                    statusMessage = "图片生成失败：$message"
+                                    statusMessage = "Image generation failed: ${message}"
                                 )
                             }
                         }
@@ -110,9 +110,9 @@ internal suspend fun runImageGenerationExecution(
                         )
                     ) {
                         val (label, translatedText) = if (promptExecution.originalPrompt.containsHanScript()) {
-                            "英文译文" to promptExecution.effectivePrompt
+                            "English translation" to promptExecution.effectivePrompt
                         } else {
-                            "负向词英文译文" to promptExecution.effectiveNegativePrompt
+                            "English translation of the negative prompt" to promptExecution.effectiveNegativePrompt
                         }
                         val preview = translatedText
                             .replace('\n', ' ')
@@ -199,7 +199,7 @@ internal suspend fun runImageGenerationExecution(
                                             if (job.id == jobId && job.status == ImageGenerationStatusRecord.GENERATING) {
                                                 job.copy(
                                                     completedProgressCount = completedCount,
-                                                    message = "已完成 $completedCount/${batchPlan.outputCount} 张，正在准备下一张"
+                                                    message = "${completedCount}ZZ / ${batchPlan.outputCount}Z Chang has been completed, and is preparing the next one"
                                                 )
                                             } else job
                                         }
@@ -244,14 +244,14 @@ internal suspend fun runImageGenerationExecution(
                     val cancelled = error is CancellationException ||
                         error is LocalImageWorkerCancelledException
                     val message = if (cancelled) {
-                        "已取消图片生成"
+                        "Cancelled Picture Generation"
                     } else {
                         val nativeMessage = localImageGenerationFailureMessage(error)
                         val translatedPrompt = preparedJobSpec.promptExecution
                             ?.effectivePrompt
                             ?.takeIf { it.isNotBlank() && it != preparedJobSpec.prompt }
                         if (translatedPrompt != null) {
-                            "$nativeMessage\n建议使用英文提示词重试：$translatedPrompt"
+                            "${nativeMessage} \n It is suggested that the English language hint be used again: ${translatedPrompt}"
                         } else {
                             nativeMessage
                         }
@@ -267,7 +267,7 @@ internal suspend fun runImageGenerationExecution(
                                 },
                                 message
                             ),
-                            statusMessage = if (cancelled) message else "图片生成失败：$message"
+                            statusMessage = if (cancelled) message else "Image generation failed: ${message}"
                         )
                     }
                     return@launch
@@ -279,7 +279,7 @@ internal suspend fun runImageGenerationExecution(
                 // on some native worker builds the process) while publishing the
                 // result, which looked like an immediate app crash to the user.
                 if (generatedImages.isEmpty()) {
-                    val message = "图像引擎未返回图片文件，请检查模型完整性后重试。"
+                    val message = "The image engine does not return the picture file. Please check the model integrity and try again."
                     host.updateUiState { state ->
                         state.copy(
                             imageJobs = state.imageJobs.updateImageJob(
@@ -325,9 +325,9 @@ internal suspend fun runImageGenerationExecution(
                         Log.e(IMAGE_COMMIT_LOG_TAG, "image commit failed", commitError)
                     }
                     val message = if (cancelled) {
-                        "已取消图片生成"
+                        "Cancelled Picture Generation"
                     } else {
-                        commitError.message ?: "图片库数据库提交失败"
+                        commitError.message ?: "Synchronising \"%s\""
                     }
                     host.updateUiState { state ->
                         val job = state.imageJobs.firstOrNull { it.id == jobId }
@@ -347,7 +347,7 @@ internal suspend fun runImageGenerationExecution(
                                 statusMessage = if (cancelled) {
                                     message
                                 } else {
-                                    "图片生成完成，但保存失败：$message"
+                                    "Image generation complete, but saved: ${message}"
                                 }
                             )
                         }

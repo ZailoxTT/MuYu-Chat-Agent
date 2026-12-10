@@ -32,7 +32,7 @@ internal fun setAssistantImageToolAutoApprovalFor(
     val imageModelIdentity = state.chatImageModelBinding()?.authorizationIdentity()
     if (sessionId.isNullOrBlank() || chatModelIdentity == null || imageModelIdentity == null) {
         store.update {
-            it.copy(statusMessage = "先发送一条消息创建对话，再设置本对话的角色生图授权。")
+            it.copy(statusMessage = "Send a message first to create a dialogue and then set up a role map authorization for this dialogue.")
         }
         return
     }
@@ -63,12 +63,12 @@ internal fun setAssistantImageToolAutoApprovalFor(
                 current.copy(
                     statusMessage = if (saved) {
                         if (target == ChatImageToolAuthorizationMode.AUTO_APPROVE) {
-                            "已允许当前对话中的 Responses 角色请求自动生图；可随时改回每次询问。"
+                            "The Responses role in the current dialogue has been allowed to request automatic drawings; each query can be re-examined at any time."
                         } else {
-                            "已改为每次询问；之后的角色生图请求会先等待你确认。"
+                            "Changed to every query; subsequent call for role drawings will await your confirmation."
                         }
                     } else {
-                        "授权设置未能保存，请稍后重试。"
+                        "Could not close temporary folder: %s"
                     }
                 )
             }
@@ -88,7 +88,7 @@ internal suspend fun prepareAssistantImagePromptFor(
     val config = chatConfig?.takeIf { it.configured }
         ?: return ChatImagePromptBridge.Result.Failed(
             ChatImagePromptBridge.Code.MODEL_ERROR,
-            "当前聊天模型配置不可用。请恢复聊天模型后重试。"
+            "The current chat model configuration is not available. Please resume the chat model and try again."
         )
     val state = store.state.value
     val assistantSnapshot = state.activeAssistantSnapshot()
@@ -161,7 +161,7 @@ internal suspend fun prepareAssistantImageNegativePromptFor(
     if (source.isBlank()) {
         return ChatImagePromptBridge.Result.Failed(
             ChatImagePromptBridge.Code.INVALID_INPUT,
-            "负面图片描述为空。"
+            "Negative pictures are described as empty."
         )
     }
     val neutralized = prepareAssistantImagePrompt(
@@ -228,7 +228,7 @@ internal fun setPendingAssistantToolFailureFor(
     val pendingIndex = messages.indexOfLast {
         it.role == Role.ASSISTANT && it.content.isBlank() && it.generatedImageRequest == null
     }
-    val failedText = "图片请求未执行：$message"
+    val failedText = "Photo request not executed: ${message}"
     if (pendingIndex >= 0) {
         messages[pendingIndex] = messages[pendingIndex].copy(content = failedText)
     } else {

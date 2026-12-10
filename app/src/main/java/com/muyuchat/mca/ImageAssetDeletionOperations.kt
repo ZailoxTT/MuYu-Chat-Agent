@@ -96,13 +96,13 @@ internal fun deleteImageAssetsOperation(
                 val activeSourceId = imageUpscaleOwner.activeSourceImageId()
                 if (activeSourceId != null && activeSourceId in requestedIds) {
                     port.updateUiState {
-                        it.copy(statusMessage = "源图片正被放大任务使用，任务结束后才能删除。")
+                        it.copy(statusMessage = "The source picture is being expanded to be used until the task has ended.")
                     }
                     return@withUpscaleLifecycleLock emptyList<ImageAssetRecord>() to 0
                 }
                 val candidates = uiState.value.images.filter { it.id in requestedIds }
                 if (candidates.isEmpty()) {
-                    port.showStatus("未找到要删除的图片")
+                    port.showStatus("No pictures found to delete")
                     return@withUpscaleLifecycleLock emptyList<ImageAssetRecord>() to 0
                 }
                 val staging = stageImageAssetDeletionLeases(
@@ -117,11 +117,11 @@ internal fun deleteImageAssetsOperation(
                     port.updateUiState {
                         it.copy(
                             statusMessage = buildString {
-                                append("图片删除失败：无法安全暂存本地文件")
+                                append("Can not get message: %s %s")
                                 if (staging.rollbackFailures > 0) {
                                     append("；")
                                     append(staging.rollbackFailures)
-                                    append(" 个文件等待启动恢复")
+                                    append(" One file awaiting recovery from startup")
                                 }
                             }
                         )
@@ -135,12 +135,12 @@ internal fun deleteImageAssetsOperation(
                     port.updateUiState {
                         it.copy(
                             statusMessage = buildString {
-                                append("图片删除失败：")
-                                append(error.message ?: "数据库提交失败")
+                                append("Can not get message: %s %s")
+                                append(error.message ?: "Database submission failed")
                                 if (rollbackFailures > 0) {
                                     append("；")
                                     append(rollbackFailures)
-                                    append(" 个文件等待启动恢复")
+                                    append(" One file awaiting recovery from startup")
                                 }
                             }
                         )
@@ -157,15 +157,15 @@ internal fun deleteImageAssetsOperation(
         if (removed.isEmpty()) return@launch
         port.updateUiState { state ->
             val successMessage = if (removed.size == 1) {
-                "已从图片库移除：${removed.single().name}"
+                "Removed from Gallery: ${removed.single().name}"
             } else {
-                "已从图片库移除 ${removed.size} 张图片"
+                "Removed from Gallery ${removed.size} Picture"
             }
             state.copy(
                 statusMessage = if (cleanupFailures == 0) {
                     successMessage
                 } else {
-                    "$successMessage；$cleanupFailures 个本地文件未能清理"
+                    "${successMessage} ； ${cleanupFailures} Local file could not be cleaned"
                 }
             )
         }
@@ -184,7 +184,7 @@ internal fun setImageAssetFavoriteOperation(
     val chatSessionStore = port.chatSessionStore
     val image = uiState.value.images.firstOrNull { it.id == imageId }
     if (image == null) {
-        port.showStatus("未找到要收藏的图片")
+        port.showStatus("No pictures found for collection")
         return
     }
     val mutation = imageFavoriteMutationSequence.incrementAndGet() to favorite
@@ -205,21 +205,21 @@ internal fun setImageAssetFavoriteOperation(
                                     if (current.id == imageId) current.copy(favorite = favorite) else current
                                 },
                                 statusMessage = if (favorite) {
-                                    "已收藏：${image.name}"
+                                    "Collection: ${image.name}"
                                 } else {
-                                    "已取消收藏：${image.name}"
+                                    "_Other Organiser ${image.name}"
                                 }
                             )
                         }
                     } else {
                         port.updateUiState {
-                            it.copy(statusMessage = "收藏状态更新失败：图片记录已不存在")
+                            it.copy(statusMessage = "Collection status update failed: photo records no longer exist")
                         }
                     }
                 }
                 .onFailure { error ->
                     port.updateUiState {
-                        it.copy(statusMessage = "收藏状态更新失败：${error.message ?: "数据库提交失败"}")
+                        it.copy(statusMessage = "Collection status update failed: ${error.message?: "Database submission failed"}")
                     }
                 }
             latestImageFavoriteMutations.remove(imageId, mutation)
@@ -237,7 +237,7 @@ internal fun clearImageLibraryOperation(
     val latestImageFavoriteMutations = port.latestImageFavoriteMutations
     val imageAssetDirectory = port.imageAssetDirectory
     if (uiState.value.images.isEmpty()) {
-        port.showStatus("图片库已为空")
+        port.showStatus("Gallery is empty")
         return null
     }
     return port.scope.launch(Dispatchers.IO) {
@@ -246,13 +246,13 @@ internal fun clearImageLibraryOperation(
             imageUpscaleOwner.withUpscaleLifecycleLock { _ ->
                 if (imageUpscaleOwner.activeSourceImageId() != null) {
                     port.updateUiState {
-                        it.copy(statusMessage = "源图片正被放大任务使用，任务结束后才能清空图片库。")
+                        it.copy(statusMessage = "The source picture is being used for the zooming up of the mission to empty the gallery after the mission has ended.")
                     }
                     return@withUpscaleLifecycleLock emptyList<ImageAssetRecord>() to 0
                 }
                 val currentImages = uiState.value.images
                 if (currentImages.isEmpty()) {
-                    port.showStatus("图片库已为空")
+                    port.showStatus("Gallery is empty")
                     return@withUpscaleLifecycleLock emptyList<ImageAssetRecord>() to 0
                 }
                 val staging = stageImageAssetDeletionLeases(
@@ -265,11 +265,11 @@ internal fun clearImageLibraryOperation(
                     port.updateUiState {
                         it.copy(
                             statusMessage = buildString {
-                                append("图片库清空失败：无法安全暂存本地文件")
+                                append("Image library emptied failed: Local files could not be saved safely")
                                 if (staging.rollbackFailures > 0) {
                                     append("；")
                                     append(staging.rollbackFailures)
-                                    append(" 个文件等待启动恢复")
+                                    append(" One file awaiting recovery from startup")
                                 }
                             }
                         )
@@ -282,12 +282,12 @@ internal fun clearImageLibraryOperation(
                     port.updateUiState {
                         it.copy(
                             statusMessage = buildString {
-                                append("图片库清空失败：")
-                                append(error.message ?: "数据库提交失败")
+                                append("Can not get folder: %s: %s")
+                                append(error.message ?: "Database submission failed")
                                 if (rollbackFailures > 0) {
                                     append("；")
                                     append(rollbackFailures)
-                                    append(" 个文件等待启动恢复")
+                                    append(" One file awaiting recovery from startup")
                                 }
                             }
                         )
@@ -308,13 +308,13 @@ internal fun clearImageLibraryOperation(
         port.updateUiState {
             it.copy(
                 statusMessage = buildString {
-                    append("已清空图片库：")
+                    append("Cleared Gallery:")
                     append(removed.size)
-                    append(" 张图片")
+                    append(" Picture")
                     if (cleanupFailures > 0) {
                         append("；")
                         append(cleanupFailures)
-                        append(" 个本地文件未能清理")
+                        append(" Local file could not be cleaned")
                     }
                 }
             )

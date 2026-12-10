@@ -89,11 +89,11 @@ internal object IsolatedNativeFailureDiagnostics {
                     ?.trim()
                     ?.takeIf { it.isNotEmpty() }
                     ?.let { append(it).append(' ') }
-                append("隔离 native worker 在 ")
+                append("Isolation, native worker. ")
                 append(canonicalStage)
-                append(" 阶段超过 ")
+                append(" Stage over ")
                 append(timeoutMs.coerceAtLeast(0L))
-                append("ms，已由 watchdog 回收。")
+                append("ms, recovered by watchdog.")
             },
             stage = canonicalStage
         )
@@ -109,7 +109,7 @@ internal object IsolatedNativeFailureDiagnostics {
                 "unload" -> "native_unload_timeout"
                 else -> "native_worker_timeout"
             },
-            message = "隔离 native worker 在 $canonicalStage 阶段超时，未发布任何成功证据。",
+            message = "Isolation, native worker in ${canonicalStage} The stage was timed out and no evidence of success was published.",
             stage = canonicalStage
         )
     }
@@ -141,17 +141,17 @@ internal object IsolatedNativeFailureDiagnostics {
             else -> "native_worker_failed"
         }
         val summary = when (code) {
-            "out_of_memory" -> "隔离 native worker 内存不足。"
-            "native_fatal_signal" -> "隔离 native worker 发生 native fatal signal。"
-            "worker_process_crashed" -> "隔离 native worker 在返回完整证据前退出。"
-            "smoke_execution_failed" -> "模型已进入实际 smoke，但执行校验失败。"
-            "native_unload_failed" -> "隔离 native worker 未能干净销毁 native handle。"
-            "context_creation_failed" -> "模型文件已读取，但执行 context 创建失败。"
+            "out_of_memory" -> "Isolated native worker RAM inadequate."
+            "native_fatal_signal" -> "NARRATING WORKER HAPPENED NATive Fatal signature."
+            "worker_process_crashed" -> "Isolate native worker exits before returning to full evidence."
+            "smoke_execution_failed" -> "The model entered the actual smoke, but the validation failed."
+            "native_unload_failed" -> "Isolated native worker failed to clean up the native handle."
+            "context_creation_failed" -> "The model file has been read, but the execution of the contact creation failed."
             else -> loadFailure.userMessage
         }
         return IsolatedNativeFailureDiagnostic(
             code = code,
-            message = if (detail.isBlank()) summary else "$summary 诊断：$detail",
+            message = if (detail.isBlank()) summary else "${summary} Diagnosis: ${detail}",
             stage = canonicalStage
         )
     }

@@ -159,22 +159,22 @@ private fun MacrobenchmarkScope.flingTallestVerticalList(times: Int, required: B
     device.waitForIdle()
 }
 
-/** 打开应用菜单（聊天首屏头部的 `打开应用菜单`）。 */
+/** Open app menu（聊天首屏头部的 `Open app menu`）。 */
 private fun MacrobenchmarkScope.openAppMenuFromChat() {
-    requireObject(By.desc("打开应用菜单"), "app menu button").click()
+    requireObject(By.desc("Open app menu"), "app menu button").click()
     device.waitForIdle()
-    requireObject(By.desc("关闭"), "app menu close button")
+    requireObject(By.desc("Close"), "app menu close button")
 }
 
-/** 关闭应用菜单，回到聊天首屏。 */
+/** Close应用菜单，回到聊天首屏。 */
 private fun MacrobenchmarkScope.closeAppMenu() {
-    requireObject(By.desc("关闭"), "app menu close button").click()
+    requireObject(By.desc("Close"), "app menu close button").click()
     device.waitForIdle()
 }
 
-/** 打开历史抽屉；`图片` 入口出现即证明抽屉已渲染（生产入口，不使用坐标）。 */
+/** Open history抽屉；`图片` 入口出现即证明抽屉已渲染（生产入口，不使用坐标）。 */
 private fun MacrobenchmarkScope.openHistoryDrawer() {
-    requireObject(By.desc("打开历史"), "history drawer button").click()
+    requireObject(By.desc("Open history"), "history drawer button").click()
     device.waitForIdle()
-    requireObject(By.text("图片"), "history drawer image entry")
+    requireObject(By.text("Images"), "history drawer image entry")
 }

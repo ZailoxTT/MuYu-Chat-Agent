@@ -82,7 +82,7 @@ internal fun ImageGenerationParameterImportDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("选择要导入的参数") },
+        title = { Text("Select Parameters to Import") },
         text = {
             Column(
                 modifier = Modifier
@@ -92,23 +92,23 @@ internal fun ImageGenerationParameterImportDialog(
             ) {
                 Text(
                     buildString {
-                        append("来源：").append(sourceLabel)
-                        imported.sourceModelId?.let { append(" · 模型 ").append(it) }
-                        imported.taskMode?.let { append(" · 模式 ").append(it) }
+                        append("Source: ").append(sourceLabel)
+                        imported.sourceModelId?.let { append(" Models ").append(it) }
+                        imported.taskMode?.let { append(" :: Models ").append(it) }
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     buildString {
-                        append("仅填入")
-                        append(currentModelName.ifBlank { "当前模型" })
-                        append("的").append(currentTaskMode.label)
-                        append("面板，不会切换模型或模式，也不会立即生成。")
+                        append("Fill only")
+                        append(currentModelName.ifBlank { "Current Model" })
+                        append("It's").append(currentTaskMode.label)
+                        append("Panels, which do not switch models or models, or are not immediately generated.")
                         if (selection.hiddenFieldCount > 0) {
-                            append(" 不兼容的 ")
+                            append(" It's incompatible ")
                             append(selection.hiddenFieldCount)
-                            append(" 项字段已隐藏。")
+                            append(" field is hidden.")
                         }
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -116,7 +116,7 @@ internal fun ImageGenerationParameterImportDialog(
                 )
                 if (selection.compatibleFields.isEmpty()) {
                     Text(
-                        "没有可用于当前模型与模式的字段。",
+                        "There are no fields that can be used for the current model and mode.",
                         style = MaterialTheme.typography.bodyMedium
                     )
                 } else {
@@ -134,10 +134,10 @@ internal fun ImageGenerationParameterImportDialog(
             McaButton(style = McaButtonStyle.Text,
                 onClick = onConfirm,
                 enabled = selection.selectedFields.isNotEmpty()
-            ) { Text("应用") }
+            ) { Text("Apply") }
         },
         dismissButton = {
-            McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("取消") }
+            McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("Cancel") }
         }
     )
 }
@@ -160,10 +160,10 @@ internal fun ImageInputRoleRow(
         McaButton(style = McaButtonStyle.Primary,onClick = { onPick(role) }) {
             Icon(McaIcons.PhotoLibrary, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
             Spacer(modifier = Modifier.width(6.dp))
-            Text(if (uri == null) "选择$label" else "更换$label")
+            Text(if (uri == null) "Selection $label" else "Replacement $label")
         }
         Text(
-            uri?.let(::imageInputDisplayName) ?: "未选择",
+            uri?.let(::imageInputDisplayName) ?: "Nothing selected",
             modifier = Modifier.weight(1f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -173,7 +173,7 @@ internal fun ImageInputRoleRow(
         if (uri != null) {
             if (onEdit != null) {
                 McaIconButton(
-                    contentDescription = "裁剪$label",
+                    contentDescription = "Crop $label",
                     onClick = { onEdit(role) },
                     modifier = Modifier.size(48.dp),
                     glyphSize = McaIconSize.L
@@ -181,7 +181,7 @@ internal fun ImageInputRoleRow(
                     Icon(McaIcons.Edit, contentDescription = null)
                 }
             }
-            McaIconButton(contentDescription = "清除$label", onClick = { onClear(role) }, glyphSize = McaIconSize.L) {
+            McaIconButton(contentDescription = "Clear $label", onClick = { onClear(role) }, glyphSize = McaIconSize.L) {
                 Icon(McaIcons.Close, contentDescription = null)
             }
         }
@@ -206,7 +206,7 @@ internal fun ImageStrengthField(
 
 private fun imageInputDisplayName(uriString: String): String = runCatching {
     Uri.parse(uriString).lastPathSegment?.substringAfterLast('/')
-}.getOrNull()?.takeIf(String::isNotBlank)?.takeLast(64) ?: "已选择图片"
+}.getOrNull()?.takeIf(String::isNotBlank)?.takeLast(64) ?: "Picture Selected"
 
 // P9/S27：从 ImageWorkspaceScreens.kt 等值移出的输入选项面板（图片生成输入配置主体）。
 // 原样逐字迁移，未做行为改动；跨区入口按协议提升 internal。

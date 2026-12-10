@@ -43,13 +43,13 @@ class AndroidDshOverlayPort(
 
     private suspend fun requestVisibility(visible: Boolean): DshOverlaySnapshot {
         if (!Settings.canDrawOverlays(appContext)) {
-            return snapshotOf(message = "未授予悬浮窗权限")
+            return snapshotOf(message = "Display over other apps permission has not been granted")
         }
         return try {
             controller.setVisible(visible)
             snapshotOf(message = null)
         } catch (_: RuntimeException) {
-            snapshotOf(message = "悬浮窗控制器异常")
+            snapshotOf(message = "Overlay controller error")
         }
     }
 

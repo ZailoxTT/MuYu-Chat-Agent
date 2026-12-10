@@ -195,9 +195,9 @@ internal fun ChatDeviceStatusOverlay(
         else -> ChatDeviceStatusTone.NEUTRAL
     }
     val freshnessLabel = if (lastSampleAtMs <= 0L || clockMs <= lastSampleAtMs) {
-        "刚刚更新"
+        "Just update"
     } else {
-        "更新于 ${(clockMs - lastSampleAtMs) / 1000L}s 前"
+        "Update on ${(clockMs - lastSampleAtMs) / 1000L} s Front"
     }
     val statusSummary = items.joinToString("，") { "${it.label}${it.value}" }
 
@@ -289,7 +289,7 @@ internal fun ChatDeviceStatusOverlay(
                             verticalArrangement = Arrangement.spacedBy(1.dp)
                         ) {
                             Text(
-                                "MCA 设备状态",
+                                "MCA Device Status",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -300,7 +300,7 @@ internal fun ChatDeviceStatusOverlay(
                             )
                         }
                         McaIconButton(
-                            contentDescription = "收起设备状态",
+                            contentDescription = "Collect Device Status",
                             onClick = {
                                 haptics.tick()
                                 expanded = false
@@ -320,11 +320,11 @@ internal fun ChatDeviceStatusOverlay(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Row(verticalAlignment = Alignment.Bottom) {
-                            Text("内存", style = MaterialTheme.typography.labelSmall,
+                            Text("Memory", style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.weight(1f))
                             Text(
-                                if (memoryTotalKb > 0L) "可用 $ballMemoryLabel" else "内存待检测",
+                                if (memoryTotalKb > 0L) "Available $ballMemoryLabel" else "Memory to be tested",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = memoryHeadlineColor
@@ -346,9 +346,9 @@ internal fun ChatDeviceStatusOverlay(
                         // two read as opposites.
                         Text(
                             if (memoryTotalKb > 0L) {
-                                "已用 ${formatMemoryMb((memoryTotalKb - memoryAvailableKb).coerceAtLeast(0L))} / 共 ${formatMemoryMb(memoryTotalKb)}"
+                                "Used ${formatMemoryMb((memoryTotalKb - memoryAvailableKb).coerceAtLeast(0L))} / Total ${formatMemoryMb(memoryTotalKb)}"
                             } else {
-                                "系统内存数据尚未返回"
+                                "Data stored in the system is not returned"
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -412,7 +412,7 @@ internal fun ChatDeviceStatusOverlay(
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("悬浮球大小", style = MaterialTheme.typography.labelSmall,
+                            Text("Float size", style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.weight(1f))
                             Text("${ballSize.value.toInt()} dp", style = MaterialTheme.typography.labelSmall,
@@ -478,14 +478,14 @@ internal fun ChatDeviceStatusOverlay(
                 .graphicsLayer { alpha = ballIdleAlpha }
                 .testTag("chat-device-status-ball")
                 .semantics(mergeDescendants = true) {
-                    contentDescription = "MCA 设备状态，可用内存 $ballMemoryLabel。点击${if (expanded) "收起" else "展开"}；可拖动位置。$statusSummary"
+                    contentDescription = "MCA Device Status, Available Memory $ballMemoryLabel. Click ${if (expanded) "Collapse" else "Expand"};to drag position. $statusSummary"
                     role = SemanticsRole.Button
-                    stateDescription = if (expanded) "已展开" else "已收起"
+                    stateDescription = if (expanded) "Expanded" else "Collapsed"
                     customActions = listOf(
-                        CustomAccessibilityAction("向左移动悬浮球") { moveBy(-0.15f, 0f) },
-                        CustomAccessibilityAction("向右移动悬浮球") { moveBy(0.15f, 0f) },
-                        CustomAccessibilityAction("向上移动悬浮球") { moveBy(0f, -0.15f) },
-                        CustomAccessibilityAction("向下移动悬浮球") { moveBy(0f, 0.15f) }
+                        CustomAccessibilityAction("Move a suspended ball to the left") { moveBy(-0.15f, 0f) },
+                        CustomAccessibilityAction("Move suspended ball right") { moveBy(0.15f, 0f) },
+                        CustomAccessibilityAction("Move a suspended ball up") { moveBy(0f, -0.15f) },
+                        CustomAccessibilityAction("Move suspended ball down") { moveBy(0f, 0.15f) }
                     )
                 }
                 .pointerInput(horizontalTravelPx, verticalTravelPx, ballSize) {
@@ -576,7 +576,7 @@ internal fun ChatDeviceStatusOverlay(
                     when (ballTier) {
                         FloatingDeviceStatusBallTier.FULL -> {
                             McaLogoMark(size = (ballSize * 0.30f).coerceIn(14.dp, 22.dp), cornerRadius = 6.dp)
-                            Text(if (memoryTotalKb > 0L) "可用" else "内存",
+                            Text(if (memoryTotalKb > 0L) "Available" else "Memory",
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 10.sp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(ballMemoryLabel,

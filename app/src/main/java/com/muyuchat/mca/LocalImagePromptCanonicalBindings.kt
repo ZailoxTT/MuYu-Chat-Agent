@@ -82,7 +82,7 @@ internal fun unverifiedChinesePromptFragments(source: String): List<String> {
             }
         }
     }
-    return if (unknown.isEmpty()) emptyList() else listOf("未覆盖中文:${unknown.take(24)}")
+    return if (unknown.isEmpty()) emptyList() else listOf("_Other Organiser ${unknown.take(24)}")
 }
 
 internal fun unexpectedControlledEnglishTokens(source: String, translated: String): List<String> {
@@ -122,7 +122,7 @@ internal fun unexpectedControlledEnglishTokensInClause(
         .map { it.value }
         .filterNot(allowed::contains)
         .distinct()
-        .map { "子句$clauseNumber:未授权英文:$it" }
+        .map { "Sub sentences ${clauseNumber} : Unauthorized English: ${it}" }
         .toList()
 }
 
@@ -155,7 +155,7 @@ internal fun missingCanonicalAttributeBindings(
                 else -> entityOccurrences
             }
             if (candidateEntities.isEmpty()) {
-                add("子句$clauseNumber:属性未绑定:${attributeOccurrence.anchor.label}")
+                add("Sub sentences ${clauseNumber} : Properties not bound: ${attributeOccurrence.anchor.label}")
                 return@forEach
             }
             val nearestDistance = candidateEntities.minOf { entity ->
@@ -165,7 +165,7 @@ internal fun missingCanonicalAttributeBindings(
                 sourceOccurrenceDistance(attributeOccurrence, entity) == nearestDistance
             }
             if (nearestEntities.size != 1) {
-                add("子句$clauseNumber:属性歧义:${attributeOccurrence.anchor.label}")
+                add("Sub sentences ${clauseNumber} : Distinction: ${attributeOccurrence.anchor.label}")
                 return@forEach
             }
             val entityOccurrence = nearestEntities.single()
@@ -235,7 +235,7 @@ internal fun missingCanonicalAttributeBindings(
             }
             if (targetAttributeIndex == null) {
                 add(
-                    "子句$clauseNumber:属性:" +
+                    "Sub sentences ${clauseNumber} : Properties:" +
                         "${attributeOccurrence.anchor.label}-${entityOccurrence.anchor.label}"
                 )
             } else if (!predicative &&
@@ -253,7 +253,7 @@ internal fun missingCanonicalAttributeBindings(
             val translatedIndexes = sourceOrdered.map { it.third }
             if (translatedIndexes.zipWithNext().any { (first, second) -> first >= second }) {
                 val entity = sourceOrdered.first().second.anchor.label
-                add("子句$clauseNumber:多属性顺序:$entity")
+                add("Sub sentences ${clauseNumber} : Multi- attribute order: ${entity}")
             }
         }
     }.distinct()

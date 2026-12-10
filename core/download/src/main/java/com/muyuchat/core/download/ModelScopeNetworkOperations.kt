@@ -43,7 +43,7 @@ internal fun listModelScopeFilesVia(
                     extensions = extensions,
                     huggingFaceEndpoints = port.huggingFaceEndpoints
                 )
-                require(files.isNotEmpty()) { "未在该仓库找到可下载模型组件。" }
+                require(files.isNotEmpty()) { "No downloadable model components were found in this repository." }
                 files
             }
         }.onFailure { error ->
@@ -52,8 +52,8 @@ internal fun listModelScopeFilesVia(
         if (!files.isNullOrEmpty()) return files
     }
     error(
-        "ModelScope 文件列表请求失败：repoId=$repoId, revision=$revision。请确认输入的是模型页或 owner/name，" +
-            "不要包含 /summary、/files、/resolve 等页面路径。详情：${errors.joinToString("；")}"
+        "Could not list ModelScope files for repoId=$repoId, revision=$revision. Enter a model page or owner/name. " +
+            "Remove page paths such as /summary, /files, or /resolve. Details: ${errors.joinToString("; ")}"
     )
 }
 
@@ -82,7 +82,7 @@ internal fun listHuggingFaceFilesVia(
                     extensions = extensions,
                     huggingFaceEndpoints = port.huggingFaceEndpoints
                 )
-                require(files.isNotEmpty()) { "未在该 Hugging Face 仓库找到可下载模型组件。" }
+                require(files.isNotEmpty()) { "No downloadable model components were found in this Hugging Face repository." }
                 files
             }
         }.onFailure { error ->
@@ -90,7 +90,7 @@ internal fun listHuggingFaceFilesVia(
         }.getOrNull()
         if (!files.isNullOrEmpty()) return files
     }
-    error("Hugging Face 文件列表请求失败：repoId=$repoId, revision=$safeRevision。详情：${errors.joinToString("；")}")
+    error("Could not list Hugging Face files for repoId=$repoId, revision=$safeRevision. Details: ${errors.joinToString("; ")}")
 }
 
 internal fun searchModelsVia(
@@ -118,7 +118,7 @@ internal fun searchModelsVia(
         }.getOrNull()
         if (result != null) return result
     }
-    error("ModelScope 模型搜索失败：query=$safeQuery。详情：${errors.joinToString("；")}")
+    error("ModelScope search failed for query=$safeQuery. Details: ${errors.joinToString("; ")}")
 }
 
 internal fun modelScopeRequest(url: String): Request =

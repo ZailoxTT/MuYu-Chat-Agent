@@ -34,7 +34,7 @@ internal fun List<ChatSessionRecord>.assistantSessionPresentations(
             cardName + (numberBySession[session.id] ?: 1).romanSuffix()
         }
         val lastContent = session.messages.asReversed().firstOrNull { it.content.isNotBlank() }?.content
-        val summary = (lastContent ?: session.title.takeUnless { it == "新对话" }.orEmpty())
+        val summary = (lastContent ?: session.title.takeUnless { it == "New chat" || it == "新对话" }.orEmpty())
             .replace(Regex("\\s+"), " ")
             .trim()
             .take(60)

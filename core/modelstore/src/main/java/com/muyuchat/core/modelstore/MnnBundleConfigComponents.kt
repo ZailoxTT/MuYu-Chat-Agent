@@ -66,9 +66,9 @@ internal fun MnnBundleReadinessAnalyzer.legacyVisualGraphRuntimeDiagnostic(bundl
             code = MnnBundleDiagnosticCode.LEGACY_VISUAL_GRAPH_RUNTIME_INCOMPATIBLE,
             severity = MnnBundleDiagnosticSeverity.ERROR,
             path = incompatibleMetadata,
-            message = "MNN 多模态图版本 $LEGACY_VISUAL_GRAPH_VERSION 与当前 MNN $PRODUCT_RUNTIME_VERSION " +
-                "runtime 不兼容，已安全阻止加载。请使用 MNN $PRODUCT_RUNTIME_VERSION 重新导出的多模态包，" +
-                "或移除视觉组件后仅作为文本模型使用。"
+            message = "MNN multimodal graph version $LEGACY_VISUAL_GRAPH_VERSION is incompatible with MNN $PRODUCT_RUNTIME_VERSION. " +
+                "Loading was blocked. Use a multimodal bundle re-exported with MNN $PRODUCT_RUNTIME_VERSION, " +
+                "or remove its vision components to use it for text only."
         )
     }
 

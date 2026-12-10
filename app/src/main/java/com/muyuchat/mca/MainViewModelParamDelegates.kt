@@ -37,11 +37,11 @@ fun MainViewModel.updateParams(params: GenerationParams) {
             reloadRequired = reloadRequired,
             statusMessage = when {
                 effectiveParams != scopedParams && roleCardOverrides.isNotEmpty() ->
-                    "模型预设已保存；当前角色卡覆盖了部分参数，角色卡设置优先。"
+                    "Model presets are saved; the current rolecard covers some parameters and the rolecard setting is preferred."
                 reloadRequired ->
-                    "运行参数已修改，正在建立可回滚的待应用配置；当前模型继续使用原配置。"
+                    "Operational parameters have been modified and roll-back-ready applications configurations are being created; the current model continues with the original configuration."
                 changedRuntimeFields.isNotEmpty() && value.loadedModelId == null ->
-                    "运行参数已保存；下次加载模型时将按自定义值生效。"
+                    "Run parameters have been saved; the next load of the model will take effect on a custom value."
                 else -> value.statusMessage
             }
         )

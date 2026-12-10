@@ -133,7 +133,7 @@ internal interface ChatTerminalSettlementPort {
         if (generationRunId != null && !port.isRunCurrent(generationRunId)) return
         val current = port.uiState().webSearchDiagnostics.firstOrNull { it.id == recordId } ?: return
         val updatedRecord = current.copy(
-            message = current.message + if (audit.repaired) " · 引用已修正" else " · 引用已审计",
+            message = current.message + if (audit.repaired) " • The reference has been amended" else " :: Quoting audited",
             warnings = (current.warnings + audit.warnings).distinct(),
             closedLoopChecks = (current.closedLoopChecks + audit.closedLoopChecks).distinct()
         )

@@ -70,7 +70,7 @@ class AgentDeviceInfoTool(
             AgentToolResults.success(
                 command = command,
                 descriptor = descriptor,
-                summary = "已读取设备型号与系统版本。",
+                summary = "A version of the device model and system is read.",
                 data = snapshot.toJson()
             )
         }
@@ -197,7 +197,7 @@ class AgentDeviceStatusTool(
             AgentToolResults.success(
                 command = command,
                 descriptor = descriptor,
-                summary = "已读取电量、充电状态、网络类型与存储余量。",
+                summary = "The amount of electricity, the state of charge, the network type and the storage surplus are read.",
                 data = source.read().toJson()
             )
         }
@@ -236,17 +236,17 @@ class AgentDeviceStatusTool(
 object AgentDeviceScopes {
     fun info(): AgentScopePrecondition = precondition(
         operation = AgentDeviceInfoTool.TOOL_KEY,
-        summary = "读取设备型号、Android 版本与 ABI（只读）"
+        summary = "Read Device Model, Android Version and ABI (read-only)"
     )
 
     fun status(): AgentScopePrecondition = precondition(
         operation = AgentDeviceStatusTool.TOOL_KEY,
-        summary = "读取电量、充电状态、网络类型与存储余量（只读）"
+        summary = "Read power, charge state, network type and surplus (read-only)"
     )
 
     fun notificationSettings(): AgentScopePrecondition = precondition(
         operation = AgentDeviceNotificationSettingsTool.TOOL_KEY,
-        summary = "打开本应用的通知设置"
+        summary = "Open notification settings for this application"
     )
 
     /** Clipboard write binds the exact text hash; the summary never repeats the text. */
@@ -265,7 +265,7 @@ object AgentDeviceScopes {
                 AgentResourceScope.Device(
                     operation = AgentDeviceClipboardTool.TOOL_KEY,
                     selectorHash = hash,
-                    userVisibleSummary = "复制 ${text.length} 个字符到剪贴板"
+                    userVisibleSummary = "Copy ${text.length} Character to Clipboard"
                 )
             ),
             effects = setOf(AgentEffectKind.DEVICE_ACTION)
@@ -289,7 +289,7 @@ object AgentDeviceScopes {
                 AgentResourceScope.Device(
                     operation = AgentDeviceOpenUrlTool.TOOL_KEY,
                     selectorHash = hash,
-                    userVisibleSummary = "打开链接：" + destination.origin
+                    userVisibleSummary = "Open link:" + destination.origin
                 )
             ),
             effects = setOf(AgentEffectKind.DEVICE_ACTION)
@@ -314,7 +314,7 @@ object AgentDeviceScopes {
                 AgentResourceScope.Device(
                     operation = AgentDeviceNotificationTool.TOOL_KEY,
                     selectorHash = hash,
-                    userVisibleSummary = "发送通知：" + title.take(40)
+                    userVisibleSummary = "Organisation" + title.take(40)
                 )
             ),
             effects = setOf(AgentEffectKind.DEVICE_ACTION)

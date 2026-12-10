@@ -66,7 +66,7 @@ object AgentWorkflowPreflight {
             if (key !in userIds) {
                 violate(
                     AgentWorkflowErrorCodes.INPUT_UNKNOWN,
-                    "输入项不在模板声明中：${boundedLabel(key)}"
+                    "Input entry is not in the template statement: ${boundedLabel(key)}"
                 )
             }
         }
@@ -80,7 +80,7 @@ object AgentWorkflowPreflight {
                         raw.isEmpty() -> {
                             resolvedValues[source.id] = ""
                             if (source.required) {
-                                val message = "请填写「${label}」"
+                                val message = "Please fill in the \" ${label} 」"
                                 inputFailureMessages[source.id] = message
                                 violate(AgentWorkflowErrorCodes.INPUT_REQUIRED, message)
                             }
@@ -89,14 +89,14 @@ object AgentWorkflowPreflight {
                         raw.codePointCount(0, raw.length) > maxChars ||
                             raw.toByteArray(Charsets.UTF_8).size >
                             AgentWorkflowRecipeLimits.MAX_INPUT_VALUE_BYTES -> {
-                            val message = "「${label}」超过允许长度"
+                            val message = "\"${label}\" exceeds allowed length"
                             inputFailureMessages[source.id] = message
                             violate(AgentWorkflowErrorCodes.INPUT_TOO_LONG, message)
                             resolvedValues[source.id] = raw.take(maxChars)
                         }
 
                         raw.any { it == '\u0000' || (it.isISOControl() && it != '\n' && it != '\t') } -> {
-                            val message = "「${label}」包含不允许的控制字符"
+                            val message = "「 ${label} `includes a control character not allowed"
                             inputFailureMessages[source.id] = message
                             violate(AgentWorkflowErrorCodes.INPUT_INVALID, message)
                             resolvedValues[source.id] = raw.filterNot {
@@ -121,20 +121,20 @@ object AgentWorkflowPreflight {
         var goalFailed = false
         if (resolvedGoal.isBlank()) {
             goalFailed = true
-            violate(AgentWorkflowErrorCodes.GOAL_INVALID, "任务目标为空，请补充模板输入")
+            violate(AgentWorkflowErrorCodes.GOAL_INVALID, "Task target is empty. Please add a template and enter")
         }
         if (resolvedGoal.toByteArray(Charsets.UTF_8).size >
             AgentWorkflowRecipeLimits.MAX_GOAL_TEMPLATE_BYTES
         ) {
             goalFailed = true
-            violate(AgentWorkflowErrorCodes.GOAL_TOO_LONG, "任务目标超过长度限制")
+            violate(AgentWorkflowErrorCodes.GOAL_TOO_LONG, "Mission target exceeded the length limit")
         }
         if (resolvedGoal.any {
                 it == '\u0000' || (it.isISOControl() && it != '\n' && it != '\t')
             }
         ) {
             goalFailed = true
-            violate(AgentWorkflowErrorCodes.GOAL_INVALID, "任务目标包含不允许的控制字符")
+            violate(AgentWorkflowErrorCodes.GOAL_INVALID, "Task target contains an impermissible control character")
         }
 
         // ---- network policy ---------------------------------------------------------------
@@ -142,7 +142,7 @@ object AgentWorkflowPreflight {
         if (networkFailed) {
             violate(
                 AgentWorkflowErrorCodes.NETWORK_POLICY_UNSUPPORTED,
-                "任务模板只允许本地模式"
+                "_Other Organiser"
             )
         }
 
@@ -154,7 +154,7 @@ object AgentWorkflowPreflight {
                     toolsFailed = true
                     violate(
                         AgentWorkflowErrorCodes.TOOL_NOT_ALLOWED,
-                        "模板引用了不可用的工具"
+                        "Template refers to unusable tools"
                     )
                 }
 
@@ -162,7 +162,7 @@ object AgentWorkflowPreflight {
                     toolsFailed = true
                     violate(
                         AgentWorkflowErrorCodes.WRITE_TOOL_NOT_ALLOWED,
-                        "模板只能使用只读工具"
+                        "Templates can only be read-only"
                     )
                 }
             }
@@ -175,7 +175,7 @@ object AgentWorkflowPreflight {
         if (approvalFailed) {
             violate(
                 AgentWorkflowErrorCodes.RECIPE_INVALID,
-                "任务模板必须使用单次审批策略"
+                "The task template must use a single approval policy"
             )
         }
 
@@ -185,7 +185,7 @@ object AgentWorkflowPreflight {
             modelFailed = true
             violate(
                 AgentWorkflowErrorCodes.MODEL_BINDING_INVALID,
-                "所选模型不支持 Agent 工具协议"
+                "The selected model does not support Agent Tool Protocol"
             )
         }
         val modelNeedsNetwork = modelBinding.providerId.startsWith(CLOUD_PROVIDER_PREFIX) ||
@@ -194,7 +194,7 @@ object AgentWorkflowPreflight {
             modelFailed = true
             violate(
                 AgentWorkflowErrorCodes.MODEL_REQUIRES_NETWORK,
-                "本地模式不能使用云端模型"
+                "Local mode cannot use cloud model"
             )
         }
         if (recipe.modelPolicy.allowedProviderIds.isNotEmpty() &&
@@ -203,7 +203,7 @@ object AgentWorkflowPreflight {
             modelFailed = true
             violate(
                 AgentWorkflowErrorCodes.MODEL_PROVIDER_NOT_ALLOWED,
-                "任务模板不允许使用所选模型"
+                "The task template does not allow the selected model"
             )
         }
 
@@ -242,7 +242,7 @@ object AgentWorkflowPreflight {
                 .firstNotNullOfOrNull { inputFailureMessages[it.id] }
             checks += AgentWorkflowPreflightCheck(
                 AgentWorkflowCheck.INPUTS_RESOLVED,
-                "输入检查",
+                "Input Check",
                 detail == null,
                 detail
             )
@@ -250,7 +250,7 @@ object AgentWorkflowPreflight {
         if (AgentWorkflowCheck.GOAL_BOUNDED !in declared) {
             checks += AgentWorkflowPreflightCheck(
                 AgentWorkflowCheck.GOAL_BOUNDED,
-                "目标长度检查",
+                "Target length check",
                 !goalFailed,
                 goalDetail(goalFailed, violations)
             )
@@ -258,7 +258,7 @@ object AgentWorkflowPreflight {
         if (AgentWorkflowCheck.TOOLS_READ_ONLY !in declared) {
             checks += AgentWorkflowPreflightCheck(
                 AgentWorkflowCheck.TOOLS_READ_ONLY,
-                "只读工具检查",
+                "Read-only Tool Check",
                 !toolsFailed,
                 toolDetail(toolsFailed, violations)
             )
@@ -266,7 +266,7 @@ object AgentWorkflowPreflight {
         if (AgentWorkflowCheck.NETWORK_LOCAL_ONLY !in declared) {
             checks += AgentWorkflowPreflightCheck(
                 AgentWorkflowCheck.NETWORK_LOCAL_ONLY,
-                "本地网络检查",
+                "Local network check",
                 !networkFailed,
                 if (networkFailed) AgentWorkflowSafeMessages.forCode(
                     AgentWorkflowErrorCodes.NETWORK_POLICY_UNSUPPORTED
@@ -276,7 +276,7 @@ object AgentWorkflowPreflight {
         if (AgentWorkflowCheck.APPROVAL_STANDARD !in declared) {
             checks += AgentWorkflowPreflightCheck(
                 AgentWorkflowCheck.APPROVAL_STANDARD,
-                "单次审批检查",
+                "Single clearance inspection",
                 !approvalFailed,
                 null
             )
@@ -284,7 +284,7 @@ object AgentWorkflowPreflight {
         if (AgentWorkflowCheck.MODEL_BOUND !in declared) {
             checks += AgentWorkflowPreflightCheck(
                 AgentWorkflowCheck.MODEL_BOUND,
-                "模型检查",
+                "Model checks",
                 !modelFailed,
                 modelDetail(modelFailed, violations)
             )

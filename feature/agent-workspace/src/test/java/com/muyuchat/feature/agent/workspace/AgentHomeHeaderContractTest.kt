@@ -36,7 +36,7 @@ class AgentHomeHeaderContractTest {
         assertEquals(
             "the header must expose exactly one stable accessible name",
             1,
-            occurrences(home, "contentDescription = \"打开任务与工具抽屉\"")
+            occurrences(home, "contentDescription = \"Open Tasks and Tools drawers\"")
         )
         assertTrue(topBar.contains("modifier = Modifier.size(48.dp)"))
         assertTrue(topBar.contains("shape = CircleShape"))
@@ -63,14 +63,14 @@ class AgentHomeHeaderContractTest {
         assertEquals(1, occurrences(home, "McaIcons.Menu"))
         // The only exit is the drawer footer row. The header must not duplicate it as an icon or
         // as a second accessible control.
-        assertEquals(0, occurrences(home, "返回对话"))
+        assertEquals(0, occurrences(home, "Back to conversation"))
         assertEquals(0, occurrences(home, "Icons.Filled.Close"))
         assertEquals(0, occurrences(home, "ArrowBack"))
         assertEquals(0, occurrences(topBar, "onBack"))
         assertEquals(
             "the drawer footer owns the single exit control",
             1,
-            occurrences(drawer, "contentDescription = \"返回对话\"")
+            occurrences(drawer, "contentDescription = \"Back to conversation\"")
         )
         assertEquals(1, occurrences(drawer, "testTag(\"agent.drawer.exit\")"))
     }
@@ -154,8 +154,8 @@ class AgentHomeHeaderContractTest {
         )
 
         assertTrue(exitRow.contains(".testTag(\"agent.drawer.exit\")"))
-        assertTrue(exitRow.contains(".semantics { contentDescription = \"返回对话\" }"))
-        assertTrue(exitRow.contains(".clickable(onClickLabel = \"返回对话\", onClick = onClick)"))
+        assertTrue(exitRow.contains(".semantics { contentDescription = \"Back to conversation\" }"))
+        assertTrue(exitRow.contains(".clickable(onClickLabel = \"Back to conversation\", onClick = onClick)"))
         assertTrue(exitRow.contains(".heightIn(min = 48.dp)"))
         // Back is still auto-mirrored; its family is selected centrally instead of in the drawer.
         assertTrue(exitRow.contains("McaIcons.Back"))
@@ -164,7 +164,7 @@ class AgentHomeHeaderContractTest {
             "HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)"
         )
         val exitCall = drawer.indexOf("DrawerBackToChatRow(onClick = { closeThen(actions.onBack) })")
-        val footer = drawer.indexOf("本地工作区")
+        val footer = drawer.indexOf("本地Workspace")
         assertTrue(historyDivider >= 0)
         assertTrue("exit is rendered after the task-history divider", exitCall > historyDivider)
         assertTrue("exit is rendered above the local-workspace footer", footer > exitCall)

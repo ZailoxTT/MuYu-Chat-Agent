@@ -137,7 +137,7 @@ internal class AgentCloudModelAdapter(
             return AgentInferenceErrors.failure(
                 code = AgentErrorCodes.MODEL_PROTOCOL_ERROR,
                 category = AgentErrorCategory.MODEL,
-                safeMessage = "该云模型绑定未启用 Agent 可用协议。",
+                safeMessage = "The cloud model bind is not enabled with the available Agent protocol.",
                 attempt = attempt,
                 retryability = AgentRetryability.NEVER
             )
@@ -148,7 +148,7 @@ internal class AgentCloudModelAdapter(
         val config = resolveConfig(request) ?: return AgentInferenceErrors.failure(
             code = AgentErrorCodes.MODEL_NOT_LOADED,
             category = AgentErrorCategory.MODEL,
-            safeMessage = "云端 Responses 模型未配置完整。",
+            safeMessage = "Cloud Responses model is not fully configured.",
             attempt = attempt,
             retryability = AgentRetryability.AFTER_USER_ACTION
         )
@@ -158,14 +158,14 @@ internal class AgentCloudModelAdapter(
                 chatCompletionsTransport ?: return AgentInferenceErrors.failure(
                     code = AgentErrorCodes.MODEL_PROTOCOL_ERROR,
                     category = AgentErrorCategory.MODEL,
-                    safeMessage = "该 chat/completions 记录没有可用的 Agent 流式线缆。",
+                    safeMessage = "The Chat/complements records do not have available Agent current cables.",
                     attempt = attempt,
                     retryability = AgentRetryability.NEVER
                 )
             else -> return AgentInferenceErrors.failure(
                 code = AgentErrorCodes.MODEL_PROTOCOL_ERROR,
                 category = AgentErrorCategory.MODEL,
-                safeMessage = "Agent 严格终端模式当前只支持 Responses 与 chat/completions 协议。",
+                safeMessage = "Agent Strict Terminal Mode currently only supports Responsions and Chat/complements protocols.",
                 attempt = attempt,
                 retryability = AgentRetryability.NEVER
             )
@@ -176,7 +176,7 @@ internal class AgentCloudModelAdapter(
             return AgentInferenceErrors.failure(
                 code = AgentErrorCodes.MODEL_PROTOCOL_ERROR,
                 category = AgentErrorCategory.MODEL,
-                safeMessage = "chat/completions 线缆不声明原生工具，NATIVE 绑定被拒绝。",
+                safeMessage = "Chat/complements cables do not declare raw tools and NATIVE bindings are rejected.",
                 attempt = attempt,
                 retryability = AgentRetryability.NEVER
             )
@@ -186,7 +186,7 @@ internal class AgentCloudModelAdapter(
             is AgentSamplingParse.Rejected -> return AgentInferenceErrors.failure(
                 code = AgentErrorCodes.MODEL_BINDING_CHANGED,
                 category = AgentErrorCategory.MODEL,
-                safeMessage = "采样参数包含不允许的加载绑定字段：${parsed.field}",
+                safeMessage = "Sample parameters contain impermissible load-tightening fields: ${parsed.field}",
                 attempt = attempt
             )
         }
@@ -246,7 +246,7 @@ internal class AgentCloudModelAdapter(
             AgentInferenceErrors.failure(
                 code = AgentErrorCodes.MODEL_TERMINAL_UNVERIFIED,
                 category = AgentErrorCategory.MODEL,
-                safeMessage = "云端 Responses 请求失败：" + (failure.message ?: "未知错误").take(160),
+                safeMessage = "Synchronising \"%s\"" + (failure.message ?: "Unknown error").take(160),
                 attempt = attempt,
                 retryability = AgentRetryability.SAFE_RETRY
             )
@@ -311,7 +311,7 @@ internal class AgentCloudModelAdapter(
             terminal.visibleText.isBlank() -> AgentInferenceErrors.failure(
                 code = AgentErrorCodes.MODEL_TERMINAL_UNVERIFIED,
                 category = AgentErrorCategory.MODEL,
-                safeMessage = "Responses 返回完成终态但没有可见正文。",
+                safeMessage = "Responses returns the finished final text without visible text.",
                 attempt = attempt,
                 retryability = AgentRetryability.SAFE_RETRY
             )
@@ -325,7 +325,7 @@ internal class AgentCloudModelAdapter(
         is AgentCloudStreamTerminal.EofBeforeTerminal -> AgentInferenceErrors.failure(
             code = AgentErrorCodes.MODEL_TERMINAL_UNVERIFIED,
             category = AgentErrorCategory.MODEL,
-            safeMessage = "云端响应在合法终态前结束，EOF 不被当作成功。",
+            safeMessage = "The cloud response ends before the legal end, and the EOF is not considered successful.",
             attempt = attempt,
             retryability = AgentRetryability.SAFE_RETRY
         )
@@ -422,7 +422,7 @@ internal class OpenAiResponsesBoundedTransport(
                 val body = response.body
                     ?: return@withContext AgentCloudStreamTerminal.Failed(
                         AgentErrorCodes.MODEL_TERMINAL_UNVERIFIED,
-                        "云端 Responses 接口没有返回内容。"
+                        "The cloud Restons interface does not return content."
                     )
                 if (!response.isSuccessful) {
                     val errorText = runCatching {
@@ -431,7 +431,7 @@ internal class OpenAiResponsesBoundedTransport(
                     }.getOrDefault("")
                     return@withContext AgentCloudStreamTerminal.Failed(
                         AgentErrorCodes.MODEL_PROTOCOL_ERROR,
-                        "云端 Responses 接口错误 ${response.code}: ${errorText.take(200)}",
+                        "Cloud Responses interface error ${response.code} : ${errorText.take(200)}",
                         AgentRetryability.AFTER_USER_ACTION
                     )
                 }
@@ -474,7 +474,7 @@ internal class OpenAiResponsesBoundedTransport(
                 } catch (limit: AgentStreamLimitExceeded) {
                     return@withContext AgentCloudStreamTerminal.Failed(
                         AgentErrorCodes.MODEL_PROTOCOL_ERROR,
-                        limit.message ?: "云端响应超过 Agent 接收上限。",
+                        limit.message ?: "Cloud response exceeded the Agent reception limit.",
                         AgentRetryability.NEVER
                     )
                 }
@@ -488,7 +488,7 @@ internal class OpenAiResponsesBoundedTransport(
 
                     decoder.incompleteReason != null -> AgentCloudStreamTerminal.Failed(
                         AgentErrorCodes.MODEL_TERMINAL_UNVERIFIED,
-                        "云端回答未完成（${decoder.incompleteReason}），不授权后续动作。",
+                        "Cloud answer not completed ( ${decoder.incompleteReason} ) does not authorize follow-up action.",
                         AgentRetryability.SAFE_RETRY
                     )
 
@@ -517,7 +517,7 @@ internal class OpenAiResponsesBoundedTransport(
                 // never a silent EOF and never a success.
                 AgentCloudStreamTerminal.Failed(
                     AgentErrorCodes.MODEL_TERMINAL_UNVERIFIED,
-                    "云端 Responses 在 ${idleTimeoutMillis / 1000} 秒内没有发送任何数据，未取得终止事件。",
+                    "Clouds in ${idleTimeoutMillis / 1000} No data was sent in seconds and no termination event was obtained.",
                     AgentRetryability.SAFE_RETRY
                 )
             }
@@ -561,7 +561,7 @@ internal class BoundedSseReader(
                     if (data.isNotEmpty()) data.append('\n')
                     data.append(chunk)
                     if (data.length > maxEventChars) {
-                        throw AgentStreamLimitExceeded("SSE 消息超过 ${maxEventChars / 1024} KiB 上限。")
+                        throw AgentStreamLimitExceeded("SSE Message Over ${maxEventChars / 1024} KiB ceiling.")
                     }
                 }
 
@@ -587,13 +587,13 @@ internal class BoundedSseReader(
             totalChars += 1
             if (totalChars > maxAttemptChars) {
                 throw AgentStreamLimitExceeded(
-                    "云端响应超过单次尝试 ${maxAttemptChars / 1024} KiB 上限。"
+                    "Cloud response exceeds one attempt ${maxAttemptChars / 1024} KiB ceiling."
                 )
             }
             if (value == '\n'.code) return line.toString().removeSuffix("\r")
             line.append(value.toChar())
             if (line.length > maxEventChars) {
-                throw AgentStreamLimitExceeded("SSE 行超过 ${maxEventChars / 1024} KiB 上限。")
+                throw AgentStreamLimitExceeded("SSE Lines Over ${maxEventChars / 1024} KiB ceiling.")
             }
         }
     }

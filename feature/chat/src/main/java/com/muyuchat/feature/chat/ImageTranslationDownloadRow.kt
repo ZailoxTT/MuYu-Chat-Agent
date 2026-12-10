@@ -47,7 +47,7 @@ internal fun ImageTranslationDownloadRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("图片提示词翻译 · Hy-MT2", style = MaterialTheme.typography.titleSmall)
+                Text("Photo Phrasing Translation. Hy-MT2", style = MaterialTheme.typography.titleSmall)
                 Text(
                     status,
                     style = MaterialTheme.typography.bodySmall,
@@ -58,7 +58,7 @@ internal fun ImageTranslationDownloadRow(
             }
             if (installed && !downloading) {
                 Text(
-                    "已安装",
+                    "Installed",
                     modifier = Modifier.testTag("image.translation.installed"),
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.labelLarge
@@ -75,7 +75,7 @@ internal fun ImageTranslationDownloadRow(
                         modifier = Modifier.size(McaIconSize.S)
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text(if (downloading) "取消" else "下载")
+                    Text(if (downloading) "Cancel" else "Download")
                 }
             }
         }

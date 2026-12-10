@@ -19,13 +19,13 @@ internal class RemoteComfyWorkflow private constructor(
 
     companion object {
         const val MAX_NODES = 128
-        const val UPLOAD_UNSUPPORTED_MESSAGE = "V3-01 暂不支持远端图生视频上传；请使用文生视频图"
+        const val UPLOAD_UNSUPPORTED_MESSAGE = "V3-01 Not supporting remote graphics video upload; please use Vincent video"
 
         fun parse(raw: String): RemoteComfyWorkflow {
             if (raw.length > REMOTE_MAX_REQUEST_BODY_BYTES) {
                 throw RemoteComfyWorkflowException(
                     VideoErrorCode.INPUT_TOO_LARGE,
-                    "远端工作流 JSON 超过 4 MiB 上限",
+                    "Remote Workstream JSON exceeded the 4MiB limit",
                 )
             }
             val graph = try {
@@ -33,25 +33,25 @@ internal class RemoteComfyWorkflow private constructor(
             } catch (_: Exception) {
                 throw RemoteComfyWorkflowException(
                     VideoErrorCode.WORKFLOW_INVALID,
-                    "原始工作流必须是 ComfyUI API-format JSON 对象",
+                    "Original workflow must be a ComfyUI API-format JSON object",
                 )
             }
             if (graph.opt("nodes") is JSONArray || graph.opt("links") is JSONArray) {
                 throw RemoteComfyWorkflowException(
                     VideoErrorCode.WORKFLOW_INVALID,
-                    "检测到 ComfyUI UI format（nodes/links）；请导出 API format 后再提交",
+                    "ComfyUI UI format (nodes/links); please export API format before submitting",
                 )
             }
             if (graph.length() == 0) {
                 throw RemoteComfyWorkflowException(
                     VideoErrorCode.WORKFLOW_INVALID,
-                    "原始工作流没有节点",
+                    "Original workflow has no no nodes",
                 )
             }
             if (graph.length() > MAX_NODES) {
                 throw RemoteComfyWorkflowException(
                     VideoErrorCode.INPUT_TOO_LARGE,
-                    "原始工作流节点数 ${graph.length()} 超过上限 $MAX_NODES",
+                    "Original workflow nodes ${graph.length()} Overceeding the ceiling ${MAX_NODES}",
                 )
             }
             val classes = LinkedHashMap<String, String>(graph.length())
@@ -61,13 +61,13 @@ internal class RemoteComfyWorkflow private constructor(
                 val node = graph.optJSONObject(nodeId)
                     ?: throw RemoteComfyWorkflowException(
                         VideoErrorCode.WORKFLOW_INVALID,
-                        "节点 '$nodeId' 不是 API-format 对象",
+                        "Node '${nodeId} 'is not an API-format object",
                     )
                 val classType = node.opt("class_type") as? String
                 if (classType == null || classType.isBlank()) {
                     throw RemoteComfyWorkflowException(
                         VideoErrorCode.WORKFLOW_INVALID,
-                        "节点 '$nodeId' 缺少字符串 class_type",
+                        "Missing string of node '${nodeId} 'class_type",
                     )
                 }
                 if (isUploadClass(classType)) {
@@ -93,7 +93,7 @@ internal class RemoteComfyWorkflow private constructor(
             if (bytes.size > REMOTE_MAX_REQUEST_BODY_BYTES) {
                 throw RemoteComfyWorkflowException(
                     VideoErrorCode.INPUT_TOO_LARGE,
-                    "远端提交体超过 4 MiB 上限",
+                    "Remote submission exceeding the 4MiB limit",
                 )
             }
             return bytes
@@ -103,12 +103,12 @@ internal class RemoteComfyWorkflow private constructor(
         fun readPromptId(body: JSONObject?): String {
             val value = (body?.opt("prompt_id")) as? String
             if (value == null || value.isBlank() || value.length > 256 || value.any { it.isISOControl() }) {
-                throw RemoteComfyProtocolException("远端未返回有效的 prompt_id")
+                throw RemoteComfyProtocolException("Far from returning valid prompt_id")
             }
             // `addPathSegment("." / "..")` is normalized away by HttpUrl; reject those exact ids and
             // path separators so a server cannot turn a history lookup into another path.
             if (value == "." || value == ".." || value.contains('/') || value.contains('\\')) {
-                throw RemoteComfyProtocolException("远端未返回有效的 prompt_id")
+                throw RemoteComfyProtocolException("Far from returning valid prompt_id")
             }
             return value
         }

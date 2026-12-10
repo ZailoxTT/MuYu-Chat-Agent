@@ -35,7 +35,7 @@ internal class LocalApiRuntimeOwner(
         "http://$host:$LOCAL_API_REST_PORT/v1"
 
     fun currentOpenApiAddress(lanIp: String?): String =
-        apiUrl(lanIp ?: "本机局域网IP")
+        apiUrl(lanIp ?: "LAN IP")
 
     suspend fun runLoopbackApiStreamSmoke(): LocalApiStreamSmokeResult =
         runLoopbackApiStreamSmokeFor()

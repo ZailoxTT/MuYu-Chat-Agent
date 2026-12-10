@@ -20,16 +20,16 @@ internal fun ChatMessage.generationMetricsFields(): List<String>? {
     if (role != Role.ASSISTANT) return null
     val metrics = generationMetrics ?: return null
     fun count(value: Int?, estimated: Boolean): String = value?.takeIf { it >= 0 }?.let {
-        (if (estimated) "约 " else "") + String.format(Locale.US, "%,d", it)
+        (if (estimated) "About " else "") + String.format(Locale.US, "%,d", it)
     } ?: "—"
     val speed = metrics.tokensPerSecond?.takeIf { it.isFinite() && it >= 0.0 }?.let {
-        (if (metrics.completionTokensEstimated) "约 " else "") + String.format(Locale.US, "%.1f", it)
+        (if (metrics.completionTokensEstimated) "About " else "") + String.format(Locale.US, "%.1f", it)
     } ?: "—"
-    val elapsed = "用时 ${formatGenerationElapsed(metrics.elapsedMs)}" +
-        if (metrics.promptTokensEstimated || metrics.completionTokensEstimated) "（含估算）" else ""
+    val elapsed = "Time used ${formatGenerationElapsed(metrics.elapsedMs)}" +
+        if (metrics.promptTokensEstimated || metrics.completionTokensEstimated) "(including estimates)" else ""
     return listOf(
-        "上行 ${count(metrics.promptTokens, metrics.promptTokensEstimated)} tokens",
-        "下行 ${count(metrics.completionTokens, metrics.completionTokensEstimated)} tokens",
+        "Upline ${count(metrics.promptTokens, metrics.promptTokensEstimated)} tokens",
+        "Down ${count(metrics.completionTokens, metrics.completionTokensEstimated)} tokens",
         "$speed tok/s",
         elapsed
     )
@@ -62,11 +62,11 @@ internal fun GenerationMetricsRow(fields: List<String>) {
 
 internal fun formatGenerationElapsed(elapsedMs: Long): String {
     val ms = elapsedMs.coerceAtLeast(0L)
-    if (ms in 1..999) return "不足1秒"
+    if (ms in 1..999) return "Less than a second"
     val seconds = ms / 1000L
     return when {
-        seconds >= 3600L -> "${seconds / 3600}小时${seconds / 60 % 60}分${seconds % 60}秒"
-        seconds >= 60L -> "${seconds / 60}分${seconds % 60}秒"
-        else -> "${seconds}秒"
+        seconds >= 3600L -> "${seconds / 3600} hours ${seconds / 60 % 60} min ${seconds % 60} sec"
+        seconds >= 60L -> "${seconds / 60} min ${seconds % 60} sec"
+        else -> "${seconds} sec"
     }
 }

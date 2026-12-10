@@ -49,7 +49,7 @@ internal class AgentMemoryCoordinator(
         mutable.update {
             it.copy(
                 selectedSpaceId = space.spaceId,
-                notice = "已选择 ${space.displayName}",
+                notice = "Selected ${space.displayName}",
                 error = null
             )
         }
@@ -68,7 +68,7 @@ internal class AgentMemoryCoordinator(
         } catch (_: Throwable) {
             AgentMemoryListResult.Rejected(
                 code = "MEMORY_ADMIN_FAILED",
-                safeMessage = "记忆空间列表暂时无法载入，请稍后重试。"
+                safeMessage = "The list of memory spaces cannot be loaded for the time being. Please try again later."
             )
         }
         when (result) {

@@ -31,7 +31,7 @@ internal suspend fun CoroutineScope.runStableDiffusionCppGeneration(
     val sdcppBody: suspend () -> LocalImageResult = withContext@ {
         require(NativeStableDiffusionBridge.isAvailable) {
             val reason = NativeStableDiffusionBridge.loadError?.message.orEmpty()
-            "stable-diffusion.cpp 本地后端加载失败${if (reason.isBlank()) "" else "：$reason"}"
+            "Stable-diffusion.cpp Local backend loading failed ${if (reason.isBlank()) "" else "：$reason"}"
         }
         model.localImageStructuralReadinessMessage()?.let { message -> error(message) }
         val componentSelection = resolveStableDiffusionComponentSelection(model)

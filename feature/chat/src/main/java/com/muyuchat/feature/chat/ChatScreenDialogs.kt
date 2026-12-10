@@ -33,19 +33,19 @@ internal fun ChatImageTranslationDraftDialog(
     }
     AlertDialog(
         onDismissRequest = { onCancel(draft.id) },
-        title = { Text("确认生图提示词") },
+        title = { Text("Confirm the graphic hint") },
         text = {
             Column(
                 modifier = Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(draft.sourceLabel, style = MaterialTheme.typography.bodySmall)
-                Text("原始正向", style = MaterialTheme.typography.labelMedium)
+                Text("Original Positive", style = MaterialTheme.typography.labelMedium)
                 SelectionContainer {
                     Text(draft.originalPositive, style = MaterialTheme.typography.bodyMedium)
                 }
                 draft.originalNegative?.let { original ->
-                    Text("原始负向", style = MaterialTheme.typography.labelMedium)
+                    Text("Original Negative", style = MaterialTheme.typography.labelMedium)
                     SelectionContainer {
                         Text(original, style = MaterialTheme.typography.bodyMedium)
                     }
@@ -53,7 +53,7 @@ internal fun ChatImageTranslationDraftDialog(
                 OutlinedTextField(
                     value = positive,
                     onValueChange = { positive = it },
-                    label = { Text("使用的正向提示词") },
+                    label = { Text("Positive hint used") },
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 3,
                     maxLines = 7
@@ -61,7 +61,7 @@ internal fun ChatImageTranslationDraftDialog(
                 OutlinedTextField(
                     value = negative,
                     onValueChange = { negative = it },
-                    label = { Text("使用的负向提示词") },
+                    label = { Text("Negative hint used") },
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 2,
                     maxLines = 5
@@ -82,11 +82,11 @@ internal fun ChatImageTranslationDraftDialog(
                     )
                 },
                 enabled = positive.isNotBlank()
-            ) { Text("使用提示词") }
+            ) { Text("Use hints") }
         },
         dismissButton = {
             McaButton(style = McaButtonStyle.Text,onClick = { onCancel(draft.id) }) {
-                Text("取消")
+                Text("Cancel")
             }
         }
     )
@@ -100,14 +100,14 @@ internal fun ChatImageActionDraftDialog(
     var editedText by rememberSaveable(draft.id) { mutableStateOf(draft.sourceText) }
     AlertDialog(
         onDismissRequest = { onResolve(draft.id, false, editedText) },
-        title = { Text(if (draft.kind == ChatImageActionKind.AMBIGUOUS) "确认本轮操作" else "确认云端整理") },
+        title = { Text(if (draft.kind == ChatImageActionKind.AMBIGUOUS) "Confirm current round operation" else "Confirm Cloud Sorting") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(draft.reason, style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(
                     value = editedText,
                     onValueChange = { editedText = it },
-                    label = { Text("原始描述") },
+                    label = { Text("Original Description") },
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 2,
                     maxLines = 6
@@ -118,11 +118,11 @@ internal fun ChatImageActionDraftDialog(
             McaButton(style = McaButtonStyle.Text,
                 onClick = { onResolve(draft.id, true, editedText) },
                 enabled = editedText.isNotBlank()
-            ) { Text(if (draft.kind == ChatImageActionKind.AMBIGUOUS) "生成图片" else "使用云端整理") }
+            ) { Text(if (draft.kind == ChatImageActionKind.AMBIGUOUS) "Generate image" else "Organise with Clouds") }
         },
         dismissButton = {
             McaButton(style = McaButtonStyle.Text,onClick = { onResolve(draft.id, false, editedText) }) {
-                Text(if (draft.kind == ChatImageActionKind.AMBIGUOUS) "继续聊天" else "取消")
+                Text(if (draft.kind == ChatImageActionKind.AMBIGUOUS) "Keep chatting" else "Cancel")
             }
         }
     )
@@ -138,16 +138,16 @@ internal fun ChatUltraFixSubmissionDialog(
     val ultraFix = requireNotNull(options.ultraFix)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("开始 UltraFix 精修？") },
+        title = { Text("Refine the image with UltraFix?") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "将以 ${ultraFix.targetWidth}×${ultraFix.targetHeight} 分块处理整张图片，" +
-                        "通常明显慢于普通生成并会增加设备发热。"
+                    "will be ${ultraFix.targetWidth}×${ultraFix.targetHeight} A piece of the picture is being processed" +
+                        "It is usually significantly slower than normal generation and increases the heat of the equipment."
                 )
                 Text(
-                    "当前去噪步数 ${ultraFix.inversionSteps} / 总步数 " +
-                        "${ultraFix.refinementSteps}。建议该比例不超过 0.5。",
+                    "Current Noise Step ${ultraFix.inversionSteps} Number of steps " +
+                        "${ultraFix.refinementSteps}. It is recommended that the ratio should not exceed 0.5.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -156,11 +156,11 @@ internal fun ChatUltraFixSubmissionDialog(
         confirmButton = {
             McaButton(style = McaButtonStyle.Text,
                 onClick = { onConfirm(prompt, options) }
-            ) { Text("开始精修") }
+            ) { Text("Start refining") }
         },
         dismissButton = {
             McaButton(style = McaButtonStyle.Text,onClick = onDismiss) {
-                Text("取消")
+                Text("Cancel")
             }
         }
     )

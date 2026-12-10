@@ -71,7 +71,7 @@ class DshShellPolicyTest {
     fun consent_detail_is_a_single_prompt_free_line() {
         val multiLine = DshShellPolicy.consentDetail("pm list packages\nsettings put system x 1\r\n\u0007")
         assertFalse(multiLine.contains('\n'))
-        assertTrue(multiLine.startsWith("特权命令："))
+        assertTrue(multiLine.startsWith("Privileged command: "))
         assertTrue(multiLine.length <= DshAndroidActionLimits.MAX_STATUS_DETAIL_CHARS)
 
         val long = DshShellPolicy.consentDetail("a".repeat(2_000))

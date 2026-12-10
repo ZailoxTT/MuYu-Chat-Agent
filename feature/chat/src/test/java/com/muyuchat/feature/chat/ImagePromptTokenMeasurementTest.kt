@@ -54,7 +54,7 @@ class ImagePromptTokenMeasurementTest {
             "feature/chat/src/main/java/com/muyuchat/feature/chat/ImagePromptBarScreens.kt",
         )
 
-        assertTrue(source.contains("Token 统计暂不可用 · 生成前仍会检查模型和提示词"))
+        assertTrue(source.contains("Token statistics are not available for the time being"))
         assertTrue(source.contains("生成前仍会检查模型完整性和提示词语言"))
         assertTrue(source.contains("约 \${measurement.count} / \${measurement.maxTokens} Token"))
         assertFalse(source.contains("可直接生成 · 暂不支持 Token 统计"))

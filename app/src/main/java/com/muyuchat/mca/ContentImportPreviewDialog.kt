@@ -24,7 +24,7 @@ internal fun ContentImportPreviewDialog(
 ) {
     ImeAwareAlertDialog(
         onDismissRequest = { if (!committing) onCancel() },
-        title = { Text("导入预览：${preview.title}") },
+        title = { Text("Import Preview: ${preview.title}") },
         text = {
             Column(
                 modifier = Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
@@ -32,7 +32,7 @@ internal fun ContentImportPreviewDialog(
             ) {
                 Text(preview.format, style = MaterialTheme.typography.labelMedium)
                 Text("SHA-256 ${preview.sourceHash.take(16)}", style = MaterialTheme.typography.labelSmall)
-                Text(preview.owner.sessionId?.let { "所属对话：$it" } ?: "所属角色：${preview.owner.assistantId}",
+                Text(preview.owner.sessionId?.let { "Dialogue to which: ${it}" } ?: "Positions: ${preview.owner.assistantId}",
                     style = MaterialTheme.typography.labelSmall)
                 preview.fields.forEach { (name, value) ->
                     Text(name, style = MaterialTheme.typography.labelMedium)
@@ -44,7 +44,7 @@ internal fun ContentImportPreviewDialog(
                 if (committing) LinearProgressIndicator()
             }
         },
-        confirmButton = { McaButton(style = McaButtonStyle.Text, onClick = onConfirm, enabled = !committing) { Text("确认导入") } },
-        dismissButton = { McaButton(style = McaButtonStyle.Text, onClick = onCancel, enabled = !committing) { Text("取消") } }
+        confirmButton = { McaButton(style = McaButtonStyle.Text, onClick = onConfirm, enabled = !committing) { Text("Confirm Import") } },
+        dismissButton = { McaButton(style = McaButtonStyle.Text, onClick = onCancel, enabled = !committing) { Text("Cancel") } }
     )
 }

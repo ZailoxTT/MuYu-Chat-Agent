@@ -35,20 +35,20 @@ internal fun ImageLibraryBackupDialog(
 ) {
     AlertDialog(
         onDismissRequest = { if (!state.running) onDismiss() },
-        title = { Text("图片库备份与恢复") },
+        title = { Text("Gallery Backup & Restore") },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    "导出会保存图片、生成参数和收藏状态；恢复会与当前图片库合并，不会覆盖未知设备或未安装模型的历史。",
+                    "Export saves pictures, generate parameters and collection status; restoration is merged with the current Gallery and does not cover the history of unknown devices or models not installed.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    "全部：$totalCount 张 · ${formatImageLibraryBytes(totalBytes)}\n" +
-                        "收藏：$favoriteCount 张 · ${formatImageLibraryBytes(favoriteBytes)}",
+                    "All: $totalCount Chang ${formatImageLibraryBytes(totalBytes)}\n" +
+                        "Collection: $favoriteCount Chang ${formatImageLibraryBytes(favoriteBytes)}",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 if (!state.running) {
@@ -59,13 +59,13 @@ internal fun ImageLibraryBackupDialog(
                         McaChip(
                             selected = !favoritesOnly,
                             onClick = { onFavoritesOnlyChange(false) },
-                            label = { Text("导出全部") },
+                            label = { Text("Export All") },
                             modifier = Modifier.weight(1f)
                         )
                         McaChip(
                             selected = favoritesOnly,
                             onClick = { onFavoritesOnlyChange(true) },
-                            label = { Text("仅导出收藏") },
+                            label = { Text("Export Collection Only") },
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -81,9 +81,9 @@ internal fun ImageLibraryBackupDialog(
                     }
                     Text(
                         if (state.importing) {
-                            "正在恢复 ${state.done}/${state.total}"
+                            "Recovery ${state.done}/${state.total}"
                         } else {
-                            "正在导出 ${state.done}/${state.total}"
+                            "Exporting ${state.done}/${state.total}"
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -109,13 +109,13 @@ internal fun ImageLibraryBackupDialog(
                             enabled = if (favoritesOnly) favoriteCount > 0 else totalCount > 0,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("导出 ZIP")
+                            Text("Export ZIP")
                         }
                         McaButton(style = McaButtonStyle.Primary,
                             onClick = onImport,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("合并恢复")
+                            Text("Merge Restore")
                         }
                     }
                 }
@@ -123,9 +123,9 @@ internal fun ImageLibraryBackupDialog(
         },
         confirmButton = {
             if (state.running) {
-                McaButton(style = McaButtonStyle.Text,onClick = onCancel) { Text("取消") }
+                McaButton(style = McaButtonStyle.Text,onClick = onCancel) { Text("Cancel") }
             } else {
-                McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("关闭") }
+                McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("Close") }
             }
         }
     )

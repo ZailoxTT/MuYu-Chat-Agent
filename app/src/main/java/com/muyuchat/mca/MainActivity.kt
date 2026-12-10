@@ -333,8 +333,8 @@ private fun McaApp(
             AgentDecisionItem(
                 timeText = java.text.SimpleDateFormat("HH:mm:ss", timestampLocale)
                     .format(java.util.Date(log.time)),
-                title = if (log.userConfirmed) "已应用参数" else "自动建议",
-                detail = "${name.ifBlank { "无推荐模型" }} · 风险 ${risk.ifBlank { "unknown" }}"
+                title = if (log.userConfirmed) "Settings applied" else "Automatic suggestion",
+                detail = "${name.ifBlank { "No recommended model" }} · Risk ${risk.ifBlank { "unknown" }}"
             )
         }
     }
@@ -523,7 +523,7 @@ private fun McaApp(
                         mnnRuntimeAvailable = state.mnnRuntimeAvailable,
                         localImageModels = state.localImageModels.map { model ->
                             val prepared = preparedImageUi[model.path]
-                            val readinessMessage = prepared?.readiness ?: "正在后台读取模型配置…"
+                            val readinessMessage = prepared?.readiness ?: "Reading model settings in the background…"
                             val readyForGeneration = prepared != null && prepared.readiness == null
                             val recommendationId = model.recommendationId ?: model.bundleRoot
                                 ?.let { root -> runCatching { localImageBundleManifestFromRoot(File(root)) }.getOrNull()?.recommendationId }
@@ -533,7 +533,7 @@ private fun McaApp(
                                 storagePath = model.bundleRoot ?: model.path, sizeBytes = model.sizeBytes,
                                 imageSize = model.imageSize, componentCount = model.componentCount,
                                 readyForGeneration = readyForGeneration, readinessMessage = readinessMessage,
-                                readinessLabel = prepared?.label ?: "正在检查",
+                                readinessLabel = prepared?.label ?: "Checking",
                                 selected = state.selectedImageBackend == ImageBackend.LOCAL && model.id == state.selectedLocalImageModelId,
                                 recommendationId = recommendationId, verificationStatus = model.verificationStatus.name,
                                 verificationMessage = model.verificationMessage

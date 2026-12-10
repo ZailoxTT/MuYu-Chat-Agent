@@ -118,7 +118,7 @@ internal class RuntimeAdmissionState(
 /** R3/C3-S9：`rejectWhileConversationMutationInProgress` 顶层化（体逐字等价，store/holder 参数化）。 */
 internal fun rejectWhileConversationMutationInProgressInto(store: UiStatusWriter, admission: RuntimeAdmissionState): Boolean {
         if (admission.conversationMutationBarrier?.isActive != true) return false
-        store.showStatus("正在保存上一项对话修改，请稍候。")
+        store.showStatus("Saves the previous dialogue change, please wait.")
         return true
 }
 
@@ -157,7 +157,7 @@ internal fun markLocalConversationContextInvalidInto(admission: RuntimeAdmission
                 }
                 .onFailure { error ->
                     if (admission.localConversationContextInvalidationSequence.get() == sequence) {
-                        store.showStatus("上下文重置失败，下次本地生成前将重试：${error.message ?: "native runtime error"}")
+                        store.showStatus("The setting reset failed and will be repeated before the next local generation: ${error.message?: "native runtime error"}")
                     }
                 }
         }

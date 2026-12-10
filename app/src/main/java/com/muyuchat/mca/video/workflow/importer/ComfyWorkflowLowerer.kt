@@ -96,7 +96,7 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_INVALID,
                 sampler.id,
                 "${sampler.id}/inputs/latent_image",
-                "latent_image 引用了不存在的节点 '${latentLink.nodeId}'",
+                "Late_image quotes non-existent nodes ' ${latentLink.nodeId} '",
             )
         if (latent.classType != ComfyCompatibilityMatrix.EMPTY_LATENT &&
             latent.classType != ComfyCompatibilityMatrix.WAN_IMAGE_TO_VIDEO
@@ -105,7 +105,7 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                 sampler.id,
                 "${sampler.id}/inputs/latent_image",
-                "latent_image 只支持 EmptyHunyuanLatentVideo 或 WanImageToVideo，收到 '${latent.classType}'",
+                "latent_image only supports EmttyhunyuanLatentVideo or WanImageToVideo, copy ' ${latent.classType} '",
             )
         }
         if (latent.classType == ComfyCompatibilityMatrix.WAN_IMAGE_TO_VIDEO) {
@@ -113,14 +113,14 @@ object ComfyWorkflowLowerer {
                 state.warn(
                     latent.id,
                     "${latent.id}/latent",
-                    "WanImageToVideo latent 引用使用了输出 0（条件输出），按兼容回退读取；执行前需重新绑定",
+                    "WanImageToVideo slot quote uses output 0 (conditional output) to read back compatible; reset before execution",
                 )
             } else if (latentLink.outputIndex != 2) {
                 rejectImport(
                     VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                     latent.id,
                     "${sampler.id}/inputs/latent_image",
-                    "WanImageToVideo 的 latent 输出索引应为 2，收到 ${latentLink.outputIndex}",
+                    "The WaniImageToVideo output index should read 2 ${latentLink.outputIndex}",
                 )
             }
         } else if (latentLink.outputIndex != 0) {
@@ -128,7 +128,7 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                 sampler.id,
                 "${sampler.id}/inputs/latent_image",
-                "EmptyHunyuanLatentVideo 只有输出 0，收到 ${latentLink.outputIndex}",
+                "Emtty Hunyuan LatentVideo, output 0, copy. ${latentLink.outputIndex}",
             )
         }
 
@@ -138,7 +138,7 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_INVALID,
                 sampler.id,
                 "${sampler.id}/inputs/model",
-                "model 引用了不存在的节点 '${modelLink.nodeId}'",
+                "Model quotes non-existent nodes ' ${modelLink.nodeId} '",
             )
         val modelSampling = when (modelSource.classType) {
             ComfyCompatibilityMatrix.MODEL_SAMPLING_SD3 -> modelSource
@@ -146,14 +146,14 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_INVALID,
                 sampler.id,
                 "${sampler.id}/inputs/model",
-                "KSampler.model 直接连接 UNETLoader，缺少 ModelSamplingSD3 的 flow_shift，无法精确映射",
+                "KSampler.Model direct connection UNETLoader, missing ModelSamplingSD3 blow_ship, unable to map accurately",
             )
 
             else -> rejectImport(
                 VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                 sampler.id,
                 "${sampler.id}/inputs/model",
-                "model 连接必须是 ModelSamplingSD3，收到 '${modelSource.classType}'",
+                "Model must be ModelSamplingSD3, copy ' ${modelSource.classType} '",
             )
         }
         val unet = resolveLink(state, modelSampling, "model", ComfyCompatibilityMatrix.UNET_LOADER)
@@ -168,7 +168,7 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                 sampler.id,
                 "${sampler.id}/inputs/positive",
-                "正负提示词使用了不同的 CLIPLoader，无法映射为单一文本编码器角色",
+                "Positive and negative hints use different CLIPLoader and cannot be mapped to a single text encoder role",
             )
         }
         val clip = clipForPositive
@@ -202,7 +202,7 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_INVALID,
                 first.id,
                 first.id,
-                "节点 '${first.id}' (${first.classType}) 不在受支持的映射链上；导入不会静默丢弃节点",
+                "Node '${first.id}Z ' (Z${first.classType}) is not on the supported map chain; import does not leave node silent",
             )
         }
         val consumed = state.graph.nodes.filter { it.id in consumedIds }
@@ -217,7 +217,7 @@ object ComfyWorkflowLowerer {
                     VideoErrorCode.WORKFLOW_INVALID,
                     matches.firstOrNull()?.id,
                     matches.firstOrNull()?.id ?: "$",
-                    "class_type '$classType' 必须恰好出现一次，实际 ${matches.size} 次",
+                    "class_type ' ${classType} 'It must happen once, actually. ${matches.size} Number of times",
                 )
             }
         }
@@ -251,7 +251,7 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_INVALID,
                 latent.id,
                 "${latent.id}/inputs/length",
-                "帧数 $frames 不是 Wan 对齐的 4k+1；建议显式使用 ${resolveWanAlignedFrameCount(frames)}",
+                "Frames ${frames} Not Wan Alignment 4k+1; suggested for visible use ${resolveWanAlignedFrameCount(frames)}",
             )
         }
         if (steps < 1) {
@@ -259,7 +259,7 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_INVALID,
                 sampler.id,
                 "${sampler.id}/inputs/steps",
-                "steps 必须 >= 1，收到 $steps",
+                "Steps must > = 1, roger ${steps}",
             )
         }
         if (fps < 1) {
@@ -267,7 +267,7 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_INVALID,
                 create.id,
                 "${create.id}/inputs/fps",
-                "fps 必须 >= 1，收到 $fps",
+                "fps must > = 1, roger ${fps}",
             )
         }
         for (warning in ComfyCompatibilityMatrix.mappingWarnings(
@@ -291,14 +291,14 @@ object ComfyWorkflowLowerer {
             state.warn(
                 positive.id,
                 "${positive.id}/inputs/text",
-                "正向提示词为空；文档可保存，但当前不可运行",
+                "is empty; document can be saved but not currently run",
             )
         }
         if (imageSource != null && imageNode != null) {
             state.warn(
                 imageNode.id,
                 "${imageNode.id}/inputs/image",
-                "LoadImage.image='$imageSource' 仅记录来源名，尚未解析为本地已验证资产；runnable=false",
+                "LoadImage.image='${imageSource} ' only recorded source name, not yet deconstructed as a locally validated asset; runnable=false",
             )
         }
 
@@ -319,14 +319,14 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_INVALID,
                 sampler.id,
                 "${sampler.id}/inputs/cfg",
-                "cfg 超出可转换范围",
+                "cfg beyond convertability",
             )
         val flowShiftMilli = ComfyCompatibilityMatrix.toFixedScale(flowShift)
             ?: rejectImport(
                 VideoErrorCode.WORKFLOW_INVALID,
                 modelSampling.id,
                 "${modelSampling.id}/inputs/shift",
-                "shift 超出可转换范围",
+                "Shift beyond convertability",
             )
 
         val inputParams = buildMap<String, VideoNodeValue> {
@@ -464,7 +464,7 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_INVALID,
                 sampler.id,
                 "${sampler.id}/inputs/$input",
-                "input '$input' 引用了不存在的节点 '${link.nodeId}'",
+                "input ' ${input} ' Quoted non-existent nodes ' ${link.nodeId} '",
             )
         return when (source.classType) {
             ComfyCompatibilityMatrix.CLIP_TEXT_ENCODE -> source
@@ -474,7 +474,7 @@ object ComfyWorkflowLowerer {
                         VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                         sampler.id,
                         "${sampler.id}/inputs/$input",
-                        "WanImageToVideo 只有输出 0/1 携带条件，收到 ${link.outputIndex}",
+                        "WanImageToVideo only output 0/1 carry conditions, copy ${link.outputIndex}",
                     )
                 }
                 val inner = if (link.outputIndex == 1) "negative" else "positive"
@@ -485,7 +485,7 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                 sampler.id,
                 "${sampler.id}/inputs/$input",
-                "input '$input' 必须来自 CLIPTextEncode（或 WanImageToVideo 条件输出），收到 '${source.classType}'",
+                "input ' ${input} 'must be from CLIPTextEncode (or WanImageToVideo Condition Output), roger ' ${source.classType} '",
             )
         }
     }
@@ -507,7 +507,7 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_INVALID,
                 node.id,
                 "${node.id}/inputs/$input",
-                "$input=$value 必须是 >= 32 且为 32 的倍数",
+                "${input} = Z${value} must be > = 32 and a multiple of 32",
             )
         }
     }
@@ -519,7 +519,7 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_INVALID,
                 matches.firstOrNull()?.id,
                 matches.firstOrNull()?.id ?: "$",
-                "图必须恰好包含一个 $classType 输出根，实际 ${matches.size} 个",
+                "The chart must contain exactly one. ${classType} Output root, actual ${matches.size} individual",
             )
         }
         return matches.single()
@@ -537,14 +537,14 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.WORKFLOW_INVALID,
                 node.id,
                 "${node.id}/inputs/$input",
-                "input '$input' 引用了不存在的节点 '${link.nodeId}'",
+                "input ' ${input} ' Quoted non-existent nodes ' ${link.nodeId} '",
             )
         if (source.classType !in expectedClassTypes) {
             rejectImport(
                 VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                 node.id,
                 "${node.id}/inputs/$input",
-                "input '$input' 期望 ${expectedClassTypes.toList()}，收到 '${source.classType}'",
+                "input ' ${input} \" Expectations ${expectedClassTypes.toList()} Roger that. ${source.classType} '",
             )
         }
         return source
@@ -558,7 +558,7 @@ object ComfyWorkflowLowerer {
                 VideoErrorCode.INPUT_INVALID,
                 null,
                 "$",
-                "源 JSON 摘要不是 64 位小写十六进制",
+                "Source JSON Summary is not 64-bit lowercase hexadecimal",
             )
         }
         return digest

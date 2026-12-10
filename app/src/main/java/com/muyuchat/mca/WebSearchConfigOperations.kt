@@ -75,13 +75,13 @@ internal fun persistWebSearchConfig(
                 webSearchOneShotEnabled = nextTurnMode == WebSearchTurnMode.ON && config.enabled,
                 webSearchStatusMessage = null,
                 statusMessage = if (config.realSearchConfigured) {
-                    "联网检索已保存：${config.realSearchProviderLabel.ifBlank { config.providerLabel }}"
+                    "Online search saved: ${config.realSearchProviderLabel.ifBlank { config.providerLabel }}"
                 } else if (config.isPublicCheckSource) {
-                    "已保存协议自检源：可在设置页测试，聊天页关键词搜索请配置真实搜索源"
+                    "Saved the protocol self-check endpoint. Test it in Settings. For chat keyword searches, configure a search provider."
                 } else if (config.enabled) {
-                    "联网检索已启用：可直读网页链接；关键词搜索还需要补齐地址或 Key"
+                    "Web search enabled: direct readable web link; keyword search needs to be completed with address or Key"
                 } else {
-                    "联网检索已关闭"
+                    "Web search disabled"
                 }
             )
         }
@@ -117,14 +117,14 @@ private fun startWebSearchOperation(
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
-            val detail = "测试失败：${error.message ?: "未知错误"}"
+            val detail = "Test failed: ${error.message?: "Unknown error"}"
             port.updateUiState {
                 it.copy(
                     webSearchStatusMessage = detail,
                     statusMessage = when (operation) {
-                        WebSearchOperation.PREFLIGHT -> "联网网络预检失败"
-                        WebSearchOperation.CONFIG_TEST -> "联网检索测试失败"
-                        WebSearchOperation.TURN_TEST -> "联网闭环自检未通过"
+                        WebSearchOperation.PREFLIGHT -> "Network pre-screening failed"
+                        WebSearchOperation.CONFIG_TEST -> "Network search test failed"
+                        WebSearchOperation.TURN_TEST -> "Network closed ring self-inspection failed."
                     }
                 )
             }
@@ -207,8 +207,8 @@ internal fun runWebSearchPreflight(
             port = port,
             scope = scope,
             operation = WebSearchOperation.PREFLIGHT,
-            progressDetail = "正在进行联网网络预检...",
-            progressStatus = "正在进行联网网络预检..."
+            progressDetail = "Network pre-screening...",
+            progressStatus = "Network pre-screening..."
         ) {
             val started = android.os.SystemClock.elapsedRealtime()
             val result = runCatchingCancellable {
@@ -222,51 +222,51 @@ internal fun runWebSearchPreflight(
             val elapsedMs = (android.os.SystemClock.elapsedRealtime() - started).coerceAtLeast(0L)
             val (detail, diagnostics, status) = result.fold(
                     onSuccess = { report ->
-                        val warningChecks = report.checks.filter { it.startsWith("需检查") }
+                        val warningChecks = report.checks.filter(String::isWebSearchPreflightWarning)
                         val diagnostics = port.appendDiagnostic(
                             WebSearchDiagnosticRecord(
                                 providerLabel = config.providerLabel,
                                 triggerModeLabel = config.triggerMode.label,
-                                query = "网络预检",
+                                query = "Network pre-screening",
                                 searchedQueries = listOf(config.endpointForRequest()).filter { it.isNotBlank() },
                                 elapsedMs = elapsedMs,
                                 success = report.ok,
                                 message = report.message,
                                 healthScore = if (report.ok) 86 else 35,
-                                healthLabel = if (report.ok) "健康" else "需检查",
+                                healthLabel = if (report.ok) "Healthy" else "Needs review",
                                 healthReasons = report.checks,
                                 qualityScore = if (report.ok) 80 else 20,
-                                qualityLabel = if (report.ok) "配置可用" else "配置需检查",
+                                qualityLabel = if (report.ok) "Configure Available" else "Configuration to check",
                                 qualityReasons = report.checks,
                                 warnings = warningChecks,
                                 closedLoopChecks = report.checks
                             )
                         )
                         Triple(report.message, diagnostics,
-                            if (report.ok) "联网网络预检通过" else "联网网络预检需检查")
+                            if (report.ok) "Network pre-screened." else "Networked network pre-screening needs to be checked")
                     },
                     onFailure = { error ->
-                        val message = "网络预检失败：${error.message ?: "未知错误"}"
+                        val message = "Network pre-screening failed: ${error.message?: "Unknown error"}"
                         val diagnostics = port.appendDiagnostic(
                             WebSearchDiagnosticRecord(
                                 providerLabel = config.providerLabel,
                                 triggerModeLabel = config.triggerMode.label,
-                                query = "网络预检",
+                                query = "Network pre-screening",
                                 searchedQueries = listOf(config.endpointForRequest()).filter { it.isNotBlank() },
                                 elapsedMs = elapsedMs,
                                 success = false,
                                 message = message,
                                 healthScore = 0,
-                                healthLabel = "失败",
+                                healthLabel = "Failed",
                                 healthReasons = listOf(message),
                                 qualityScore = 0,
-                                qualityLabel = "预检失败",
+                                qualityLabel = "Precheck failed",
                                 qualityReasons = listOf(message),
                                 warnings = listOf(message),
                                 closedLoopChecks = listOf(message)
                             )
                         )
-                        Triple(message, diagnostics, "联网网络预检失败")
+                        Triple(message, diagnostics, "Network pre-screening failed")
                     }
                 )
             port.updateUiState { state ->
@@ -283,20 +283,20 @@ internal fun runWebSearchConfigTest(
     port: WebSearchConfigPort,
     scope: CoroutineScope,
 query: String, config: WebSearchConfig): Job? {
-        val cleanQuery = query.trim().ifBlank { "MCA 本地 AI" }
+        val cleanQuery = query.trim().ifBlank { "MCA Local AI" }
         val plan = buildWebSearchPlan(cleanQuery, config.researchMode)
         if (!config.configured && !(config.canReadDirectUrls && plan.directUrls.isNotEmpty())) {
             port.updateUiState {
                 it.copy(
                     webSearchStatusMessage = if (plan.directUrls.isNotEmpty()) {
-                        "请先启用联网检索，再测试网页链接读取"
+                        "Please enable online search and then test web links for reading."
                     } else {
-                        "请先保存可用的联网检索配置"
+                        "Save available online search configurations first"
                     },
                     statusMessage = if (plan.directUrls.isNotEmpty()) {
-                        "请先启用联网检索"
+                        "Please enable the online search first."
                     } else {
-                        "请先保存可用的联网检索配置"
+                        "Save available online search configurations first"
                     }
                 )
             }
@@ -306,8 +306,8 @@ query: String, config: WebSearchConfig): Job? {
             port = port,
             scope = scope,
             operation = WebSearchOperation.CONFIG_TEST,
-            progressDetail = "正在测试联网检索：$cleanQuery",
-            progressStatus = "正在测试联网检索..."
+            progressDetail = "Testing web search: ${cleanQuery}",
+            progressStatus = "Testing network search..."
         ) {
             val started = android.os.SystemClock.elapsedRealtime()
             val result = runCatchingCancellable { port.provider.search(plan, config) }
@@ -315,9 +315,9 @@ query: String, config: WebSearchConfig): Job? {
                     onSuccess = { searchResult ->
                         val success = searchResult.documents.isNotEmpty()
                         val message = if (success) {
-                            "测试成功：${searchResult.documents.size} 个来源 · ${searchResult.elapsedMs}ms"
+                            "Test success: ${searchResult.documents.size} Source: ${searchResult.elapsedMs} ms"
                         } else {
-                            "测试完成：没有找到可靠来源"
+                            "Test completed: No reliable source found"
                         }
                         val diagnostics = port.appendDiagnostic(
                             searchResult.toDiagnosticRecord(
@@ -327,10 +327,10 @@ query: String, config: WebSearchConfig): Job? {
                             )
                         )
                         Triple(message, diagnostics,
-                            if (success) "联网检索测试成功" else "联网检索无结果")
+                            if (success) "Online search test successful" else "Network search unrecovered")
                     },
                     onFailure = { error ->
-                        val message = "测试失败：${error.message ?: "未知错误"}"
+                        val message = "Test failed: ${error.message?: "Unknown error"}"
                         val diagnostics = port.appendDiagnostic(
                             plan.toFailedDiagnosticRecord(
                                 config = config,
@@ -338,7 +338,7 @@ query: String, config: WebSearchConfig): Job? {
                                 message = message
                             )
                         )
-                        Triple(message, diagnostics, "联网检索测试失败")
+                        Triple(message, diagnostics, "Network search test failed")
                     }
                 )
             port.updateUiState { state ->
@@ -392,17 +392,17 @@ internal fun runWebSearchTurnTest(
         config: WebSearchConfig,
         allowPublicCheckSourceForProtocolTest: Boolean = false
     ): Job? {
-        val cleanQuery = query.trim().ifBlank { "MCA 本地 AI 最新说明" }
+        val cleanQuery = query.trim().ifBlank { "MCA Local AI Update" }
         val plan = buildWebSearchPlan(cleanQuery, config.researchMode)
         if (!config.configured && !(config.canReadDirectUrls && plan.directUrls.isNotEmpty())) {
             port.updateUiState {
                 it.copy(
                     webSearchStatusMessage = if (plan.directUrls.isNotEmpty()) {
-                        "请先启用联网检索，再进行闭环自检"
+                        "Please start the online search and then do a closed-ring self-examination."
                     } else {
-                        "请先填写可用搜索服务，再进行闭环自检"
+                        "Please fill in the search service available, and then do a closed-ring self-examination."
                     },
-                    statusMessage = "联网闭环自检未开始"
+                    statusMessage = "The network closed ring has not started."
                 )
             }
             return null
@@ -411,8 +411,8 @@ internal fun runWebSearchTurnTest(
             port = port,
             scope = scope,
             operation = WebSearchOperation.TURN_TEST,
-            progressDetail = "正在闭环自检：$cleanQuery",
-            progressStatus = "正在验证联网检索闭环..."
+            progressDetail = "Closed loop self-checking: ${cleanQuery}",
+            progressStatus = "Validateing Internet search closed loops..."
         ) {
             val outcome = executeWebSearchForChatTurn(
                 messages = listOf(ChatMessage(role = Role.USER, content = cleanQuery)),
@@ -427,15 +427,15 @@ internal fun runWebSearchTurnTest(
                 outcome.promptContext.isNotBlank() &&
                 outcome.sourceReferences.isNotEmpty()
             val message = when {
-                passed -> "闭环自检通过：${outcome.sourceReferences.size} 个来源 · 已生成上下文和来源卡片数据"
-                !outcome.webSearchStatusMessage.isNullOrBlank() -> "闭环自检未通过：${outcome.webSearchStatusMessage}"
-                else -> "闭环自检未通过：没有生成可用联网来源"
+                passed -> "Clock self-censorship is through: ${outcome.sourceReferences.size} • The data generated from the context and source card"
+                !outcome.webSearchStatusMessage.isNullOrBlank() -> "Closed-ring self-examination not approved: ${outcome.webSearchStatusMessage}"
+                else -> "Closed ring self-inspection not passed: no available networking source generated"
             }
             port.updateUiState {
                 it.copy(
                     webSearchStatusMessage = message,
                     webSearchDiagnostics = diagnostics ?: it.webSearchDiagnostics,
-                    statusMessage = if (passed) "联网闭环自检通过" else "联网闭环自检未通过"
+                    statusMessage = if (passed) "Network closed loop self-censorship." else "Network closed ring self-inspection failed."
                 )
             }
         }
@@ -473,8 +473,8 @@ internal fun applyToggleWebSearchForNextTurn(port: WebSearchConfigPort) {
             it.copy(
                 webSearchTurnMode = WebSearchTurnMode.FOLLOW,
                 webSearchOneShotEnabled = false,
-                webSearchStatusMessage = "请先在系统设置 > 联网检索 启用联网",
-                statusMessage = "请先启用联网检索"
+                webSearchStatusMessage = "Please start with the system settings > Web-based search enable the network",
+                statusMessage = "Please enable the online search first."
             )
         }
         return
@@ -490,17 +490,17 @@ internal fun applyToggleWebSearchForNextTurn(port: WebSearchConfigPort) {
             webSearchOneShotEnabled = nextMode == WebSearchTurnMode.ON,
             webSearchStatusMessage = when (nextMode) {
                 WebSearchTurnMode.ON -> when {
-                    it.webSearchConfig.realSearchConfigured -> "本轮将联网检索"
-                    it.webSearchConfig.isPublicCheckSource -> "当前是协议自检源；本轮仅可读取网页链接"
-                    else -> "本轮仅可读取网页链接"
+                    it.webSearchConfig.realSearchConfigured -> "This round will be accessed online."
+                    it.webSearchConfig.isPublicCheckSource -> "Current is protocol self-checking source; only web links are available for this round"
+                    else -> "Only web links are available for this round"
                 }
-                WebSearchTurnMode.OFF -> "本轮不使用联网检索"
-                WebSearchTurnMode.FOLLOW -> if (assistantDefault) "跟随助手默认联网" else "跟随智能联网策略"
+                WebSearchTurnMode.OFF -> "This round does not use online search"
+                WebSearchTurnMode.FOLLOW -> if (assistantDefault) "Follow assistant default network" else "Following smart networking policy"
             },
             statusMessage = when (nextMode) {
-                WebSearchTurnMode.ON -> "本轮已开启联网检索"
-                WebSearchTurnMode.OFF -> "本轮已关闭联网检索"
-                WebSearchTurnMode.FOLLOW -> "联网检索跟随默认策略"
+                WebSearchTurnMode.ON -> "This round is open for online search."
+                WebSearchTurnMode.OFF -> "This round is closed for online search."
+                WebSearchTurnMode.FOLLOW -> "Online search follows default policy"
             }
         )
     }
@@ -512,8 +512,8 @@ internal fun applyCycleWebSearchResearchModeForNextTurn(port: WebSearchConfigPor
         port.updateUiState {
             it.copy(
                 webSearchResearchModeOverride = null,
-                webSearchStatusMessage = "请先在系统设置 > 联网检索 启用联网",
-                statusMessage = "请先启用联网检索"
+                webSearchStatusMessage = "Please start with the system settings > Web-based search enable the network",
+                statusMessage = "Please enable the online search first."
             )
         }
         return
@@ -527,8 +527,8 @@ internal fun applyCycleWebSearchResearchModeForNextTurn(port: WebSearchConfigPor
         }
         it.copy(
             webSearchResearchModeOverride = next.takeUnless { mode -> mode == it.webSearchConfig.researchMode },
-            webSearchStatusMessage = "本轮研究模式：${next.label}",
-            statusMessage = "本轮研究模式：${next.label}"
+            webSearchStatusMessage = "Current research cycle model: ${next.label}",
+            statusMessage = "Current research cycle model: ${next.label}"
         )
     }
 }
@@ -539,8 +539,8 @@ internal fun applySelectWebSearchResearchModeForNextTurn(port: WebSearchConfigPo
         port.updateUiState {
             it.copy(
                 webSearchResearchModeOverride = null,
-                webSearchStatusMessage = "请先在系统设置 > 联网检索 启用联网",
-                statusMessage = "请先启用联网检索"
+                webSearchStatusMessage = "Please start with the system settings > Web-based search enable the network",
+                statusMessage = "Please enable the online search first."
             )
         }
         return
@@ -549,8 +549,8 @@ internal fun applySelectWebSearchResearchModeForNextTurn(port: WebSearchConfigPo
     port.updateUiState {
         it.copy(
             webSearchResearchModeOverride = selected.takeUnless { next -> next == it.webSearchConfig.researchMode },
-            webSearchStatusMessage = "本轮研究模式：${selected.label}",
-            statusMessage = "本轮研究模式：${selected.label}"
+            webSearchStatusMessage = "Current research cycle model: ${selected.label}",
+            statusMessage = "Current research cycle model: ${selected.label}"
         )
     }
 }
@@ -561,7 +561,7 @@ internal fun applyClearWebSearchDiagnostics(port: WebSearchConfigPort) {
         it.copy(
             webSearchDiagnostics = records,
             webSearchStatusMessage = null,
-            statusMessage = "已清空联网检索记录"
+            statusMessage = "Cleared network search logs"
         )
     }
 }

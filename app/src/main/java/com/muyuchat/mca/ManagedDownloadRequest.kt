@@ -66,7 +66,7 @@ internal data class ManagedDownloadRequest(
                 remote = remote,
                 projectorTargetId = json.optional("projectorTargetId")
             ).also {
-                require((it.recommendationId != null) != (it.remote != null)) { "下载任务缺少明确的模型来源。" }
+                require((it.recommendationId != null) != (it.remote != null)) { "The download task lacks a clear model source." }
             }
         }
     }

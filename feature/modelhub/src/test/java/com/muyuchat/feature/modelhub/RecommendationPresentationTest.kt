@@ -18,20 +18,20 @@ class RecommendationPresentationTest {
     fun optionalVisionFileDoesNotAdvertiseInstalledVisionAndTextOnlyProfileWins() {
         val vision = catalog.getValue("qwen35_08b_uncensored_mnn")
         val bundle = requireNotNull(vision.mnnModelBundle)
-        assertEquals("文本聊天 · 图片理解", recommendationCapabilityLine(vision))
+        assertEquals("Text chats. Picture understanding", recommendationCapabilityLine(vision))
         val optionalVision = bundle.copy(components = bundle.components.map {
             if (it.fileName == "visual.mnn") it.copy(required = false) else it
         })
-        assertEquals("文本聊天", recommendationCapabilityLine(vision.copy(mnnModelBundle = optionalVision)))
+        assertEquals("Text Chat", recommendationCapabilityLine(vision.copy(mnnModelBundle = optionalVision)))
         val textOnly = bundle.copy(installProfile = MnnModelBundleInstallProfile.TEXT_ONLY)
-        assertEquals("文本聊天", recommendationCapabilityLine(vision.copy(mnnModelBundle = textOnly)))
-        assertEquals("文本聊天", recommendationCapabilityLine(catalog.getValue("qwen35_4b_uncensored_mnn")))
+        assertEquals("Text Chat", recommendationCapabilityLine(vision.copy(mnnModelBundle = textOnly)))
+        assertEquals("Text Chat", recommendationCapabilityLine(catalog.getValue("qwen35_4b_uncensored_mnn")))
     }
 
     @Test
     fun separateVisionDownloadRemainsVisibleAsAUserRequirement() {
         val model = catalog.getValue("google_gemma4_26b_a4b_iq2_xxs")
-        assertEquals("文本聊天 · 图片理解需另下视觉组件", recommendationCapabilityLine(model))
+        assertEquals("Text chat. Picture understanding requires a visual component", recommendationCapabilityLine(model))
     }
 
     @Test
@@ -141,7 +141,7 @@ class RecommendationPresentationTest {
         val pending = catalog.getValue("gemma4_e2b_litertlm_npu")
             .copy(status = RecommendedModelStatus.PENDING_INTEGRATION)
 
-        assertEquals("MCA 暂不支持此模型", recommendationCapabilityLine(pending))
+        assertEquals("MCA does not support this model for the time being", recommendationCapabilityLine(pending))
     }
 
     @Test
@@ -152,22 +152,22 @@ class RecommendationPresentationTest {
         assertFalse(planned.manualImportRequired)
         assertTrue(planned.downloadable)
         assertTrue(planned.remoteImageBundle != null)
-        assertEquals("Anima 文生图", recommendationCapabilityLine(planned))
-        assertEquals("天玑 NPU", recommendedRouteLabel(planned))
+        assertEquals("Anima & Vincent", recommendationCapabilityLine(planned))
+        assertEquals("Dimensity NPU", recommendedRouteLabel(planned))
         assertEquals("格式：MCA Anima v4 · Anima · NPUG + DLA · w8/w16", recommendationSpecificationLine(planned))
-        assertEquals("建议内存：8 GB 及以上 · 通用设备", recommendationHardwareLine(planned, "通用设备"))
-        assertEquals("下载大小：固定约 1.8 GB / 动态约 3.3 GB（默认动态包）", recommendationDownloadSizeLine(planned, null))
+        assertEquals("Recommended RAM: 8 GB or more · 通用设备", recommendationHardwareLine(planned, "通用设备"))
+        assertEquals("Download size: Fixed around 1.8 GB/ Dynamic about 3.3 GB (default dynamic package)", recommendationDownloadSizeLine(planned, null))
         assertTrue(recommendationHasModelPage(planned))
     }
 
     @Test
     fun unavailableQualcommVariantExplainsTheAvailableAlternatives() {
         assertEquals(
-            "当前没有此型号的 Qualcomm NPU 版本，可选择 CPU 或 GPU 版本。",
+            "There is no Qualcomm NPU version of this model. Choose a CPU or GPU version.",
             recommendationDownloadBlockLine("当前仓库没有可确认的 E4B LiteRT-LM Qualcomm .litertlm 专版；请使用 CPU/GPU 官方包或单独接入 GenieX QAIRT。")
         )
         assertEquals(
-            "当前没有可下载的模型文件。",
+            "No downloadable model file is available at this time.",
             recommendationDownloadBlockLine(null)
         )
     }

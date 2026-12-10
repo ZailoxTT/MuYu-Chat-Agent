@@ -74,7 +74,7 @@ class ChatModelReadinessUiTest {
 
     @Test
     fun freshStateExplainsHowToBegin() {
-        assertEquals("待加载 · 点击选择模型", ChatUiState().modelHeaderSubtitle())
+        assertEquals("No model loaded · Tap to select a model", ChatUiState().modelHeaderSubtitle())
         assertFalse(ChatUiState().hasReadyLocalModelForHeader())
     }
 }

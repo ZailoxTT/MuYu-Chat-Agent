@@ -89,13 +89,13 @@ class AgentStartupRecoveryNotificationTest {
     @Test
     fun notificationCopyIsGenericForEveryState() {
         assertEquals("MCA Agent", AgentRunNotificationText.forState(AgentRunState.RUNNING).title)
-        assertEquals("Agent 正在执行任务", AgentRunNotificationText.forState(AgentRunState.RUNNING).text)
-        assertEquals("Agent 等待授权", AgentRunNotificationText.forState(AgentRunState.WAITING_APPROVAL).text)
-        assertEquals("Agent 正在等待", AgentRunNotificationText.forState(AgentRunState.WAITING_RESOURCE).text)
-        assertEquals("Agent 正在等待", AgentRunNotificationText.forState(AgentRunState.WAITING_USER).text)
-        assertEquals("Agent 已暂停", AgentRunNotificationText.forState(AgentRunState.PAUSED).text)
-        assertEquals("Agent 已完成", AgentRunNotificationText.forState(AgentRunState.SUCCEEDED).text)
-        assertEquals("Agent 已结束", AgentRunNotificationText.forState(AgentRunState.FAILED).text)
+        assertEquals("Agent is running a task", AgentRunNotificationText.forState(AgentRunState.RUNNING).text)
+        assertEquals("Agent is waiting for approval", AgentRunNotificationText.forState(AgentRunState.WAITING_APPROVAL).text)
+        assertEquals("Agent is waiting", AgentRunNotificationText.forState(AgentRunState.WAITING_RESOURCE).text)
+        assertEquals("Agent is waiting", AgentRunNotificationText.forState(AgentRunState.WAITING_USER).text)
+        assertEquals("Agent paused", AgentRunNotificationText.forState(AgentRunState.PAUSED).text)
+        assertEquals("Agent finished", AgentRunNotificationText.forState(AgentRunState.SUCCEEDED).text)
+        assertEquals("Agent task ended", AgentRunNotificationText.forState(AgentRunState.FAILED).text)
         for (state in AgentRunState.entries) {
             val content = AgentRunNotificationText.forState(state)
             assertFalse(content.text.contains("goal", ignoreCase = true))

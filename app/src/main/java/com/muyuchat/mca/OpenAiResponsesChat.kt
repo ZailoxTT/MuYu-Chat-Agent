@@ -56,7 +56,7 @@ internal suspend fun <T> withCancellableCloudCall(call: Call, block: suspend (Re
 }
 
 internal fun streamOpenAiResponsesChat(client: OkHttpClient, config: CloudApiConfig, request: ChatRequest): Flow<GenerateEvent> = flow {
-    require(config.configured) { "云端模型未配置完整。请填写 Base URL、模型名和必要的 API Key。" }
+    require(config.configured) { "The cloud model is not configured. Please fill in Base URL, model name and necessary API Key." }
     val started = System.nanoTime() / 1_000_000L
     var firstChunk = 0L
     var visibleChars = 0
@@ -97,11 +97,11 @@ internal fun streamOpenAiResponsesChat(client: OkHttpClient, config: CloudApiCon
         }
     }
     withCancellableCloudCall(client.newCall(responsesHttpRequest(config, request))) { response ->
-        val body = response.body ?: throw IOException("云端接口没有返回内容，请检查服务状态。")
+        val body = response.body ?: throw IOException("The cloud endpoint returned no content. Check whether the provider is online.")
         if (!response.isSuccessful) {
             val raw = body.charStream().buffered().readBoundedText()
             val message = runCatching { responsesError(JSONObject(raw)) }.getOrDefault(raw.take(300))
-            throw IOException("云端 Responses 接口错误 ${response.code}: $message")
+            throw IOException("Cloud Responses API HTTP error ${response.code}: $message")
         }
         body.charStream().buffered().use { reader ->
             var sawStream = false
@@ -125,19 +125,19 @@ internal fun streamOpenAiResponsesChat(client: OkHttpClient, config: CloudApiCon
                     line == "data" || line.startsWith("data:") -> {
                         sawStream = true
                         data.append(if (line == "data") "" else line.substringAfter(':').removePrefix(" ")).append('\n')
-                        require(data.length <= RESPONSES_MAX_BODY_CHARS) { "Responses 事件过大，请降低输出长度。" }
+                        require(data.length <= RESPONSES_MAX_BODY_CHARS) { "Responses events are too large, please lower the output length." }
                     }
                     line.startsWith("id:") || line.startsWith("retry:") -> Unit
                     !sawStream -> {
                         json.append(line).append('\n')
-                        require(json.length <= RESPONSES_MAX_BODY_CHARS) { "云端响应过大，请降低输出长度。" }
+                        require(json.length <= RESPONSES_MAX_BODY_CHARS) { "The cloud responds too much. Please lower the output length." }
                     }
                 }
             }
             if (!decoder.terminal && !stop.stopped) {
                 if (sawStream) dispatch() else publish(decoder.finish(JSONObject(json.toString())))
             }
-            if (!stop.stopped && !decoder.terminal) throw IOException("Responses 流意外中断，未收到完成事件；请检查网络后重试。")
+            if (!stop.stopped && !decoder.terminal) throw IOException("Respons streams are unexpectedly interrupted and no event has been completed; please check the network and try again.")
             // Flush an unmatched marker prefix without feeding it back through the filter.
             val tail = stop.finish()
             if (tail.isNotEmpty()) {
@@ -151,34 +151,34 @@ internal fun streamOpenAiResponsesChat(client: OkHttpClient, config: CloudApiCon
             val acceptedToolCalls = if (decoder.terminal && !stop.stopped) decoder.toolCalls else emptyList()
             if (!stop.stopped && decoder.error != null) emit(GenerateEvent.Error(requireNotNull(decoder.error), stats()))
             else if (!stop.stopped && acceptedToolCalls.any { call -> request.tools.none { it.name == call.name } })
-                emit(GenerateEvent.Error("Responses 返回了本次请求未授权的工具，请检查模型和服务商配置。", stats()))
+                emit(GenerateEvent.Error("Responses returns the unauthorised tool of this request, please check the model and service provider configuration.", stats()))
             else if (!hasVisibleText && acceptedToolCalls.isEmpty() && !stop.stopped)
-                emit(GenerateEvent.Error("云端模型未返回可见正文或工具调用，请检查输出上限、模型权限或服务商响应。", stats()))
+                emit(GenerateEvent.Error("The cloud-based model does not return the visible body or tool call, check the output cap, model privileges or service provider response.", stats()))
             else emit(GenerateEvent.Done(stats(), toolCalls = acceptedToolCalls))
         }
     }
 }.catch { error ->
     currentCoroutineContext().ensureActive()
     if (error is CancellationException) throw error
-    emit(GenerateEvent.Error(error.message ?: "Responses 请求失败，请检查网络和接口配置。",
+    emit(GenerateEvent.Error(error.message ?: "RESPONSES request failed, please check the network and interface configuration.",
         RuntimeStats(loaded = true, backend = "cloud", modelPath = "${config.apiFormat.label}/${config.chatModel}", lastError = error.message)))
 }.flowOn(Dispatchers.IO)
 
 internal suspend fun quickTestOpenAiResponses(client: OkHttpClient, config: CloudApiConfig): Result<Unit> = withContext(Dispatchers.IO) {
     try {
-        require(config.configured) { "请先填写 Responses 接口地址、模型名和必要的 API Key。" }
+        require(config.configured) { "Please fill in the addresses, model names and necessary API Key for the Restons interface." }
         val request = ChatRequest(listOf(ChatMessage(Role.USER, "Reply OK.")),
             GenerationParams(systemPrompt = "", nPredict = 16, reasoningMode = ReasoningMode.OFF))
         withCancellableCloudCall(client.newCall(responsesHttpRequest(config, request, stream = false))) { response ->
             val body = response.body?.charStream()?.buffered()?.readBoundedText().orEmpty()
-            if (!response.isSuccessful) throw IOException("云端接口错误 ${response.code}: " +
+            if (!response.isSuccessful) throw IOException("Cloud API HTTP error ${response.code}: " +
                 runCatching { responsesError(JSONObject(body)) }.getOrDefault(body.take(300)))
             val decoder = ResponsesDecoder()
             val deltas = decoder.finish(JSONObject(body))
             // A small connectivity probe may legitimately exhaust its reasoning/output allowance.
             if (decoder.incompleteReason != "max_output_tokens") {
                 decoder.error?.let { throw IOException(it) }
-                require(deltas.any { it.text.isNotBlank() }) { "接口未返回有效的 Responses 正文，请检查所选协议。" }
+                require(deltas.any { it.text.isNotBlank() }) { "The interface does not return valid Reponses text, check the selected protocol." }
             }
         }
         Result.success(Unit)
@@ -196,7 +196,7 @@ private fun BufferedReader.readBoundedLine(): String? {
         if (value < 0) return line.toString().takeIf { it.isNotEmpty() }
         if (value == '\n'.code) return line.toString().removeSuffix("\r")
         line.append(value.toChar())
-        require(line.length <= RESPONSES_MAX_BODY_CHARS) { "云端响应行过大，请降低输出长度。" }
+        require(line.length <= RESPONSES_MAX_BODY_CHARS) { "Cloud response is too big, please lower output length." }
     }
 }
 
@@ -207,6 +207,6 @@ private fun BufferedReader.readBoundedText(): String {
         val read = read(buffer)
         if (read < 0) return text.toString()
         text.append(buffer, 0, read)
-        require(text.length <= RESPONSES_MAX_BODY_CHARS) { "云端响应过大，请降低输出长度。" }
+        require(text.length <= RESPONSES_MAX_BODY_CHARS) { "The cloud responds too much. Please lower the output length." }
     }
 }

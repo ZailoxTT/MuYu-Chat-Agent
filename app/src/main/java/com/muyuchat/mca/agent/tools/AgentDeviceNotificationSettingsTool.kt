@@ -43,13 +43,13 @@ class AgentDeviceNotificationSettingsTool(
                     command,
                     descriptor,
                     "DEVICE_SETTINGS_LAUNCH_FAILED",
-                    "系统没有打开通知设置。"
+                    "The system did not open the notification settings."
                 )
             }
             AgentToolResults.success(
                 command = command,
                 descriptor = descriptor,
-                summary = "已打开本应用的通知设置。",
+                summary = "The notification settings for this application have been opened.",
                 data = JSONObject().put("opened", true)
             )
         }

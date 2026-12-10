@@ -93,9 +93,9 @@ fun TuningPlan.toAdaptive(
         maxOutputTokens = if (unknown) nPredict.coerceAtMost(2048) else nPredict,
         explicitApplyRequired = true,
         reason = if (unknown) {
-            "未知模型仅提供保守、可选的生成建议；不会根据文件名猜测模型专项采样。"
+            "Unknown models receive optional, conservative generation suggestions. MCA does not infer model-specific sampling settings from filenames."
         } else {
-            "这是可选的助手生成建议，不会随执行 profile 自动写入。"
+            "These assistant generation suggestions are optional. The execution profile does not apply them automatically."
         }
     )
     val currentPoint = MeasurementPoint(

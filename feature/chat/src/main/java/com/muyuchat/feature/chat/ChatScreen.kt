@@ -54,7 +54,7 @@ import kotlinx.coroutines.sync.Mutex
 @OptIn(ExperimentalLayoutApi::class)
 fun ChatScreen(
     state: ChatUiState,
-    offlineTranslationStatus: String = "未安装",
+    offlineTranslationStatus: String = "Not installed",
     offlineTranslationInstalled: Boolean = false,
     offlineTranslationInstalling: Boolean = false,
     offlineTranslationDownloading: Boolean = false,
@@ -448,7 +448,7 @@ fun ChatScreen(
 
             if (state.conversationReadOnly) {
                 Text(
-                    "此会话仅供查看。可从历史菜单创建角色分支。",
+                    "This session is available for viewing only. You can create a role branch from the history menu.",
                     modifier = Modifier.align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .onSizeChanged { bottomChromeHeightPx = it.height }

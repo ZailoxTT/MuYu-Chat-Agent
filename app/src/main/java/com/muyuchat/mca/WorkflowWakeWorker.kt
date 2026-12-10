@@ -79,7 +79,7 @@ class WorkflowWakeWorker(
     private fun foreground(): ForegroundInfo {
         val manager = applicationContext.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "定时工作流", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL, "Time stream", NotificationManager.IMPORTANCE_LOW)
         )
         val open = PendingIntent.getActivity(
             applicationContext,
@@ -89,8 +89,8 @@ class WorkflowWakeWorker(
         )
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_notify_sync)
-            .setContentTitle("MCA 定时工作流")
-            .setContentText("正在运行计划任务…")
+            .setContentTitle("MCA Time Workstream")
+            .setContentText("Running scheduled tasks...")
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

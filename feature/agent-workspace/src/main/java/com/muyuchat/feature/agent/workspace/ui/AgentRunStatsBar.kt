@@ -62,7 +62,7 @@ internal fun AgentRunStatsBar(
             CircularProgressIndicator(
                 modifier = Modifier
                     .size(12.dp)
-                    .semantics { contentDescription = "正在运行" },
+                    .semantics { contentDescription = "Running" },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 strokeWidth = 1.5.dp
             )

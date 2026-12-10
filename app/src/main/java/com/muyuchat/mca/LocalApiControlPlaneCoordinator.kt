@@ -125,7 +125,7 @@ internal class LocalApiControlPlaneCoordinator(
         return localApiTuningConflict(
             action = action,
             activeJobId = activeTuningJobId,
-            message = "运行时正在执行独占生命周期操作，不能并发执行 tuning $action。"
+            message = "Run while performing mono-life cycle operations, cannot be executed simultaneously ${action} 。"
         )
     }
 
@@ -181,7 +181,7 @@ internal class LocalApiControlPlaneCoordinator(
                     transactionId = pending.journal.transactionId,
                     failureStage = "USER_CANCEL",
                     failureCode = "USER_CANCELED",
-                    failureSummary = "用户取消了等待应用的 staged candidate。"
+                    failureSummary = "User cancelled pending application."
                 )
                 recovery.rollbackProfileId?.let { rollbackProfileId ->
                     runtimeProfileStore.completeRecovery(
@@ -201,7 +201,7 @@ internal class LocalApiControlPlaneCoordinator(
                     state = PersistedTuningJobState.FAILED,
                     phase = "USER_CANCELED",
                     failureCode = "USER_CANCELED",
-                    failureSummary = "用户取消了调优任务。"
+                    failureSummary = "_Other Organiser"
                 )
             }
             if (getActiveTuningJobId() == jobId) setActiveTuningJobId(null)
@@ -219,7 +219,7 @@ internal class LocalApiControlPlaneCoordinator(
             state.copy(
                 tuningJobState = agentJobState(job),
                 tuningPhase = job.phase,
-                statusMessage = "Local API 已请求调优任务 ${action}。"
+                statusMessage = "Local API has requested a reprioritization of tasks ${action} 。"
             )
         }
         LocalApiControlResult.Success(localApiTuningStateJson(localApiPayloadPort))
@@ -227,7 +227,7 @@ internal class LocalApiControlPlaneCoordinator(
         LocalApiControlResult.Rejected(
             httpStatus = 409,
             code = "tuning_${action}_rejected",
-            message = error.message ?: "调优任务操作失败"
+            message = error.message ?: "Modified task operation failed"
         )
     }
 

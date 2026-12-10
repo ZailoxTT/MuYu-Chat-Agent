@@ -118,9 +118,9 @@ private fun String.isCanonicalSha256(): Boolean = CANONICAL_SHA256.matches(trim(
 
     internal fun ModelStoreRepository.acknowledgeIdentityReferenceMigrationImpl() = synchronized(MODEL_IMPORT_LOCK) {
         val journal = File(appContext.filesDir, "mca-model-identity-migration.json")
-        if (journal.exists() && !journal.delete()) error("无法清理已完成的模型引用迁移日志。")
+        if (journal.exists() && !journal.delete()) error("Could not remove the completed model reference migration log.")
         val backup = File(journal.parentFile, ".${journal.name}.backup")
-        if (backup.exists() && !backup.delete()) error("无法清理已完成的模型引用迁移日志备份。")
+        if (backup.exists() && !backup.delete()) error("Could not remove the completed model reference migration log backup.")
     }
 
     private fun ModelStoreRepository.writeModelIdentityJournal(idMapping: Map<String, String>) {
@@ -137,23 +137,25 @@ private fun String.isCanonicalSha256(): Boolean = CANONICAL_SHA256.matches(trim(
             output.fd.sync()
         }
         if (journal.isFile) {
-            if (backup.exists() && !backup.delete()) error("无法替换模型引用迁移日志备份。")
-            if (!journal.renameTo(backup)) error("无法备份模型引用迁移日志。")
+            if (backup.exists() && !backup.delete()) error("Could not replace the model reference migration log backup.")
+            if (!journal.renameTo(backup)) error("Could not back up the model reference migration log.")
         }
         if (!staging.renameTo(journal)) {
             if (!journal.exists()) backup.renameTo(journal)
-            error("无法提交模型引用迁移日志。")
+            error("Could not commit the model reference migration log.")
         }
         backup.delete()
     }
 
     private fun ModelStoreRepository.inspectModelIdentity(model: ModelManifest): ModelManifest {
+        val diagnostic = model.diagnostic.orEmpty()
         if (model.integrityState == ModelIntegrityState.DAMAGED &&
-            model.diagnostic?.startsWith("模型清单") == true) return model
+            (diagnostic.startsWith("Model manifest") || diagnostic.startsWith("模型清单"))
+        ) return model
         val main = File(model.path)
         if (!main.exists() || !main.canRead()) return model.copy(
             integrityState = ModelIntegrityState.DAMAGED,
-            diagnostic = "模型文件不存在或不可读：${model.path}"
+            diagnostic = "Model file is missing or unreadable: ${model.path}"
         )
         val digest = runCatching {
             when (model.runtime) {
@@ -164,13 +166,13 @@ private fun String.isCanonicalSha256(): Boolean = CANONICAL_SHA256.matches(trim(
                 }
                 ChatModelRuntime.GENIEX_QAIRT -> sha256Directory(main)
                 else -> {
-                    require(main.isFile) { "模型路径不是文件" }
+                    require(main.isFile) { "Model path does not point to a file" }
                     sha256(main)
                 }
             }
         }.getOrElse { error ->
             return model.copy(integrityState = ModelIntegrityState.DAMAGED,
-                diagnostic = "无法计算模型完整摘要：${error.message.orEmpty()}")
+                diagnostic = "Could not calculate the full model digest: ${error.message.orEmpty()}")
         }
         val legacyMnnDirectoryHash = if (model.runtime == ChatModelRuntime.MNN &&
             !model.sha256.equals(digest, ignoreCase = true) && main.isDirectory
@@ -179,23 +181,23 @@ private fun String.isCanonicalSha256(): Boolean = CANONICAL_SHA256.matches(trim(
             !model.sha256.equals(digest, ignoreCase = true) &&
             !model.sha256.equals(legacyMnnDirectoryHash, ignoreCase = true)) {
             return model.copy(integrityState = ModelIntegrityState.DAMAGED,
-                diagnostic = "模型完整 SHA-256 与清单不一致")
+                diagnostic = "The full model SHA-256 differs from the manifest")
         }
         val projector = model.visionProjectorPath?.let(::File)
         val projectorDigest = projector?.let { file ->
             if (!file.isFile || !file.canRead()) return model.copy(
                 integrityState = ModelIntegrityState.DAMAGED,
-                diagnostic = "视觉投影器不存在或不可读：${model.visionProjectorPath}"
+                diagnostic = "Vision projector is missing or unreadable: ${model.visionProjectorPath}"
             )
             runCatching { sha256(file) }.getOrElse { error ->
                 return model.copy(integrityState = ModelIntegrityState.DAMAGED,
-                    diagnostic = "无法计算视觉投影器摘要：${error.message.orEmpty()}")
+                    diagnostic = "Could not calculate the vision projector digest: ${error.message.orEmpty()}")
             }
         }
         if (projectorDigest != null && model.visionProjectorSha256?.isCanonicalSha256() == true &&
             !model.visionProjectorSha256.equals(projectorDigest, ignoreCase = true)) {
             return model.copy(integrityState = ModelIntegrityState.DAMAGED,
-                diagnostic = "视觉投影器完整 SHA-256 与清单不一致")
+                diagnostic = "The full vision projector SHA-256 differs from the manifest")
         }
         return model.copy(
             sha256 = digest,
@@ -240,26 +242,26 @@ private fun String.isCanonicalSha256(): Boolean = CANONICAL_SHA256.matches(trim(
     internal fun ModelStoreRepository.save(models: List<ModelManifest>) = synchronized(MODEL_IMPORT_LOCK) {
         val array = JSONArray()
         models.sortedByDescending { it.createdAt }.forEach { array.put(it.toJson()) }
-        val parent = requireNotNull(manifestFile.parentFile) { "模型清单目录不存在。" }
+        val parent = requireNotNull(manifestFile.parentFile) { "The model manifest directory does not exist." }
         parent.mkdirs()
         val staging = File(parent, ".${manifestFile.name}.writing")
         val backup = File(parent, ".${manifestFile.name}.backup")
-        if (staging.exists() && !staging.delete()) error("无法清理旧的模型清单暂存文件。")
+        if (staging.exists() && !staging.delete()) error("Could not remove the old model manifest staging file.")
         FileOutputStream(staging).use { output ->
             output.write(array.toString(2).toByteArray(Charsets.UTF_8))
             output.fd.sync()
         }
         JSONArray(staging.readText(Charsets.UTF_8))
-        if (backup.exists() && !backup.delete()) error("无法清理旧的模型清单备份。")
+        if (backup.exists() && !backup.delete()) error("Could not remove the old model manifest backup.")
         val hadManifest = manifestFile.exists()
         if (hadManifest && !manifestFile.renameTo(backup)) {
             staging.delete()
-            error("无法备份当前模型清单。")
+            error("Could not back up the current model manifest.")
         }
         if (!staging.renameTo(manifestFile)) {
             if (hadManifest && !manifestFile.exists()) backup.renameTo(manifestFile)
             staging.delete()
-            error("无法原子提交模型清单。")
+            error("Could not commit the model manifest.")
         }
         backup.delete()
     }
@@ -397,7 +399,7 @@ internal fun parsePersistedModelManifest(contents: String): List<ModelManifest> 
                     is org.json.JSONObject -> ModelManifest.fromJson(raw)
                     else -> ModelManifest.fromJson(org.json.JSONObject()
                         .put("id", "damaged-row-$index")
-                        .put("diagnostic", "模型清单记录不是对象：index=$index"))
+                        .put("diagnostic", "Model manifest entry is not an object: index=$index"))
                 }
             }
                 .getOrNull()
@@ -457,7 +459,7 @@ internal fun reconcileStableModelIdentities(models: List<ModelManifest>): ModelI
         )
         result += merged
         allIds.forEach { mapping[it] = merged.id }
-        if (group.size > 1) diagnostics += "合并 ${group.size} 条完全相同的组件记录；保留 ${copies.size} 份实体文件"
+        if (group.size > 1) diagnostics += "Merged ${group.size} identical component records and kept ${copies.size} physical files"
     }
     return ModelIdentityReconciliation(result.sortedByDescending { it.createdAt }, mapping, diagnostics)
 }

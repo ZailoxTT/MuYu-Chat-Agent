@@ -46,9 +46,9 @@ internal fun AgentMemoryScreen(
     modifier: Modifier = Modifier
 ) {
     AgentSettingsScaffold(
-        title = "记忆空间",
+        title = "Memory space",
         listTestTag = "agent.memory",
-        backDescription = "返回任务列表",
+        backDescription = "Back to tasks",
         onBack = actions.settings.onCloseMemory,
         onRefresh = actions.settings.onRefreshMemory,
         refreshEnabled = state.canRefresh,
@@ -76,8 +76,8 @@ internal fun AgentMemoryScreen(
 
         item("memory.header") {
             AgentSectionHeader(
-                title = "记忆空间",
-                trailing = "${state.spaces.size} 个空间 · ${state.totalItemCount} 条记忆"
+                title = "Memory space",
+                trailing = "${state.spaces.size} Space ${state.totalItemCount} A memory"
             )
         }
 
@@ -91,20 +91,20 @@ internal fun AgentMemoryScreen(
                     .heightIn(min = 48.dp)
                     .testTag("agent.memory.openManagement")
             ) {
-                Text("管理条目（搜索 / 编辑 / 删除 / 恢复）")
+                Text("Manage entries (search / edit / delete / restore)")
             }
         }
 
         when {
             state.loading && state.spaces.isEmpty() -> item("memory.loading") {
-                AgentStaticLoading("正在载入记忆空间…")
+                AgentStaticLoading("Loading memory space…")
             }
 
             state.empty -> item("memory.empty") {
                 AgentSettingsEmptyState(
-                    title = "尚无记忆空间",
-                    body = "记忆空间由本机 Agent 存储提供；这里只显示真实存在的空间和条目" +
-                        "数量，不展示或编造记忆内容。"
+                    title = "There's no memory space",
+                    body = "Memory space is provided by in-house Agent storage; only real spaces and entries are shown here" +
+                        "Quantity, do not display or fabricate memory content."
                 )
             }
 
@@ -114,12 +114,12 @@ internal fun AgentMemoryScreen(
         }
 
         item("memory.selection") {
-            AgentSectionHeader(title = "选择信息")
+            AgentSectionHeader(title = "Choose information")
             val selected = state.selectedSpace
             if (selected == null) {
                 AgentSettingsEmptyState(
-                    title = "尚未选择记忆空间",
-                    body = "点按上方任一空间，可查看它的条目数量与存储信息。"
+                    title = "Memory space not selected yet",
+                    body = "Point click on any space above to view the number of entries and stored information."
                 )
             } else {
                 Column(modifier = Modifier.testTag("memory.selection.info")) {
@@ -149,8 +149,8 @@ internal fun AgentMemoryScreen(
 
         item("memory.note") {
             AgentSettingsNote(
-                text = "本页只读取空间清单与条目数量，不读取记忆正文。任务实际使用哪些空间" +
-                    "由创建任务时的冻结选择决定，不会因这里的选择而改变。"
+                text = "This page reads only the space lists and the number of entries, and not the memory body" +
+                    "The choice of the freeze at the time of creation of the task will not be changed by the choice here."
             )
         }
     }
@@ -168,7 +168,7 @@ private fun MemorySpaceRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(
-                    onClickLabel = "选择记忆空间 ${space.displayName}"
+                    onClickLabel = "Select Memory Space ${space.displayName}"
                 ) { actions.settings.onSelectMemorySpace(space.spaceId) }
                 .heightIn(min = 56.dp)
                 .testTag("memory.item.${space.spaceId}")
@@ -187,7 +187,7 @@ private fun MemorySpaceRow(
                     )
                     if (selected) {
                         Spacer(Modifier.width(8.dp))
-                        AgentTag(text = "已选择")
+                        AgentTag(text = "Selected")
                     }
                 }
                 Spacer(Modifier.height(2.dp))
@@ -222,7 +222,7 @@ private fun MemorySpaceRow(
 private fun rowMeta(space: AgentMemorySpaceUiItem): String = buildString {
     append(space.itemsLabel)
     space.egressLabel?.let { append(" · ").append(it) }
-    space.updatedLabel?.let { append(" · 更新 ").append(it) }
+    space.updatedLabel?.let { append(" :: Update ").append(it) }
 }
 
 private fun selectionMeta(selection: AgentMemorySelectionUi): String =

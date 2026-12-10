@@ -47,7 +47,7 @@ internal data class LocalImageBatchRequestPlan(
             progress.step
         }
         return progress.copy(
-            message = "第 ${batchLineage.index + 1}/${batchLineage.count} 张 · ${progress.message}",
+            message = "Image ${batchLineage.index + 1}/${batchLineage.count} · ${progress.message}",
             step = parentStep,
             steps = totalSteps,
             previewRevision = coordinatedPreviewRevision(

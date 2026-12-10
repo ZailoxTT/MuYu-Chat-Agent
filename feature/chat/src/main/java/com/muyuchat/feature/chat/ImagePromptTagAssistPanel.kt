@@ -139,47 +139,47 @@ internal fun ImagePromptTagAssistPanel(
                 when {
                     showToolbarWithoutActiveTag -> Unit
                     !session.initialized || session.busy && !hasSuggestionSource -> {
-                        AssistMessageRow("正在加载标签词典…")
+                        AssistMessageRow("Loading tab dictionary…")
                     }
 
                     !session.enabled -> {
                         AssistManagerEntry(
-                            title = "标签联想已停用",
-                            actionLabel = "设置",
+                            title = "Label Link Thinks Disable",
+                            actionLabel = "Settings",
                             onClick = session::openManager
                         )
                     }
 
                     activeQueryContainsHan && !session.hasTagDictionary -> {
                         AssistManagerEntry(
-                            title = "中文搜索需要同时导入主标签词典和翻译词典",
-                            actionLabel = "管理词典",
+                            title = "Chinese search requires the import of both the master tab dictionary and the translation dictionary",
+                            actionLabel = "Manage Dictionary",
                             onClick = session::openManager
                         )
                     }
 
                     activeQueryContainsHan && !session.hasTranslationDictionary -> {
                         AssistManagerEntry(
-                            title = "中文搜索需要翻译词典，点此导入",
-                            actionLabel = "导入翻译词典",
+                            title = "Chinese search requires translation dictionary, click here to import",
+                            actionLabel = "Import translation dictionary",
                             onClick = session::openManager
                         )
                     }
 
                     !hasSuggestionSource -> {
                         AssistManagerEntry(
-                            title = "导入标签词典后显示联想",
-                            actionLabel = "导入词典",
+                            title = "Show association after importing label dictionary",
+                            actionLabel = "Import Dictionary",
                             onClick = session::openManager
                         )
                     }
 
                     queryLoading -> {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                        AssistMessageRow("正在查找标签…")
+                        AssistMessageRow("Looking for tags…")
                     }
 
-                    suggestions.isEmpty() -> AssistMessageRow("没有匹配的标签")
+                    suggestions.isEmpty() -> AssistMessageRow("No matching tags")
                     else -> suggestions.forEachIndexed { index, suggestion ->
                         ImagePromptTagSuggestionRow(
                             suggestion = suggestion,
@@ -319,7 +319,7 @@ private fun ImagePromptTagSuggestionRow(
             }
             Text(
                 if (suggestion.textualInversionId != null) {
-                    if (suggestion.textualInversionSelected) "已选 embedding" else "embedding"
+                    if (suggestion.textualInversionSelected) "Selected embedding" else "embedding"
                 } else {
                     imagePromptTagMatchKindLabel(suggestion.matchKind)
                 },
@@ -349,36 +349,36 @@ private fun ImagePromptTagToolRow(
     ) {
         PromptTagToolButton(
             McaIcons.Add,
-            "标签权重增加 0.1",
+            "Mark weights added 0.1",
             onIncrease,
             enabled = tagActionsEnabled
         )
         PromptTagToolButton(
             McaIcons.Remove,
-            "标签权重减少 0.1",
+            "Mark weight reduced by 0.1",
             onDecrease,
             enabled = tagActionsEnabled
         )
         PromptTagToolButton(
             McaIcons.Clear,
-            "清除当前标签",
+            "Clear Current Tab",
             onClear,
             enabled = tagActionsEnabled,
             destructive = true
         )
         PromptTagToolButton(
             McaIcons.Undo,
-            "撤销提示词编辑",
+            "Undo the hint editing",
             onUndo,
             enabled = undoEnabled,
         )
         PromptTagToolButton(
             McaIcons.Redo,
-            "重做提示词编辑",
+            "Redo Tip Edit",
             onRedo,
             enabled = redoEnabled,
         )
-        PromptTagToolButton(McaIcons.Close, "关闭本次标签建议", onDismiss)
+        PromptTagToolButton(McaIcons.Close, "Close this tab proposal", onDismiss)
     }
 }
 

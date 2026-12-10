@@ -273,7 +273,7 @@ internal fun DshWebViewHost(
         pendingSave = null
         when {
             pending == null -> Unit
-            uri == null -> latestCallbacks.value.onNotice("已取消保存。")
+            uri == null -> latestCallbacks.value.onNotice("Save cancelled.")
             else -> scope.launch {
                 val saved = withContext(Dispatchers.IO) {
                     runCatching {
@@ -285,9 +285,9 @@ internal fun DshWebViewHost(
                 latestCallbacks.value.onNotice(
                     if (saved) {
                         // One-shot export: it writes this file only and never grants the folder.
-                        "已保存（单次导出，不授予工作区目录）：${pending.suggestedName}"
+                        "Saved (single export, not given workspace directory): ${pending.suggestedName}"
                     } else {
-                        "保存失败，请重试。"
+                        "Save failed, please try again."
                     }
                 )
             }
@@ -392,9 +392,9 @@ private fun DshJsDialogHost(dialogs: DshJsDialogController) {
         title = {
             Text(
                 when (request.kind) {
-                    DshJsDialogKind.ALERT -> "DSH 提示"
-                    DshJsDialogKind.CONFIRM -> "DSH 确认"
-                    DshJsDialogKind.PROMPT -> "DSH 输入"
+                    DshJsDialogKind.ALERT -> "DSH Hint"
+                    DshJsDialogKind.CONFIRM -> "DSH confirmed"
+                    DshJsDialogKind.PROMPT -> "DSH Input"
                 }
             )
         },
@@ -405,19 +405,19 @@ private fun DshJsDialogHost(dialogs: DshJsDialogController) {
                     OutlinedTextField(
                         value = text,
                         onValueChange = { text = it },
-                        label = { Text("输入内容") },
+                        label = { Text("Enter content") },
                         singleLine = false
                     )
                 }
             }
         },
         confirmButton = {
-            McaButton(style = McaButtonStyle.Text, onClick = { dialogs.confirm(text) }) { Text("确定") }
+            McaButton(style = McaButtonStyle.Text, onClick = { dialogs.confirm(text) }) { Text("OK") }
         },
         dismissButton = if (request.kind == DshJsDialogKind.ALERT) {
             null
         } else {
-            { McaButton(style = McaButtonStyle.Text, onClick = { dialogs.cancel() }) { Text("取消") } }
+            { McaButton(style = McaButtonStyle.Text, onClick = { dialogs.cancel() }) { Text("Cancel") } }
         }
     )
 }

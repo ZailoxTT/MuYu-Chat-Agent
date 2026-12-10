@@ -105,7 +105,7 @@ internal class LocalImageUpscalerStore(context: Context) {
         val displayName = displayName(uri)
         val extension = displayName.substringAfterLast('.', "").lowercase()
         require(extension in ALLOWED_EXTENSIONS) {
-            "超分模型仅支持 .pth、.safetensors、.ckpt 或 .bin 文件"
+            "upscaling model only supports.pth,.safetensors,.ckpt or.bin files"
         }
         val id = UUID.randomUUID().toString()
         val fileName = "upscaler-$id.$extension"
@@ -115,7 +115,7 @@ internal class LocalImageUpscalerStore(context: Context) {
         var copied = 0L
         try {
             val input = appContext.contentResolver.openInputStream(uri)
-                ?: throw IOException("无法读取超分模型文件")
+                ?: throw IOException("Unable to read upscaling model file")
             input.use { source ->
                 FileOutputStream(part).use { fileOutput ->
                     BufferedOutputStream(fileOutput).use { output ->
@@ -125,7 +125,7 @@ internal class LocalImageUpscalerStore(context: Context) {
                             if (read < 0) break
                             copied += read
                             if (copied > LocalImagePreparedUpscaler.MAX_MODEL_BYTES) {
-                                throw IOException("超分模型文件超过大小限制")
+                                throw IOException("Superspect model file exceeding size limit")
                             }
                             digest.update(buffer, 0, read)
                             output.write(buffer, 0, read)
@@ -136,7 +136,7 @@ internal class LocalImageUpscalerStore(context: Context) {
                 }
             }
             require(copied >= LocalImagePreparedUpscaler.MIN_MODEL_BYTES) {
-                "超分模型文件为空或不完整"
+                "The upscaling model file is empty or incomplete"
             }
             when (extension) {
                 "safetensors" -> validateSafetensorsHeader(part)
@@ -149,7 +149,7 @@ internal class LocalImageUpscalerStore(context: Context) {
                 return duplicate
             }
             if (target.exists() || !part.renameTo(target)) {
-                throw IOException("无法原子保存超分模型文件")
+                throw IOException("Unable to save upscaling model file atoms")
             }
             val record = LocalImageUpscalerRecord(
                 id = id,
@@ -240,7 +240,7 @@ internal class LocalImageUpscalerStore(context: Context) {
     }.getOrNull()
 
     private fun directChild(fileName: String): File = File(root, fileName).canonicalFile.also { file ->
-        require(file.parentFile == root.canonicalFile) { "超分模型路径无效" }
+        require(file.parentFile == root.canonicalFile) { "The hypermetric model path is invalid" }
     }
 
     private fun save(records: List<LocalImageUpscalerRecord>) {
@@ -257,26 +257,26 @@ internal class LocalImageUpscalerStore(context: Context) {
             )
         }
         check(preferences.edit().putString(KEY_RECORDS, array.toString()).commit()) {
-            "无法保存超分模型索引"
+            "Could not save the index of the upscaling model"
         }
     }
 
     private fun validateSafetensorsHeader(file: File) {
         BufferedInputStream(file.inputStream()).use { input ->
             val lengthBytes = ByteArray(Long.SIZE_BYTES)
-            require(input.read(lengthBytes) == lengthBytes.size) { "safetensors 头不完整" }
+            require(input.read(lengthBytes) == lengthBytes.size) { "The head is incomplete." }
             val headerLength = ByteBuffer.wrap(lengthBytes).order(ByteOrder.LITTLE_ENDIAN).long
-            require(headerLength in 2..MAX_SAFETENSORS_HEADER_BYTES) { "safetensors 头长度无效" }
+            require(headerLength in 2..MAX_SAFETENSORS_HEADER_BYTES) { "Invalid head length for sfetensors" }
             val header = ByteArray(headerLength.toInt())
             var offset = 0
             while (offset < header.size) {
                 val read = input.read(header, offset, header.size - offset)
-                require(read > 0) { "safetensors 头不完整" }
+                require(read > 0) { "The head is incomplete." }
                 offset += read
             }
             val json = JSONObject(header.toString(Charsets.UTF_8))
             require(json.keys().asSequence().any { key -> key != "__metadata__" }) {
-                "safetensors 未包含张量"
+                "safetensors do not contain"
             }
         }
     }
@@ -287,7 +287,7 @@ internal class LocalImageUpscalerStore(context: Context) {
             val second = input.read()
             val zipContainer = first == 'P'.code && second == 'K'.code
             val pickleStream = first == 0x80 && second in 0x02..0x05
-            require(zipContainer || pickleStream) { "PyTorch/ckpt 文件头无效" }
+            require(zipContainer || pickleStream) { "Invalid PyTorch/ckpt file header" }
         }
     }
 

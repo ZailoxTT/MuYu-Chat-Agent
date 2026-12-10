@@ -325,7 +325,7 @@ class LocalImageModelReadinessTest {
 
     @Test
     fun qnnRuntimeUsesPublicSnapdragonLabel() {
-        assertEquals("骁龙 NPU", LocalImageRuntime.QNN_HTP.label)
+        assertEquals("Snapdragon NPU", LocalImageRuntime.QNN_HTP.label)
     }
 
     @Test
@@ -442,7 +442,7 @@ class LocalImageModelReadinessTest {
         assertNull(record.localImageStructuralReadinessMessage())
         assertNull(record.localImageReadinessMessage())
         assertTrue(record.isReadyForLocalImageGeneration())
-        assertEquals("已安装·待首次运行", record.localImageReadinessLabel())
+        assertEquals("Installed to be first run", record.localImageReadinessLabel())
         assertTrue(record.localImageVerificationDiagnosticMessage()!!.contains("可直接尝试"))
     }
 
@@ -461,7 +461,7 @@ class LocalImageModelReadinessTest {
             assertNull(record.localImageStructuralReadinessMessage())
             assertTrue(record.isReadyForLocalImageGeneration())
             assertNull(record.localImageReadinessMessage())
-            assertEquals("已安装·待首次运行", record.localImageReadinessLabel())
+            assertEquals("Installed to be first run", record.localImageReadinessLabel())
             assertTrue(record.localImageVerificationDiagnosticMessage()!!.contains("native 执行"))
         } finally {
             root.deleteRecursively()
@@ -482,7 +482,7 @@ class LocalImageModelReadinessTest {
             )
 
             assertTrue(record.isReadyForLocalImageGeneration())
-            assertEquals("可用", record.localImageReadinessLabel())
+            assertEquals("Available", record.localImageReadinessLabel())
         } finally {
             root.deleteRecursively()
         }
@@ -506,7 +506,7 @@ class LocalImageModelReadinessTest {
 
             assertNull(record.localImageReadinessMessage())
             assertTrue(record.isReadyForLocalImageGeneration())
-            assertEquals("上次失败·可重试", record.localImageReadinessLabel())
+            assertEquals("Last failure. Try again.", record.localImageReadinessLabel())
             assertTrue(record.localImageVerificationDiagnosticMessage()!!.contains("仍可直接重试"))
         } finally {
             root.deleteRecursively()
@@ -611,7 +611,7 @@ class LocalImageModelReadinessTest {
 
         assertNull(record.localImageReadinessMessage())
         assertTrue(record.isReadyForLocalImageGeneration())
-        assertEquals("上次失败·可重试", record.localImageReadinessLabel())
+        assertEquals("Last failure. Try again.", record.localImageReadinessLabel())
         assertNotNull(diagnostic)
         assertTrue(diagnostic!!.contains("UNet smoke 未通过"))
         assertTrue(diagnostic.contains("直接重试"))
@@ -792,7 +792,7 @@ class LocalImageModelReadinessTest {
         assertNull(record.localImageStructuralReadinessMessage())
         assertNull(record.localImageReadinessMessage())
         assertTrue(record.isReadyForLocalImageGeneration())
-        assertEquals("已安装·待首次运行", record.localImageReadinessLabel())
+        assertEquals("Installed to be first run", record.localImageReadinessLabel())
     }
 
     @Test
@@ -1142,7 +1142,7 @@ class LocalImageModelReadinessTest {
         assertNull(record.localImageStructuralReadinessMessage())
         assertNull(record.localImageReadinessMessage())
         assertTrue(record.isReadyForLocalImageGeneration())
-        assertEquals("NPU 待校验", record.localImageReadinessLabel())
+        assertEquals("NPU Pending", record.localImageReadinessLabel())
     }
 
     @Test
@@ -1661,7 +1661,7 @@ class LocalImageModelReadinessTest {
         assertEquals(73, manifest.requiredRuntimeProfile!!.htpArch)
         assertTrue(manifest.requiredRuntimeProfile!!.completeBundleRuntime)
         val readinessMessage = requireNotNull(record.localImageStructuralReadinessMessage())
-        assertTrue(readinessMessage.contains("骁龙 8 Gen 2 NPU 运行环境"))
+        assertTrue(readinessMessage.contains("Gyro 8 Gen 2 NPU Operating Environment"))
         assertFalse(Regex("""(?i)SM\d{4}|HTP\s*V\d+|soc_model""").containsMatchIn(readinessMessage))
     }
 

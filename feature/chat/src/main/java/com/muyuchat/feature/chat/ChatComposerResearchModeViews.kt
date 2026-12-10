@@ -93,9 +93,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
 private enum class ResearchModeChoice(val key: String, val label: String) {
-    OFF("OFF", "普通"),
-    AUTO("AUTO", "自动"),
-    DEEP("DEEP", "深度");
+    OFF("OFF", "Normal"),
+    AUTO("AUTO", "Auto"),
+    DEEP("DEEP", "Depth");
 
     companion object {
         fun selectedKey(value: String): String =
@@ -217,7 +217,7 @@ internal fun ResearchModeFloatingCapsule(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = if (overridden) "本轮研究" else "研究模式",
+                                    text = if (overridden) "Current cycle of research" else "Research Mode",
                                     style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.5.sp),
                                     color = if (darkTheme) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF80868B),
                                     fontWeight = FontWeight.Medium,
@@ -263,14 +263,14 @@ internal fun ResearchModeFloatingCapsule(
                                 interactionSource = closeInteraction,
                                 indication = null,
                                 enabled = acceptsActions,
-                                onClickLabel = "${McaActionLabels.CLOSE}研究模式选择",
+                                onClickLabel = "${McaActionLabels.CLOSE} study Mode Selection",
                                 role = Role.Button,
                                 onClick = {
                                     haptics.tick()
                                     menu.dismissResearch()
                                 }
                             )
-                            .semantics { contentDescription = "${McaActionLabels.CLOSE}研究模式选择" }
+                            .semantics { contentDescription = "${McaActionLabels.CLOSE} study Mode Selection" }
                     )
                 }
             }

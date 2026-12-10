@@ -40,7 +40,7 @@ class AgentMcpAdminService(
         is AgentMcpServerLoad.Loaded -> AgentMcpAdminListResult.Loaded(loaded.servers.map(::toItem))
         is AgentMcpServerLoad.Corrupt -> AgentMcpAdminListResult.Rejected(
             loaded.reasonCode,
-            "MCP 配置无法读取，请修复或删除配置文件后重试。"
+            "MCP configuration is not readable. Please try again after repairing or deleting the configuration file."
         )
     }
 
@@ -52,7 +52,7 @@ class AgentMcpAdminService(
     ): AgentMcpAdminOutcome {
         val token = bearerToken?.trim()?.ifBlank { null }
         if (token != null && (token.length > MAX_TOKEN_CHARS || token.any { it.isISOControl() })) {
-            return AgentMcpAdminOutcome.Rejected("MCP_AUTH_INVALID", "MCP 访问令牌无效。")
+            return AgentMcpAdminOutcome.Rejected("MCP_AUTH_INVALID", "MCP access token is invalid.")
         }
         val serverId = newServerId(displayName)
         val credentialRefId = token?.let { "mcp-$serverId" }
@@ -69,11 +69,11 @@ class AgentMcpAdminService(
         }.getOrElse { failure ->
             return AgentMcpAdminOutcome.Rejected(
                 "MCP_CONFIG_INVALID",
-                failure.message?.takeIf { it.isNotBlank() } ?: "MCP 配置无效。"
+                failure.message?.takeIf { it.isNotBlank() } ?: "MCP configuration is invalid."
             )
         }
         if (token != null && credentialRefId != null && !credentials.put(credentialRefId, token)) {
-            return AgentMcpAdminOutcome.Rejected("MCP_AUTH_STORE_FAILED", "MCP 访问令牌未能安全保存。")
+            return AgentMcpAdminOutcome.Rejected("MCP_AUTH_STORE_FAILED", "MCP access tokens could not be safely saved.")
         }
         return when (val mutation = store.add(record)) {
             is AgentMcpServerMutation.Applied -> AgentMcpAdminOutcome.Added(toItem(record))
@@ -90,7 +90,7 @@ class AgentMcpAdminService(
             is AgentMcpServerMutation.Applied -> {
                 val item = mutation.servers.firstOrNull { it.serverId == serverId }?.let(::toItem)
                     ?: before?.copy(enabled = enabled)?.let(::toItem)
-                    ?: return AgentMcpAdminOutcome.Rejected("MCP_SERVER_NOT_FOUND", "MCP 服务器不存在。")
+                    ?: return AgentMcpAdminOutcome.Rejected("MCP_SERVER_NOT_FOUND", "MCP server does not exist.")
                 if (enabled) AgentMcpAdminOutcome.Enabled(item)
                 else AgentMcpAdminOutcome.Disabled(item)
             }
@@ -110,7 +110,7 @@ class AgentMcpAdminService(
             is AgentMcpServerMutation.Applied -> {
                 val item = mutation.servers.firstOrNull { it.serverId == serverId }?.let(::toItem)
                     ?: before?.copy(allowAgentNetwork = allowed)?.let(::toItem)
-                    ?: return AgentMcpAdminOutcome.Rejected("MCP_SERVER_NOT_FOUND", "MCP 服务器不存在。")
+                    ?: return AgentMcpAdminOutcome.Rejected("MCP_SERVER_NOT_FOUND", "MCP server does not exist.")
                 AgentMcpAdminOutcome.Updated(item)
             }
             is AgentMcpServerMutation.Rejected -> AgentMcpAdminOutcome.Rejected(

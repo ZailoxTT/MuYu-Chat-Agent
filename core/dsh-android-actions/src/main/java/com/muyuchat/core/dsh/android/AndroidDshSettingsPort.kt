@@ -67,7 +67,7 @@ class AndroidDshSettingsPort(
             ?: return DshSettingWriteResult.Rejected(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.CAPABILITY_UNAVAILABLE,
-                    "当前系统没有音频服务"
+                    "Audio service unavailable on this device"
                 )
             )
         val maxLevel = try {
@@ -76,7 +76,7 @@ class AndroidDshSettingsPort(
             return DshSettingWriteResult.Rejected(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.INTERNAL,
-                    "读取音量上限失败"
+                    "Could not read the maximum volume"
                 )
             )
         }
@@ -84,14 +84,14 @@ class AndroidDshSettingsPort(
             ?: return DshSettingWriteResult.Rejected(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.INVALID_REQUEST,
-                    "音量档位必须是整数"
+                    "The volume level must be an integer"
                 )
             )
         if (level !in 0..maxLevel) {
             return DshSettingWriteResult.Rejected(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.INVALID_REQUEST,
-                    "音量档位必须在 0..$maxLevel 之间"
+                    "The volume level must be between 0 and $maxLevel"
                 )
             )
         }
@@ -112,14 +112,14 @@ class AndroidDshSettingsPort(
             DshSettingWriteResult.Rejected(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.PERMISSION_DENIED,
-                    "系统拒绝了音量写入"
+                    "Android rejected the volume change"
                 )
             )
         } catch (_: RuntimeException) {
             DshSettingWriteResult.Rejected(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.INTERNAL,
-                    "写入音量失败"
+                    "Could not change the volume"
                 )
             )
         }
@@ -138,14 +138,14 @@ class AndroidDshSettingsPort(
             return DshSettingWriteResult.Rejected(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.PERMISSION_DENIED,
-                    "未授予「修改系统设置」权限（WRITE_SETTINGS）"
+                    "Modify system settings permission has not been granted (WRITE_SETTINGS)"
                 )
             )
         } catch (_: RuntimeException) {
             return DshSettingWriteResult.Rejected(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.INTERNAL,
-                    "写入系统设置失败"
+                    "Could not update Android settings"
                 )
             )
         }
@@ -153,7 +153,7 @@ class AndroidDshSettingsPort(
             return DshSettingWriteResult.Rejected(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.INTERNAL,
-                    "系统拒绝了设置写入"
+                    "Android rejected the settings change"
                 )
             )
         }

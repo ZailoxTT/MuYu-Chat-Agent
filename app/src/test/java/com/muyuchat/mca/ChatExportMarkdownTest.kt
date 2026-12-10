@@ -21,8 +21,8 @@ class ChatExportMarkdownTest {
 
     @Test
     fun `role sections use the labels users see`() {
-        assertEquals("系统", Role.SYSTEM.displayLabel())
-        assertEquals("用户", Role.USER.displayLabel())
+        assertEquals("System", Role.SYSTEM.displayLabel())
+        assertEquals("User", Role.USER.displayLabel())
         assertEquals("MCA", Role.ASSISTANT.displayLabel())
     }
 
@@ -42,7 +42,7 @@ class ChatExportMarkdownTest {
             - 消息数量：1
             - 会话 ID：s1
 
-            ## 用户
+            ## User
 
             hi
 
@@ -100,7 +100,7 @@ class ChatExportMarkdownTest {
         )
 
         assertEquals(
-            "## MCA\n\n### 思考过程（用时 5 秒）\n\nthinking\n\n### 最终回答\n\nanswer\n\n",
+            "## MCA\n\n### Reasoning（用时 5 秒）\n\nthinking\n\n### Final response\n\nanswer\n\n",
             session.toMarkdown().substringAfter("- 会话 ID：s3\n\n")
         )
     }
@@ -116,7 +116,7 @@ class ChatExportMarkdownTest {
         )
 
         val body = session.toMarkdown().substringAfter("- 会话 ID：s4\n\n")
-        assertEquals("## MCA\n\n### 思考过程\n\nthinking\n\n### 最终回答\n\nanswer\n\n", body)
+        assertEquals("## MCA\n\n### Reasoning\n\nthinking\n\n### Final response\n\nanswer\n\n", body)
     }
 
     @Test
@@ -141,7 +141,7 @@ class ChatExportMarkdownTest {
         )
 
         val body = session.toMarkdown().substringAfter("- 会话 ID：s6\n\n")
-        assertEquals("## 用户\n\nquestion\n\n", body)
+        assertEquals("## User\n\nquestion\n\n", body)
     }
 
     @Test
@@ -153,7 +153,7 @@ class ChatExportMarkdownTest {
         )
 
         val body = session.toMarkdown().substringAfter("- 会话 ID：s7\n\n")
-        assertEquals("## 用户\n\n（空消息）\n\n", body)
+        assertEquals("## User\n\n(Empty message)\n\n", body)
     }
 
     @Test
@@ -185,7 +185,7 @@ class ChatExportMarkdownTest {
         )
 
         val body = session.toMarkdown()
-        val positions = listOf("## 系统", "## 用户", "## MCA", "u1", "a1", "u2", "sys")
+        val positions = listOf("## 系统", "## User", "## MCA", "u1", "a1", "u2", "sys")
             .map { body.indexOf(it) }
         assertEquals("every marker must be present", true, positions.all { it >= 0 })
         assertTrue("the first user turn must follow the system section", positions[1] > positions[0])
@@ -257,15 +257,15 @@ class ChatExportMarkdownTest {
         session.messages.forEach { message ->
             append("## ").append(originalDisplayLabel(message.role)).append("\n\n")
             if (message.role == Role.ASSISTANT && message.reasoningContent.isNotBlank()) {
-                append("### 思考过程")
+                append("### Reasoning")
                 if (message.reasoningDurationMs > 0L) {
                     append("（用时 ").append(message.reasoningDurationMs / 1000).append(" 秒）")
                 }
                 append("\n\n")
                 append(message.reasoningContent).append("\n\n")
-                append("### 最终回答\n\n")
+                append("### Final response\n\n")
             }
-            append(message.content.ifBlank { "（空消息）" }).append("\n\n")
+            append(message.content.ifBlank { "(Empty message)" }).append("\n\n")
         }
     }
 

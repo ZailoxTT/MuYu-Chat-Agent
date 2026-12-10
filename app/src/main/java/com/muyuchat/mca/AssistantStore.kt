@@ -14,7 +14,7 @@ import java.util.UUID
 
 data class AssistantRecord(
     val id: String = UUID.randomUUID().toString(),
-    val name: String = "默认助手",
+    val name: String = "Default assistant",
     val avatar: String = "",
     val tag: String = "",
     val systemPrompt: String = GenerationParams().systemPrompt,
@@ -69,7 +69,7 @@ data class AssistantRecord(
         fun default(systemPrompt: String = GenerationParams().systemPrompt, params: GenerationParams = GenerationParams()): AssistantRecord =
             AssistantRecord(
                 id = DEFAULT_ID,
-                name = "默认助手",
+                name = "Default assistant",
                 systemPrompt = systemPrompt.ifBlank { GenerationParams().systemPrompt }
                     .take(MAX_SYSTEM_PROMPT_CHARS),
                 paramsJson = params.copy(
@@ -206,11 +206,11 @@ data class AssistantRecord(
 
         private fun JSONObject.toCharacterCardPrompt(): String {
             val sections = listOf(
-                "角色描述" to cleanAssistantString("description", "desc", "char_persona"),
-                "性格" to cleanAssistantString("personality"),
-                "场景" to cleanAssistantString("scenario", "world_scenario"),
-                "开场白" to cleanAssistantString("first_mes", "firstMessage", "greeting", "char_greeting"),
-                "示例对话" to cleanAssistantString("mes_example", "example_dialogue")
+                "Character description" to cleanAssistantString("description", "desc", "char_persona"),
+                "Personality" to cleanAssistantString("personality"),
+                "Scenario" to cleanAssistantString("scenario", "world_scenario"),
+                "Opening message" to cleanAssistantString("first_mes", "firstMessage", "greeting", "char_greeting"),
+                "Example dialogue" to cleanAssistantString("mes_example", "example_dialogue")
             ).filter { (_, value) -> value.isNotBlank() }
             if (sections.isEmpty()) return ""
             return sections.joinToString("\n\n") { (label, value) -> "$label：\n$value" }
@@ -236,7 +236,7 @@ internal fun isMcaDefaultCharacterCardPrompt(card: CharacterCard): Boolean {
 }
 
 internal fun characterCardFallbackSystemPrompt(name: String): String =
-    "你是${name.trim().ifBlank { "当前角色" }}。请保持角色身份，自然回应。"
+    "You are ${name.trim().ifBlank { "the current character" }}. Stay in character and respond naturally."
 
 internal fun AssistantRecord.initialGreetingMessage(): ChatMessage? {
     val rawCard = characterCardJson ?: return null
@@ -255,7 +255,7 @@ internal fun AssistantRecord.initialGreetingSession(
 ): ChatSessionRecord? = initialGreetingMessage()?.let { greeting ->
     ChatSessionRecord(
         id = sessionId,
-        title = "新对话",
+        title = "New chat",
         messages = listOf(greeting),
         updatedAt = capturedAt,
         assistantId = id,
@@ -359,7 +359,7 @@ internal fun AssistantRecord.newConversationSession(
 ): ChatSessionRecord = initialGreetingSession(modelMode, modelId, sessionId, capturedAt)
     ?: ChatSessionRecord(
         id = sessionId,
-        title = "新对话",
+        title = "New chat",
         messages = emptyList(),
         updatedAt = capturedAt,
         assistantId = id,

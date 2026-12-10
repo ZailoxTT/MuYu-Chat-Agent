@@ -58,7 +58,7 @@ internal fun normalizeLegacyFileAssetsTable(db: SQLiteDatabase) {
                 )
                 SELECT
                     ${legacyColumnOrDefault(columns, "id", "hex(randomblob(16))")},
-                    ${legacyColumnOrDefault(columns, "name", "'文件'")},
+                    ${legacyColumnOrDefault(columns, "name", "'File'")},
                     ${legacyColumnOrDefault(columns, "mimeType", "'text/plain'")},
                     $textExpression,
                     $previewExpression,

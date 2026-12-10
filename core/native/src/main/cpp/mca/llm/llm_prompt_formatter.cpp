@@ -96,7 +96,7 @@ std::vector<mca::request::ParsedMessage> PromptFormatter::with_media_markers(
             for (size_t i = 0; i < message.image_paths.size(); i++) {
                 prefix += marker;
             }
-            message.content = prefix + (message.content.empty() ? "请描述这张图片。" : message.content);
+            message.content = prefix + (message.content.empty() ? "Describe this image." : message.content);
         }
         out.push_back(std::move(message));
     }

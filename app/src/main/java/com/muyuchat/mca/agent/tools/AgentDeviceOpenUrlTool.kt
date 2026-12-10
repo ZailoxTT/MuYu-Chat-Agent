@@ -51,7 +51,7 @@ class AgentDeviceOpenUrlTool(
                     command,
                     descriptor,
                     "DEVICE_URL_UNSUPPORTED",
-                    "只允许 http/https 的普通链接。"
+                    "Only regular links to http/https are allowed."
                 )
             }
             if (!launcher.open(destination.canonicalUrl)) {
@@ -59,13 +59,13 @@ class AgentDeviceOpenUrlTool(
                     command,
                     descriptor,
                     "DEVICE_URL_LAUNCH_FAILED",
-                    "系统没有可处理该链接的应用，或前台限制阻止了启动。"
+                    "The system does not have access to the link, or the front-office restriction prevents start-up."
                 )
             }
             AgentToolResults.success(
                 command = command,
                 descriptor = descriptor,
-                summary = "已请求系统打开链接。",
+                summary = "The system is requested to open the link.",
                 data = JSONObject().put("opened", true).put("origin", destination.origin)
             )
         }

@@ -275,22 +275,22 @@ class WorkflowRunStateHolder(
     )
 
     private fun statusLabel(status: WorkflowRunStatus): String = when (status) {
-        WorkflowRunStatus.STARTED -> "运行中"
-        WorkflowRunStatus.COMPLETED -> "已完成"
-        WorkflowRunStatus.FAILED -> "失败"
-        WorkflowRunStatus.REJECTED -> "已拒绝"
+        WorkflowRunStatus.STARTED -> "Running"
+        WorkflowRunStatus.COMPLETED -> "Completed"
+        WorkflowRunStatus.FAILED -> "Failed"
+        WorkflowRunStatus.REJECTED -> "Denied"
     }
 
     private fun receiptStatusLabel(status: WorkflowRunReceiptStatus): String = when (status) {
-        WorkflowRunReceiptStatus.COMPLETED -> "已完成"
-        WorkflowRunReceiptStatus.FAILED -> "失败"
-        WorkflowRunReceiptStatus.REJECTED -> "已拒绝"
-        WorkflowRunReceiptStatus.PAUSED -> "等待审批"
+        WorkflowRunReceiptStatus.COMPLETED -> "Completed"
+        WorkflowRunReceiptStatus.FAILED -> "Failed"
+        WorkflowRunReceiptStatus.REJECTED -> "Denied"
+        WorkflowRunReceiptStatus.PAUSED -> "Pending approval"
     }
 
     private fun triggerLabel(trigger: WorkflowRunTrigger): String = when (trigger) {
-        WorkflowRunTrigger.MANUAL -> "手动"
-        WorkflowRunTrigger.SCHEDULE -> "定时"
+        WorkflowRunTrigger.MANUAL -> "Manual"
+        WorkflowRunTrigger.SCHEDULE -> "Time"
     }
 
     companion object {
@@ -301,25 +301,25 @@ class WorkflowRunStateHolder(
         const val ERROR_HISTORY: String = "WORKFLOW_HISTORY_FAILED"
         const val ERROR_RUN: String = "WORKFLOW_RUN_FAILED"
         const val ERROR_VERSION: String = "WORKFLOW_VERSION_UNPARSEABLE"
-        const val NOTICE_REPLAY: String = "重复提交已复用上次运行结果。"
+        const val NOTICE_REPLAY: String = "Repeats the last run result."
 
         private const val MAX_GOAL_PREVIEW_CHARS: Int = 160
 
         val DEFINITIONS_FAILED: WorkflowRunErrorUi = WorkflowRunErrorUi(
             code = ERROR_DEFINITIONS,
-            message = "工作流定义暂时无法载入，请稍后重试。"
+            message = "Could not load the workflow definition. Try again later."
         )
         val HISTORY_FAILED: WorkflowRunErrorUi = WorkflowRunErrorUi(
             code = ERROR_HISTORY,
-            message = "运行历史暂时无法载入，请稍后重试。"
+            message = "The running history cannot be loaded for the time being. Please try again later."
         )
         val RUN_FAILED: WorkflowRunErrorUi = WorkflowRunErrorUi(
             code = ERROR_RUN,
-            message = "工作流运行失败，请稍后重试。"
+            message = "Workflow run failed. Try again later."
         )
         val VERSION_UNPARSEABLE: WorkflowRunErrorUi = WorkflowRunErrorUi(
             code = ERROR_VERSION,
-            message = "该工作流的版本号无法解析，暂不能运行。"
+            message = "MCA could not read the workflow version. Check the version before running the workflow."
         )
     }
 }

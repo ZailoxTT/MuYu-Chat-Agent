@@ -67,7 +67,7 @@ class AgentWorkflowScheduleCoordinatorTest {
         val state = harness.coordinator.state.value
         assertTrue(state.visible)
         assertEquals("wf-1", state.recipeId)
-        assertEquals("每周回顾", state.recipeName)
+        assertEquals("Weekly review", state.recipeName)
         assertNotNull(state.schedule)
         assertEquals("90", state.draft?.everyMinutesText)
         assertFalse(state.loading)
@@ -123,7 +123,7 @@ class AgentWorkflowScheduleCoordinatorTest {
         harness.coordinator.save()
 
         assertEquals(
-            "请至少选择一天。",
+            "Please choose at least one day.",
             harness.coordinator.state.value.draft?.validationMessage
         )
         assertTrue(harness.port.saveCalls.isEmpty())
@@ -234,7 +234,7 @@ class AgentWorkflowScheduleCoordinatorTest {
         assertEquals(listOf("wf-1"), harness.port.removeCalls)
         assertNull(state.schedule)
         assertEquals("Asia/Shanghai", state.draft?.zoneId)
-        assertTrue(state.notice.orEmpty().contains("已删除"))
+        assertTrue(state.notice.orEmpty().contains("Deleted"))
         assertFalse(state.canDelete)
     }
 

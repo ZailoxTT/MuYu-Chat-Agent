@@ -40,9 +40,9 @@ internal fun RemoteComfySection(
     var targetedCancel by rememberSaveable { mutableStateOf(false) }
 
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Text("远程 ComfyUI（显式选择）", style = MaterialTheme.typography.titleSmall)
+        Text("Remote ComfyUI (Face Selection)", style = MaterialTheme.typography.titleSmall)
         Text(
-            "只提交已导入的 ComfyUI API-format 修订；本地失败不会自动切到远端。API Key 不写入数据库、日志或分享文件。",
+            "Submits only imported ComfyUI API-format revisions; local failure does not automatically cut to a remote end. API Key does not write to databases, logs or shared files.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 2.dp, bottom = 6.dp),
@@ -50,7 +50,7 @@ internal fun RemoteComfySection(
         OutlinedTextField(
             value = baseUrl,
             onValueChange = { baseUrl = it },
-            label = { Text("Endpoint（例如 http://192.168.1.10:8188）") },
+            label = { Text("Endpoint (e. g. http://192.168.1.10:8188)") },
             singleLine = true,
             enabled = wired,
             modifier = Modifier.fillMaxWidth().testTag("video.remote_endpoint"),
@@ -58,26 +58,26 @@ internal fun RemoteComfySection(
         OutlinedTextField(
             value = apiKey,
             onValueChange = { apiKey = it },
-            label = { Text("API Key（可选，仅本次会话）") },
+            label = { Text("API Key (optional, this session only)") },
             singleLine = true,
             enabled = wired,
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("video.remote_api_key"),
         )
         val status = when (state) {
-            RemoteUiState.Idle -> if (wired) "未连接" else "远端端口未装配"
-            RemoteUiState.Probing -> "正在探测…"
-            is RemoteUiState.Ready -> "已连接；targeted cancel=" +
-                if (state.capabilities.supportsTargetedCancel) "可用" else "不可用（仅能停止本机等待）"
-            RemoteUiState.AuthFailed -> "认证失败（401/403）"
-            is RemoteUiState.Failed -> "失败：${state.code} ${state.detail}"
+            RemoteUiState.Idle -> if (wired) "Not connected" else "Remote port is not equipped"
+            RemoteUiState.Probing -> "Detecting…"
+            is RemoteUiState.Ready -> "connected; connectedcancer=" +
+                if (state.capabilities.supportsTargetedCancel) "Available" else "Not available (only can we stop on-site and wait)"
+            RemoteUiState.AuthFailed -> "Authentication failure (401/403)"
+            is RemoteUiState.Failed -> "Failed: ${state.code} ${state.detail}"
         }
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             A11yLabeledControl(
-                contentDescription = "测试连接远端 ComfyUI",
+                contentDescription = "Test for remote connection ComfyUI",
                 stateDescription = status,
                 enabled = wired,
                 onClick = { onProbe(baseUrl, apiKey, targetedCancel) },
@@ -92,11 +92,11 @@ internal fun RemoteComfySection(
                         .heightIn(min = 48.dp)
                         .testTag("video.remote_probe"),
                 ) {
-                    Text("测试连接")
+                    Text("Test Connection")
                 }
             }
             A11yLabeledControl(
-                contentDescription = "提交任务到远端 ComfyUI",
+                contentDescription = "Commit Tasks to Remote ComfyUI",
                 stateDescription = status,
                 enabled = wired,
                 onClick = { onSubmit(baseUrl, apiKey, targetedCancel) },
@@ -111,7 +111,7 @@ internal fun RemoteComfySection(
                         .heightIn(min = 48.dp)
                         .testTag("video.remote_submit"),
                 ) {
-                    Text("提交到远端")
+                    Text("Submit to Far")
                 }
             }
         }

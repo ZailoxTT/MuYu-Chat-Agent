@@ -130,6 +130,6 @@ class AssistantMemorySaveCompletionContractTest {
     private fun editor() = AssistantMemoryEditorState(
         editingId = "memory-1",
         scope = "role_progress",
-        content = "保留这段尚未确认写入的记忆"
+        content = "保留这段尚未确认写入的Memory"
     )
 }

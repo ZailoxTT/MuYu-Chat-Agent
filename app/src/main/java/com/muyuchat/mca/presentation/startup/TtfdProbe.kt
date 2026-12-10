@@ -18,11 +18,11 @@ import kotlinx.coroutines.delay
 
 /**
  * The composer's semantics contract, as set by `feature/chat`'s `ChatComposerScreens.kt`
- * (`Modifier.semantics { contentDescription = "消息输入框" }.testTag("chat.editor")`).
+ * (`Modifier.semantics { contentDescription = "Message input" }.testTag("chat.editor")`).
  * The probe only reads it; it never writes into the chat feature.
  */
 private const val CHAT_EDITOR_TEST_TAG = "chat.editor"
-private const val CHAT_EDITOR_LABEL = "消息输入框"
+private const val CHAT_EDITOR_LABEL = "Message input"
 
 /**
  * Upper bound for waiting on the composer. After this the signal is recorded as incomplete; the

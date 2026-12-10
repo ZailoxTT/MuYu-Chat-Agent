@@ -49,7 +49,7 @@ internal fun stageDirectParameterProfileFor(
                 if (stageGeneration != directParameterStageGeneration.get()) return@stage
                 if (adaptiveTuningJobIsActive() || getActiveTuningJobId() != null) {
                     store.update {
-                        it.copy(statusMessage = "当前调优任务尚未结束；完成或取消后再应用自定义运行参数。")
+                        it.copy(statusMessage = "The current task of optimization has not yet been completed; custom running parameters will be applied after completion or cancellation.")
                     }
                     return@stage
                 }
@@ -79,7 +79,7 @@ internal fun stageDirectParameterProfileFor(
                             it.copy(
                                 reloadRequired = false,
                                 pendingProfile = null,
-                                statusMessage = "自定义参数与当前生效配置一致。"
+                                statusMessage = "Custom parameters are consistent with the configuration currently in force."
                             )
                         }
                         return@runCatching
@@ -87,13 +87,13 @@ internal fun stageDirectParameterProfileFor(
 
                     runtimeProfileStore.pendingTransaction(identity.identityHash)?.let { existing ->
                         if (existing.journal.transactionId != getPendingProfileTransactionId()) {
-                            error("已有调优候选等待处理，请先应用、回滚或取消该候选。")
+                            error("If you have a qualified candidate waiting to be processed, apply it, roll back or cancel it.")
                         }
                         val recovery = runtimeProfileStore.rejectCandidate(
                             transactionId = existing.journal.transactionId,
                             failureStage = "USER_EDIT_REPLACED",
                             failureCode = "SUPERSEDED",
-                            failureSummary = "用户继续修改运行参数，旧候选已被新候选替换。"
+                            failureSummary = "The user continues to modify the running parameters, and the old candidate has been replaced by the new candidate."
                         )
                         runtimeProfileStore.completeRecovery(
                             transactionId = existing.journal.transactionId,
@@ -119,7 +119,7 @@ internal fun stageDirectParameterProfileFor(
                             transactionId = transactionId,
                             failureStage = "USER_EDIT_SUPERSEDED",
                             failureCode = "SUPERSEDED",
-                            failureSummary = "候选建立期间用户再次修改参数，失效候选已撤销。"
+                            failureSummary = "The user changes the parameter again during the candidate's establishment and the invalid candidate is withdrawn."
                         )
                         runtimeProfileStore.completeRecovery(transactionId, recovery.rollbackProfileId)
                         return@runCatching
@@ -133,12 +133,12 @@ internal fun stageDirectParameterProfileFor(
                             pendingProfile = AgentPendingProfile(
                                 profileId = candidate.profileId,
                                 revision = candidate.revision,
-                                summary = "当前 n_ctx=$currentCtx · 待应用 n_ctx=$pendingCtx",
+                                summary = "Current n_ctx= ${currentCtx} · n_ctx= to be applied ${pendingCtx}",
                                 readyToApply = true
                             ),
                             tuningJobState = AgentTuningJobState.PAUSED,
-                            tuningPhase = "自定义参数等待应用",
-                            statusMessage = "上下文已修改为 $pendingCtx，需要重新加载后生效；当前聊天仍使用 $currentCtx。"
+                            tuningPhase = "Customize parameters to wait for application",
+                            statusMessage = "Context modified to ${pendingCtx}, effective after reloading; current chat is still used ${currentCtx} 。"
                         )
                     }
                 }.onFailure { error ->
@@ -147,7 +147,7 @@ internal fun stageDirectParameterProfileFor(
                         it.copy(
                             pendingProfile = null,
                             reloadRequired = true,
-                            statusMessage = "自定义参数候选建立失败：${error.message ?: "未知错误"}"
+                            statusMessage = "Could not close temporary folder: %s ${error.message?: "Unknown error"}"
                         )
                     }
                 }

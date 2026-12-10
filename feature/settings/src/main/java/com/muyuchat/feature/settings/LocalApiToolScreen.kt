@@ -50,15 +50,15 @@ fun LocalApiToolScreen(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var showApiDocs by rememberSaveable { mutableStateOf(false) }
-    var modelsSelfTest by rememberSaveable { mutableStateOf("尚未测试 /v1/models。") }
-    var chatSelfTest by rememberSaveable { mutableStateOf("尚未测试 /v1/chat/completions。") }
-    var visionSelfTest by rememberSaveable { mutableStateOf("尚未测试图片输入接口。") }
+    var modelsSelfTest by rememberSaveable { mutableStateOf("Not yet tested /v1/Models.") }
+    var chatSelfTest by rememberSaveable { mutableStateOf("Not yet tested /v1/chat/complements.") }
+    var visionSelfTest by rememberSaveable { mutableStateOf("The image input interface has not yet been tested.") }
     var selfTestBusy by remember { mutableStateOf(false) }
     val localBaseAddress = state.localApiAddress
         .ifBlank { "http://127.0.0.1:11435/v1" }
         .normalizedApiBase()
     val openBaseAddress = state.openApiAddress
-        .ifBlank { "http://本机局域网IP:11435/v1" }
+        .ifBlank { "http://local area network IP:11435/v1" }
         .normalizedApiBase()
     val openAddress = "$openBaseAddress/chat/completions"
     val webChatAddress = openBaseAddress.removeSuffix("/v1")
@@ -79,7 +79,7 @@ fun LocalApiToolScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 McaIconButton(
-                    contentDescription = "返回",
+                    contentDescription = "Back",
                     onClick = { if (showApiDocs) showApiDocs = false else onBack() },
                     glyphSize = McaIconSize.L,
                     // Preserve the previous IconButton content colour while adding press feedback.
@@ -88,9 +88,9 @@ fun LocalApiToolScreen(
                     Icon(McaIcons.Close, contentDescription = null)
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(if (showApiDocs) "API使用文档" else "本地 API", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(if (showApiDocs) "API Use Document" else "Local API", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(
-                        if (showApiDocs) "连接参数、接口路径、流式输出与排错" else "OpenAI 兼容接口与网页对话",
+                        if (showApiDocs) "Connect parameters, interface paths, current output and sorting errors" else "OpenAI Compatible Interface and Web Dialogue",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -98,7 +98,7 @@ fun LocalApiToolScreen(
             }
             Spacer(Modifier.width(8.dp))
             McaButton(style = McaButtonStyle.Text, onClick = { showApiDocs = !showApiDocs }) {
-                Text(if (showApiDocs) "接口信息" else "API使用文档")
+                Text(if (showApiDocs) "Interface Information" else "API Use Document")
             }
         }
         if (showApiDocs) {
@@ -127,12 +127,12 @@ fun LocalApiToolScreen(
                     apiKey = state.apiKey,
                     onCopyLocalBase = {
                         scope.launch {
-                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("MCA 本机 Base URL", localBaseAddress)))
+                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("MCA Base URL", localBaseAddress)))
                         }
                     },
                     onCopyOpenBase = {
                         scope.launch {
-                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("MCA 局域网 Base URL", openBaseAddress)))
+                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("MCA LAN Base URL", openBaseAddress)))
                         }
                     },
                     onCopyKey = {
@@ -150,28 +150,28 @@ fun LocalApiToolScreen(
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("服务开关", fontWeight = FontWeight.Bold)
+                        Text("Service Switches", fontWeight = FontWeight.Bold)
                         Column {
                             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text("本机调用", fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                                Text("This is called", fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                                 Spacer(Modifier.width(12.dp))
-                                McaSwitch(checked = state.apiEnabled, onCheckedChange = onApiToggle, contentDescription = "本机调用")
+                                McaSwitch(checked = state.apiEnabled, onCheckedChange = onApiToggle, contentDescription = "This is called")
                             }
-                            Text("供同一台设备上的客户端、浏览器或本机组件访问。", style = MaterialTheme.typography.bodySmall)
+                            Text("Access is provided to clients, browsers or in-house components of the same equipment.", style = MaterialTheme.typography.bodySmall)
                         }
                         HorizontalDivider()
                         Column {
                             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text("开放端口", fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                                Text("Open Port", fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                                 Spacer(Modifier.width(12.dp))
-                                McaSwitch(checked = state.restEnabled, onCheckedChange = onRestToggle, contentDescription = "开放端口")
+                                McaSwitch(checked = state.restEnabled, onCheckedChange = onRestToggle, contentDescription = "Open Port")
                             }
-                            Text("开启后同网段设备可通过 HTTP 访问本机模型服务。", style = MaterialTheme.typography.bodySmall)
+                            Text("The Internet-based mesh device can be accessed through HTTP.", style = MaterialTheme.typography.bodySmall)
                         }
                         Text(
-                            if (state.restEnabled) "开放端口已开启，请只在可信网络中使用。"
-                            else if (state.apiEnabled) "本机调用已开启；同设备客户端优先使用 127.0.0.1 地址。"
-                            else "本地 API 未开启。先开启“本机调用”；需要电脑访问时再开启“开放端口”。",
+                            if (state.restEnabled) "Open port is open, please use only on a trusted network."
+                            else if (state.apiEnabled) "This call is open; 127.0.0.1 addresses are preferred with the equipment client."
+                            else "Local API is not open. Open the \"Current Call\" first; open the \"Open Port\" when computer access is required.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -224,9 +224,9 @@ fun LocalApiToolScreen(
             }
             item {
                 InfoCard(
-                    title = "请求示例",
+                    title = "Example request",
                     primary = "POST $openAddress\nAuthorization: Bearer ${state.apiKey.ifBlank { "<api-key>" }}",
-                    secondary = "JSON 请求体使用 OpenAI Chat Completions 格式；stream=true 时返回 SSE 流式输出。"
+                    secondary = "Use the OpenAI Chat Completions format for the JSON body. Set stream=true to receive an SSE stream."
                 )
             }
         }
@@ -263,36 +263,36 @@ private fun ApiStatusCard(
         shape = RoundedCornerShape(12.dp)
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("接口状态", fontWeight = FontWeight.Bold)
+            Text("Interface Status", fontWeight = FontWeight.Bold)
             InfoLine(
-                label = "服务状态",
-                value = if (apiEnabled) "运行中" else "未开启"
+                label = "Service Status",
+                value = if (apiEnabled) "Running" else "Unopened"
             )
             InfoLine(
-                label = "本机 Base URL",
+                label = "Base URL",
                 value = localBaseAddress
             )
             InfoLine(
-                label = "局域网 Base URL",
-                value = if (restEnabled) openBaseAddress else "$openBaseAddress（需开启开放端口）"
+                label = "LAN Base URL",
+                value = if (restEnabled) openBaseAddress else "$openBaseAddress(open port to open)"
             )
             InfoLine(
                 label = "API Key",
-                value = if (apiKey.isBlank()) "未生成" else "已生成，复制后填入客户端 Key/Token"
+                value = if (apiKey.isBlank()) "Not generated" else "Generated, copy and fill in client Key/Token"
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 McaButton(style = McaButtonStyle.Outlined, onClick = onCopyLocalBase, modifier = Modifier.weight(1f)) {
                     Icon(McaIcons.ContentCopy, contentDescription = null)
-                    Text("本机", modifier = Modifier.padding(start = 6.dp))
+                    Text("On device", modifier = Modifier.padding(start = 6.dp))
                 }
                 McaButton(style = McaButtonStyle.Outlined, onClick = onCopyOpenBase, modifier = Modifier.weight(1f)) {
                     Icon(McaIcons.ContentCopy, contentDescription = null)
-                    Text("局域网", modifier = Modifier.padding(start = 6.dp))
+                    Text("Local area network", modifier = Modifier.padding(start = 6.dp))
                 }
             }
             McaButton(style = McaButtonStyle.Primary, onClick = onCopyKey, enabled = apiKey.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
                 Icon(McaIcons.ContentCopy, contentDescription = null)
-                Text("复制 API Key", modifier = Modifier.padding(start = 6.dp))
+                Text("Copy API Key", modifier = Modifier.padding(start = 6.dp))
             }
         }
     }
@@ -316,9 +316,9 @@ private fun ApiSelfTestCard(
         shape = RoundedCornerShape(12.dp)
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("连接自检", fontWeight = FontWeight.Bold)
+            Text("Connection Self-check", fontWeight = FontWeight.Bold)
             Text(
-                if (enabled) "测试结果会显示在这里，不再依赖顶部通知。" else "先开启“本机调用”并确认 API Key 已生成。",
+                if (enabled) "The test results will be shown here, no longer dependent on top notification." else "Start with \"this machine calls\" and confirm that API Key has been generated.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -328,14 +328,14 @@ private fun ApiSelfTestCard(
                     enabled = enabled && !busy,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("测试模型列表")
+                    Text("Test Model List")
                 }
                 McaButton(style = McaButtonStyle.Outlined,
                     onClick = onTestChat,
                     enabled = enabled && !busy,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("测试聊天接口")
+                    Text("Test Chat Interface")
                 }
             }
             McaButton(style = McaButtonStyle.Outlined,
@@ -343,22 +343,22 @@ private fun ApiSelfTestCard(
                 enabled = enabled && !busy,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("测试识图接口")
+                Text("Test image recognition")
             }
             ApiSelfTestResultBlock(
                 title = "/v1/models",
-                primary = if (busy) "正在测试..." else modelsResult,
-                secondary = "用于确认 Base URL、Key 和模型列表路径是否正确。"
+                primary = if (busy) "Testing..." else modelsResult,
+                secondary = "To confirm whether Base URL, Key and model list paths are correct."
             )
             ApiSelfTestResultBlock(
                 title = "/v1/chat/completions",
-                primary = if (busy) "正在测试..." else chatResult,
-                secondary = "会发起一次 SSE 流式短输出，并检查 [DONE] 终止帧；未加载本地模型时会返回 503。"
+                primary = if (busy) "Testing..." else chatResult,
+                secondary = "The SSE flow short output is launched and the [DONE] stop frame is checked; returns 503 if the local model is not loaded."
             )
             ApiSelfTestResultBlock(
                 title = "image_url",
-                primary = if (busy) "正在测试..." else visionResult,
-                secondary = "会发送一张极小的 base64 测试图；本地识图需 vision_ready=true。"
+                primary = if (busy) "Testing..." else visionResult,
+                secondary = "Sends a very small base64 test map; local visual_ready=true"
             )
         }
     }
@@ -396,100 +396,100 @@ private fun ApiUsageDocumentContent(
     ) {
         item {
             InfoCard(
-                title = "用途",
-                primary = "让通用第三方 OpenAI-compatible 客户端调用 MCA 已加载的本地聊天模型。",
-                secondary = "适用于同一设备、本地浏览器、同网段电脑或其他受信任设备；模型仍在手机端本地运行。"
+                title = "Use",
+                primary = "Let the General third party OpenAI-compatible client call the loaded local chat model MCA.",
+                secondary = "For the same device, local browser, mesh computer or other trusted device; the model is still being operated locally at the end of the cell phone."
             )
         }
         item {
             InfoCard(
-                title = "连接前准备",
-                primary = "1. 先在 MCA 顶部选择并加载一个本地聊天模型。\n2. 开启“本机调用”。\n3. 需要另一台设备访问时，再开启“开放端口”。",
-                secondary = "未加载模型时，聊天接口会返回 503；开放端口只建议在可信 Wi-Fi 或热点环境中临时开启。"
+                title = "Prepare for connection",
+                primary = "1. Select and load a local chat model first at the top of MCA. \n turn on the \"this machine calls\". \n the \"open port\" is opened when another equipment is required.",
+                secondary = "When the model is not loaded, the chat interface returns 503; the open port only suggests temporary opening in a trusted Wi-Fi or hotspot environment."
             )
         }
         item {
             InfoCard(
-                title = "推荐配置",
-                primary = "协议：OpenAI-compatible\nBase URL：填到 /v1\nAPI Key：填写下方 Key\n模型：优先从 /v1/models 自动选择",
-                secondary = "不要把 Base URL 填成完整的 /v1/chat/completions，除非客户端明确要求填写完整请求地址。"
+                title = "Recommended Configuration",
+                primary = "Protocol: OpenAI -compatible \n base URL: Fill in /v1 \n API Key: Fill in below Key \n model: Prioritize automatic selection from /v1/ Models",
+                secondary = "Do not fill Base URL in a complete /v1/chat/complements unless the client specifically requests to complete the full request address."
             )
         }
         item {
             InfoCard(
-                title = "同设备连接",
+                title = "Connect to device",
                 primary = localBaseAddress,
-                secondary = "客户端和 MCA 在同一台 Android 设备上运行时优先使用。若客户端无法访问 127.0.0.1，可开启“开放端口”后改用同网段地址。"
+                secondary = "The client and MCA will be given priority when running on the same Android device. If the client is unable to access 127.0.0.1, you can switch to the same address as the \"open port\" after opening."
             )
         }
         item {
             InfoCard(
-                title = "同网段连接",
+                title = "Connect to a segment",
                 primary = openBaseAddress,
-                secondary = "另一台设备访问 MCA 时使用；需要开启“开放端口”，并确保两台设备在同一可信网络。"
+                secondary = "Another device is used when accessing MCA; an \"open port\" needs to be opened and to ensure that two devices are in the same credible network."
             )
         }
         item {
             InfoCard(
                 title = "API Key",
-                primary = apiKey.ifBlank { "未生成" },
-                secondary = "客户端的 Key、Token 或 Authorization 字段填写这个值。请求头格式：Authorization: Bearer <api-key>。"
+                primary = apiKey.ifBlank { "Not generated" },
+                secondary = "The client's Key, Token or Autoration field fills this value. Request header format: Autoration: Bearer <api-key>."
             )
         }
         item {
             InfoCard(
-                title = "兼容接口",
+                title = "Compatible Interfaces",
                 primary = "GET /v1/models\nPOST /v1/chat/completions\nGET /health\nGET /",
-                secondary = "/v1/models 可用于模型列表；/health 可用于连接检测；/ 是内置网页对话入口。"
+                secondary = "/v1/Models can be used for model lists; /health can be used for connection testing;/ is an built-in web dialogue portal."
             )
         }
         item {
             InfoCard(
-                title = "流式输出",
-                primary = "聊天接口支持普通 JSON 和 stream=true 的 SSE 流式输出。\n响应格式：data: {...}\ndata: [DONE]",
-                secondary = "MCA 会兼容常见连接测试请求，包括多条 system 消息、无 user 的探测消息，以及 Accept: text/event-stream。"
+                title = "Streaming",
+                primary = "Chat interface supports the regular JSON and stream=true 's SSE current output. \n response format: Data: {...} \ndata: [DONE]",
+                secondary = "MCA will be compatible with common connection test requests, including multiple system messages, no user detection messages, and Accept: text/event-stream."
             )
         }
         item {
             InfoCard(
-                title = "角色设定",
-                primary = "客户端未发送 system 消息时，MCA 会继承当前“助手与角色”的系统提示词。\n客户端发送 system 消息时，优先使用客户端自己的角色设定。",
-                secondary = "这可以兼容通用第三方 OpenAI-compatible 客户端的角色卡，同时避免模型重载后丢失 MCA 当前助手。"
+                title = "Role Settings",
+                primary = "MCA will inherit the current \"Associate and Role\" system tip when the client does not send system messages. \n when the client sends system messages, the client 's own character setting is preferred.",
+                secondary = "Supports character cards in third-party OpenAI-compatible clients and keeps the selected MCA assistant when the model reloads."
             )
         }
         item {
             InfoCard(
-                title = "图片输入",
-                primary = "兼容 messages 里的 image_url，也兼容 Responses 风格 input_image。支持 data:image base64、本地可读路径、file: URL、可访问的 http(s) 图片。",
-                secondary = "Android content:// 不能稳定跨应用传给本机 HTTP API，建议转成 base64 或文件路径。本地识图需要先加载 MNN 多模态包，或加载多模态 GGUF 并绑定匹配 mmproj；/v1/models 会返回 vision_ready，也可以在本地 API 页面直接运行“测试识图接口”。云端识图需要在对应云端推理引擎中开启图片输入能力，实际效果由所选模型和服务商决定。"
+                title = "Picture Input",
+                primary = "Compatible message_url and resones input_image. Supports data:image base64, local readable path, file: URL, accessible http(s) pictures.",
+                secondary = "Android content://Can't Stable Cross-Application to My Machine HTTP API, suggests moving to base64 or file path. Local knowledge maps need to load MNN multi-modular packages, or load multi-modular GGUF and bind to match mmproj;/v1/Models will return to view_ready, or run the \"testing mapping interface\" directly on the local API page. Cloud awareness maps need to open the image input capability in the corresponding cloud-based reasoning engine, the actual effects being determined by the selected model and service provider."
             )
         }
         item {
             InfoCard(
-                title = "完整聊天接口",
+                title = "Full Chat Interface",
                 primary = chatCompletionsAddress,
-                secondary = "仅在客户端要求填写完整请求地址，或你手动发起 HTTP 请求时使用。"
+                secondary = "Use only when the client requests to complete the request address, or if you manually initiate the HTTP request."
             )
         }
         item {
             InfoCard(
-                title = "网页对话",
+                title = "Web dialogue",
                 primary = webChatAddress,
-                secondary = "浏览器打开后可直接使用网页界面，支持文本聊天和图片附件；同网段访问同样需要开启“开放端口”。"
+                secondary = "The browser can use the web interface directly to support text chats and photo attachments; access to the web also requires the opening of the Open Port."
             )
         }
         item {
             InfoCard(
-                title = "配置步骤",
-                primary = "1. 客户端选择 OpenAI-compatible 或自定义 OpenAI 接口。\n2. 填写 Base URL 和 API Key。\n3. 刷新模型列表，选择 MCA 返回的模型。\n4. 发送一条短消息验证聊天。",
-                secondary = "如果客户端必须手动填写模型名，可复制 /v1/models 返回的 id。"
+                title = "Configure Steps",
+                primary = "Client selection OpenAI -compatible or custom OpenAI interface. \n2. Fill out Base URL and API Key. \n3. Refresh the list of models and select the model that MCA returns. \n send a SMS to verify the chat.",
+                secondary = "If the client has to manually fill out the model name, copy the id returned by /v1/Models."
             )
         }
         item {
             InfoCard(
-                title = "常见错误",
-                primary = "无法获取模型列表：检查 Base URL 是否填到 /v1。\n401：API Key 缺失或不正确。\n404：客户端拼接了错误路径，重新检查 Base URL。\n503：MCA 尚未加载本地模型。\n连接超时：检查开放端口、同网段、VPN 或网络隔离。\nAndroid 客户端无请求：确认客户端允许 HTTP 明文访问，或通过可信 HTTPS 反代连接。",
-                secondary = "如果同设备 127.0.0.1 不通，通常改用同网段地址即可定位问题。开放端口用完后建议关闭。"
+                title = "Common Errors",
+                primary = "Can not get list of models: check if Base URL is filled in / v1. \n401: API Key is missing or incorrect. \n404: The client spelled the wrong path and recheck Base URL. \n503: MCA has not yet loaded local models. \n connection timed out: Check open ports, mesh, VPN or network isolation. \n android client has no request: Confirms that the client allows HTTP explicit access, or a credible HTTPS intergenerational connection.",
+                secondary = "If it is not working with equipment 127.0.0.1, it is usually possible to locate with the same address."
             )
         }
     }

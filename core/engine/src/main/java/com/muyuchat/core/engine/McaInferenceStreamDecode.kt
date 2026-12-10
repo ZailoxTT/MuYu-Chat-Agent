@@ -290,7 +290,7 @@ internal suspend fun McaInferenceService.runDecodeSamplingLoop(
                     )
                 }
                 if (!visibleOutputSeen) {
-                    val message = "本地模型本轮没有生成可见正文。请重试；若持续发生，请降低上下文或更换模型。"
+                    val message = "The local model returned no visible reply. Retry. If it persists, reduce the context size or switch models."
                     // Treat a whitespace-only/filtered turn as failed state.
                     // This prevents LiteRT (and other KV-backed runners) from
                     // reusing a session whose committed history was rejected

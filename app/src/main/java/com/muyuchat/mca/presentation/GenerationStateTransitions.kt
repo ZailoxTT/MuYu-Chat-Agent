@@ -53,7 +53,7 @@ internal fun MainUiState.afterClearChatGenerationStopped(stats: RuntimeStats): M
     generationStats = null,
     promptContextUsage = null,
     engineLifecycle = stats.lifecycleAfterGeneration(),
-    statusMessage = "已清空对话，上下文已重置"
+    statusMessage = "Clear dialogue, context reset"
 )
 
 internal fun MainUiState.afterBackgroundGenerationStopped(
@@ -67,9 +67,9 @@ internal fun MainUiState.afterBackgroundGenerationStopped(
     generationStats = null,
     engineLifecycle = stats.lifecycleAfterGeneration(),
     statusMessage = if (nativeStopIssued) {
-        "应用进入后台，已停止生成以降低发热和耗电。"
+        "Application to backstage has ceased generation to reduce heat and power consumption."
     } else {
-        "应用进入后台，当前生成已结束或取消。"
+        "Apply to backstage and the current generation is closed or cancelled."
     }
 )
 

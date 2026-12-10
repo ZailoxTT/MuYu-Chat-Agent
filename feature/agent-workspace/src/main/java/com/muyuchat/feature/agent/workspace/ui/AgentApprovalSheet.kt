@@ -76,16 +76,16 @@ internal fun AgentApprovalSheet(
                     .verticalScroll(rememberScrollState())
             ) {
                 if (approval.expired) {
-                    ApprovalWarningCard("授权已过期，允许操作不会生效。")
+                    ApprovalWarningCard("The authorization has expired and the operation is not allowed to take effect.")
                     Spacer(Modifier.height(10.dp))
                 }
                 approval.scopeSummary?.let { scope ->
-                    ApprovalGroupCard("资源范围", listOf(scope))
+                    ApprovalGroupCard("Scope of resources", listOf(scope))
                     Spacer(Modifier.height(10.dp))
                 }
-                ApprovalGroupCard("读取目标", approval.readTargets)
-                ApprovalGroupCard("写入目标", approval.writeTargets)
-                ApprovalGroupCard("网络目标", approval.networkTargets)
+                ApprovalGroupCard("Read Target", approval.readTargets)
+                ApprovalGroupCard("Writing Target", approval.writeTargets)
+                ApprovalGroupCard("Network objectives", approval.networkTargets)
                 approval.overwrite?.let { overwrite ->
                     Spacer(Modifier.height(10.dp))
                     OverwriteCard(overwrite)
@@ -100,7 +100,7 @@ internal fun AgentApprovalSheet(
                 if (!approval.hasStructuredDetails) {
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        text = "运行器未提供结构化目标摘要；以下冻结哈希是本次授权的精确绑定。",
+                        text = "Operator does not provide a structured summary of objectives; the freeze below is the exact binding of this authorization.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -129,7 +129,7 @@ internal fun AgentApprovalSheet(
                         .testTag("agent.approval.deny"),
                     enabled = !inFlight && approval.actionable
                 ) {
-                    Text("拒绝")
+                    Text("Deny")
                 }
                 McaButton(
                     style = McaButtonStyle.Primary,
@@ -141,7 +141,7 @@ internal fun AgentApprovalSheet(
                         .testTag("agent.approval.allowOnce"),
                     enabled = !inFlight && approval.actionable
                 ) {
-                    Text("允许一次")
+                    Text("Allowed once")
                 }
             }
             McaButton(
@@ -153,7 +153,7 @@ internal fun AgentApprovalSheet(
                     .heightIn(min = 48.dp)
                     .padding(bottom = 8.dp)
             ) {
-                Text("稍后处理")
+                Text("I'll deal with it later")
             }
         }
     }
@@ -179,7 +179,7 @@ private fun ApprovalHeader(approval: AgentApprovalUi) {
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "工具授权请求",
+                text = "Tool Authorization Request",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -196,7 +196,7 @@ private fun ApprovalHeader(approval: AgentApprovalUi) {
                 )
             }
             Text(
-                text = "来源：${approval.source.label}",
+                text = "Source: ${approval.source.label}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("agent.approval.source")
@@ -253,21 +253,21 @@ private fun OverwriteCard(overwrite: AgentOverwriteUi) {
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
             Text(
-                text = "覆盖变更",
+                text = "Override changes",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             overwrite.path?.let { path ->
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "路径：$path",
+                    text = "Path: $path",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Spacer(Modifier.height(6.dp))
-            OverwriteHashLine("覆盖前", overwrite.beforeHash ?: "新建文件")
-            OverwriteHashLine("覆盖后", overwrite.afterHash ?: "未提供")
+            OverwriteHashLine("Overwrite Before", overwrite.beforeHash ?: "New File")
+            OverwriteHashLine("Overwrite After", overwrite.afterHash ?: "Not provided")
         }
     }
 }
@@ -302,7 +302,7 @@ private fun ApprovalArgumentsCard(arguments: String, truncated: Boolean) {
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
             Text(
-                text = "参数摘要",
+                text = "Summary of parameters",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -317,7 +317,7 @@ private fun ApprovalArgumentsCard(arguments: String, truncated: Boolean) {
             }
             if (truncated) {
                 Text(
-                    text = "参数摘要已截断，执行只使用冻结后的完整参数。",
+                    text = "A summary of the parameters has been cut and only the complete parameters after the freeze are used.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp)
@@ -340,19 +340,19 @@ private fun ApprovalBoundIdentityCard(approval: AgentApprovalUi) {
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
             Text(
-                text = "绑定身份",
+                text = "Identified",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "身份 ${approval.principal ?: "未提供"} · 授权 ${approval.approvalIdShort}",
+                text = "Identity ${approval.principal ?: "Not provided"} :: Authorization ${approval.approvalIdShort}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = "调用 ${approval.invocationIdShort} · 运行 epoch ${approval.runEpoch}" +
-                    " · 策略 v${approval.policyVersion}",
+                text = "Call ${approval.invocationIdShort} Run epoch ${approval.runEpoch}" +
+                    " · • Strategy v ${approval.policyVersion}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -372,19 +372,19 @@ private fun ApprovalFrozenBindingCard(approval: AgentApprovalUi) {
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
             Text(
-                text = "冻结绑定",
+                text = "Freeze binding",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "参数 ${approval.argsHashShort} · Schema ${approval.schemaHashShort}",
+                text = "Parameters ${approval.argsHashShort} · Schema ${approval.schemaHashShort}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = "资源 ${approval.resourceFingerprintShort} · 策略 v${approval.policyVersion}" +
-                    " · 运行 epoch ${approval.runEpoch}",
+                text = "Resources ${approval.resourceFingerprintShort} • Strategy v ${approval.policyVersion}" +
+                    " · Run epoch ${approval.runEpoch}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

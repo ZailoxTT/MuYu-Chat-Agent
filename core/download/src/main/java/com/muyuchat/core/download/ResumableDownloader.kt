@@ -80,7 +80,7 @@ class ResumableDownloader(
         }
 
         throw IOException(
-            "下载未完成，已保留临时文件（${formatBytes(tempFile.length())}）。重新点击下载会从已下载位置续传。${friendlyError(lastError)}",
+            "Download incomplete. The partial file (${formatBytes(tempFile.length())}) was saved. Tap Download again to resume. ${friendlyError(lastError)}",
             lastError
         )
         }
@@ -133,13 +133,13 @@ class ResumableDownloader(
                     return@coroutineScope finalizeDownload(remote, tempFile, finalFile, knownLength, onProgress)
                 }
                 resetPartial(tempFile)
-                throw IOException("服务端下载断点已失效，正在重新下载完整文件。")
+                throw IOException("The server no longer accepts this resume point. Downloading the full file again.")
             }
             require(response.code == 200 || response.code == 206) {
-                "模型下载失败：HTTP "+response.code
+                "Model download failed. HTTP "+response.code
             }
             require(response.header("Content-Encoding")?.let { it.equals("identity", ignoreCase = true) } != false) {
-                "服务端返回了压缩内容，无法校验模型原始文件。"
+                "The server returned compressed data, so the original model file cannot be verified."
             }
 
             val append = downloaded > 0L && response.code == 206
@@ -158,8 +158,8 @@ class ResumableDownloader(
                 val changedObject = append && ifRange != null && responseValidator != ifRange
                 if (invalidRange || changedObject) {
                     resetPartial(tempFile)
-                    throw IOException(if (changedObject) "下载文件版本已变化，正在重新下载完整文件。"
-                        else "服务端续传范围不匹配，正在重新下载完整文件。")
+                    throw IOException(if (changedObject) "The file version changed. Downloading the full file again."
+                        else "The server returned the wrong byte range. Downloading the full file again.")
                 }
             }
             if (!append) {
@@ -174,7 +174,7 @@ class ResumableDownloader(
             writePartialReceipt(tempFile, remote, responseValidator, expectedLength)
             onProgress(snapshot(remote, tempFile, finalFile, expectedLength, downloaded, DownloadStatus.RUNNING))
 
-            val body = requireNotNull(response.body) { "下载响应为空。" }
+            val body = requireNotNull(response.body) { "The download response was empty." }
             storageBudget.requireAvailable(tempFile, (expectedLength - downloaded).coerceAtLeast(0L))
             RandomAccessFile(tempFile, "rw").use { output ->
                 output.seek(downloaded)
@@ -230,20 +230,20 @@ class ResumableDownloader(
         onProgress: (DownloadTaskSnapshot) -> Unit
     ): DownloadTaskSnapshot {
         if (!tempFile.isFile || tempFile.length() <= 0L) {
-            error("下载内容为空，未安装空模型文件。请检查仓库文件地址后重试。")
+            error("The download returned an empty file. Check the repository file URL and retry.")
         }
         if (expectedLength > 0L) {
             val actualLength = tempFile.length()
             if (actualLength != expectedLength) {
                 if (actualLength > expectedLength) tempFile.delete()
-                error("下载大小不匹配：$actualLength / $expectedLength。${if (actualLength > expectedLength) "已删除异常临时文件，请重新下载。" else "已保留临时文件，下次会继续续传。"}")
+                error("Download size mismatch: $actualLength / $expectedLength. ${if (actualLength > expectedLength) "The invalid partial file was removed. Download again." else "The partial file was saved. The next download will resume."}")
             }
         }
         if (!remote.sha256.isNullOrBlank()) {
             val actual = sha256(tempFile)
             if (!actual.equals(remote.sha256, ignoreCase = true)) {
                 tempFile.delete()
-                error("SHA-256 校验失败，已删除损坏临时文件，请重新下载。实际：$actual")
+                error("SHA-256 verification failed. The corrupt partial file was removed. Download again. Actual SHA-256: $actual")
             }
         }
 
@@ -294,7 +294,7 @@ class ResumableDownloader(
     }
 
     private fun resetPartial(temp: File) {
-        if (temp.exists() && !temp.delete()) throw IOException("无法清理失效下载断点："+temp.name)
+        if (temp.exists() && !temp.delete()) throw IOException("Could not clear the invalid resume point: "+temp.name)
         partialReceiptFile(temp).delete()
     }
 
@@ -346,39 +346,39 @@ class ResumableDownloader(
         willRetry: Boolean
     ): String {
         val prefix = if (willRetry) {
-            "下载连接中断，正在重试 $attempt/$totalAttempts。"
+            "The download connection dropped. Retrying ($attempt/$totalAttempts)."
         } else {
-            "下载多次中断，已暂停。"
+            "Download paused after repeated interruptions."
         }
-        val resume = "已保留 ${formatBytes(tempFile.length())} 临时文件，重新点击下载会尝试续传。"
-        return "$prefix$resume${friendlyError(error)}"
+        val resume = "The partial file (${formatBytes(tempFile.length())}) was saved. Tap Download again to try resuming."
+        return "$prefix $resume ${friendlyError(error)}"
     }
 
     private fun friendlyError(error: Throwable?): String {
         val raw = error?.message.orEmpty()
         val lower = raw.lowercase()
         return when {
-            raw.isBlank() -> "如网络不稳定，请切换 Wi-Fi 或保持屏幕常亮后重试。"
+            raw.isBlank() -> "If the connection is unstable, switch Wi-Fi networks or keep the screen on and try again."
             "software caused connection abort" in lower ||
                 "unexpected end of stream" in lower ||
                 "socket closed" in lower ||
                 "connection reset" in lower ->
-                "原因：网络连接被系统或远端中断，通常可续传。"
+                "The system or server dropped the connection. You can usually resume the download."
             "timeout" in lower || "timed out" in lower ->
-                "原因：网络超时。建议切换更稳定的 Wi-Fi 后继续下载。"
+                "The connection timed out. Switch to a more stable Wi-Fi network and resume."
             "http 403" in lower ->
-                "原因：远端拒绝访问。请确认模型权限、ModelScope 登录状态或访问令牌。"
+                "The server denied access. Check the model permissions, your ModelScope sign-in, or your access token."
             "http 404" in lower ->
-                "原因：文件地址不存在或仓库 revision 已变化。请刷新模型列表后重试。"
+                "The file URL no longer exists or the repository revision changed. Refresh the model list and retry."
             "http 5" in lower ->
-                "原因：ModelScope 服务端临时异常。稍后重试通常可恢复。"
+                "ModelScope is temporarily unavailable. Try again later."
             "sha-256" in lower ->
-                "原因：校验失败，损坏临时文件会被删除，请重新下载。"
-            "大小不匹配" in raw ->
-                "原因：文件长度不一致。MCA 会保留未完成临时文件并优先续传。"
-            "no space" in lower || "enospc" in lower || "空间" in raw ->
-                "原因：存储空间不足。请清理空间后继续。"
-            else -> "最后错误：$raw"
+                "Verification failed. The corrupt partial file will be removed. Download again."
+            "size mismatch" in lower || "大小不匹配" in raw ->
+                "The file length differs from the expected size. MCA saves partial files and tries to resume."
+            "no space" in lower || "enospc" in lower || "storage is low" in lower || "空间" in raw ->
+                "Storage is low. Free up space to continue."
+            else -> "Last error: $raw"
         }
     }
 
@@ -408,7 +408,7 @@ class ResumableDownloader(
             ?.toLongOrNull()
 
     private fun currentThreadInterruptedCheck() {
-        if (Thread.currentThread().isInterrupted) throw IOException("下载线程已中断。")
+        if (Thread.currentThread().isInterrupted) throw IOException("The download thread was interrupted.")
     }
 
     companion object {

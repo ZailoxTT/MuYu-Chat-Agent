@@ -28,7 +28,7 @@ internal fun startLocalImageGenerationWatchdogFor(store: UiStateWriter<ImageJobC
         store.update { state ->
             val job = state.imageJobs.firstOrNull { it.id == jobId }
             if (job?.status == ImageGenerationStatusRecord.QUEUED || job?.status == ImageGenerationStatusRecord.GENERATING) {
-                val message = "本地生图耗时超过 8 分钟，native 后端仍在运行。可点击停止，当前图执行结束后会退出。"
+                val message = "Local graphics take more than 8 minutes, and the native backend is still running. Click to stop and exit after the current graphic is executed."
                 state.copy(
                     imageJobs = state.imageJobs.updateImageJob(jobId, ImageGenerationStatusRecord.GENERATING, message),
                     statusMessage = message

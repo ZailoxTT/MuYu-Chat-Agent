@@ -184,15 +184,15 @@ internal fun AppStartupScreen(state: AppStartupState, onRetry: () -> Unit, onSki
                     label = state.phase.label,
                 )
                 Spacer(Modifier.height(6.dp))
-                CaptionLine(reveal = reveal, text = "大型模型的扫描将在后台继续。")
+                CaptionLine(reveal = reveal, text = "Large model scans will continue in the background.")
 
                 if (state.slow) {
                     Spacer(Modifier.height(22.dp))
                     NoticeCard(
                         reveal = reveal,
                         delay = 0.66f,
-                        text = "启动时间较长，可能正在整理聊天记录、知识库或模型目录。",
-                        primaryLabel = "暂缓模型扫描，先进入应用",
+                        text = "Startup is taking longer than usual. MCA may still be organizing chats, knowledge bases, or model files.",
+                        primaryLabel = "Open app and scan models later",
                         onPrimary = onSkipScan,
                     )
                 }
@@ -202,16 +202,16 @@ internal fun AppStartupScreen(state: AppStartupState, onRetry: () -> Unit, onSki
                     reveal = reveal,
                     delay = 0.2f,
                     text = state.problem.orEmpty(),
-                    primaryLabel = "暂缓模型扫描，继续启动",
+                    primaryLabel = "Continue without scanning models",
                     onPrimary = onSkipScan,
-                    secondaryLabel = "重新启动",
+                    secondaryLabel = "Restart",
                     onSecondary = onRetry,
-                    tertiaryLabel = "复制诊断信息",
+                    tertiaryLabel = "Copy diagnostics",
                     onTertiary = {
                         context.getSystemService(ClipboardManager::class.java)
-                            .setPrimaryClip(ClipData.newPlainText("MCA 启动诊断", state.diagnostic))
+                            .setPrimaryClip(ClipData.newPlainText("MCA startup diagnostics", state.diagnostic))
                     },
-                    footnote = "无需卸载或清除应用数据。进入应用后可在模型页刷新本地模型。",
+                    footnote = "You can scan models later by refreshing the list in Models.",
                 )
             }
         }
@@ -367,7 +367,7 @@ private fun StartupProgress(progress: () -> Float, reveal: (Float) -> Float) {
             .height(4.dp)
             .graphicsLayer { alpha = reveal(0.42f) }
             .clip(CircleShape)
-            .semantics { contentDescription = "启动进度" },
+            .semantics { contentDescription = "Startup progress" },
     ) {
         LinearProgressIndicator(
             progress = progress,

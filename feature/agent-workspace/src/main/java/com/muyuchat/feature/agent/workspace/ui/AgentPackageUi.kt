@@ -37,22 +37,22 @@ internal fun AgentPackageStatusBanner(
     val current = operation ?: return
     when (current.status) {
         AgentWorkspaceStatus.PACKAGE_EXPORTING -> PackageProgressBanner(
-            text = "正在导出任务包…",
+            text = "Exporting task package…",
             modifier = modifier
         )
 
         AgentWorkspaceStatus.PACKAGE_IMPORTING -> PackageProgressBanner(
-            text = "正在校验并导入任务包…",
+            text = "Verifying and importing task packages…",
             modifier = modifier
         )
 
         AgentWorkspaceStatus.PACKAGE_DELETING -> PackageProgressBanner(
-            text = "正在停止运行并删除任务…",
+            text = "Stopping and deleting tasks…",
             modifier = modifier
         )
 
         AgentWorkspaceStatus.PACKAGE_FAILED -> AgentInlineBanner(
-            message = current.message ?: "任务包操作失败。",
+            message = current.message ?: "Synchronising \"%s\"",
             modifier = modifier,
             isError = true,
             onDismiss = onDismiss
@@ -130,7 +130,7 @@ internal fun AgentPackageToggleItem(
         },
         modifier = Modifier
             .heightIn(min = 48.dp)
-            .semantics { stateDescription = if (checked) "已开启" else "已关闭" }
+            .semantics { stateDescription = if (checked) "On" else "Off" }
     )
 }
 
@@ -147,7 +147,7 @@ internal fun AgentDeleteTaskDialog(
 ) {
     McaDialog(
         onDismissRequest = { if (!busy) onCancel() },
-        title = { Text("删除任务？") },
+        title = { Text("Delete Tasks?") },
         text = {
             Column {
                 Text(
@@ -159,15 +159,15 @@ internal fun AgentDeleteTaskDialog(
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "如果任务仍在运行，会先停止当前运行并等待停止完成，然后删除任务与工作区。" +
-                        "已提交的产物会按删除策略清理；此操作不可撤销。",
+                    text = "If the task is still in operation, the current operation will be stopped and the task and the work area will be deleted." +
+                        "The products submitted are cleared according to the deletion strategy; this operation is irrevocable.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (busy) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "正在删除…",
+                        text = "Deleting…",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -182,7 +182,7 @@ internal fun AgentDeleteTaskDialog(
                 enabled = !busy,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("取消")
+                Text("Cancel")
             }
         },
         confirmButton = {
@@ -196,7 +196,7 @@ internal fun AgentDeleteTaskDialog(
                     contentColor = MaterialTheme.colorScheme.error
                 )
             ) {
-                Text("删除任务")
+                Text("Delete task")
             }
         }
     )

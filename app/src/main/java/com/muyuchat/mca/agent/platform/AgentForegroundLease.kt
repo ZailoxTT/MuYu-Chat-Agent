@@ -212,7 +212,7 @@ internal fun platformError(
     code: String,
     correlationId: String,
     causeRef: String?,
-    safeMessage: String = "Agent 无法保持后台运行，任务已暂停；请回到应用后重试。"
+    safeMessage: String = "Agent is unable to keep backstage running and the task is suspended; please try again when you return to application."
 ): AgentError = AgentError(
     code = code,
     category = AgentErrorCategory.RESOURCE,

@@ -89,8 +89,8 @@ internal fun GenieXChatRunner.backendDevicesFor(computeUnit: String, modelType: 
         return when (computeUnit) {
         ComputeUnitValue.CPU.value -> "CPU / GenieX llama.cpp"
         ComputeUnitValue.GPU.value -> "Adreno OpenCL / GenieX llama.cpp"
-        ComputeUnitValue.NPU.value -> "骁龙 HTP0 / GenieX llama.cpp"
-        ComputeUnitValue.HYBRID.value -> "骁龙 HTP + CPU / GenieX llama.cpp"
+        ComputeUnitValue.NPU.value -> "Snapdragon HTP0 / GenieX llama.cpp"
+        ComputeUnitValue.HYBRID.value -> "Snapdragon HTP + CPU / GenieX llama.cpp"
         else -> defaultBackendDevices
         }
     }

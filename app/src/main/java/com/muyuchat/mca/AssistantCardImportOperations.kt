@@ -16,7 +16,7 @@ internal fun importAssistantCardFor(
     rawJson: String
 ) {
     if (store.state.value.isGenerating) {
-        showStatus("请先停止当前生成，再导入角色卡")
+        showStatus("Please stop the current generation before importing a rolecard")
         return
     }
     val owner = captureContentImportOwner()
@@ -39,7 +39,7 @@ internal fun importAssistantCardFileFor(
     importOwner: ContentImportOwner? = null
 ) {
     if (store.state.value.isGenerating) {
-        showStatus("请先停止当前生成，再导入角色卡")
+        showStatus("Please stop the current generation before importing a rolecard")
         return
     }
     val owner = importOwner ?: captureContentImportOwner()
@@ -48,13 +48,13 @@ internal fun importAssistantCardFileFor(
             runCatching {
                 val uri = Uri.parse(uriString)
                 val stream = application.contentResolver.openInputStream(uri)
-                    ?: error("无法打开所选文件")
+                    ?: error("Could not open selected file")
                 stream.use(CharacterCardCodec::parse)
             }.getOrElse { error ->
                 CharacterCardParseResult.Failure(
                     CharacterCardParseError(
                         code = CharacterCardParseErrorCode.IO_ERROR,
-                        message = error.message ?: "无法读取所选文件",
+                        message = error.message ?: "Could not read selected file",
                         cause = error
                     )
                 )

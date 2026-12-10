@@ -353,7 +353,7 @@ bool MnnPromptCacheManager::capture_text_prefill(
         if (!mnnLog.empty()) {
             error += " MNN log: " + mnnLog;
         }
-        error += " 当前 MNN 模型与运行时可能不兼容或模型文件不完整，请重新导出模型或改用 GGUF 兼容引擎。";
+        error += " The model may be incompatible with this MNN runtime, or its files may be incomplete. Export it again or switch to the GGUF compatibility engine.";
         return false;
     }
     cache.token_history_after_prefill = context->history_tokens.size();

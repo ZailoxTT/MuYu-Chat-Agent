@@ -104,7 +104,7 @@ object ComfyCompatibilityMatrix {
     val NODE_SPECS: List<ComfyNodeSpec> = listOf(
         ComfyNodeSpec(
             classType = UNET_LOADER,
-            role = "DiT 模型加载；unet_name 参与固定 profile 文件名绑定",
+            role = "DiT model loaded;unet_name involved in fixing file name binding",
             inputs = listOf(
                 ComfyInputSpec("unet_name", ComfyInputKind.STRING, required = true),
                 ComfyInputSpec("weight_dtype", ComfyInputKind.STRING, required = true),
@@ -113,7 +113,7 @@ object ComfyCompatibilityMatrix {
         ),
         ComfyNodeSpec(
             classType = CLIP_LOADER,
-            role = "UMT5 文本编码器加载；type 必须为 wan",
+            role = "UMT5 text encoder loaded; type must be wan",
             inputs = listOf(
                 ComfyInputSpec("clip_name", ComfyInputKind.STRING, required = true),
                 ComfyInputSpec("type", ComfyInputKind.STRING, required = true),
@@ -123,7 +123,7 @@ object ComfyCompatibilityMatrix {
         ),
         ComfyNodeSpec(
             classType = VAE_LOADER,
-            role = "Wan2.2 5B VAE 加载；vae_name 参与固定 profile 文件名绑定",
+            role = "Wan2.2 5B VAE loading;vae_name involved in fixed file filename binding",
             inputs = listOf(
                 ComfyInputSpec("vae_name", ComfyInputKind.STRING, required = true),
             ),
@@ -131,7 +131,7 @@ object ComfyCompatibilityMatrix {
         ),
         ComfyNodeSpec(
             classType = CLIP_TEXT_ENCODE,
-            role = "文本条件；由 KSampler positive/negative 的连线方向决定正负",
+            role = "text conditions;decided positive and negative by KSampler link/negative",
             inputs = listOf(
                 ComfyInputSpec("text", ComfyInputKind.STRING, required = true),
                 link("clip", true, CLIP_LOADER to setOf(0)),
@@ -140,7 +140,7 @@ object ComfyCompatibilityMatrix {
         ),
         ComfyNodeSpec(
             classType = EMPTY_LATENT,
-            role = "文生视频条件几何与 latent 源",
+            role = "Vincent Video Condition Geometry & Latet Source",
             inputs = listOf(
                 ComfyInputSpec("width", ComfyInputKind.INTEGER, required = true),
                 ComfyInputSpec("height", ComfyInputKind.INTEGER, required = true),
@@ -151,7 +151,7 @@ object ComfyCompatibilityMatrix {
         ),
         ComfyNodeSpec(
             classType = WAN_IMAGE_TO_VIDEO,
-            role = "图生视频条件几何；输出 2 为 latent，start_image 来自 LoadImage",
+            role = "Graphic video conditions geometry; output 2 is Latin, start_image from LoadImage",
             inputs = listOf(
                 link("positive", false, CLIP_TEXT_ENCODE to setOf(0)),
                 link("negative", false, CLIP_TEXT_ENCODE to setOf(0)),
@@ -166,7 +166,7 @@ object ComfyCompatibilityMatrix {
         ),
         ComfyNodeSpec(
             classType = LOAD_IMAGE,
-            role = "图生视频输入图；仅记录来源名，导入不视为本地已验证资产",
+            role = "Graphic video input diagrams; only source names are recorded and imports are not considered locally validated assets",
             inputs = listOf(
                 ComfyInputSpec("image", ComfyInputKind.STRING, required = true),
                 ComfyInputSpec("upload", ComfyInputKind.STRING, required = false),
@@ -175,7 +175,7 @@ object ComfyCompatibilityMatrix {
         ),
         ComfyNodeSpec(
             classType = MODEL_SAMPLING_SD3,
-            role = "flow shift 映射",
+            role = "Flow Shift Map",
             inputs = listOf(
                 ComfyInputSpec("shift", ComfyInputKind.DECIMAL, required = true),
                 link("model", true, UNET_LOADER to setOf(0)),
@@ -184,7 +184,7 @@ object ComfyCompatibilityMatrix {
         ),
         ComfyNodeSpec(
             classType = K_SAMPLER,
-            role = "采样参数；只有 euler/normal/denoise=1 可精确映射",
+            role = "sampling parameters; precise mapping only euler/normal/denoise=1",
             inputs = listOf(
                 ComfyInputSpec("seed", ComfyInputKind.INTEGER, required = true),
                 ComfyInputSpec("steps", ComfyInputKind.INTEGER, required = true),
@@ -221,7 +221,7 @@ object ComfyCompatibilityMatrix {
         ),
         ComfyNodeSpec(
             classType = VAE_DECODE,
-            role = "latent 解码",
+            role = "latent decode",
             inputs = listOf(
                 link("samples", true, K_SAMPLER to setOf(0)),
                 link("vae", true, VAE_LOADER to setOf(0)),
@@ -230,7 +230,7 @@ object ComfyCompatibilityMatrix {
         ),
         ComfyNodeSpec(
             classType = CREATE_VIDEO,
-            role = "帧率映射",
+            role = "Frame Map",
             inputs = listOf(
                 link("images", true, VAE_DECODE to setOf(0)),
                 ComfyInputSpec("fps", ComfyInputKind.INTEGER, required = true),
@@ -239,7 +239,7 @@ object ComfyCompatibilityMatrix {
         ),
         ComfyNodeSpec(
             classType = SAVE_VIDEO,
-            role = "输出根；format/codec 只作元数据约束",
+            role = "output root;format/codec only",
             inputs = listOf(
                 link("video", true, CREATE_VIDEO to setOf(0)),
                 ComfyInputSpec("filename_prefix", ComfyInputKind.STRING, required = false),
@@ -290,33 +290,33 @@ object ComfyCompatibilityMatrix {
         if (ditMatches.isEmpty()) {
             issues += ComfyModelBindingIssue(
                 roles = setOf(ComfyModelRole.DIT),
-                message = "unet_name '$unetName' 不是固定 profile 的 DiT 文件名" +
-                    "（${profiles.joinToString("/") { it.ditFileName }}）；仍可导入，但需模型库绑定校验",
+                message = "unet_name ' ${unetName} 'Not a fixed file file name for profile" +
+                    "(${profiles.joinToString("/") { it.ditFileName }}). Import is available after model binding validation.",
             )
         }
         if (clipMatches.isEmpty()) {
             issues += ComfyModelBindingIssue(
                 roles = setOf(ComfyModelRole.TEXT_ENCODER),
-                message = "clip_name '$clipName' 不是固定 profile 的文本编码器文件名" +
-                    "（${profiles.joinToString("/") { it.encoderFileName }}）；仍可导入，但需模型库绑定校验",
+                message = "clip_name ' ${clipName} 'Not a fixed text encoder filename" +
+                    "(${profiles.joinToString("/") { it.encoderFileName }}); still importable, subject to validation by model library binding",
             )
         }
         if (vaeMatches.isEmpty()) {
             issues += ComfyModelBindingIssue(
                 roles = setOf(ComfyModelRole.VAE),
-                message = "vae_name '$vaeName' 不是固定 profile 的 VAE 文件名" +
-                    "（${profiles.joinToString("/") { it.vaeFileName }}）；仍可导入，但需模型库绑定校验",
+                message = "vae_name ' ${vaeName} 'Not a fixed profile VAE filename" +
+                    "(${profiles.joinToString("/") { it.vaeFileName }}); still importable, subject to validation by model library binding",
             )
         }
         if (common.size > 1) {
             issues += ComfyModelBindingIssue(
                 roles = setOf(ComfyModelRole.DIT),
-                message = "多个固定 profile 共用这些文件名，无法唯一绑定模型角色；runnable=false",
+                message = "Multiple fixed file filenames, which cannot bind only the role of the model;runnable=file",
             )
         } else if (ditMatches.isNotEmpty() && clipMatches.isNotEmpty() && vaeMatches.isNotEmpty()) {
             issues += ComfyModelBindingIssue(
                 roles = setOf(ComfyModelRole.DIT, ComfyModelRole.TEXT_ENCODER, ComfyModelRole.VAE),
-                message = "UNET/CLIP/VAE 文件名分别匹配不同固定 profile，无法确认同一 manifest；runnable=false",
+                message = "UNET/CLIP/VAE filenames match different fixed files and cannot be confirmed as the same person; runnable = false",
             )
         }
         return ComfyModelBindingResult.Unbound(issues)
@@ -358,7 +358,7 @@ object ComfyCompatibilityMatrix {
                 ComfyMappingWarning(
                     ComfyWarningTarget.LATENT,
                     "batch_size",
-                    "batch_size=$batchSize 无法在 MCA 单视频图中精确表达；runnable=false",
+                    "batch_size= ${batchSize} Unable to be expressed in MCA single video;runnable=false",
                 ),
             )
         }
@@ -367,7 +367,7 @@ object ComfyCompatibilityMatrix {
                 ComfyMappingWarning(
                     ComfyWarningTarget.CLIP,
                     "type",
-                    "CLIPLoader.type='$clipType' 不是 wan；需要模型库绑定校验",
+                    "CLIPLoader.type=' ${clipType} 'No, wan; need model library binding verification",
                 ),
             )
         }
@@ -376,7 +376,7 @@ object ComfyCompatibilityMatrix {
                 ComfyMappingWarning(
                     ComfyWarningTarget.SAMPLER,
                     "sampler_name",
-                    "sampler_name='$samplerName' 不能精确映射；仅 euler 可运行",
+                    "sampler_name=' ${samplerName} 'Can not accurately map; only euler can run",
                 ),
             )
         }
@@ -385,7 +385,7 @@ object ComfyCompatibilityMatrix {
                 ComfyMappingWarning(
                     ComfyWarningTarget.SAMPLER,
                     "scheduler",
-                    "scheduler='$scheduler' 不能精确映射；仅 normal 可运行",
+                    "scheduler=' ${scheduler} ' Unable to map accurately; only normal can run",
                 ),
             )
         }
@@ -394,7 +394,7 @@ object ComfyCompatibilityMatrix {
                 ComfyMappingWarning(
                     ComfyWarningTarget.SAMPLER,
                     "denoise",
-                    "denoise=${formatDecimal(denoise)} 不能精确映射；仅 1.0 可运行",
+                    "denoise= ${formatDecimal(denoise)} Not accurately mapable; 1.0 only",
                 ),
             )
         }
@@ -403,7 +403,7 @@ object ComfyCompatibilityMatrix {
                 ComfyMappingWarning(
                     ComfyWarningTarget.SAVE,
                     "format",
-                    "SaveVideo.format='$saveFormat' 不支持；仅 mp4/h264 或未指定可运行",
+                    "SaveVideo.format=' ${saveFormat} 'not supported; mp4/h264 only or not specified to run",
                 ),
             )
         }
@@ -412,7 +412,7 @@ object ComfyCompatibilityMatrix {
                 ComfyMappingWarning(
                     ComfyWarningTarget.SAVE,
                     "codec",
-                    "SaveVideo.codec='$saveCodec' 不支持；仅 h264 或未指定可运行",
+                    "SaveVideo.codec=' ${saveCodec} 'not supported; only h264 or not specified to run",
                 ),
             )
         }
@@ -442,15 +442,15 @@ object ComfyCompatibilityMatrix {
 
 /** Typed accessors for a parsed node. The parser guarantees these shapes; failures stay explicit. */
 fun ComfyApiNode.linkInput(name: String): ComfyApiInputValue.Link {
-    val value = inputs[name] ?: failInput(VideoErrorCode.WORKFLOW_INVALID, name, "缺少输入 '$name'")
+    val value = inputs[name] ?: failInput(VideoErrorCode.WORKFLOW_INVALID, name, "Lack of input '${name} '")
     return value as? ComfyApiInputValue.Link
-        ?: failInput(VideoErrorCode.WORKFLOW_TYPE_MISMATCH, name, "输入 '$name' 必须是引用")
+        ?: failInput(VideoErrorCode.WORKFLOW_TYPE_MISMATCH, name, "Enter '${name} 'must be quoted")
 }
 
 fun ComfyApiNode.stringInput(name: String): String {
-    val value = literalValue(name) ?: failInput(VideoErrorCode.WORKFLOW_INVALID, name, "缺少字符串输入 '$name'")
+    val value = literalValue(name) ?: failInput(VideoErrorCode.WORKFLOW_INVALID, name, "Missing string input '${name} '")
     return (value as? ComfyJsonValue.StringValue)?.value
-        ?: failInput(VideoErrorCode.WORKFLOW_TYPE_MISMATCH, name, "输入 '$name' 必须是字符串")
+        ?: failInput(VideoErrorCode.WORKFLOW_TYPE_MISMATCH, name, "Enter '${name} 'must be a string")
 }
 
 fun ComfyApiNode.optionalStringInput(name: String): String? {
@@ -460,19 +460,19 @@ fun ComfyApiNode.optionalStringInput(name: String): String? {
 }
 
 fun ComfyApiNode.longInput(name: String): Long {
-    val value = literalValue(name) ?: failInput(VideoErrorCode.WORKFLOW_INVALID, name, "缺少整数输入 '$name'")
+    val value = literalValue(name) ?: failInput(VideoErrorCode.WORKFLOW_INVALID, name, "Missing integer input '${name} '")
     val number = value as? ComfyJsonValue.NumberValue
-        ?: failInput(VideoErrorCode.WORKFLOW_TYPE_MISMATCH, name, "输入 '$name' 必须是整数")
+        ?: failInput(VideoErrorCode.WORKFLOW_TYPE_MISMATCH, name, "Enter '${name} 'must be integer")
     if (number.scale != 0) {
-        failInput(VideoErrorCode.WORKFLOW_TYPE_MISMATCH, name, "输入 '$name' 必须是整数")
+        failInput(VideoErrorCode.WORKFLOW_TYPE_MISMATCH, name, "Enter '${name} 'must be integer")
     }
     return number.unscaled
 }
 
 fun ComfyApiNode.decimalInput(name: String): ComfyJsonValue.NumberValue {
-    val value = literalValue(name) ?: failInput(VideoErrorCode.WORKFLOW_INVALID, name, "缺少数值输入 '$name'")
+    val value = literalValue(name) ?: failInput(VideoErrorCode.WORKFLOW_INVALID, name, "Missing value input '${name} '")
     return value as? ComfyJsonValue.NumberValue
-        ?: failInput(VideoErrorCode.WORKFLOW_TYPE_MISMATCH, name, "输入 '$name' 必须是数值")
+        ?: failInput(VideoErrorCode.WORKFLOW_TYPE_MISMATCH, name, "Enter '${name} 'must be a value")
 }
 
 private fun ComfyApiNode.literalValue(name: String): ComfyJsonValue? =

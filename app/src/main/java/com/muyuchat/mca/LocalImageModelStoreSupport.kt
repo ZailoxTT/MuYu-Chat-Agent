@@ -57,35 +57,35 @@ fun LocalImageModelRecord.localImageVerificationDiagnosticMessage(): String? {
     }
     return when (verificationStatus) {
         LocalImageVerificationStatus.UNKNOWN ->
-            "$runtimeName 尚未记录真实运行结果，可直接尝试；本次 native 执行结果将作为诊断依据。"
+            "${runtimeName} The results of the real operation have not yet been recorded and can be directly tried; this native implementation will be used as the basis for the diagnosis."
         LocalImageVerificationStatus.FAILED -> if (hasLegacyQwenMemoryEstimateFailure()) {
-            "旧版本曾因内存估算中止准备，这不是真实推理失败。现已允许按所选尺寸重新运行，以本次实际分配和执行结果为准。"
+            "The old version had suspended preparation due to memory estimates, which was not a failure of true reasoning. Re-run at the selected size is now allowed, subject to the actual allocation and implementation results."
         } else if (hasCurrentLocalImageExecutionFailure()) {
-            "$runtimeName 上次真实执行失败：${verificationMessage.trim()}；仍可直接重试，以本次执行结果为准。"
+            "${runtimeName} Last real execution failed: ${verificationMessage.trim()} ; may still be re-tryed directly, whichever is the result of this implementation."
         } else {
-            "$runtimeName 的历史失败状态没有当前执行证据，不会阻止使用；可直接重新尝试。"
+            "The historical failure of ${runtimeName} has no evidence of current execution and will not prevent its use; it can be tried again directly."
         }
         LocalImageVerificationStatus.PASSED -> null
         LocalImageVerificationStatus.MNN_SMOKE_PASSED ->
-            if (runtime == LocalImageRuntime.MNN_DIFFUSION) null else "$runtimeName 可直接尝试，历史验证类型与当前引擎不匹配。"
+            if (runtime == LocalImageRuntime.MNN_DIFFUSION) null else "${runtimeName} The type of historical validation is not matched to the current engine."
         LocalImageVerificationStatus.QNN_SMOKE_PASSED,
         LocalImageVerificationStatus.QNN_IMAGE_SMOKE_PASSED,
         LocalImageVerificationStatus.QNN_PIPELINE_PROBE_PASSED ->
-            "$runtimeName 可直接尝试，历史验证类型与当前引擎不匹配。"
+            "${runtimeName} The type of historical validation is not matched to the current engine."
     }
 }
 
 fun LocalImageModelRecord.localImageStructuralReadinessMessage(): String? {
     val primary = File(path)
     if (path.isBlank() || !primary.isFile) {
-        return "本地图像生成模型主文件不存在，请重新下载或重新导入。"
+        return "Local image generation model master file does not exist. Please redownload or re-import."
     }
     if (!primary.canRead() || primary.length() <= 0L) {
-        return "本地图像生成模型主文件为空或不可读，请重新下载或重新导入。"
+        return "Local image generation model master file is empty or not readable. Please redownload or re-import."
     }
     val declaredRoot = bundleRoot?.takeIf(String::isNotBlank)?.let(::File)
     if (declaredRoot != null && (!declaredRoot.isDirectory || !declaredRoot.canRead())) {
-        return "本地图像生成模型组件目录不可读或不存在，请重新下载或重新导入完整模型包。"
+        return "Local image generation model component directories are not readable or exist. Please redownload or re-import the complete model package."
     }
     if (runtime == LocalImageRuntime.MNN_DIFFUSION) {
         return mnnDiffusionReadinessMessage()
@@ -97,7 +97,7 @@ fun LocalImageModelRecord.localImageStructuralReadinessMessage(): String? {
         return mediaTekAnimaBundleReadinessMessage()
     }
     if (runtime != LocalImageRuntime.STABLE_DIFFUSION_CPP) {
-        return "当前仅支持 stable-diffusion.cpp 或 MNN-Diffusion 本地图像引擎。"
+        return "Only stable-diffusion.cpp or MNN-Diffusion local image engine is currently supported."
     }
     val componentSelection = runCatching { resolveStableDiffusionComponentSelection(this) }
         .getOrElse { error ->
@@ -107,7 +107,7 @@ fun LocalImageModelRecord.localImageStructuralReadinessMessage(): String? {
     if (!family.requiresCompanionComponents()) return null
     val requirement = family.requiredCompanionComponentHint()
     val root = bundleRoot?.let(::File)?.takeIf { it.isDirectory }
-        ?: return "缺少组件包：${displayName} 只有 diffusion 主模型，还需要 $requirement。请在模型管理 > 文件中导入包含 diffusion 主模型、VAE/AE、文本编码器/LLM 的 zip 引擎包。"
+        ?: return "Missing component package: ${displayName} Only the Diffusion Main Model, also needed ${requirement}. Import a zip engine package containing the Diffusion main model, VAE/AE, text encoder/LLM in the Model Management > file."
     val primaryCanonicalPath = runCatching { File(path).canonicalPath }.getOrDefault(path)
     val files = root.walkTopDown()
         .filter { it.isFile }
@@ -118,12 +118,12 @@ fun LocalImageModelRecord.localImageStructuralReadinessMessage(): String? {
         .toList()
     val missing = buildList {
         if (files.none { it.isVaeComponentFile() }) add("VAE")
-        if (files.none { it.isTextEncoderComponentFile() }) add("文本编码器/LLM")
+        if (files.none { it.isTextEncoderComponentFile() }) add("Text Encoder/LLLM")
     }
     return if (missing.isEmpty()) {
         null
     } else {
-        "缺少组件：${missing.joinToString("、")}。${displayName} 需要 $requirement，不能只用单个 GGUF 生成图片。"
+        "Missing component: ${missing.joinToString("、")} 。 ${displayName} Yes. ${requirement}, the image cannot be generated with a single GGF."
     }
 }
 
@@ -142,29 +142,29 @@ internal fun selectStructurallyReadyLocalImageModelId(
 
 fun LocalImageModelRecord.localImageReadinessLabel(): String {
     val structuralReady = localImageStructuralReadinessMessage() == null
-    if (!structuralReady) return "缺少组件"
+    if (!structuralReady) return "Missing component"
     if (runtime == LocalImageRuntime.MNN_DIFFUSION) {
         return when (verificationStatus) {
-            LocalImageVerificationStatus.PASSED -> "可用"
+            LocalImageVerificationStatus.PASSED -> "Available"
             LocalImageVerificationStatus.MNN_SMOKE_PASSED -> "MNN smoke"
-            LocalImageVerificationStatus.UNKNOWN -> "已安装·待首次运行"
+            LocalImageVerificationStatus.UNKNOWN -> "Installed to be first run"
             LocalImageVerificationStatus.FAILED ->
-                if (hasCurrentLocalImageExecutionFailure()) "上次失败·可重试" else "可直接尝试"
+                if (hasCurrentLocalImageExecutionFailure()) "Last failure. Try again." else "You can try it directly."
             LocalImageVerificationStatus.QNN_SMOKE_PASSED,
             LocalImageVerificationStatus.QNN_IMAGE_SMOKE_PASSED,
-            LocalImageVerificationStatus.QNN_PIPELINE_PROBE_PASSED -> "可直接尝试"
+            LocalImageVerificationStatus.QNN_PIPELINE_PROBE_PASSED -> "Ready to try"
         }
     }
     if (runtime == LocalImageRuntime.STABLE_DIFFUSION_CPP) {
         return when (verificationStatus) {
-            LocalImageVerificationStatus.PASSED -> "可用"
-            LocalImageVerificationStatus.UNKNOWN -> "已安装·待首次运行"
+            LocalImageVerificationStatus.PASSED -> "Available"
+            LocalImageVerificationStatus.UNKNOWN -> "Installed to be first run"
             LocalImageVerificationStatus.FAILED ->
-                if (hasCurrentLocalImageExecutionFailure()) "上次失败·可重试" else "可直接尝试"
+                if (hasCurrentLocalImageExecutionFailure()) "Last failure. Try again." else "You can try it directly."
             LocalImageVerificationStatus.MNN_SMOKE_PASSED,
             LocalImageVerificationStatus.QNN_SMOKE_PASSED,
             LocalImageVerificationStatus.QNN_IMAGE_SMOKE_PASSED,
-            LocalImageVerificationStatus.QNN_PIPELINE_PROBE_PASSED -> "可直接尝试"
+            LocalImageVerificationStatus.QNN_PIPELINE_PROBE_PASSED -> "You can try it directly."
         }
     }
     if (runtime == LocalImageRuntime.QNN_HTP) {
@@ -173,12 +173,12 @@ fun LocalImageModelRecord.localImageReadinessLabel(): String {
             LocalImageVerificationStatus.QNN_IMAGE_SMOKE_PASSED -> "NPU 1-step smoke"
             LocalImageVerificationStatus.QNN_PIPELINE_PROBE_PASSED -> "NPU probe"
             LocalImageVerificationStatus.QNN_SMOKE_PASSED -> "NPU smoke"
-            LocalImageVerificationStatus.UNKNOWN -> "NPU 待校验"
-            LocalImageVerificationStatus.FAILED -> "NPU 校验失败"
-            LocalImageVerificationStatus.PASSED -> "可用"
+            LocalImageVerificationStatus.UNKNOWN -> "NPU Pending"
+            LocalImageVerificationStatus.FAILED -> "NPU verification failed"
+            LocalImageVerificationStatus.PASSED -> "Available"
         }
     }
-    return "可用"
+    return "Available"
 }
 
 private fun LocalImageModelRecord.qnnImageBundleReadinessMessage(): String? {
@@ -389,20 +389,20 @@ private fun LocalImageModelFamily.requiresCompanionComponents(): Boolean =
 
 private fun LocalImageModelFamily.requiredCompanionComponentHint(): String =
     when (this) {
-        LocalImageModelFamily.FLUX -> "VAE/AE（如 flux2_ae、ae.sft 或 ae.safetensors）和 Qwen3 4B 文本编码器/LLM"
-        LocalImageModelFamily.QWEN_IMAGE -> "Qwen-Image VAE/AE 和 Qwen2.5-VL 文本编码器/LLM"
-        LocalImageModelFamily.Z_IMAGE -> "VAE/AE 和 Qwen3 文本编码器/LLM"
-        LocalImageModelFamily.LONGCAT_IMAGE -> "FLUX VAE/AE 和 Qwen2.5-VL 文本编码器/LLM"
-        LocalImageModelFamily.SANA -> "connector、projector、transformer、VAE decoder 和 Sana LLM"
-        LocalImageModelFamily.SD_TURBO -> "SD-Turbo 完整 checkpoint"
+        LocalImageModelFamily.FLUX -> "VAE/AE (e.g. flex2_ae, ae.sft or ae.safetensors) and Qwen3 4B text encoder/LLLM"
+        LocalImageModelFamily.QWEN_IMAGE -> "Qwen-Image VAE/AE and Qwen2.5-VL text encoder/LLLM"
+        LocalImageModelFamily.Z_IMAGE -> "VAE/AE and Qwen3 Text Encoder/LLLM"
+        LocalImageModelFamily.LONGCAT_IMAGE -> "FLUX VAE/ AE and Qwen2.5-VL text encoder/LLLM"
+        LocalImageModelFamily.SANA -> "Connector, projector, Transformer, VAE decoder and Sana LLM"
+        LocalImageModelFamily.SD_TURBO -> "SD-Turbo complete checkpoint"
         LocalImageModelFamily.GLM_IMAGE,
         LocalImageModelFamily.DREAMLITE,
-        LocalImageModelFamily.WAN -> "VAE/AE 和文本编码器/LLM"
-        LocalImageModelFamily.ANIMA -> "Qwen-Image VAE/AE 和 Qwen3-0.6B 文本编码器/LLM"
+        LocalImageModelFamily.WAN -> "VAE/AE and text encoder/LLM"
+        LocalImageModelFamily.ANIMA -> "Qwen-Image VAE/AE and Qwen3-0.6B text encoder/LLLM"
         LocalImageModelFamily.SDXL,
         LocalImageModelFamily.SD21,
         LocalImageModelFamily.SD15,
-        LocalImageModelFamily.CUSTOM -> "VAE/AE 和文本编码器/LLM"
+        LocalImageModelFamily.CUSTOM -> "VAE/AE and text encoder/LLM"
     }
 
 private fun File.isVaeComponentFile(): Boolean {

@@ -1,11 +1,11 @@
 package com.muyuchat.core.download
 
 enum class RecommendedChatRuntime(val label: String) {
-    MNN("MNN 高速引擎"),
-    GGUF("GGUF 兼容引擎"),
-    GENIEX_LLAMA_CPP("GenieX llama.cpp / 骁龙 HTP"),
-    GENIEX_QAIRT("GenieX QAIRT / 骁龙 NPU"),
-    LITERT_LM("LiteRT-LM 引擎")
+    MNN("High-speed MNN engine"),
+    GGUF("GGUF compatibility engine"),
+    GENIEX_LLAMA_CPP("GenieX llama.cpp / Snapdragon HTP"),
+    GENIEX_QAIRT("GenieX QAIRT / Snapdragon NPU"),
+    LITERT_LM("LiteRT-LM engine")
 }
 
 enum class RecommendedComputeBackend(val label: String) {
@@ -16,11 +16,11 @@ enum class RecommendedComputeBackend(val label: String) {
 
 enum class MnnModelBundleComponentRole(val label: String) {
     LLM_CONFIG("LLM config"),
-    CONFIG("MNN 配置"),
-    MODEL("MNN 主模型"),
-    WEIGHT("MNN 权重"),
+    CONFIG("MNN configuration"),
+    MODEL("MNN base model"),
+    WEIGHT("MNN weights"),
     TOKENIZER("Tokenizer"),
-    OPTIONAL("可选组件")
+    OPTIONAL("Optional component")
 }
 
 /**
@@ -68,14 +68,14 @@ data class MnnModelBundleSpec(
 }
 
 enum class ImageEngineBundleComponentRole(val label: String) {
-    CONFIG("运行配置"),
-    DIFFUSION("diffusion 主模型"),
+    CONFIG("Runtime configuration"),
+    DIFFUSION("Diffusion base model"),
     VAE("VAE / AE"),
     VAE_ENCODER("VAE encoder"),
-    TEXT_ENCODER("文本编码器 / LLM"),
+    TEXT_ENCODER("Text encoder / LLM"),
     TOKENIZER("Tokenizer"),
-    CONDITIONING("条件连接 / 投影"),
-    OPTIONAL("可选组件")
+    CONDITIONING("Conditioning adapter / projector"),
+    OPTIONAL("Optional component")
 }
 
 /**
@@ -84,15 +84,15 @@ enum class ImageEngineBundleComponentRole(val label: String) {
  * establish what the publisher originally released.
  */
 enum class ImageEngineIntegrityMetadataStatus(val label: String) {
-    SOURCE_SHA256("已提供源端 SHA-256"),
-    SOURCE_SIZE_ONLY("仅提供源端大小"),
-    UNKNOWN("校验元数据未知")
+    SOURCE_SHA256("Source SHA-256 available"),
+    SOURCE_SIZE_ONLY("Source file size only"),
+    UNKNOWN("Verification metadata unavailable")
 }
 
 enum class ImageEngineTask(val label: String) {
-    TEXT_TO_IMAGE("文生图"),
-    CONTROL_IMAGE("控制图生图"),
-    IMAGE_EDIT("图像编辑")
+    TEXT_TO_IMAGE("Text to image"),
+    CONTROL_IMAGE("Control image to image"),
+    IMAGE_EDIT("Image editing")
 }
 
 /**

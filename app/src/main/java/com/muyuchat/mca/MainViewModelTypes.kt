@@ -53,9 +53,16 @@ internal data class LocalApiApplyResult(
     val failure: Throwable? = null
 )
 
-internal val imageAttachmentRegex = Regex("""【上传图片：([^】]+)】(?:\s*\n描述：[^\n]+)?\s*\n(\S+)""")
+internal val imageAttachmentRegex = Regex("""【(?:Attached image: |上传图片：)([^】]+)】(?:\s*\n(?:Description: |描述：)[^\n]+)?\s*\n(\S+)""")
 internal val oldImagePlaceholderRegex = Regex("""\s*（当前文本模型会收到图片占位信息；完整识图能力后续接入多模态模型。）""")
-internal const val FILE_ATTACHMENT_MARKER = "【上传文件："
+internal const val FILE_ATTACHMENT_MARKER = "【Attached file: "
+internal const val FILE_ATTACHMENT_TRUNCATION_NOTICE = "(File truncated to the first 64 KB.)"
+
+internal val attachmentFileHeader = Regex("""【(?:Attached file: |上传文件：)([^】]+)】""")
+internal val attachmentImageHeader = Regex("""【(?:Attached image: |上传图片：)([^】]+)】""")
+
+internal fun String.containsFileAttachmentMarker(): Boolean =
+    contains(FILE_ATTACHMENT_MARKER) || contains("【上传文件：")
 internal const val MAX_CHAT_IMAGES_PER_MESSAGE = 4
 internal const val CHAT_SEND_ATTACHMENT_IDENTITY_MAX_BYTES = 64L * 1024L * 1024L
 

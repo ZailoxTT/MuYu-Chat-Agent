@@ -136,10 +136,10 @@ internal class ImageLibraryBackup(
             .toString()
             .toByteArray(Charsets.UTF_8)
         if (manifestBytes.size > MAX_MANIFEST_BYTES) {
-            throw IOException("备份清单过大")
+            throw IOException("The backup manifest is too large")
         }
         val output = appContext.contentResolver.openOutputStream(destination, "w")
-            ?: throw IOException("无法打开备份目标")
+            ?: throw IOException("Could not open backup target")
         ZipOutputStream(BufferedOutputStream(output)).use { zip ->
             zip.setLevel(Deflater.BEST_SPEED)
             zip.putNextEntry(ZipEntry(MANIFEST_NAME))
@@ -162,7 +162,7 @@ internal class ImageLibraryBackup(
                             if (read < 0) break
                             copied += read
                             if (copied > MAX_IMAGE_BYTES) {
-                                throw IOException("备份图片超过单文件大小限制")
+                                throw IOException("Backup pictures exceed single file size limits")
                             }
                             digest.update(buffer, 0, read)
                             zip.write(buffer, 0, read)
@@ -172,7 +172,7 @@ internal class ImageLibraryBackup(
                     zip.closeEntry()
                 }
                 if (copied != item.byteSize || digest.digest().toLowerHex() != item.sha256) {
-                    throw IOException("图片在导出期间发生变化，请重试")
+                    throw IOException("Pictures change during export. Try again")
                 }
                 onProgress(index + 1, prepared.size)
             }
@@ -206,7 +206,7 @@ internal class ImageLibraryBackup(
             }
         }
         if (expectedTotalBytes > MAX_TOTAL_IMAGE_BYTES) {
-            throw ImageLibraryBackupFormatException("备份图片总大小超过限制")
+            throw ImageLibraryBackupFormatException("The total size of the backup picture exceeded the limit")
         }
 
         val imageRoot = imageRoot().apply { mkdirs() }.canonicalFile
@@ -225,7 +225,7 @@ internal class ImageLibraryBackup(
 
         val stageDir = File(imageRoot, ".backup-import-${UUID.randomUUID()}").canonicalFile
         if (stageDir.parentFile != imageRoot || !stageDir.mkdirs()) {
-            throw IOException("无法创建图片恢复临时目录")
+            throw IOException("Could not close temporary folder: %s")
         }
         val prepared = mutableListOf<PreparedImageImport>()
         val seenArchiveEntries = mutableSetOf<String>()
@@ -240,30 +240,30 @@ internal class ImageLibraryBackup(
                     val entry = zip.nextEntry() ?: break
                     validateArchiveEntryName(entry.name)
                     if (entry.isDirectory) {
-                        throw ImageLibraryBackupFormatException("备份不能包含目录条目")
+                        throw ImageLibraryBackupFormatException("Backup cannot contain directory entries")
                     }
                     if (!seenArchiveEntries.add(entry.name)) {
-                        throw ImageLibraryBackupFormatException("备份包含重复条目：${entry.name}")
+                        throw ImageLibraryBackupFormatException("Backup contains duplicate entries: ${entry.name}")
                     }
                     if (archiveEntryIndex++ == 0) {
                         if (entry.name != MANIFEST_NAME) {
-                            throw ImageLibraryBackupFormatException("manifest.json 必须是备份的首个条目")
+                            throw ImageLibraryBackupFormatException("First.json must be the first entry in the backup.")
                         }
                         val manifestBytes = readBounded(zip, MAX_MANIFEST_BYTES)
                         if (manifestBytes.sha256Hex() != manifestRead.sha256) {
-                            throw ImageLibraryBackupFormatException("备份清单在读取期间发生变化")
+                            throw ImageLibraryBackupFormatException("Backup list changes during reading")
                         }
                         zip.closeEntry()
                         continue
                     }
                     if (entry.name == MANIFEST_NAME || entry.name !in parsed.declaredEntryPaths) {
-                        throw ImageLibraryBackupFormatException("备份包含清单外条目：${entry.name}")
+                        throw ImageLibraryBackupFormatException("Backup contains entries outside the list: ${entry.name}")
                     }
                     val item = pending.remove(entry.name)
                     val remainingArchiveBytes = MAX_TOTAL_IMAGE_BYTES - archiveBytes
                     if (item != null) {
                         if (item.byteSize > remainingArchiveBytes) {
-                            throw ImageLibraryBackupFormatException("备份图片总大小超过限制")
+                            throw ImageLibraryBackupFormatException("The total size of the backup picture exceeded the limit")
                         }
                         val staged = stageImage(zip, stageDir, imageRoot, item)
                         if (staged == null) {
@@ -281,12 +281,12 @@ internal class ImageLibraryBackup(
                         )
                     }
                     if (archiveBytes > MAX_TOTAL_IMAGE_BYTES) {
-                        throw ImageLibraryBackupFormatException("备份图片总大小超过限制")
+                        throw ImageLibraryBackupFormatException("The total size of the backup picture exceeded the limit")
                     }
                     zip.closeEntry()
                 }
                 if (archiveEntryIndex == 0) {
-                    throw ImageLibraryBackupFormatException("备份缺少 manifest.json")
+                    throw ImageLibraryBackupFormatException("The backup is missing manifest.json")
                 }
             }
             failed += pending.size
@@ -296,7 +296,7 @@ internal class ImageLibraryBackup(
                 prepared.forEach { item ->
                     ensureActive()
                     if (item.finalFile.exists()) {
-                        throw IOException("无法原子发布恢复图片：${item.finalFile.name}")
+                        throw IOException("Can not get folder: %s: %s ${item.finalFile.name}")
                     }
                     durableMoveFromChildDirectory(
                         source = item.stagedFile,
@@ -339,17 +339,17 @@ internal class ImageLibraryBackup(
         val manifestBytes = openZip(source).use { zip ->
             currentCoroutineContext().ensureActive()
             val entry = zip.nextEntry()
-                ?: throw ImageLibraryBackupFormatException("备份缺少 manifest.json")
+                ?: throw ImageLibraryBackupFormatException("Backup missing")
             validateArchiveEntryName(entry.name)
             if (entry.isDirectory || entry.name != MANIFEST_NAME) {
-                throw ImageLibraryBackupFormatException("manifest.json 必须是备份的首个条目")
+                throw ImageLibraryBackupFormatException("First.json must be the first entry in the backup.")
             }
             val bytes = readBounded(zip, MAX_MANIFEST_BYTES)
             zip.closeEntry()
             bytes
         }
         val manifest = runCatching { JSONObject(manifestBytes.toString(Charsets.UTF_8)) }
-            .getOrElse { throw ImageLibraryBackupFormatException("manifest.json 无法解析") }
+            .getOrElse { throw ImageLibraryBackupFormatException("Can not parse. json") }
         return ReadImageLibraryBackupManifest(
             parsed = parseImageLibraryBackupManifest(manifest),
             sha256 = manifestBytes.sha256Hex()
@@ -358,7 +358,7 @@ internal class ImageLibraryBackup(
 
     private fun openZip(source: Uri): ImageLibraryBackupZipInput {
         val input = appContext.contentResolver.openInputStream(source)
-            ?: throw IOException("无法打开备份文件")
+            ?: throw IOException("Could not open backup file")
         return ImageLibraryBackupZipInput(input)
     }
 
@@ -372,7 +372,7 @@ internal class ImageLibraryBackup(
     ): PreparedImageImport? {
         val stagedFile = File(stageDir, "${item.id}.${item.extension}.part").canonicalFile
         if (stagedFile.parentFile != stageDir) {
-            throw ImageLibraryBackupFormatException("恢复条目路径无效")
+            throw ImageLibraryBackupFormatException("Invalid path to restore entry")
         }
         val digest = MessageDigest.getInstance("SHA-256")
         var copied = 0L
@@ -386,7 +386,7 @@ internal class ImageLibraryBackup(
                     if (read < 0) break
                     copied += read
                     if (copied > item.byteSize || copied > MAX_IMAGE_BYTES) {
-                        throw ImageLibraryBackupFormatException("备份图片大小与清单不一致")
+                        throw ImageLibraryBackupFormatException("Backup image size does not match the list")
                     }
                     digest.update(buffer, 0, read)
                     output.write(buffer, 0, read)
@@ -441,13 +441,13 @@ internal class ImageLibraryBackup(
     private fun uniqueRestoredFile(root: File, id: String, extension: String): File {
         var candidate = File(root, "restored-$id.$extension").canonicalFile
         if (candidate.parentFile != root) {
-            throw ImageLibraryBackupFormatException("恢复目标路径无效")
+            throw ImageLibraryBackupFormatException("Restore target path invalid.")
         }
         while (candidate.exists()) {
             candidate = File(root, "restored-$id-${UUID.randomUUID().toString().take(8)}.$extension")
                 .canonicalFile
             if (candidate.parentFile != root) {
-                throw ImageLibraryBackupFormatException("恢复目标路径无效")
+                throw ImageLibraryBackupFormatException("Restore target path invalid.")
             }
         }
         return candidate

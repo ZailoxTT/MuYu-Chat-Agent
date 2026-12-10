@@ -34,7 +34,7 @@ class AgentSettingsSourceContractTest {
         assertTrue(screen.contains("enabled = state.importEnabled"))
         assertFalse(screen.contains("Switch("))
         assertFalse(screen.contains("onCheckedChange"))
-        assertFalse(screen.contains("已启用"))
+        assertFalse(screen.contains("Enabled"))
     }
 
     @Test
@@ -121,16 +121,16 @@ class AgentSettingsSourceContractTest {
     @Test
     fun `drawer exposes all three settings entries and keeps existing rows`() {
         val drawer = source(DRAWER)
-        assertTrue(drawer.contains("\"工具包\""))
-        assertTrue(drawer.contains("\"记忆空间\""))
-        assertTrue(drawer.contains("\"工作流\""))
+        assertTrue(drawer.contains("\"Toolkit\""))
+        assertTrue(drawer.contains("\"Memory space\""))
+        assertTrue(drawer.contains("\"Workflows\""))
         assertTrue(drawer.contains("actions.settings.onOpenToolPackages"))
         assertTrue(drawer.contains("actions.settings.onOpenMemory"))
         assertTrue(drawer.contains("actions.settings.onOpenWorkflows"))
         // Existing entries are preserved.
         assertTrue(drawer.contains("\"Skills\""))
-        assertTrue(drawer.contains("\"MCP 服务器\""))
-        assertTrue(drawer.contains("\"自动化任务\""))
+        assertTrue(drawer.contains("\"MCP Server\""))
+        assertTrue(drawer.contains("\"Automation missions\""))
         assertTrue(drawer.contains("onOpenSkills"))
         assertTrue(drawer.contains("onOpenMcp"))
     }

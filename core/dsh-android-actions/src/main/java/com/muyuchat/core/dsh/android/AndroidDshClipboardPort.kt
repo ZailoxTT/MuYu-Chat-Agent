@@ -36,7 +36,7 @@ class AndroidDshClipboardPort(
             ?: return@withContext DshClipboardReadOutcome.Unavailable(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.CAPABILITY_UNAVAILABLE,
-                    "当前系统没有剪贴板服务"
+                    "Clipboard service unavailable on this device"
                 )
             )
         val clip = try {
@@ -45,14 +45,14 @@ class AndroidDshClipboardPort(
             return@withContext DshClipboardReadOutcome.Unavailable(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.NOT_ENABLED,
-                    "只有在应用处于前台时才能读取剪贴板"
+                    "Bring MCA to the foreground to read the clipboard"
                 )
             )
         } catch (_: RuntimeException) {
             return@withContext DshClipboardReadOutcome.Unavailable(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.INTERNAL,
-                    "读取剪贴板失败"
+                    "Could not read the clipboard"
                 )
             )
         }
@@ -80,7 +80,7 @@ class AndroidDshClipboardPort(
         val manager = clipboardManager
             ?: return@withContext DshAndroidActionFailure.of(
                 DshAndroidActionErrorCode.CAPABILITY_UNAVAILABLE,
-                "当前系统没有剪贴板服务"
+                "Clipboard service unavailable on this device"
             )
         val clip = ClipData.newPlainText(CLIP_LABEL, text)
         if (sensitive) {
@@ -94,12 +94,12 @@ class AndroidDshClipboardPort(
         } catch (_: SecurityException) {
             DshAndroidActionFailure.of(
                 DshAndroidActionErrorCode.NOT_ENABLED,
-                "只有在应用处于前台时才能写入剪贴板"
+                "Bring MCA to the foreground to write to the clipboard"
             )
         } catch (_: RuntimeException) {
             DshAndroidActionFailure.of(
                 DshAndroidActionErrorCode.INTERNAL,
-                "写入剪贴板失败"
+                "Could not write to the clipboard"
             )
         }
     }

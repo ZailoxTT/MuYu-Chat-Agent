@@ -364,7 +364,7 @@ interface AgentMemoryAdminPort {
     suspend fun createSpace(displayName: String): AgentMemorySpaceCreateResult =
         AgentMemorySpaceCreateResult.Rejected(
             code = UNAVAILABLE_CODE,
-            safeMessage = "记忆空间创建尚未接入。"
+            safeMessage = "Memory space creation has not yet been accessed."
         )
 
     /**
@@ -379,7 +379,7 @@ interface AgentMemoryAdminPort {
         sourceRef: String? = null
     ): AgentMemoryTextIngestResult = AgentMemoryTextIngestResult.Rejected(
         code = UNAVAILABLE_CODE,
-        safeMessage = "记忆文本导入尚未接入。"
+        safeMessage = "Memory text import is unavailable."
     )
 
     /**
@@ -391,7 +391,7 @@ interface AgentMemoryAdminPort {
         spaceIds: List<String> = emptyList()
     ): AgentMemoryExportResult = AgentMemoryExportResult.Rejected(
         code = UNAVAILABLE_CODE,
-        safeMessage = "记忆导出尚未接入。"
+        safeMessage = "The memory export has not yet been accessed."
     )
 
     /** Imports one bounded JSON package as new spaces/items through `USER_IMPORT` approvals. */
@@ -399,7 +399,7 @@ interface AgentMemoryAdminPort {
         packageJson: String
     ): AgentMemoryImportResult = AgentMemoryImportResult.Rejected(
         code = UNAVAILABLE_CODE,
-        safeMessage = "记忆导入尚未接入。"
+        safeMessage = "Memory import not yet accessed."
     )
 
     suspend fun updateItem(
@@ -410,7 +410,7 @@ interface AgentMemoryAdminPort {
         text: String
     ): AgentMemoryUpdateResult = AgentMemoryUpdateResult.Rejected(
         code = "MEMORY_ADMIN_UNAVAILABLE",
-        safeMessage = "记忆编辑尚未接入。"
+        safeMessage = "The memory editing has not yet been accessed."
     )
 
     /** Bounded list of one space's items; [query] is a literal keyword over title/text. */
@@ -422,7 +422,7 @@ interface AgentMemoryAdminPort {
         includeRevoked: Boolean = false
     ): AgentMemoryItemPageResult = AgentMemoryItemPageResult.Rejected(
         code = UNAVAILABLE_CODE,
-        safeMessage = "记忆条目列表尚未接入。"
+        safeMessage = "Can not get folder: %s: %s"
     )
 
     /** Soft delete (tombstone) under the caller's expected revision. */
@@ -432,7 +432,7 @@ interface AgentMemoryAdminPort {
         expectedRevision: Long
     ): AgentMemoryItemActionResult = AgentMemoryItemActionResult.Rejected(
         code = UNAVAILABLE_CODE,
-        safeMessage = "记忆条目删除尚未接入。"
+        safeMessage = "Can not delete folder: %s: No such folder"
     )
 
     /** Undelete of a previously tombstoned item under the caller's expected revision. */
@@ -442,7 +442,7 @@ interface AgentMemoryAdminPort {
         expectedRevision: Long
     ): AgentMemoryItemActionResult = AgentMemoryItemActionResult.Rejected(
         code = UNAVAILABLE_CODE,
-        safeMessage = "记忆条目恢复尚未接入。"
+        safeMessage = "Recovering memory entries has not been accessed."
     )
 
     /** Runs the local extractor over [text]; the result is reviewable candidates, not stored items. */
@@ -452,14 +452,14 @@ interface AgentMemoryAdminPort {
         sourceRef: String? = null
     ): AgentMemoryExtractionSubmitResult = AgentMemoryExtractionSubmitResult.Rejected(
         code = UNAVAILABLE_CODE,
-        safeMessage = "记忆提取尚未接入。"
+        safeMessage = "The memory extraction has not yet been accessed."
     )
 
     /** Pending candidate batch for [spaceId], if the surface submitted one in this process. */
     suspend fun listExtractionCandidates(spaceId: String): AgentMemoryCandidateListResult =
         AgentMemoryCandidateListResult.Rejected(
             code = UNAVAILABLE_CODE,
-            safeMessage = "记忆提取审核尚未接入。"
+            safeMessage = "The memory extraction clearance has not yet been accessed."
         )
 
     /** Accepts exactly the reviewed candidates; acceptance is the only path that writes items. */
@@ -468,7 +468,7 @@ interface AgentMemoryAdminPort {
         candidateIds: List<String>
     ): AgentMemoryCandidateDecisionResult = AgentMemoryCandidateDecisionResult.Rejected(
         code = UNAVAILABLE_CODE,
-        safeMessage = "记忆提取审核尚未接入。"
+        safeMessage = "The memory extraction clearance has not yet been accessed."
     )
 
     /** Dismisses reviewed candidates without writing anything. */
@@ -477,7 +477,7 @@ interface AgentMemoryAdminPort {
         candidateIds: List<String>
     ): AgentMemoryCandidateDecisionResult = AgentMemoryCandidateDecisionResult.Rejected(
         code = UNAVAILABLE_CODE,
-        safeMessage = "记忆提取审核尚未接入。"
+        safeMessage = "The memory extraction clearance has not yet been accessed."
     )
 
     /**
@@ -502,7 +502,7 @@ interface AgentMemoryAdminPort {
             override suspend fun list(): AgentMemoryListResult =
                 AgentMemoryListResult.Rejected(
                     code = UNAVAILABLE_CODE,
-                    safeMessage = "记忆空间管理尚未接入。"
+                    safeMessage = "Memory space management has not yet been accessed."
                 )
         }
     }

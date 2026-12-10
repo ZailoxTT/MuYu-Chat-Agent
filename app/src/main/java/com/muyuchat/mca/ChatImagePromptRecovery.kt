@@ -158,7 +158,7 @@ internal fun ChatImagePromptBridge.chatImagePromptNeedsDetailRepair(
     // answer still receives the detail-repair pass instead of being accepted as complete.
     val visualCueCount = Regex(
         "(?:穿|着|发|眼|脸|手持|伞|站|坐|躺|自拍|看|街|窗|海|雨|夜|白天|红|蓝|绿|" +
-            "低机位|高机位|半身|特写|侧光|构图|镜头|姿势|表情|背景|风格|长发|短发)"
+            "The low-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-altitude high-althy-alt-alt-al-alt-althy-althy-sy-sy-sty, long-ret-s, long-h-s, long-te-h-s-te-te-s, long-sy-rest-rest-rest-rest-s, long-s, long-rest-rest, long-rest-rest-rest-s, long-rest-rest-s, low-s, long-rest-rest-s, long-s, long-s-rest-rest"
     ).findAll(source).count()
     val denseChineseBrief = hasChinese && visualCueCount >= 3
     val expectedClauses = when {

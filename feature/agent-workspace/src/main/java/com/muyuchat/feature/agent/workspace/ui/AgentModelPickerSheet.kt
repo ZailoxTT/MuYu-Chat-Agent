@@ -76,7 +76,7 @@ internal fun AgentModelPickerSheet(
                 .testTag("agent.model.sheet")
         ) {
             Text(
-                text = "选择模型",
+                text = "Select model",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -87,12 +87,12 @@ internal fun AgentModelPickerSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "允许联网",
+                        text = "Allow Networking",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "关闭时只能使用离线模型。",
+                        text = "Only offline models can be used when closing.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -100,18 +100,18 @@ internal fun AgentModelPickerSheet(
                 McaSwitch(
                     checked = models.networkEnabled,
                     onCheckedChange = onNetworkEnabledChange,
-                    contentDescription = "允许联网"
+                    contentDescription = "Allow Networking"
                 )
             }
             Text(
-                text = "云端模型只列出已配置项；协议为 NONE 的模型不支持 Agent，已禁用选择。",
+                text = "The cloud model lists only the configured items; the model with the NONE protocol does not support Agent, selection is disabled.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 8.dp)
             )
             if (models.localOptions.any { it.loadState == AgentModelLoadState.UNLOADED }) {
                 Text(
-                    text = "已安装但未加载的本地模型可以查看，但不能开始任务；请先去聊天页加载。",
+                    text = "Local models that are installed but not loaded can be viewed but cannot start the task; please go to chat pages to load first.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 8.dp)
@@ -137,9 +137,9 @@ internal fun AgentModelPickerSheet(
             if (models.options.isEmpty()) {
                 AgentStaticLoading(
                     message = if (models.loaded) {
-                        "尚未配置可用模型。请先在模型管理中下载或导入模型。"
+                        "No models are yet configured. Please download or import the models first in the model management."
                     } else {
-                        "正在载入模型目录…"
+                        "Loading model directory…"
                     }
                 )
             } else {
@@ -202,7 +202,7 @@ private fun ModelOptionRow(
                 .fillMaxWidth()
                 .clickable(
                     enabled = option.selectable,
-                    onClickLabel = if (option.selectable) "选择此模型" else null,
+                    onClickLabel = if (option.selectable) "Select this model" else null,
                     onClick = onClick
                 )
                 .heightIn(min = 56.dp)
@@ -231,7 +231,7 @@ private fun ModelOptionRow(
             if (selected) {
                 Icon(
                     imageVector = McaIcons.Check,
-                    contentDescription = "当前选择",
+                    contentDescription = "Current Selection",
                     tint = MaterialTheme.colorScheme.primary
                 )
             }

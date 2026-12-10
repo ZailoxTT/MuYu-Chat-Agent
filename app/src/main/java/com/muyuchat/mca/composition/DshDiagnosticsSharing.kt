@@ -54,8 +54,8 @@ internal class DshDiagnosticsSharer(
 internal object DshDiagnosticsShareContract {
     const val MIME_TYPE = "application/json"
     const val FILE_PROVIDER_SUFFIX = ".fileprovider"
-    const val SUBJECT = "MCA DSH 诊断包"
-    const val CHOOSER_TITLE = "分享诊断包"
+    const val SUBJECT = "MCA DSH diagnostic kit"
+    const val CHOOSER_TITLE = "Sharing diagnostic kits"
 
     /** The provider path entry that must exist for [DshDiagnosticsSharer] to be able to share. */
     const val PROVIDER_PATH_ENTRY = "dsh/maintenance/diagnostics"

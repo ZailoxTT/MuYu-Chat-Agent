@@ -64,7 +64,7 @@ internal fun regenerateConversationResponseFor(
             generationTokenProgress = null,
             generationStats = null,
             promptContextUsage = null,
-            statusMessage = "正在重新生成上一条回答...",
+            statusMessage = "Recreated previous answer...",
         ) to sessions
     }
     val persistenceJob = persistMutation(
@@ -109,6 +109,6 @@ internal fun ConversationResetFields.afterConversationGenerationStopped(stats: R
     generationStats = null,
     promptContextUsage = null,
     engineLifecycle = stats.lifecycleAfterGeneration(),
-    statusMessage = "已清空对话，上下文已重置",
+    statusMessage = "Clear dialogue, context reset",
     contextCompressionPending = false,
 )

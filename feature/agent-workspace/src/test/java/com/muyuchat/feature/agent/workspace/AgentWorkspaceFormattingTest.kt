@@ -12,15 +12,15 @@ class AgentWorkspaceFormattingTest {
 
     @Test
     fun relativeTimeUsesHumanBucketsAndClampsFutureValues() {
-        assertEquals("刚刚", formatRelativeTime(TEST_NOW, TEST_NOW))
-        assertEquals("刚刚", formatRelativeTime(TEST_NOW, TEST_NOW + 5_000L))
-        assertEquals("刚刚", formatRelativeTime(TEST_NOW, TEST_NOW - 59_999L))
-        assertEquals("1 分钟前", formatRelativeTime(TEST_NOW, TEST_NOW - 60_000L))
-        assertEquals("59 分钟前", formatRelativeTime(TEST_NOW, TEST_NOW - 3_599_999L))
-        assertEquals("1 小时前", formatRelativeTime(TEST_NOW, TEST_NOW - 3_600_000L))
-        assertEquals("23 小时前", formatRelativeTime(TEST_NOW, TEST_NOW - 86_399_999L))
-        assertEquals("1 天前", formatRelativeTime(TEST_NOW, TEST_NOW - 86_400_000L))
-        assertEquals("30 天前", formatRelativeTime(TEST_NOW, TEST_NOW - 30L * 86_400_000L))
+        assertEquals("Just now", formatRelativeTime(TEST_NOW, TEST_NOW))
+        assertEquals("Just now", formatRelativeTime(TEST_NOW, TEST_NOW + 5_000L))
+        assertEquals("Just now", formatRelativeTime(TEST_NOW, TEST_NOW - 59_999L))
+        assertEquals("1 A minute ago", formatRelativeTime(TEST_NOW, TEST_NOW - 60_000L))
+        assertEquals("59 A minute ago", formatRelativeTime(TEST_NOW, TEST_NOW - 3_599_999L))
+        assertEquals("1 hour ago", formatRelativeTime(TEST_NOW, TEST_NOW - 3_600_000L))
+        assertEquals("23 Hours ago", formatRelativeTime(TEST_NOW, TEST_NOW - 86_399_999L))
+        assertEquals("1 Days ago", formatRelativeTime(TEST_NOW, TEST_NOW - 86_400_000L))
+        assertEquals("30 Days ago", formatRelativeTime(TEST_NOW, TEST_NOW - 30L * 86_400_000L))
     }
 
     @Test
@@ -48,30 +48,30 @@ class AgentWorkspaceFormattingTest {
     fun durationFormattingKeepsMinuteAndHourBoundaries() {
         assertEquals("0 秒", formatDurationShort(-5L))
         assertEquals("59 秒", formatDurationShort(59_000L))
-        assertEquals("1 分 0 秒", formatDurationShort(60_000L))
-        assertEquals("59 分 59 秒", formatDurationShort(3_599_000L))
-        assertEquals("1 时 0 分", formatDurationShort(3_600_000L))
+        assertEquals("1 min 0 sec", formatDurationShort(60_000L))
+        assertEquals("59 min 59 sec", formatDurationShort(3_599_000L))
+        assertEquals("1 Time 0 min", formatDurationShort(3_600_000L))
     }
 
     @Test
     fun loadBadgeAndActionCoverBothLocalLoadStates() {
-        assertEquals("已加载", modelLoadBadge(AgentModelLoadState.LOADED))
-        assertEquals("未加载", modelLoadBadge(AgentModelLoadState.UNLOADED))
-        assertEquals("去聊天页加载", MODEL_UNLOADED_ACTION)
-        assertEquals("直接加载", MODEL_DIRECT_LOAD_ACTION)
-        assertEquals("本地模型", LOCAL_MODEL_SECTION_TITLE)
-        assertEquals("云端模型", CLOUD_MODEL_SECTION_TITLE)
+        assertEquals("Loaded", modelLoadBadge(AgentModelLoadState.LOADED))
+        assertEquals("Not loaded", modelLoadBadge(AgentModelLoadState.UNLOADED))
+        assertEquals("Go load the chat page", MODEL_UNLOADED_ACTION)
+        assertEquals("Direct Load", MODEL_DIRECT_LOAD_ACTION)
+        assertEquals("Local models", LOCAL_MODEL_SECTION_TITLE)
+        assertEquals("Cloud models", CLOUD_MODEL_SECTION_TITLE)
         val hint = modelUnloadedHint("Qwen3 4B")
         assertTrue(hint.contains("Qwen3 4B"))
-        assertTrue(hint.contains("未加载"))
-        assertTrue(modelUnloadedPickerHint("Qwen3 4B").contains("直接加载"))
-        assertEquals("模型未加载", statusLabel(AgentWorkspaceStatus.MODEL_UNLOADED))
+        assertTrue(hint.contains("Not loaded"))
+        assertTrue(modelUnloadedPickerHint("Qwen3 4B").contains("Direct Load"))
+        assertEquals("Model not loaded", statusLabel(AgentWorkspaceStatus.MODEL_UNLOADED))
     }
 
     @Test
     fun selectionReasonIsOneLineAndContractSourced() {
         assertEquals(
-            "该协议暂不支持 Agent",
+            "This agreement is not supported, Agent",
             modelSelectionReason(
                 protocolMode = AgentProtocolMode.NONE,
                 loadState = AgentModelLoadState.LOADED,
@@ -113,22 +113,22 @@ class AgentWorkspaceFormattingTest {
             assertTrue("label for $status", statusLabel(status).isNotBlank())
             statusTone(status)
         }
-        assertEquals("已完成", statusLabel(AgentWorkspaceStatus.SUCCEEDED))
-        assertEquals("MCP 已断线", statusLabel(AgentWorkspaceStatus.MCP_OFFLINE))
-        assertEquals("Skill 缺少工具", statusLabel(AgentWorkspaceStatus.SKILL_MISSING_TOOL))
-        assertEquals("协议不支持", statusLabel(AgentWorkspaceStatus.PROTOCOL_UNSUPPORTED))
-        assertEquals("已到运行上限", statusLabel(AgentWorkspaceStatus.BUDGET_LIMIT))
-        assertEquals("没有可用模型", statusLabel(AgentWorkspaceStatus.NO_MODEL))
+        assertEquals("Completed", statusLabel(AgentWorkspaceStatus.SUCCEEDED))
+        assertEquals("MCP Disconnected", statusLabel(AgentWorkspaceStatus.MCP_OFFLINE))
+        assertEquals("Skill missing tools", statusLabel(AgentWorkspaceStatus.SKILL_MISSING_TOOL))
+        assertEquals("Protocol not supported", statusLabel(AgentWorkspaceStatus.PROTOCOL_UNSUPPORTED))
+        assertEquals("Reached run-out limit", statusLabel(AgentWorkspaceStatus.BUDGET_LIMIT))
+        assertEquals("No model available", statusLabel(AgentWorkspaceStatus.NO_MODEL))
     }
 
     @Test
     fun protocolAndAvailabilityLabelsAreExplicit() {
-        assertEquals("原生协议", protocolLabel(AgentProtocolMode.NATIVE))
-        assertEquals("提示词协议 V1", protocolLabel(AgentProtocolMode.PROMPTED_V1))
-        assertEquals("不支持 Agent 协议", protocolLabel(AgentProtocolMode.NONE))
-        assertEquals("离线可用", offlineLabel(true))
-        assertEquals("需要联网", offlineLabel(false))
-        assertEquals("可安全重试", retryabilityLabel(AgentRetryability.SAFE_RETRY))
+        assertEquals("Native protocol", protocolLabel(AgentProtocolMode.NATIVE))
+        assertEquals("Phrasing Protocol V1", protocolLabel(AgentProtocolMode.PROMPTED_V1))
+        assertEquals("Unsupported Agent protocol", protocolLabel(AgentProtocolMode.NONE))
+        assertEquals("Offline Available", offlineLabel(true))
+        assertEquals("Need for networking", offlineLabel(false))
+        assertEquals("Safely retry", retryabilityLabel(AgentRetryability.SAFE_RETRY))
     }
 
     @Test

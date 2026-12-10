@@ -40,7 +40,7 @@ internal fun DshModelSwitchDialog(
     val pendingLoaded = pendingModelId != null && state.activeModelId == pendingModelId
     McaDialog(
         onDismissRequest = onDismiss,
-        title = { Text("选择 MCA 模型") },
+        title = { Text("Select MCA Model") },
         text = {
             Column(
                 modifier = Modifier
@@ -50,7 +50,7 @@ internal fun DshModelSwitchDialog(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
-                    "选择后会由 MCA 加载该模型；加载完成后直接在 DSH 的模型选择器中使用，无需重启 DSH。",
+                    "The model will be loaded by MCA after selection; when loaded, it will be used directly in the DSH model selection without having to restart DSH.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -62,7 +62,7 @@ internal fun DshModelSwitchDialog(
                     )
                 }
                 if (state.choices.isEmpty()) {
-                    Text("MCA 还没有已下载的本地模型。", style = MaterialTheme.typography.bodyMedium)
+                    Text("MCA has not yet downloaded a local model.", style = MaterialTheme.typography.bodyMedium)
                 }
                 state.choices.forEach { choice ->
                     val selected = pendingModelId == choice.modelId
@@ -82,10 +82,10 @@ internal fun DshModelSwitchDialog(
                             )
                         }
                         if (choice.loaded) {
-                            Text("已加载", style = MaterialTheme.typography.labelMedium)
+                            Text("Loaded", style = MaterialTheme.typography.labelMedium)
                         } else if (selected) {
                             Text(
-                                if (state.busy) "加载中…" else "已选择",
+                                if (state.busy) "Loading…" else "Selected",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -94,7 +94,7 @@ internal fun DshModelSwitchDialog(
                 }
                 if (pendingLoaded) {
                     Text(
-                        "模型已加载。可直接在 DSH 的模型选择器中使用它。",
+                        "The model is loaded. It can be used directly in the DSH model selector.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -102,7 +102,7 @@ internal fun DshModelSwitchDialog(
             }
         },
         confirmButton = {
-            McaButton(style = McaButtonStyle.Text, onClick = onDismiss) { Text("关闭") }
+            McaButton(style = McaButtonStyle.Text, onClick = onDismiss) { Text("Close") }
         }
     )
 }

@@ -138,7 +138,7 @@ internal fun BoxScope.ImageWorkspacePreviewSection(
                 result
                     .mapCatching { intent -> context.startActivity(intent) }
                     .onFailure { error ->
-                        notify(error.message?.takeIf(String::isNotBlank) ?: "图片分享失败")
+                        notify(error.message?.takeIf(String::isNotBlank) ?: "Image Sharing Failed")
                     }
             }
         },
@@ -186,7 +186,7 @@ internal fun BoxScope.ImageWorkspacePreviewSection(
                     compositeUltraFix.targetWidth < currentSourceTarget.first ||
                     compositeUltraFix.targetHeight < currentSourceTarget.second
                 ) {
-                    notify("当前源图尺寸与这组 UltraFix 参数不兼容")
+                    notify("Current source size is not compatible with this group of UltraFix parameters")
                     return@useParameters
                 }
                 if (!onUltraFixEnabledChange(true)) return@useParameters
@@ -266,7 +266,7 @@ internal fun BoxScope.ImageWorkspacePreviewSection(
                 }
             }
             onDismissPreview()
-            notify("已将所选参数应用到生成面板")
+            notify("The selected parameter has been applied to the generation panel")
         },
         onRecreate = {
             onSetPendingConversationPrompt(image.generationPrompt.ifBlank { image.prompt })

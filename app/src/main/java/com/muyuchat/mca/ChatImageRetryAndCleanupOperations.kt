@@ -93,7 +93,7 @@ contextTraceJson: String? = null
                 val imageIds = (request.imageAssetIds + asset.id).distinct()
                 val completedRequest = request.copy(
                     status = ChatGeneratedImageStatus.DONE,
-                    message = if (imageIds.size == 1) "已生成 1 张图片。" else "已生成 ${imageIds.size} 张图片。",
+                    message = if (imageIds.size == 1) "A picture has been generated." else "Generated ${imageIds.size} A picture.",
                     imageAssetIds = imageIds
                 )
                 val updatedMessages = session.messages.map { message ->
@@ -140,7 +140,7 @@ contextTraceJson: String? = null
         val current = port.uiState()
         val removed = current.cloudModels.firstOrNull { it.id == modelId }
         if (removed == null) {
-            port.showStatus("未找到要删除的云端模型")
+            port.showStatus("No cloud model found to delete")
             return
         }
         val remaining = current.cloudModels.filterNot { it.id == modelId }
@@ -183,7 +183,7 @@ contextTraceJson: String? = null
                 selectedImageBackend = nextImageBackend,
                 cloudApiConfig = nextConfig,
                 editingCloudModelId = state.editingCloudModelId.takeUnless { it == modelId },
-                statusMessage = "已删除云端模型：${removed.displayName}"
+                statusMessage = "Deleted cloud-end model: ${removed.displayName}"
             )
         }
     }
@@ -193,13 +193,13 @@ contextTraceJson: String? = null
         val pending = port.pendingImageTranslation()?.takeIf { it.id == id } ?: return
         if (!pending.stillOwned()) {
             port.invalidatePendingChatImagePreparation()
-            port.showStatus("会话或模型已变化，请重新整理图片描述。")
+            port.showStatus("The session or model has changed, and please reorganize the picture description.")
             return
         }
         val currentOwner = port.uiState()
         if (currentOwner.input != pending.visibleUserText) {
             port.invalidatePendingChatImagePreparation()
-            port.showStatus("原始描述已修改，请重新整理图片提示词。")
+            port.showStatus("The original description has been modified, and please rearrange the graphic hint.")
             return
         }
         if (currentOwner.isGenerating) return
@@ -213,20 +213,20 @@ contextTraceJson: String? = null
             require(positive.isNotBlank() && positive.length <= ChatImagePromptBridge.MAX_OUTPUT_CHARS)
             require(negative.orEmpty().length <= ChatImagePromptBridge.MAX_OUTPUT_CHARS)
             require(!positive.containsHanScript() && !negative.orEmpty().containsHanScript()) {
-                "当前图片编码器需要英文描述，请编辑译文后重试。"
+                "The current image encoder needs a description in English. Please try again after editing the translation."
             }
             require(ChatImagePromptBridge.protectedPromptSpansPreserved(
                 pending.handoff.envelope.protectedSpans,
                 positive,
                 negative
-            )) { "译文草稿移动、重复或丢失了受保护的权重或 LoRA 标签。" }
+            )) { "Draft translations move, repeat or lose protected weights or LoRA labels." }
             pending.handoff.copy(
                 prompt = prepared.effectivePrompt,
                 options = pending.handoff.options.copy(negativePrompt = negative?.takeIf(String::isNotBlank)),
                 envelope = pending.handoff.envelope.copy(positive = positive, negative = negative)
             )
         }.getOrElse { error ->
-            port.showStatus(error.message ?: "译文草稿无效。")
+            port.showStatus(error.message ?: "The draft translation is invalid.")
             return
         }
         port.setPendingImageTranslation(null)

@@ -14,8 +14,8 @@ import com.muyuchat.core.download.VisionModelAccelerator
  * 标签或说明文字反推。多模态聊天归 [CHAT]：带视觉能力不等于生图。
  */
 internal enum class RecommendationTask(val label: String) {
-    CHAT("聊天"),
-    IMAGE("生图")
+    CHAT("Chat"),
+    IMAGE("Image generation")
 }
 
 /**
@@ -37,9 +37,9 @@ internal enum class RecommendationBackend(val label: String) {
  * 的总榜。[DOWNLOAD_SIZE_ASC] / [MINIMUM_RAM_ASC] 只在用户显式选择时使用平铺比较列表。
  */
 internal enum class RecommendationSort(val label: String) {
-    CATALOG("推荐"),
-    DOWNLOAD_SIZE_ASC("下载体积"),
-    MINIMUM_RAM_ASC("最小内存")
+    CATALOG("Recommendations"),
+    DOWNLOAD_SIZE_ASC("Download Volume"),
+    MINIMUM_RAM_ASC("Minimum Memory")
 }
 
 /** 详细为默认，紧凑只压缩非决策信息；两者共用同一模型、同一事件。 */
@@ -112,7 +112,7 @@ internal fun ModelScopeRecommendedModel.recommendationRamTier(): Int =
     if (minRamGb > 0) minRamGb else RECOMMENDATION_RAM_TIER_UNKNOWN
 
 internal fun recommendationRamTierLabel(tier: Int): String =
-    if (tier == RECOMMENDATION_RAM_TIER_UNKNOWN) "未标注" else "$tier GB"
+    if (tier == RECOMMENDATION_RAM_TIER_UNKNOWN) "Unmarked" else "$tier GB"
 
 /**
  * 当前目录里真实存在的资源档，升序；未标注单列在最后。
@@ -224,22 +224,22 @@ private val minimumRamComparator: Comparator<RecommendationFlatEntry> =
     }.then(stableTieBreaker)
 
 internal fun recommendationFilterChipLabel(query: RecommendationQuery): String =
-    if (query.filterCount > 0) "筛选 · ${query.filterCount}" else "筛选"
+    if (query.filterCount > 0) "Filters · ${query.filterCount}" else "Filter"
 
 internal fun recommendationViewModeChipLabel(mode: RecommendationViewMode): String =
     when (mode) {
-        RecommendationViewMode.DETAIL -> "详细"
-        RecommendationViewMode.COMPACT -> "紧凑"
+        RecommendationViewMode.DETAIL -> "Details"
+        RecommendationViewMode.COMPACT -> "Tight"
     }
 
-internal fun recommendationResultCountLabel(count: Int): String = "显示 $count 个模型"
+internal fun recommendationResultCountLabel(count: Int): String = "Show $count Model"
 
 internal fun recommendationSortSummaryLine(sort: RecommendationSort, count: Int): String = when (sort) {
-    RecommendationSort.CATALOG -> "按推荐顺序显示 $count 个模型"
+    RecommendationSort.CATALOG -> "Show in recommended order $count Model"
     RecommendationSort.DOWNLOAD_SIZE_ASC ->
-        "按下载体积从小到大平铺对比 · $count 个模型；体积未知的排在末尾"
+        "Compare the size of the download with the size of the large flat $count model;unknown size at end"
     RecommendationSort.MINIMUM_RAM_ASC ->
-        "按最低内存从小到大平铺对比 · $count 个模型；未标注内存的排在末尾"
+        "Compared with minimum memory from small to large flat $count model;unmarked memory at end"
 }
 
 /** 可保存的稳定 token；用于 rememberSaveable，键名不依赖枚举 ordinal。 */

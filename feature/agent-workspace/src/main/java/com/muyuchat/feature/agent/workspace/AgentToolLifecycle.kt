@@ -14,17 +14,17 @@ import java.util.Locale
  */
 
 enum class AgentToolLifecycleState(val label: String) {
-    PROPOSED("已准备"),
-    WAITING_APPROVAL("等待授权"),
-    APPROVED("已授权"),
-    RUNNING("运行中"),
-    SUCCEEDED("成功"),
-    FAILED("失败"),
-    DENIED("已拒绝"),
-    CANCELLED("已取消"),
-    NOT_EXECUTED("未执行"),
-    EXPIRED("已过期"),
-    UNKNOWN("状态未知");
+    PROPOSED("Ready"),
+    WAITING_APPROVAL("Awaiting approval"),
+    APPROVED("Approved"),
+    RUNNING("Running"),
+    SUCCEEDED("Success"),
+    FAILED("Failed"),
+    DENIED("Denied"),
+    CANCELLED("Cancelled"),
+    NOT_EXECUTED("Not implemented"),
+    EXPIRED("Expired"),
+    UNKNOWN("Unknown status");
 
     val terminal: Boolean
         get() = this == SUCCEEDED || this == FAILED || this == DENIED || this == CANCELLED ||
@@ -60,7 +60,7 @@ data class AgentToolSourceUi(
     val label: String
 ) {
     companion object {
-        fun unknown(): AgentToolSourceUi = AgentToolSourceUi(AgentToolSourceKind.UNKNOWN, "来源未知")
+        fun unknown(): AgentToolSourceUi = AgentToolSourceUi(AgentToolSourceKind.UNKNOWN, "Source unknown")
     }
 }
 
@@ -212,23 +212,23 @@ private fun inferStateFromText(raw: String?): AgentToolLifecycleState? {
     if (text.isBlank()) return null
     fun has(vararg markers: String): Boolean = markers.any { text.contains(it) }
     return when {
-        has("denied", "deny", "rejected", "refused", "permission denied", "拒绝", "未授权", "not allowed") ->
+        has("denied", "deny", "rejected", "refused", "permission denied", "Deny", "Unauthorized", "not allowed") ->
             AgentToolLifecycleState.DENIED
-        has("cancelled", "canceled", "aborted", "取消", "已停止", "终止") ->
+        has("cancelled", "canceled", "aborted", "Cancel", "Stopped", "Termination") ->
             AgentToolLifecycleState.CANCELLED
-        has("expired", "timed out", "timeout", "过期", "超时") ->
+        has("expired", "timed out", "timeout", "Expiry", "Timeout") ->
             AgentToolLifecycleState.EXPIRED
-        has("not executed", "not_executed", "notexecuted", "未执行", "未运行") ->
+        has("not executed", "not_executed", "notexecuted", "Not implemented", "Not running") ->
             AgentToolLifecycleState.NOT_EXECUTED
         has(
             "failed", "failure", "error", "offline", "unavailable", "not_found",
-            "tool_not_found", "missing_tool", "失败", "错误", "异常", "断线", "不可用", "缺少"
+            "tool_not_found", "missing_tool", "Failed", "Error", "Error", "Break", "Unavailable", "Missing"
         ) -> AgentToolLifecycleState.FAILED
-        has("succeeded", "success", "completed", "done", "finished", "成功", "完成", "已写入", "已读取") ->
+        has("succeeded", "success", "completed", "done", "finished", "Success", "Completed", "Written", "Read") ->
             AgentToolLifecycleState.SUCCEEDED
-        has("approved", "allowed", "allow_once", "已允许", "已授权", "允许一次") ->
+        has("approved", "allowed", "allow_once", "Allowed", "Approved", "Allowed once") ->
             AgentToolLifecycleState.APPROVED
-        has("waiting", "pending", "待授权", "等待授权") ->
+        has("waiting", "pending", "Awaiting approval", "Awaiting approval") ->
             AgentToolLifecycleState.WAITING_APPROVAL
         else -> null
     }
@@ -260,7 +260,7 @@ internal fun resolveToolSource(rawSource: String?, toolKey: String?): AgentToolS
         return when {
             lower in BUILT_IN_TOKENS || lower.startsWith("builtin:") ||
                 lower.startsWith("builtin/") || lower.startsWith("built_in:") ->
-                AgentToolSourceUi(AgentToolSourceKind.BUILT_IN, "内置工具")
+                AgentToolSourceUi(AgentToolSourceKind.BUILT_IN, "Internal Tools")
             lower == "skill" -> skillSourceFromToolKey(toolKey)
             lower.startsWith("skill:") || lower.startsWith("skill/") ->
                 skillSource(token.substringAfter(':').substringAfter('/'))
@@ -280,7 +280,7 @@ internal fun resolveToolSource(rawSource: String?, toolKey: String?): AgentToolS
         key.startsWith("skill:") || key.startsWith("skill.") ->
             skillSourceFromToolKey(toolKey)
         key.startsWith("workspace.") || key.startsWith("artifact.") ->
-            AgentToolSourceUi(AgentToolSourceKind.BUILT_IN, "内置工具")
+            AgentToolSourceUi(AgentToolSourceKind.BUILT_IN, "Internal Tools")
         else -> AgentToolSourceUi.unknown()
     }
 }
@@ -317,13 +317,13 @@ private fun skillSource(rawId: String): AgentToolSourceUi {
 
 private fun packageSource(rawBody: String): AgentToolSourceUi {
     val body = rawBody.trim()
-    if (body.isEmpty()) return AgentToolSourceUi(AgentToolSourceKind.PACKAGE, "工具包")
+    if (body.isEmpty()) return AgentToolSourceUi(AgentToolSourceKind.PACKAGE, "Toolkit")
     val id = sourceSegment(body.substringBefore('@'))
     val version = sourceSegment(body.substringAfter('@', ""))
     val label = when {
-        id != null && version != null -> "工具包 · $id @ $version"
-        id != null -> "工具包 · $id"
-        else -> "工具包"
+        id != null && version != null -> "Toolkit $id @ $version"
+        id != null -> "Toolkit $id"
+        else -> "Toolkit"
     }
     return AgentToolSourceUi(AgentToolSourceKind.PACKAGE, boundedLabel(label))
 }
@@ -377,6 +377,6 @@ internal fun boundedSafeText(raw: String?, maxChars: Int): String? {
     return if (value.length <= maxChars) {
         value
     } else {
-        value.take(maxChars).trimEnd() + "…（内容已截断）"
+        value.take(maxChars).trimEnd() + "... (content cut off)"
     }
 }

@@ -113,7 +113,7 @@ internal fun LocalModelsSection(
         )
         runCatching(callback).onFailure { error ->
             pendingAction = null
-            localActionError = "操作失败：${error.message ?: error::class.java.simpleName}"
+            localActionError = "Operation failed: ${error.message ?: error::class.java.simpleName}"
         }
     }
 
@@ -122,8 +122,8 @@ internal fun LocalModelsSection(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            McaChip(selected = !imageOnly, onClick = { imageOnly = false }, label = { Text("聊天 (${state.localModels.size})") })
-            McaChip(selected = imageOnly, onClick = { imageOnly = true }, label = { Text("生图 (${state.localImageModels.size})") })
+            McaChip(selected = !imageOnly, onClick = { imageOnly = false }, label = { Text("Chat ${state.localModels.size})") })
+            McaChip(selected = imageOnly, onClick = { imageOnly = true }, label = { Text("Fig (Pages) ${state.localImageModels.size})") })
         }
     LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items(state.importTasks, key = { "import-${it.id}" }) { task ->
@@ -138,8 +138,8 @@ internal fun LocalModelsSection(
             item {
                 CardBox {
                 val compactForLargeText = LocalDensity.current.fontScale >= 1.5f
-                Text("本地推理引擎", fontWeight = FontWeight.Bold)
-                Text("高速引擎优先使用 MNN；兼容引擎继续支持 GGUF / llama.cpp 生态。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Local Logic Engine", fontWeight = FontWeight.Bold)
+                Text("High-speed engines are preferred to MNN; compatible engines continue to support GGUF/llama.cpp ecology.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 localActionError?.let { StatusMessageCard(message = it, isError = true) }
                 McaButton(style = McaButtonStyle.Primary,
                     onClick = onImportClick,
@@ -153,16 +153,16 @@ internal fun LocalModelsSection(
                     // its icon readable and leave the engine list to the description above.
                     Text(
                         text = if (compactForLargeText) {
-                            "+ 导入本地模型"
+                            "+ Import local models"
                         } else {
-                            "+ 导入 GGUF / LiteRT-LM / MNN 本地模型"
+                            "+ Import GGUF / LiteRT-LM / MNN Local Model"
                         },
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                    if (state.localModels.isEmpty()) Text("还没有本地推理引擎，可从推荐页下载或导入完整模型。")
+                    if (state.localModels.isEmpty()) Text("There is no local reasoning engine, and complete models can be downloaded or imported from the reference page.")
                 }
             }
             items(state.localModels, key = { "chat-${it.id}-${it.path}" }) { model ->
@@ -193,9 +193,9 @@ internal fun LocalModelsSection(
         } else {
             item {
                 CardBox {
-                    Text("图像生成引擎", fontWeight = FontWeight.Bold)
-                    Text("本地文生图模型独立管理，图片页会使用选中的引擎")
-                    if (state.localImageModels.isEmpty()) Text("还没有本地图像生成引擎，可下载推荐包或导入完整引擎包。")
+                    Text("Image Generation Engine", fontWeight = FontWeight.Bold)
+                    Text("Local graphic models are managed independently, and the selected engine is used for the picture page")
+                    if (state.localImageModels.isEmpty()) Text("There is no local image generation engine available to download the recommended package or import the complete engine package.")
                 McaButton(style = McaButtonStyle.Outlined,
                     onClick = onImportLocalImageModel,
                     enabled = !state.isBusy,
@@ -204,7 +204,7 @@ internal fun LocalModelsSection(
                 ) {
                     Icon(McaIcons.Image, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                     Spacer(Modifier.width(6.dp))
-                    Text("+ 导入本地生图引擎包", fontWeight = FontWeight.Bold)
+                    Text("+ Import local map engine package", fontWeight = FontWeight.Bold)
                 }
                 }
             }
@@ -225,10 +225,10 @@ internal fun LocalModelsSection(
 }
 
 internal fun localModelDeleteActionLabel(displayName: String): String =
-    "删除本地模型：${displayName.trim().ifBlank { "未命名模型" }}"
+    "Delete local model: ${displayName.trim().ifBlank { "Unnamed model" }}"
 
 internal fun localImageModelDeleteActionLabel(displayName: String): String =
-    "删除本地图像生成引擎：${displayName.trim().ifBlank { "未命名模型" }}"
+    "Delete local image generation engine: ${displayName.trim().ifBlank { "Unnamed model" }}"
 
 @Composable
 private fun LocalModelCard(
@@ -269,7 +269,7 @@ private fun LocalModelCard(
                     // primary + onPrimary clears 4.5:1 in both themes (primary text on a light container did not).
                     Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(999.dp)) {
                         Text(
-                            "已加载",
+                            "Loaded",
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimary
@@ -278,11 +278,11 @@ private fun LocalModelCard(
                 }
             }
             Text(
-                "${model.runtime.label} · ${model.architecture ?: "未知架构"} · ${model.quant ?: "未知量化"} · ${formatBytes(model.sizeBytes)} · ${sourceLabel(model.source.name)}",
+                "${model.runtime.label} · ${model.architecture ?: "Unknown structure"} · ${model.quant ?: "Unknown Quantitative"} · ${formatBytes(model.sizeBytes)} · ${sourceLabel(model.source.name)}",
                 style = MaterialTheme.typography.bodySmall
             )
             Text(
-                "已保存到 MCA 的本地模型目录",
+                "Local model directory saved to MCA",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -290,7 +290,7 @@ private fun LocalModelCard(
                 when {
                     isMnnRuntime -> "MNN · CPU / OpenCL GPU"
                     isQairtRuntime -> "GenieX QAIRT · Qualcomm NPU"
-                    model.runtime == ChatModelRuntime.LITERT_LM -> "LiteRT-LM · CPU / GPU / Qualcomm NPU，需对应后端的模型文件"
+                    model.runtime == ChatModelRuntime.LITERT_LM -> "LiteRT-LM. CPU / GPU / Qualcomm NPU, model file for backend"
                     else -> "GGUF · llama.cpp"
                 },
                 style = MaterialTheme.typography.bodySmall,
@@ -309,7 +309,7 @@ private fun LocalModelCard(
             )
             if (isMnnRuntime && !mnnRuntimeAvailable) {
                 Text(
-                    "当前 APK 未启用 MNN-LLM executor。请先使用 GGUF 兼容模型，或打包官方 MNN runtime 后再加载 MNN 模型。",
+                    "The current APK does not enable MNN-LLM execuator. Use the GGF compatible model or pack the official MNN runtime before loading the MNN model.",
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall,
@@ -317,7 +317,7 @@ private fun LocalModelCard(
                 )
             } else if (isMnnRuntime) {
                 Text(
-                    "推荐模型优先走 MNN 高速引擎；GGUF / llama.cpp 继续作为兼容生态补充。",
+                    "The recommended model gives priority to the MNN high-speed engine; GGUF/llama.cpp continues to serve as compatible ecological supplement.",
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall,
@@ -328,11 +328,11 @@ private fun LocalModelCard(
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 Text(
                     text = when (pendingAction) {
-                        LocalModelPendingAction.UNLOAD -> "正在卸载 ${shortName(model.displayName)}…"
+                        LocalModelPendingAction.UNLOAD -> "Unmounting ${shortName(model.displayName)}…"
                         LocalModelPendingAction.DELETE -> if (isLoaded) {
-                            "正在卸载并删除 ${shortName(model.displayName)}…"
+                            "Unmounting and deleting ${shortName(model.displayName)}…"
                         } else {
-                            "正在删除 ${shortName(model.displayName)}…"
+                            "Deleting ${shortName(model.displayName)}…"
                         }
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -361,11 +361,11 @@ private fun LocalModelCard(
                         Spacer(Modifier.width(4.dp))
                     }
                     if (isLoaded) {
-                        Text("卸载", maxLines = if (largeTextActions) 2 else 1, overflow = TextOverflow.Ellipsis)
+                        Text("Unload", maxLines = if (largeTextActions) 2 else 1, overflow = TextOverflow.Ellipsis)
                     } else if (!canLoadRuntime) {
-                        Text("引擎未启用", maxLines = if (largeTextActions) 2 else 1, overflow = TextOverflow.Ellipsis)
+                        Text("Engine not enabled", maxLines = if (largeTextActions) 2 else 1, overflow = TextOverflow.Ellipsis)
                     } else {
-                        Text("加载", maxLines = if (largeTextActions) 2 else 1, overflow = TextOverflow.Ellipsis)
+                        Text("Load", maxLines = if (largeTextActions) 2 else 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 McaButton(style = McaButtonStyle.Outlined,
@@ -383,7 +383,7 @@ private fun LocalModelCard(
                         Spacer(Modifier.width(4.dp))
                     }
                     Text(
-                        if (isQairtRuntime) "重新诊断" else "校验",
+                        if (isQairtRuntime) "Rediagnosing" else "Verify",
                         maxLines = if (largeTextActions) 2 else 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -403,7 +403,7 @@ private fun LocalModelCard(
                         Spacer(Modifier.width(4.dp))
                     }
                     Text(
-                        if (model.hasVisionProjector) "更换" else "绑定",
+                        if (model.hasVisionProjector) "Replacement" else "Tie",
                         maxLines = if (largeTextActions) 2 else 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -458,16 +458,16 @@ private fun LocalModelDeleteDialog(
         onDismissRequest = { if (enabled) onDismiss() },
         title = {
             Text(
-                text = if (isLoaded) "卸载或删除模型" else "删除本地模型",
+                text = if (isLoaded) "Unmount or delete models" else "Remove local model",
                 fontWeight = FontWeight.Bold
             )
         },
         text = {
             Text(
                 if (isLoaded) {
-                    "「${shortName(model.displayName)}」正在运行。可以只释放当前运行时，也可以在安全卸载后一并删除本地模型文件。"
+                    "「${shortName(model.displayName)}. You can only release the current running or remove the local model file after it is safely unloaded."
                 } else {
-                    "确定删除「${shortName(model.displayName)}」吗？这会移除 MCA 中的模型记录和本地模型文件，且无法撤销。"
+                    "Confirm Delete ${shortName(model.displayName)}? This removes the model logs and local model files from MCA and cannot be revoked."
                 }
             )
         },
@@ -475,7 +475,7 @@ private fun LocalModelDeleteDialog(
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (isLoaded) {
                     McaButton(style = McaButtonStyle.Text, onClick = onUnload, enabled = enabled) {
-                        Text("仅卸载")
+                        Text("Unmount only")
                     }
                 }
                 McaButton(style = McaButtonStyle.Text,
@@ -483,13 +483,13 @@ private fun LocalModelDeleteDialog(
                     enabled = enabled,
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text(if (isLoaded) "卸载并删除" else "删除")
+                    Text(if (isLoaded) "Unmount and Delete" else "Delete")
                 }
             }
         },
         dismissButton = {
             McaButton(style = McaButtonStyle.Text, onClick = onDismiss, enabled = enabled) {
-                Text("取消")
+                Text("Cancel")
             }
         }
     )
@@ -509,19 +509,19 @@ private fun LocalImageModelCard(
     if (confirmRemoval) {
         McaDialog(
             onDismissRequest = { confirmRemoval = false },
-            title = { Text("移除本地图像模型") },
+            title = { Text("Remove local image model") },
             text = { Text(model.displayName) },
             confirmButton = {
                 McaButton(style = McaButtonStyle.Text, onClick = { confirmRemoval = false; onRemoveRecord() }) {
-                    Text("仅移除记录")
+                    Text("Only remove records")
                 }
             },
             dismissButton = {
                 Row {
                     McaButton(style = McaButtonStyle.Text, onClick = { confirmRemoval = false; onDelete() }) {
-                        Text("删除文件")
+                        Text("Delete File")
                     }
-                    McaButton(style = McaButtonStyle.Text, onClick = { confirmRemoval = false }) { Text("取消") }
+                    McaButton(style = McaButtonStyle.Text, onClick = { confirmRemoval = false }) { Text("Cancel") }
                 }
             }
         )
@@ -547,7 +547,7 @@ private fun LocalImageModelCard(
                 if (model.selected) {
                     // “当前”与“已加载”统一用 primary/onPrimary 配对（≥4.5:1）；原 primaryContainer 底在暗色仅约 2.1:1
                     Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(999.dp)) {
-                        Text("当前", modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary)
+                        Text("Current", modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimary)
                     }
                 }
             }
@@ -561,8 +561,8 @@ private fun LocalImageModelCard(
             Text(
                 buildString {
                     append(model.fileName)
-                    if (model.componentCount > 1) append(" · ").append(model.componentCount).append(" 个组件")
-                    if (!model.readyForGeneration) append(" · ").append(model.readinessLabel.ifBlank { "不可用" })
+                    if (model.componentCount > 1) append(" · ").append(model.componentCount).append(" Component")
+                    if (!model.readyForGeneration) append(" · ").append(model.readinessLabel.ifBlank { "Unavailable" })
                 },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -572,7 +572,7 @@ private fun LocalImageModelCard(
             ModelStoragePath(model.storagePath)
             if (!model.readyForGeneration) {
                 Text(
-                    model.readinessMessage ?: "缺少本地生图组件包。",
+                    model.readinessMessage ?: "Local map assemblies are missing.",
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.labelSmall,
@@ -597,9 +597,9 @@ private fun LocalImageModelCard(
                     Spacer(Modifier.width(6.dp))
                     Text(
                         when {
-                            model.selected -> "当前"
-                            !model.readyForGeneration -> model.readinessLabel.ifBlank { "不可用" }
-                            else -> "设为生图"
+                            model.selected -> "Current"
+                            !model.readyForGeneration -> model.readinessLabel.ifBlank { "Unavailable" }
+                            else -> "Set as Life Map"
                         },
                         maxLines = 1
                     )
@@ -612,7 +612,7 @@ private fun LocalImageModelCard(
                 ) {
                     Icon(McaIcons.CheckCircle, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                     Spacer(Modifier.width(6.dp))
-                    Text("校验", maxLines = 1)
+                    Text("Verify", maxLines = 1)
                 }
                 // 与本地聊天卡删除按钮统一：48dp 触达 + 18dp muted 字形
                 McaIconButton(
@@ -637,9 +637,9 @@ private fun LocalImageModelCard(
 private fun localImageExecutionLabel(runtimeLabel: String): String {
     val lower = runtimeLabel.lowercase()
     return when {
-        "qnn" in lower || "npu" in lower || "htp" in lower -> "骁龙 NPU 生图"
-        "mnn" in lower -> "MNN 生图"
-        "onnx" in lower -> "ONNX 生图"
-        else -> "CPU 生图"
+        "qnn" in lower || "npu" in lower || "htp" in lower -> "Snapdragon NPU image generation"
+        "mnn" in lower -> "MNN raw map"
+        "onnx" in lower -> "ONNX raw map"
+        else -> "CPU raw map"
     }
 }

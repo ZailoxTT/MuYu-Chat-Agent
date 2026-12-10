@@ -208,9 +208,9 @@ internal class QnnImageRuntimeStager(
             )
         }.getOrElse { error ->
             QnnImageRuntimeStagingResult(
-                error = "无法安装 ${qnnPublicNpuRuntimeName(contextProfile.htpArchVersion)}。" +
-                    "QNN 组件校验失败：${error.message ?: error::class.java.simpleName}。" +
-                    "请修复或重新下载完整模型包。"
+                error = "Cannot Install ${qnnPublicNpuRuntimeName(contextProfile.htpArchVersion)} 。" +
+                    "QNN component verification failed: ${error.message?: error::class.java.simpleName} 。" +
+                    "Please repair or re-download the complete model package."
             )
         }.also {
             stagingDirectory?.deleteRecursively()

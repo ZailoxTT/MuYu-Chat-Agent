@@ -18,7 +18,7 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
         checkCancelled: () -> Unit = {}
     ): ModelManifest = synchronized(MODEL_IMPORT_TASK_LOCK) {
             val validUris = uris.distinct()
-            require(validUris.isNotEmpty()) { "请选择本地推理模型文件。" }
+            require(validUris.isNotEmpty()) { "Select a local inference model file." }
             checkCancelled()
             onProgress(ModelImportProgress("inspecting"))
             val sources = validUris.mapIndexed { index, uri ->
@@ -28,9 +28,9 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
                 classifyModelImport(sources.single().path, input.readPrefix(IMPORT_MAGIC_BYTES))
             } else ModelImportKind.MNN_COMPONENT
             if (sources.size == 1 && kind == ModelImportKind.MNN_COMPONENT) {
-                error("MNN 需要完整模型目录、ZIP 或全部组件；单个 .mnn 文件不能运行。请选择文件夹导入。")
+                error("MNN requires a complete model folder, ZIP, or set of components. Select a folder to import. A single .mnn file cannot run by itself.")
             }
-            require(kind != ModelImportKind.UNKNOWN) { "无法识别模型，请选择 GGUF、LiteRT-LM、完整 MNN 目录或 ZIP。" }
+            require(kind != ModelImportKind.UNKNOWN) { "Model format unrecognized. Select GGUF, LiteRT-LM, or a complete MNN folder or ZIP." }
             val mapped = if (sources.size > 1) mapMnnSelectedComponents(sources, options.mnnMode) else sources
             importPreparedSources(mapped, "documents:${validUris.map(Uri::toString).sorted().joinToString("\n")}",
                 kind, displayNameOverride, options, onProgress, checkCancelled)
@@ -52,20 +52,20 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
         while (pending.isNotEmpty()) {
             checkCancelled()
             val (documentId, prefix) = pending.removeFirst()
-            require(seen.add(documentId)) { "模型文件夹包含循环目录。" }
+            require(seen.add(documentId)) { "The model folder has a directory cycle." }
             val children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, documentId)
             val columns = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID,
                 DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE,
                 DocumentsContract.Document.COLUMN_SIZE, DocumentsContract.Document.COLUMN_LAST_MODIFIED)
             val cursor = appContext.contentResolver.query(children, columns, null, null, null)
-                ?: error("无法读取模型文件夹，请重新选择并授予访问权限。")
+                ?: error("Could not read the model folder. Select it again and grant access.")
             cursor.use {
                 while (it.moveToNext()) {
                     checkCancelled()
                     val childId = it.getString(0)
                     val name = it.getString(1)
                     require(name.isNotBlank() && '/' !in name && '\\' !in name && name !in setOf(".", "..")) {
-                        "模型组件名称无效：$name"
+                        "Invalid model component name: $name"
                     }
                     val path = normalizeMnnImportPath(if (prefix.isEmpty()) name else "$prefix/$name")
                     if (it.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR) pending += childId to path
@@ -74,15 +74,15 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
                         sources += ModelImportSource(uri.toString(), path,
                             it.takeUnless { c -> c.isNull(3) }?.getLong(3),
                             it.takeUnless { c -> c.isNull(4) }?.getLong(4)) {
-                            requireNotNull(appContext.contentResolver.openInputStream(uri)) { "无法读取组件：$path" }
+                            requireNotNull(appContext.contentResolver.openInputStream(uri)) { "Could not read component: $path" }
                         }
                     }
-                    require(sources.size + pending.size + seen.size <= 32_768) { "模型目录文件数量超过 32768。" }
+                    require(sources.size + pending.size + seen.size <= 32_768) { "The model folder contains more than 32,768 files." }
                     onProgress(ModelImportProgress("inspecting", path, sources.size, 0))
                 }
             }
         }
-        require(sources.isNotEmpty()) { "所选模型文件夹为空。" }
+        require(sources.isNotEmpty()) { "The selected model folder is empty." }
         val directoryName = displayNameOverride ?: queryDisplayName(
             DocumentsContract.buildDocumentUriUsingTree(treeUri, DocumentsContract.getTreeDocumentId(treeUri)))
         importPreparedSources(sources.sortedBy { it.path }, "tree:$treeUri", ModelImportKind.MNN_COMPONENT,
@@ -94,7 +94,7 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
             appContext.contentResolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_LAST_MODIFIED), null, null, null)?.use {
                 if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else null
             }
-        }.getOrNull()) { requireNotNull(appContext.contentResolver.openInputStream(uri)) { "无法读取组件：$name" } }
+        }.getOrNull()) { requireNotNull(appContext.contentResolver.openInputStream(uri)) { "Could not read component: $name" } }
 
     internal fun ModelStoreRepository.importPreparedSourcesImpl(
         sources: List<ModelImportSource>, identity: String, kind: ModelImportKind,
@@ -117,7 +117,7 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
                 val readiness = MnnBundleReadinessAnalyzer.analyze(File(completed.path))
                 require(readiness.canLoad) { readiness.diagnosticSummary() }
                 require(sha256MnnBundle(File(completed.path), readiness.requiredComponentPaths,
-                    checkCancelled, onProgress) == completed.sha256) { "已导入模型的组件已变更，请重新导入或重新校验。" }
+                    checkCancelled, onProgress) == completed.sha256) { "Components of the imported model changed. Import or verify the model again." }
             }
             return transaction.complete(upsert(completed))
         }
@@ -153,7 +153,7 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
                     staged.forEach { file ->
                         val importedKind = file.inputStream().use { classifyModelImport(file.name, it.readPrefix(IMPORT_MAGIC_BYTES)) }
                         require(importedKind !in setOf(ModelImportKind.GGUF, ModelImportKind.LITERT_LM, ModelImportKind.MNN_ZIP)) {
-                            "MNN 组件目录中混入其他主模型或压缩包，请只选择一个完整 MNN 模型。"
+                            "The MNN component folder contains another base model or archive. Select a single complete MNN model."
                         }
                     }
                     val root = findMnnImportBundleRoot(transaction.contentRoot, options.mnnMode, checkCancelled)
@@ -211,9 +211,9 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
             val compatibility = validateLiteRtLmLoadPreflight(staging, staging.length())
             require(compatibility.canLoad) { compatibility.message }
             require(sha256(staging).equals(sourceDigest, ignoreCase = true)) {
-                "LiteRT-LM 文件复制后 SHA-256 校验失败。"
+                "LiteRT-LM SHA-256 verification failed after copying."
             }
-            require(commitAtomicImportPath(staging, target)) { "无法原子提交导入的 LiteRT-LM 模型。" }
+            require(commitAtomicImportPath(staging, target)) { "Could not commit the imported LiteRT-LM model." }
             ownsTarget = true
             importedDigest = sourceDigest
         } catch (error: Throwable) {
@@ -224,7 +224,7 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
         }
 
         return try {
-            val copiedDigest = requireNotNull(importedDigest) { "LiteRT-LM 导入摘要丢失。" }
+            val copiedDigest = requireNotNull(importedDigest) { "LiteRT-LM import digest missing." }
             val manifest = ModelManifest(
                 id = UUID.randomUUID().toString(),
                 displayName = stripKnownExtension(fileName, ".litertlm"),
@@ -260,13 +260,13 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
             val sourceDigest = copyWithSha256(source, staging)
             verifyProviderCopyAgainstAdvisorySize(providerReportedSize, staging.length())
             val copiedMetadata = GgufMetadataReader.read(staging)
-            require(copiedMetadata.isGguf) { "GGUF 文件复制后文件头校验失败。" }
+            require(copiedMetadata.isGguf) { "GGUF header validation failed after copying." }
             require(sha256(staging).equals(sourceDigest, ignoreCase = true)) {
-                "GGUF 文件复制后 SHA-256 校验失败。"
+                "GGUF SHA-256 verification failed after copying."
             }
             val compatibility = ModelCompatibility.check(staging, copiedMetadata)
             require(compatibility.canLoad) { compatibility.message }
-            require(commitAtomicImportPath(staging, target)) { "无法原子提交导入的 GGUF 模型。" }
+            require(commitAtomicImportPath(staging, target)) { "Could not commit the imported GGUF model." }
             ownsTarget = true
             importedDigest = sourceDigest
             importedMetadata = copiedMetadata
@@ -278,8 +278,8 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
         }
 
         return try {
-            val copiedMetadata = requireNotNull(importedMetadata) { "GGUF 导入元数据丢失。" }
-            val copiedDigest = requireNotNull(importedDigest) { "GGUF 导入摘要丢失。" }
+            val copiedMetadata = requireNotNull(importedMetadata) { "GGUF import metadata missing." }
+            val copiedDigest = requireNotNull(importedDigest) { "GGUF import digest missing." }
             val manifest = ModelManifest(
                 id = UUID.randomUUID().toString(),
                 displayName = fileName.removeSuffix(".gguf"),
@@ -395,4 +395,4 @@ import com.muyuchat.core.modelstore.ModelStoreRepository.Companion.MODEL_IMPORT_
             .replace('-', ' ')
             .replace(Regex("\\s+"), " ")
             .trim()
-            .ifBlank { "MNN 高速引擎" }
+            .ifBlank { "High-speed MNN engine" }

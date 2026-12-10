@@ -14,9 +14,9 @@ import kotlinx.coroutines.withContext
 
 internal fun offlineTranslationBundleReadyStatus(bundle: VerifiedOfflinePromptTranslationBundle): String =
     if (bundle.identity.translatorFamily == OfflineTranslatorFamily.HY_MT2) {
-        "Hy-MT2 已安装；可预览英文译文，英文模型自动翻译"
+        "Hy-MT2 installed; preview of English translation, English model automatically translated"
     } else {
-        "翻译包已安装，但当前 runtime 尚未接入该模型；可下载 Hy-MT2。"
+        "The translation package is installed, but the current runtime has not yet accessed the model; it can be downloaded from Hy-MT2."
     }
 
 internal suspend fun cacheVerifiedOfflineTranslationBundleFor(
@@ -44,7 +44,7 @@ internal suspend fun verifiedOfflineTranslationBundleFor(
         } catch (error: Exception) {
             OfflinePromptTranslationBundleVerification.Rejected(
                 OfflinePromptTranslationBundleRejectionCode.ROOT_UNAVAILABLE,
-                error.message ?: "离线翻译包无法校验或启用"
+                error.message ?: "Offline translation package cannot be verified or enabled"
             )
         }
         val bundle = (verification as? OfflinePromptTranslationBundleVerification.Verified)?.bundle
@@ -57,8 +57,8 @@ internal suspend fun verifiedOfflineTranslationBundleFor(
                     bundle != null -> offlineTranslationBundleReadyStatus(bundle)
                     wasInstalled -> {
                         val reason = (verification as? OfflinePromptTranslationBundleVerification.Rejected)?.message
-                            ?: "模型文件或清单已丢失"
-                        "Hy-MT2 安装已失效：$reason。请重新导入或下载。"
+                            ?: "Model file or list lost"
+                        "Hy-MT2 installation is invalid: ${reason}. Please re-import or download."
                     }
                     else -> state.offlineTranslationStatus
                 }
@@ -79,20 +79,20 @@ internal fun importOfflinePromptTranslationBundleFor(
         admission.offlineTranslationDownloadJob?.isActive == true
     ) return
     admission.offlineTranslationInstallJob = scope.launch {
-        store.update { it.copy(offlineTranslationInstalling = true, offlineTranslationStatus = "正在导入并校验 Hy-MT2") }
+        store.update { it.copy(offlineTranslationInstalling = true, offlineTranslationStatus = "Importing and verifying Hy-MT2") }
         try {
             val bundle = installer.install(uri)
             cacheVerifiedOfflineTranslationBundleFor(admission, bundle)
             store.update { it.copy(
                 offlineTranslationInstalled = bundle.identity.translatorFamily == OfflineTranslatorFamily.HY_MT2,
                 offlineTranslationStatus = offlineTranslationBundleReadyStatus(bundle),
-                statusMessage = "离线翻译包已导入。"
+                statusMessage = "Offline translation package imported."
             ) }
         } catch (cancelled: CancellationException) {
-            store.update { it.copy(offlineTranslationStatus = "导入已取消") }
+            store.update { it.copy(offlineTranslationStatus = "Import canceled") }
             throw cancelled
         } catch (error: Exception) {
-            store.update { it.copy(offlineTranslationStatus = error.message ?: "离线翻译包导入失败") }
+            store.update { it.copy(offlineTranslationStatus = error.message ?: "Offline translation package import failed") }
         } finally {
             store.update { it.copy(offlineTranslationInstalling = false) }
         }
@@ -118,7 +118,7 @@ internal fun downloadOfflinePromptTranslationBundleFor(
             offlineTranslationDownloadBytes = 0L,
             offlineTranslationDownloadTotalBytes = 0L,
             offlineTranslationDownloadProgress = null,
-            offlineTranslationStatus = "正在准备下载 Hy-MT2"
+            offlineTranslationStatus = "Preparing downloading Hy-MT2"
         ) }
         try {
             val bundle = downloader.download { progress ->
@@ -128,21 +128,21 @@ internal fun downloadOfflinePromptTranslationBundleFor(
                     offlineTranslationDownloadProgress =
                         (progress.downloadedBytes.toDouble() / progress.totalBytes.coerceAtLeast(1L)).toFloat().coerceIn(0f, 1f),
                     offlineTranslationStatus = progress.detail?.takeIf { it != "LICENSE" && it != "LICENSE.txt" && it != HyMt2PromptTranslationContract.MODEL_FILE }
-                        ?: "正在下载并校验 Hy-MT2：${progress.downloadedBytes / 1_000_000} / ${progress.totalBytes / 1_000_000} MB"
+                        ?: "Downloading and verifying Hy-MT2: ${progress.downloadedBytes / 1_000_000} / ${progress.totalBytes / 1_000_000} MB"
                 ) }
             }
             cacheVerifiedOfflineTranslationBundleFor(admission, bundle)
             store.update { it.copy(
                 offlineTranslationInstalled = bundle.identity.translatorFamily == OfflineTranslatorFamily.HY_MT2,
                 offlineTranslationStatus = offlineTranslationBundleReadyStatus(bundle),
-                statusMessage = "Hy-MT2 已下载并安装。"
+                statusMessage = "Hy-MT2 is downloaded and installed."
             ) }
         } catch (cancelled: CancellationException) {
-            store.update { it.copy(offlineTranslationStatus = "下载已暂停，可继续下载") }
+            store.update { it.copy(offlineTranslationStatus = "Download has been suspended and can continue downloading") }
             throw cancelled
         } catch (error: Exception) {
             store.update { it.copy(
-                offlineTranslationStatus = "Hy-MT2 下载失败：${error.message ?: "请重试"}"
+                offlineTranslationStatus = "Could not close temporary folder: %s ${error.message?: "Please try again."}"
             ) }
         } finally {
             store.update { it.copy(offlineTranslationDownloading = false) }

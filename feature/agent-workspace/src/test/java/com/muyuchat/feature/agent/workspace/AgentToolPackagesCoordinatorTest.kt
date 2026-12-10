@@ -203,7 +203,7 @@ class AgentToolPackagesCoordinatorTest {
             harness.coordinator.state.value.error?.code
         )
         assertEquals(
-            "工具包预览失败，请重试。",
+            "The Toolkit preview failed, please try again.",
             harness.coordinator.state.value.error?.message
         )
     }
@@ -261,7 +261,7 @@ class AgentToolPackagesCoordinatorTest {
             harness.coordinator.state.value.error?.code
         )
         assertEquals(
-            "工具包列表暂时无法载入，请稍后重试。",
+            "The Toolkit list cannot be loaded for the time being, please try again later.",
             harness.coordinator.state.value.error?.message
         )
     }
@@ -310,8 +310,8 @@ class AgentToolPackagesCoordinatorTest {
         )
 
         assertTrue(projected.displayName.length <= AgentToolPackageLimits.MAX_DISPLAY_NAME_CHARS)
-        assertEquals("1 个工具", projected.toolCountLabel)
-        assertEquals("1 个资源", projected.resourceLabel)
+        assertEquals("1 tool", projected.toolCountLabel)
+        assertEquals("1 Resources", projected.resourceLabel)
         assertEquals("128 B", projected.sizeLabel)
         assertEquals("10 秒", projected.tools.single().timeoutLabel)
         assertTrue(projected.previewOnly)

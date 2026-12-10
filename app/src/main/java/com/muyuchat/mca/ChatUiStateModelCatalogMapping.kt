@@ -25,7 +25,7 @@ internal fun buildLocalChatModelChoices(
                 ChatModelChoice(
                     id = MainViewModel.CLOUD_MODEL_CHOICE_PREFIX + model.id,
                     displayName = model.displayName.ifBlank { model.modelName },
-                    quant = "云端推理",
+                    quant = "Cloud reasoning.",
                     loaded = state.selectedChatBackend == ChatBackend.CLOUD && model.id == state.selectedCloudChatModelId,
                     subtitle = model.apiFormat.label,
                     cloud = true

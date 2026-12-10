@@ -38,7 +38,7 @@ internal fun VideoRecentRunsSection(viewModel: VideoWorkspaceViewModel) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
-            "最近运行",
+            "Recent Run",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
         )
@@ -80,7 +80,7 @@ internal fun recentRunSummary(run: VideoRunProjection): String {
     val errorCode = run.errorCode
     val outcome = when {
         errorCode != null -> errorCode.name
-        run.outputMediaId != null -> "已出片"
+        run.outputMediaId != null -> "Video ready"
         else -> run.stage.name
     }
     return buildString {

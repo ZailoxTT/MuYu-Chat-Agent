@@ -24,10 +24,10 @@ internal fun Throwable.friendlyWebSearchFailureMessage(): String {
     val detail = message.orEmpty().trim()
     val suffix = detail.takeIf { it.isNotBlank() }?.let { "（$it）" }.orEmpty()
     return when (this) {
-        is UnknownHostException -> "设备无法解析搜索服务域名，请检查手机网络、DNS、VPN 或代理设置$suffix"
-        is SocketTimeoutException -> "搜索请求超时，请检查网络稳定性或稍后重试$suffix"
-        is ConnectException -> "无法连接搜索服务，请检查接口地址、网络连接或防火墙$suffix"
-        is SSLException -> "搜索服务 HTTPS/TLS 连接失败，请检查证书、系统时间或代理设置$suffix"
+        is UnknownHostException -> "The device cannot parse the search service domain name. Check the mobile phone network, DNS, VPN or proxy settings ${suffix}"
+        is SocketTimeoutException -> "Search request timed out, check network stability or try again later ${suffix}"
+        is ConnectException -> "Could not connect to search service, check interface address, network connection or firewall ${suffix}"
+        is SSLException -> "Search service HTTPS/TLS connection failed, check certificate, system time or proxy settings ${suffix}"
         else -> detail.ifBlank { javaClass.simpleName }
     }
 }
@@ -38,30 +38,30 @@ internal fun WebSearchResult.toClosedLoopChecks(
     sourceReferences: List<ChatSourceReference>
 ): List<String> =
     buildList {
-        add("已生成检索计划：${searchedQueries.size.coerceAtLeast(directUrls.size)} 个检索目标")
+        add("Generated retrieval plan: ${searchedQueries.size.coerceAtLeast(directUrls.size)} A search target.")
         if (searchedQueries.isNotEmpty()) {
-            add("已执行搜索 Provider：$providerLabel")
+            add("Searched for projecter: ${providerLabel}")
         }
         if (directUrls.isNotEmpty()) {
-            add("已处理网页直读：${directUrls.size} 个 URL")
+            add("Direct read of processed pages: ${directUrls.size} URL")
         }
-        add(if (documents.isNotEmpty()) "已获得可用来源：${documents.size} 个" else "未获得可用来源")
-        add(if (promptContext.isNotBlank()) "已生成模型联网上下文" else "未生成模型联网上下文")
-        add(if (sourceReferences.isNotEmpty()) "已生成来源卡片数据：${sourceReferences.size} 张" else "未生成来源卡片数据")
-        healthReport.let { health -> add("检索健康：${health.label}（${health.score}/100）") }
-        qualityReport.let { quality -> add("资料质量：${quality.label}（${quality.score}/100）") }
+        add(if (documents.isNotEmpty()) "Available source: ${documents.size}" else "Source not available")
+        add(if (promptContext.isNotBlank()) "Generated model network context" else "Ungenerated model networking context")
+        add(if (sourceReferences.isNotEmpty()) "Source data generated: ${sourceReferences.size} sheets" else "No source data generated")
+        healthReport.let { health -> add("Access to health: ${health.label} （ ${health.score} /100）") }
+        qualityReport.let { quality -> add("Quality of information: ${quality.label} （ ${quality.score} /100）") }
         if (searchedQueries.size >= 4) {
             researchReport.let { research ->
-                add("研究综合：${research.confidenceLabel}（${research.confidenceScore}/100）")
+                add("Research synthesis: ${research.confidenceLabel} （ ${research.confidenceScore} /100）")
                 if (research.evidenceGroups.isNotEmpty()) {
-                    add("研究证据：${research.evidenceGroups.take(3).joinToString("；")}")
+                    add("Research evidence: ${research.evidenceGroups.take(3).joinToString("；")}")
                 }
                 if (research.conflictWarnings.isNotEmpty()) {
-                    add("研究不确定性：${research.conflictWarnings.take(2).joinToString("；")}")
+                    add("Study uncertainty: ${research.conflictWarnings.take(2).joinToString("；")}")
                 }
             }
         }
-        cacheStatus.takeIf { it.isNotBlank() }?.let { add("缓存状态：$it") }
+        cacheStatus.takeIf { it.isNotBlank() }?.let { add("Cache status: ${it}") }
     }
 
 // P7/S10: shared with WebSearchProvider.kt.
@@ -90,11 +90,14 @@ internal const val MAX_WEB_SEARCH_BACKUP_PROVIDERS = 3
 // P7/S10: shared with WebSearchProvider.kt.
 internal const val MAX_WEB_SEARCH_QUERY_ATTEMPTS = 5
 // P7/S10: shared with WebSearchProvider.kt.
-internal const val WEB_SEARCH_CACHE_HIT = "命中本机短缓存"
+internal fun String.isWebSearchSafetyBlock(): Boolean =
+    this == "Blocked for safety" || this == "安全拦截"
+
+internal const val WEB_SEARCH_CACHE_HIT = "Local cache hit"
 // P7/S10: shared with WebSearchProvider.kt.
-internal const val WEB_SEARCH_CACHE_STORED = "实时检索，已写入本机短缓存"
+internal const val WEB_SEARCH_CACHE_STORED = "Live results saved to the local cache"
 // P7/S10: shared with WebSearchProvider.kt.
-internal const val WEB_SEARCH_CACHE_NOT_USED = "未使用缓存"
+internal const val WEB_SEARCH_CACHE_NOT_USED = "Cache not used"
 // P7/S6: shared with WebSearchAnswerGuards.kt.
 internal val webSearchGroundingReplacementRules = listOf(
     Regex("""联网检索资料较少，以下主要基于我的知识库整理（截至[^）]*）：""") to
@@ -333,12 +336,12 @@ internal fun okhttp3.Call.executeBodyOrThrow(): String {
 
 internal fun friendlySearchError(code: Int, message: String): String =
     when (code) {
-        400 -> "搜索接口返回 400：请求参数不被服务接受，请检查接口地址、协议类型和结果数量。$message"
-        401, 403 -> "搜索接口返回 $code：鉴权失败，请检查 API Key、套餐权限或服务端访问控制。Brave 使用 X-Subscription-Token，Tavily/Jina 使用 Bearer Key。$message"
-        404 -> "搜索接口返回 404：接口路径不存在。Brave 要 /res/v1/web/search 或 /res/v1/llm/context，Tavily 要 /search，Jina Search 推荐 https://s.jina.ai，SearxNG 通常填实例根地址。$message"
-        429 -> "搜索接口返回 429：服务限流。请稍后再试，或换自建 SearxNG / Brave / Tavily / Jina Key。$message"
-        in 500..599 -> "搜索接口返回 $code：搜索服务端异常，请稍后再试或切换搜索服务。$message"
-        else -> "搜索接口返回 $code：$message"
+        400 -> "Search interface returns 400: The requested parameters are not accepted by the service, check the interface address, the type of protocol and the number of results. ${message}"
+        401, 403 -> "Search interface back ${code} : API Key, package access or service-end access control is not available. Brave uses X-Subscription-Token, Tavily/Jina uses Bearer Key. ${message}"
+        404 -> "The search interface returns 404: the interface path does not exist. Brave wants /res/v1/web/search or /res/v1/llm/content, Tavily wants /search, Jina Saarch recommends https://s.jina.ai, SeaxNG usually fills out the root of the example. ${message}"
+        429 -> "Search interface returns 429. Service limit stream. Please try again later, or replace the self-built SearxNG / Brave / Tavily / Jina Key. ${message}"
+        in 500..599 -> "Search interface back ${code} : Search service end abnormal, please try or switch search service at a later time. ${message}"
+        else -> "Search interface back ${code} ： ${message}"
     }
 
 // P7/S13: moved from the WebSearchProvider class body (class-only callers).
@@ -364,7 +367,7 @@ internal fun customJsonCandidateUrls(query: String, config: WebSearchConfig): Li
     val maxResults = config.sanitizedMaxResults().toString()
     val rawEndpoint = config.endpointForRequest().trim()
     val endpoint = rawEndpoint.replaceCustomJsonPlaceholders(query, maxResults)
-    val base = endpoint.toHttpUrlOrNull() ?: error("自定义搜索地址无效")
+    val base = endpoint.toHttpUrlOrNull() ?: error("Custom search address invalid")
     val hasTemplate = rawEndpoint.hasCustomJsonPlaceholder()
     val hasQueryLikeParam = base.queryParameterNames.any { it.equals("q", true) || it.equals("query", true) }
     return buildList {

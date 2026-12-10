@@ -111,7 +111,7 @@ internal class AppUpdateOwner(
                 resolution.state
             }
         }.getOrElse { error ->
-            base.copy(status = AppUpdateStatus.ERROR, message = "读取缓存的更新信息失败：${error.message.orEmpty()}")
+            base.copy(status = AppUpdateStatus.ERROR, message = "Could not close temporary folder: %s ${error.message.orEmpty()}")
         }
     }
 
@@ -138,10 +138,10 @@ internal class AppUpdateOwner(
                 (value.expectedSha256 != null || value.checksumAsset != null)
         } == true
         val message = when {
-            status == AppUpdateStatus.ERROR -> "GitHub Release 版本号无法识别。"
-            status == AppUpdateStatus.AVAILABLE && apk == null -> "当前设备暂无兼容的 APK 资产，可打开 Release 页面手动查看。"
-            status == AppUpdateStatus.AVAILABLE && !canDownload -> "GitHub Release 没有提供可验证的 APK SHA-256。"
-            release.draft || release.prerelease || version?.preRelease?.isNotEmpty() == true -> "当前最新发布不是正式稳定版。"
+            status == AppUpdateStatus.ERROR -> "GitHub Release version number is not recognized."
+            status == AppUpdateStatus.AVAILABLE && apk == null -> "The current device is temporarily incompatible with AAPK assets and can be viewed manually on the Release page."
+            status == AppUpdateStatus.AVAILABLE && !canDownload -> "GitHub Release did not provide a verifiable APK SHA-256."
+            release.draft || release.prerelease || version?.preRelease?.isNotEmpty() == true -> "The latest release is not an official stabilization version."
             else -> null
         }
         return AppUpdateResolution(
@@ -201,7 +201,7 @@ internal class AppUpdateOwner(
                     }
                     is GitHubReleaseFetchResult.NotModified -> {
                         val cached = appUpdatePreferences.getString(APP_UPDATE_RELEASE_JSON_KEY, null)
-                            ?: error("GitHub 返回 304，但本机没有缓存的 Release。")
+                            ?: error("GitHub returns 304, but this machine does not have a cache Release.")
                         appUpdatePreferences.edit()
                             .putLong(APP_UPDATE_LAST_CHECKED_KEY, now)
                             .putString(APP_UPDATE_ETAG_KEY, result.etag ?: etag)
@@ -223,7 +223,7 @@ internal class AppUpdateOwner(
                         appUpdate = state.appUpdate.copy(
                             status = AppUpdateStatus.ERROR,
                             canDownload = false,
-                            message = error.message ?: "更新检查失败。"
+                            message = error.message ?: "Could not check for updates."
                         )
                     )
                 }
@@ -244,7 +244,7 @@ internal class AppUpdateOwner(
     fun downloadAppUpdate() {
         if (appUpdateCheckJob?.isActive == true) {
             port.updateUiState { state ->
-                state.copy(appUpdate = state.appUpdate.copy(message = "正在检查更新，请稍候。"))
+                state.copy(appUpdate = state.appUpdate.copy(message = "Checking for updates, please wait."))
             }
             return
         }
@@ -252,7 +252,7 @@ internal class AppUpdateOwner(
         val candidate = appUpdateCandidate
         val asset = candidate?.apkAsset
         if (candidate == null || asset == null) {
-            port.updateUiState { state -> state.copy(appUpdate = state.appUpdate.copy(status = AppUpdateStatus.ERROR, message = "没有可下载的兼容 APK，请先检查更新。")) }
+            port.updateUiState { state -> state.copy(appUpdate = state.appUpdate.copy(status = AppUpdateStatus.ERROR, message = "No downloadable APK compatible, please check for updates first.")) }
             return
         }
         if (appUpdateDownloadJob?.isActive == true) return
@@ -265,7 +265,7 @@ internal class AppUpdateOwner(
                     ?: candidate.checksumAsset?.let { checksum ->
                         parseSha256Sidecar(appUpdateClient.fetchText(checksum.downloadUrl), asset.name)
                     }
-                    ?: error("GitHub Release 没有提供可验证的 APK SHA-256。")
+                    ?: error("GitHub Release did not provide a verifiable APK SHA-256.")
                 val app = port.context
                 val file = appUpdateDownloader.download(
                     candidate = candidate,
@@ -287,7 +287,7 @@ internal class AppUpdateOwner(
                     current = currentAppVersion,
                     expectedReleaseVersion = candidate.version
                 )
-                require(validationError == null) { validationError ?: "更新 APK 无效。" }
+                require(validationError == null) { validationError ?: "Update of APK is invalid." }
                 downloadedAppUpdateFile = file
                 port.updateUiState { state ->
                     state.copy(appUpdate = state.appUpdate.copy(
@@ -295,7 +295,7 @@ internal class AppUpdateOwner(
                         downloadedBytes = file.length(),
                         downloadTotalBytes = file.length(),
                         apkSha256 = expectedSha,
-                        message = "下载完成，已通过 SHA-256、包名和版本号校验。"
+                        message = "Download completed and verified through SHA-256, package name and version number."
                     ))
                 }
                 val verifiedKey = "${candidate.release.tagName}|${asset.name}"
@@ -306,7 +306,7 @@ internal class AppUpdateOwner(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Throwable) {
-                port.updateUiState { state -> state.copy(appUpdate = state.appUpdate.copy(status = AppUpdateStatus.ERROR, message = error.message ?: "更新下载失败。")) }
+                port.updateUiState { state -> state.copy(appUpdate = state.appUpdate.copy(status = AppUpdateStatus.ERROR, message = error.message ?: "Could not download the update.")) }
             }
         }
         appUpdateDownloadJob = job
@@ -323,11 +323,11 @@ internal class AppUpdateOwner(
         val file = downloadedAppUpdateFile
             ?: asset?.let { File(File(app.filesDir, APP_UPDATE_DIRECTORY), it.name) }
         if (file == null || !file.isFile) {
-            port.updateUiState { state -> state.copy(appUpdate = state.appUpdate.copy(status = AppUpdateStatus.ERROR, message = "请先下载更新 APK。")) }
+            port.updateUiState { state -> state.copy(appUpdate = state.appUpdate.copy(status = AppUpdateStatus.ERROR, message = "Please download an update of APK first.")) }
             return
         }
         if (candidate == null || asset == null) {
-            port.updateUiState { state -> state.copy(appUpdate = state.appUpdate.copy(status = AppUpdateStatus.ERROR, message = "更新信息已过期，请重新检查更新。")) }
+            port.updateUiState { state -> state.copy(appUpdate = state.appUpdate.copy(status = AppUpdateStatus.ERROR, message = "The update is out of date, please recheck the update.")) }
             return
         }
         val expectedSha = normalizeSha256OrNull(
@@ -338,14 +338,14 @@ internal class AppUpdateOwner(
         val verifiedAssetKey = appUpdatePreferences.getString(APP_UPDATE_VERIFIED_ASSET_KEY, null)
         val expectedAssetKey = "${candidate.release.tagName}|${asset.name}"
         if (expectedSha == null || verifiedAssetKey != expectedAssetKey) {
-            port.updateUiState { state -> state.copy(appUpdate = state.appUpdate.copy(status = AppUpdateStatus.ERROR, message = "更新 APK 的完整性凭据已过期，请重新下载。")) }
+            port.updateUiState { state -> state.copy(appUpdate = state.appUpdate.copy(status = AppUpdateStatus.ERROR, message = "Update the AAPK integrity certificate. Please download it again.")) }
             return
         }
         val job = scope.launch(Dispatchers.IO) {
             port.updateUiState { state ->
                 state.copy(appUpdate = state.appUpdate.copy(
                     status = AppUpdateStatus.VERIFYING,
-                    message = "正在校验更新 APK 完整性。"
+                    message = "Validates the integrity of the updated APK."
                 ))
             }
             try {
@@ -355,9 +355,9 @@ internal class AppUpdateOwner(
                     current = currentAppVersion,
                     expectedReleaseVersion = candidate.version
                 )
-                require(validationError == null) { validationError ?: "更新 APK 无效。" }
+                require(validationError == null) { validationError ?: "Update of APK is invalid." }
                 require(sha256File(file).equals(expectedSha, ignoreCase = true)) {
-                    "更新 APK SHA-256 校验失败，请重新下载。"
+                    "Update of APK SHA-256 verification failed, please redownload."
                 }
                 withContext(Dispatchers.Main.immediate) {
                     if (!ApkUpdateInstaller.canInstallUnknownSources(app)) {
@@ -365,7 +365,7 @@ internal class AppUpdateOwner(
                         port.updateUiState { state ->
                             state.copy(appUpdate = state.appUpdate.copy(
                                 status = AppUpdateStatus.READY_TO_INSTALL,
-                                message = "请允许 MCA 安装未知来源应用，然后再次点击安装。"
+                                message = "Please allow MCA to install an unknown source application and then click on the installation again."
                             ))
                         }
                     } else {
@@ -373,7 +373,7 @@ internal class AppUpdateOwner(
                         port.updateUiState { state ->
                             state.copy(appUpdate = state.appUpdate.copy(
                                 status = AppUpdateStatus.READY_TO_INSTALL,
-                                message = "已打开系统安装器。"
+                                message = "The system installer has been opened."
                             ))
                         }
                     }
@@ -384,7 +384,7 @@ internal class AppUpdateOwner(
                 port.updateUiState { state ->
                     state.copy(appUpdate = state.appUpdate.copy(
                         status = AppUpdateStatus.ERROR,
-                        message = error.message ?: "无法安装更新 APK。"
+                        message = error.message ?: "Could not close temporary folder: %s"
                     ))
                 }
             }
@@ -403,7 +403,7 @@ internal class AppUpdateOwner(
                 Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
         }.onFailure { error ->
-            port.updateUiState { state -> state.copy(appUpdate = state.appUpdate.copy(status = AppUpdateStatus.ERROR, message = error.message ?: "无法打开 GitHub Release 页面。")) }
+            port.updateUiState { state -> state.copy(appUpdate = state.appUpdate.copy(status = AppUpdateStatus.ERROR, message = error.message ?: "Could not close temporary folder: %s")) }
         }
     }
 }

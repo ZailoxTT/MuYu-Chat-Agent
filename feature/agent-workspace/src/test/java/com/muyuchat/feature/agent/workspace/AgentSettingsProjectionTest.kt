@@ -119,8 +119,8 @@ class AgentSettingsProjectionTest {
 
         assertEquals(1, state.spaces.size)
         assertEquals(3, state.totalItemCount)
-        assertEquals("3 条记忆", state.selectedSpace?.itemsLabel)
-        assertEquals("仅本地", state.selectedSpace?.egressLabel)
+        assertEquals("3 Memories", state.selectedSpace?.itemsLabel)
+        assertEquals("Locally Only", state.selectedSpace?.egressLabel)
 
         val stale = projectMemoryState(
             AgentMemoryProjectionInput(
@@ -154,11 +154,11 @@ class AgentSettingsProjectionTest {
             )
         )
         assertEquals("周报", state.recipes.single().name)
-        assertEquals("手动", state.recipes.single().manualLabel)
+        assertEquals("Manual", state.recipes.single().manualLabel)
         assertEquals("总结本周笔记", state.recipes.single().goalTemplatePreview)
 
-        assertEquals("请输入配方名称。", workflowDraftValidationError(" ", "目标"))
-        assertEquals("请输入任务目标。", workflowDraftValidationError("周报", "  "))
+        assertEquals("Please enter the name of the formulation.", workflowDraftValidationError(" ", "目标"))
+        assertEquals("Please enter the task target.", workflowDraftValidationError("周报", "  "))
         assertNull(workflowDraftValidationError("周报", "总结本周笔记"))
         assertEquals("周报", normalizedWorkflowName("  周报  "))
         assertEquals("总结本周笔记", normalizedWorkflowGoal("  总结本周笔记  "))

@@ -34,7 +34,7 @@ class AgentPageDerivedStateTest {
         assertSame(firstRows[0], secondRows[0])
         assertNotSame(firstRows[1], secondRows[1])
         assertSame(firstRows[2], secondRows[2])
-        assertTrue(secondRows[1].detailText.contains("异常"))
+        assertTrue(secondRows[1].detailText.contains("Error"))
         assertTrue(secondRows[1].detailText.contains("%.2f".format(changedSecond.decodeTps)))
     }
 
@@ -56,7 +56,7 @@ class AgentPageDerivedStateTest {
         assertSame(first.details.trialRows[0], second.details.trialRows[0])
         assertNotSame(first.details.trialRows[1], second.details.trialRows[1])
         assertSame(first.details.trialRows[2], second.details.trialRows[2])
-        assertTrue(second.details.trialRows[1].detailText.contains("异常"))
+        assertTrue(second.details.trialRows[1].detailText.contains("Error"))
     }
 
     @Test
@@ -87,7 +87,7 @@ class AgentPageDerivedStateTest {
 
         assertNotSame(first, second)
         assertTrue(second.summary.labels.speedText.contains("%.2f".format(13.25)))
-        assertEquals("需排查", second.summary.labels.stabilityText)
+        assertEquals("We need to check", second.summary.labels.stabilityText)
     }
 
     @Test
@@ -100,7 +100,7 @@ class AgentPageDerivedStateTest {
         )
 
         assertTrue(row.detailText.contains("NaN"))
-        assertTrue(row.detailText.contains("异常"))
+        assertTrue(row.detailText.contains("Error"))
     }
 
     @Test
@@ -117,14 +117,14 @@ class AgentPageDerivedStateTest {
             AgentCurrentModelReportKey(benchmark = benchmark, autoTuningSummary = "summary")
         )
 
-        assertEquals("速度 ${"%.2f".format(benchmark.decodeTps)} token/s", current.labels?.speedText)
+        assertEquals("Speed \${\"%.2f\".format(benchmark.decodeTps)} token/s", current.labels?.speedText)
         assertEquals("首 token 80ms", current.labels?.firstTokenText)
         assertEquals("TTFT 80ms", current.labels?.ttftText)
-        assertEquals("稳定", current.labels?.stabilityText)
+        assertEquals("Stable", current.labels?.stabilityText)
         assertEquals("summary", current.autoTuningSummary)
 
         val diagnostics = diagnosticsPresentation(diagnosticsKey(benchmark, emptyList()))
-        assertEquals("已完成短基准测试。", diagnostics.summary.completionText)
+        assertEquals("Short baseline tests have been completed.", diagnostics.summary.completionText)
         assertEquals("输出 32 token · 内存 2 MB · 温控变化 3", diagnostics.summary.resourceText)
     }
     @Test

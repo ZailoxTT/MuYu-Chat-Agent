@@ -32,7 +32,7 @@ internal fun ChatImagesWorkspaceOverlay(
     onDismiss: () -> Unit,
     state: ChatUiState,
     actions: ChatScreenActions,
-    offlineTranslationStatus: String = "未安装",
+    offlineTranslationStatus: String = "Not installed",
     offlineTranslationInstalled: Boolean = false,
     offlineTranslationInstalling: Boolean = false,
     offlineTranslationDownloading: Boolean = false,
@@ -196,7 +196,7 @@ internal fun ChatImagesWorkspaceOverlay(
         uri?.let { selectedUri ->
             val selected = persistGenerationImageUri(context, selectedUri)
             if (selected == null) {
-                notify("无法保留该图片的读取权限，请重新选择。")
+                notify("Could not close temporary folder: %s")
                 return@rememberLauncherForActivityResult
             }
             when (pendingGenerationImageRole) {
@@ -388,7 +388,7 @@ internal fun ChatImagesWorkspaceOverlay(
                 val ultraFix = requireNotNull(options.ultraFix)
                 McaDialog(
                     onDismissRequest = { pendingUltraFixSubmission = null },
-                    title = { Text("开始 UltraFix 精修？") },
+                    title = { Text("Refine the image with UltraFix?") },
                     text = {
                         // At 2.0x the two warning paragraphs can exceed the dialog height; keep the
                         // warning scrollable so the confirm/dismiss buttons stay reachable. No
@@ -398,12 +398,12 @@ internal fun ChatImagesWorkspaceOverlay(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                "将以 ${ultraFix.targetWidth}×${ultraFix.targetHeight} 分块处理整张图片，" +
-                                    "通常明显慢于普通生成并会增加设备发热。"
+                                "will be ${ultraFix.targetWidth}×${ultraFix.targetHeight} A piece of the picture is being processed" +
+                                    "It is usually significantly slower than normal generation and increases the heat of the equipment."
                             )
                             Text(
-                                "当前去噪步数 ${ultraFix.inversionSteps} / 总步数 " +
-                                    "${ultraFix.refinementSteps}。建议该比例不超过 0.5。",
+                                "Current Noise Step ${ultraFix.inversionSteps} Number of steps " +
+                                    "${ultraFix.refinementSteps}. It is recommended that the ratio should not exceed 0.5.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -422,11 +422,11 @@ internal fun ChatImagesWorkspaceOverlay(
                                     }
                                 }
                             }
-                        ) { Text("开始精修") }
+                        ) { Text("Start refining") }
                     },
                     dismissButton = {
                         McaButton(style = McaButtonStyle.Text,onClick = { pendingUltraFixSubmission = null }) {
-                            Text("取消")
+                            Text("Cancel")
                         }
                     }
                 )

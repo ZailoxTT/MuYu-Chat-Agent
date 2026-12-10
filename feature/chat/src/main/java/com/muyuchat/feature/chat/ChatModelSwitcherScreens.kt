@@ -97,7 +97,7 @@ internal fun ModelSwitcherDropdown(
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "推理来源",
+                    text = "Source of reasoning",
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 7.dp),
                     style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -125,7 +125,7 @@ internal fun ModelSwitcherDropdown(
                 )
                 if (localModels.isEmpty() && cloudModels.isEmpty()) {
                     Text(
-                        text = "暂无可用推理模型",
+                        text = "There is no reason to use the reasoning model",
                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp),
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp, lineHeight = 13.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -133,7 +133,7 @@ internal fun ModelSwitcherDropdown(
                 }
                 if (isGenerating) {
                     Text(
-                        text = "生成中请先停止，再切换模型。",
+                        text = "Generates a model that you want to stop and then switch.",
                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 5.dp),
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp, lineHeight = 13.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -164,14 +164,14 @@ internal fun ModelSwitcherDropdown(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "思考模式",
+                            text = "Reasoning mode",
                             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 19.sp),
                             color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.weight(1f)
                         )
                         Text(
-                            text = if (selectedModelIsCloud) "默认开启" else reasoningMode.shortLabel(),
+                            text = if (selectedModelIsCloud) "Default Open" else reasoningMode.shortLabel(),
                             color = if (activeReasoningMode == ReasoningMode.OFF) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                             fontWeight = FontWeight.Bold
@@ -200,13 +200,13 @@ internal fun ModelSwitcherDropdown(
                 ) {
                     Column {
                         Text(
-                            text = "生成参数",
+                            text = "Generation parameters",
                             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
                             color = MaterialTheme.colorScheme.onSurface,
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            text = "按当前模型保存采样和输出设置",
+                            text = "Save sampling and output settings with current model",
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -219,7 +219,7 @@ internal fun ModelSwitcherDropdown(
                     onClick = onOpenModels
                 ) {
                     Text(
-                        text = "更多模型",
+                        text = "More models",
                         style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Medium

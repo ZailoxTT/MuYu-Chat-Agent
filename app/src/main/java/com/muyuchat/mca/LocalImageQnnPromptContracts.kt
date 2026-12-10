@@ -366,19 +366,19 @@ internal fun resolveQnnImageGenerationContract(
         "Resolved QNN steps are outside the execution profile bounds."
     }
     val threads = options.threads ?: defaultThreads
-    require(threads in 1..16) { "QNN prompt encoder threads 必须在 1..16。" }
+    require(threads in 1..16) { "QNN policy encoder threads must be 1.16." }
     val cfgScale = resolved.cfgScale
-    require(cfgScale.isFinite() && cfgScale in 0.0..30.0) { "QNN CFG 必须是 0..30 的有限数值。" }
+    require(cfgScale.isFinite() && cfgScale in 0.0..30.0) { "QNN CFG shall be a limited value of 0.30." }
     val backendMode = options.backendMode?.trim()?.lowercase().orEmpty().ifBlank { "cpu" }
     require(backendMode == "cpu" || backendMode == "opencl") {
-        "QNN prompt encoder backend 只支持 cpu 或 opencl。"
+        "QNN policy encoder backend only supports cpu or opencl."
     }
     val tokenEmbeddingMode = options.tokenEmbeddingMode?.trim()?.lowercase().orEmpty().ifBlank { "auto" }
     require(tokenEmbeddingMode in setOf("auto", "module", "direct")) {
-        "QNN token embedding mode 只支持 auto、module 或 direct。"
+        "QNN token embeding Mode only supports auto, Module or direct."
     }
     val memoryMode = options.memoryMode ?: 0
-    require(memoryMode in 0..2) { "QNN memory mode 必须在 0..2。" }
+    require(memoryMode in 0..2) { "QNN memory Mode must be 0.2." }
     return QnnImageGenerationContract(
         width = width,
         height = height,
@@ -415,27 +415,27 @@ internal fun resolveQnnImageGenerationContract(
     val width = options.width ?: defaultWidth
     val height = options.height ?: defaultHeight
     require(width == defaultWidth && height == defaultHeight) {
-        "QNN context 固定为 ${defaultWidth}x${defaultHeight}，不能执行 ${width}x${height}。"
+        "QNN subject fixed to ${defaultWidth} x ${defaultHeight} It's not possible. ${width} x ${height} 。"
     }
     val defaultSteps = if (family == LocalImageModelFamily.SDXL) 30 else defaultStepsFor(family).coerceIn(1, 100)
     val steps = options.steps ?: defaultSteps
-    require(steps in 1..100) { "QNN steps 必须在 1..100。" }
+    require(steps in 1..100) { "QNN steps must be 1.100." }
     val threads = options.threads ?: defaultThreads
-    require(threads in 1..16) { "QNN prompt encoder threads 必须在 1..16。" }
+    require(threads in 1..16) { "QNN policy encoder threads must be 1.16." }
     val cfgScale = options.cfgScale ?: defaultCfgFor(family)
-    require(cfgScale.isFinite() && cfgScale in 0.0..30.0) { "QNN CFG 必须是 0..30 的有限数值。" }
+    require(cfgScale.isFinite() && cfgScale in 0.0..30.0) { "QNN CFG shall be a limited value of 0.30." }
     val sampleMethod = options.sampleMethod?.trim()?.lowercase().orEmpty().ifBlank { "pndm" }
     imageSchedulerAlgorithmFromProductName(sampleMethod)
     val backendMode = options.backendMode?.trim()?.lowercase().orEmpty().ifBlank { "cpu" }
     require(backendMode == "cpu" || backendMode == "opencl") {
-        "QNN prompt encoder backend 只支持 cpu 或 opencl。"
+        "QNN policy encoder backend only supports cpu or opencl."
     }
     val tokenEmbeddingMode = options.tokenEmbeddingMode?.trim()?.lowercase().orEmpty().ifBlank { "auto" }
     require(tokenEmbeddingMode in setOf("auto", "module", "direct")) {
-        "QNN token embedding mode 只支持 auto、module 或 direct。"
+        "QNN token embeding Mode only supports auto, Module or direct."
     }
     val memoryMode = options.memoryMode ?: 0
-    require(memoryMode in 0..2) { "QNN memory mode 必须在 0..2。" }
+    require(memoryMode in 0..2) { "QNN memory Mode must be 0.2." }
     return QnnImageGenerationContract(
         width = width,
         height = height,

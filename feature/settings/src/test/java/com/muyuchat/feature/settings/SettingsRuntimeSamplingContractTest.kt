@@ -59,7 +59,7 @@ class SettingsRuntimeSamplingContractTest {
         val source = runtimeSource()
 
         assertEquals(1, occurrences(source, "SystemLoadSnapshot()"))
-        assertEquals(5, occurrences(source, "\"不可用\""))
+        assertEquals(5, occurrences(source, "\"Unavailable\""))
     }
 
     private fun runtimeSource(): String = sourceFile(RUNTIME_SOURCE_PATH)

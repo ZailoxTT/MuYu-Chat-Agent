@@ -141,7 +141,7 @@ private fun ExpandableSettingsHeader(
             .semantics {
                 // The clickable row, not the decorative chevron, announces the expand state.
                 role = Role.Button
-                stateDescription = if (expanded) "收起" else "展开"
+                stateDescription = if (expanded) "Collapse" else "Expand"
             }
             .mcaPressScale(interactionSource),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -183,92 +183,92 @@ internal fun HelpTextBlock(
 
 internal fun WebSearchDiagnosticUiItem.toEvidenceText(): String =
     buildString {
-        appendLine("MCA 联网检索诊断")
-        appendLine("状态: ${if (success) "成功" else "未完成"}")
-        appendLine("服务: $providerLabel")
-        appendLine("触发: $triggerModeLabel")
-        appendLine("时间: $createdAtText")
-        appendLine("耗时: ${elapsedMs}ms")
-        appendLine("来源数: $sourceCount")
+        appendLine("MCA web search diagnostics")
+        appendLine("Status:  ${if (success) "Success" else "Incomplete"}")
+        appendLine("Services:  $providerLabel")
+        appendLine("Trigger:  $triggerModeLabel")
+        appendLine("Time:  $createdAtText")
+        appendLine("Time-consuming:  ${elapsedMs}ms")
+        appendLine("Source:  $sourceCount")
         if (cacheStatus.isNotBlank()) {
-            appendLine("缓存: $cacheStatus")
+            appendLine("Cache:  $cacheStatus")
         }
         if (closedLoopChecks.isNotEmpty()) {
-            appendLine("闭环证据:")
+            appendLine("The closed circle evidence: ")
             closedLoopChecks.forEachIndexed { index, value ->
                 appendLine("${index + 1}. $value")
             }
         }
         if (triggerReasons.isNotEmpty()) {
-            appendLine("触发依据:")
+            appendLine("Trigger basis: ")
             triggerReasons.forEachIndexed { index, value ->
                 appendLine("${index + 1}. $value")
             }
         }
         if (warnings.isNotEmpty()) {
-            appendLine("检索警告:")
+            appendLine("Retrieval warning: ")
             warnings.forEachIndexed { index, value ->
                 appendLine("${index + 1}. $value")
             }
         }
         if (healthLabel.isNotBlank()) {
-            appendLine("检索健康: $healthLabel ($healthScore/100)")
+            appendLine("Retrieving health:  $healthLabel ($healthScore/100)")
             if (healthReasons.isNotEmpty()) {
-                appendLine("健康依据: ${healthReasons.joinToString("；")}")
+                appendLine("Health grounds:  ${healthReasons.joinToString(" · ")}")
             }
         }
         val troubleshootingAdvice = webSearchTroubleshootingAdvice()
         if (troubleshootingAdvice.isNotEmpty()) {
-            appendLine("处理建议:")
+            appendLine("Recommendations addressed: ")
             troubleshootingAdvice.forEachIndexed { index, value ->
                 appendLine("${index + 1}. $value")
             }
         }
         if (qualityLabel.isNotBlank()) {
-            appendLine("资料质量: $qualityLabel ($qualityScore/100)")
+            appendLine("Quality of information:  $qualityLabel ($qualityScore/100)")
             if (sourceTrustSummary.isNotEmpty()) {
-                appendLine("来源类型: ${sourceTrustSummary.joinToString("；")}")
+                appendLine("Source type:  ${sourceTrustSummary.joinToString(" · ")}")
             }
             if (qualityReasons.isNotEmpty()) {
-                appendLine("质量依据: ${qualityReasons.joinToString("；")}")
+                appendLine("Quality basis:  ${qualityReasons.joinToString(" · ")}")
             }
         }
         if (researchConfidenceLabel.isNotBlank()) {
-            appendLine("研究置信度: $researchConfidenceLabel ($researchConfidenceScore/100)")
+            appendLine("Research confidence:  $researchConfidenceLabel ($researchConfidenceScore/100)")
             if (researchEvidenceGroups.isNotEmpty()) {
-                appendLine("证据分组: ${researchEvidenceGroups.joinToString("；")}")
+                appendLine("Sub-group of evidence:  ${researchEvidenceGroups.joinToString(" · ")}")
             }
             if (researchConflictWarnings.isNotEmpty()) {
-                appendLine("冲突/不确定性: ${researchConflictWarnings.joinToString("；")}")
+                appendLine("Conflict/uncertainty:  ${researchConflictWarnings.joinToString(" · ")}")
             }
             if (researchSynthesisGuidance.isNotEmpty()) {
-                appendLine("综合建议: ${researchSynthesisGuidance.joinToString("；")}")
+                appendLine("Consolidated recommendations:  ${researchSynthesisGuidance.joinToString(" · ")}")
             }
         }
-        appendLine("问题: ${query.ifBlank { "空问题" }}")
-        appendLine("结果: $message")
+        appendLine("Question:  ${query.ifBlank { "No query" }}")
+        appendLine("Results:  $message")
         if (searchedQueries.isNotEmpty()) {
-            appendLine("检索词:")
+            appendLine("Retrieving words: ")
             searchedQueries.forEachIndexed { index, value ->
                 appendLine("${index + 1}. $value")
             }
         }
         if (directUrls.isNotEmpty()) {
-            appendLine("网页:")
+            appendLine("Web site: ")
             directUrls.forEachIndexed { index, value ->
                 appendLine("${index + 1}. $value")
             }
         }
         if (topSources.isNotEmpty()) {
-            appendLine("来源:")
+            appendLine("Source: ")
             topSources.forEachIndexed { index, source ->
                 appendLine("${index + 1}. ${source.title.ifBlank { source.url }}")
                 appendLine("   URL: ${source.url}")
                 if (source.trustLabel.isNotBlank() || source.hostLabel.isNotBlank()) {
-                    appendLine("   类型: ${listOf(source.trustLabel, source.hostLabel).filter { it.isNotBlank() }.joinToString(" · ")}")
+                    appendLine("   Type:  ${listOf(source.trustLabel, source.hostLabel).filter { it.isNotBlank() }.joinToString(" · ")}")
                 }
                 if (source.provider.isNotBlank()) appendLine("   Provider: ${source.provider}")
-                if (source.snippet.isNotBlank()) appendLine("   摘要: ${source.snippet}")
+                if (source.snippet.isNotBlank()) appendLine("   Summary:  ${source.snippet}")
             }
         }
     }.trim()
@@ -328,9 +328,9 @@ internal fun shortName(value: String): String =
         .let { if (it.length > 32) it.take(29) + "..." else it }
 
 internal fun friendlyError(error: String): String = when {
-    "no backends are loaded" in error -> "引擎后端没有初始化，请重启 APP 或重新加载模型。"
-    "connection abort" in error.lowercase() -> "网络连接中断，可稍后继续下载。"
-    "out of memory" in error.lowercase() || "oom" in error.lowercase() -> "内存不足，建议换小模型或降低上下文。"
-    "not gguf" in error.lowercase() -> "文件不是可加载的 GGUF 模型。"
+    "no backends are loaded" in error -> "The backend of the engine is not initialized, please restart the APP or reload the model."
+    "connection abort" in error.lowercase() -> "Network connections are interrupted and can be downloaded at a later stage."
+    "out of memory" in error.lowercase() || "oom" in error.lowercase() -> "Insufficient memory, small models or lower context are recommended."
+    "not gguf" in error.lowercase() -> "The file is not a loaded GGUF model."
     else -> error.lineSequence().firstOrNull().orEmpty().let { if (it.length > 80) it.take(77) + "..." else it }
 }

@@ -67,14 +67,14 @@ internal suspend fun executeWebSearchForChatTurn(
             searched = false,
             success = false,
             webSearchStatusMessage = if (plan.directUrls.isNotEmpty()) {
-                "联网检索未启用，本轮将直接回答"
+                "Network search is not enabled, and this round will answer directly"
             } else {
-                "联网检索未配置，本轮将直接回答"
+                "Network search not configured, this round will answer directly"
             },
             statusMessage = if (plan.directUrls.isNotEmpty()) {
-                "联网检索未启用，本轮将直接回答"
+                "Network search is not enabled, and this round will answer directly"
             } else {
-                "联网检索未配置，本轮将直接回答"
+                "Network search not configured, this round will answer directly"
             }
         )
     }
@@ -84,8 +84,8 @@ internal suspend fun executeWebSearchForChatTurn(
             requested = true,
             searched = false,
             success = false,
-            webSearchStatusMessage = "没有可用于搜索的问题，本轮将直接回答",
-            statusMessage = "没有可用于搜索的问题"
+            webSearchStatusMessage = "There are no questions that can be searched, and this round will answer directly.",
+            statusMessage = "No questions available for search"
         )
     }
 
@@ -99,7 +99,7 @@ internal suspend fun executeWebSearchForChatTurn(
         // and no successful answer is appended. Only ordinary recoverable failures degrade below.
         throw cancelled
     } catch (error: Throwable) {
-        val message = "联网检索失败：${error.friendlyWebSearchFailureMessage()}"
+        val message = "Networking failed: ${error.friendlyWebSearchFailureMessage()}"
         return WebSearchTurnOutcome(
             plan = plan,
             requested = true,
@@ -110,14 +110,14 @@ internal suspend fun executeWebSearchForChatTurn(
                 elapsedMs = (clock.nowMs() - started).coerceAtLeast(0L),
                 message = message,
                 closedLoopChecks = listOf(
-                    "已生成检索计划",
-                    "搜索请求失败，未生成可用来源",
-                    "未生成模型联网上下文",
-                    "未生成来源卡片数据"
+                    "Generated Retrieval Scheme",
+                    "Search request failed, no available source generated",
+                    "Ungenerated model networking context",
+                    "No source data generated"
                 )
             ),
             webSearchStatusMessage = message,
-            statusMessage = "联网检索失败，本轮将直接回答"
+            statusMessage = "The network search failed. This round will answer directly."
         )
     }
     if (result.documents.isNotEmpty()) {
@@ -128,9 +128,9 @@ internal suspend fun executeWebSearchForChatTurn(
             sourceReferences = sourceReferences
         )
         val message = buildString {
-            append("已检索 ${result.documents.size} 个来源")
-            if (result.searchedQueries.size > 1) append(" · ${result.searchedQueries.size} 组检索词")
-            if (result.directUrls.isNotEmpty()) append(" · ${result.directUrls.size} 个网页")
+            append("${result.documents.size} source retrieved")
+            if (result.searchedQueries.size > 1) append(" · ${result.searchedQueries.size} Group Search Words")
+            if (result.directUrls.isNotEmpty()) append(" · ${result.directUrls.size} Web page")
             append(" · ${result.providerLabel}")
         }
         return WebSearchTurnOutcome(
@@ -148,10 +148,10 @@ internal suspend fun executeWebSearchForChatTurn(
                 closedLoopChecks = closedLoopChecks
             ),
             webSearchStatusMessage = message,
-            statusMessage = "已注入联网来源"
+            statusMessage = "Networked sources injected"
         )
     }
-    val message = "没有找到可靠来源，本轮将直接回答"
+    val message = "No reliable sources have been found. This round will answer directly."
     val closedLoopChecks = result.toClosedLoopChecks(
         promptContext = "",
         sourceReferences = emptyList()
@@ -169,6 +169,6 @@ internal suspend fun executeWebSearchForChatTurn(
             closedLoopChecks = closedLoopChecks
         ),
         webSearchStatusMessage = message,
-        statusMessage = "联网检索无结果"
+        statusMessage = "Network search unrecovered"
     )
 }

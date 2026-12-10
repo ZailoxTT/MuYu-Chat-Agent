@@ -53,19 +53,19 @@ fun RemoteModelFile.isVisionModelCandidate(): Boolean = fileKind() == RemoteMode
 fun RemoteModelFile.isImageModelCandidate(): Boolean = fileKind() == RemoteModelFileKind.IMAGE_MODEL
 
 fun RemoteModelFile.kindLabel(): String = when (fileKind()) {
-    RemoteModelFileKind.CHAT_MODEL -> "聊天主模型"
-    RemoteModelFileKind.LITERT_LM_MODEL -> "LiteRT-LM 聊天模型"
-    RemoteModelFileKind.VISION_MODEL -> "本地识图主模型"
-    RemoteModelFileKind.IMAGE_MODEL -> "图像生成模型"
+    RemoteModelFileKind.CHAT_MODEL -> "Chat base model"
+    RemoteModelFileKind.LITERT_LM_MODEL -> "LiteRT-LM chat model"
+    RemoteModelFileKind.VISION_MODEL -> "Local vision base model"
+    RemoteModelFileKind.IMAGE_MODEL -> "Image generation model"
     RemoteModelFileKind.IMAGE_VAE -> "VAE / AE"
-    RemoteModelFileKind.IMAGE_TEXT_ENCODER -> "文本编码器 / LLM"
+    RemoteModelFileKind.IMAGE_TEXT_ENCODER -> "Text encoder / LLM"
     RemoteModelFileKind.IMAGE_TOKENIZER -> "Tokenizer"
-    RemoteModelFileKind.PROJECTOR -> "视觉投影辅助文件"
-    RemoteModelFileKind.IMATRIX -> "量化校准辅助文件"
-    RemoteModelFileKind.SPECULATIVE -> "投机解码辅助文件"
-    RemoteModelFileKind.SPLIT_PART -> "分片文件"
-    RemoteModelFileKind.OTHER -> "其他文件"
-    else -> "MNN 模型组件"
+    RemoteModelFileKind.PROJECTOR -> "Vision projector support file"
+    RemoteModelFileKind.IMATRIX -> "Quantization calibration file"
+    RemoteModelFileKind.SPECULATIVE -> "Speculative decoding file"
+    RemoteModelFileKind.SPLIT_PART -> "Shard file"
+    RemoteModelFileKind.OTHER -> "Other files"
+    else -> "MNN model component"
 }
 
 private fun looksLikeImageGenerationModel(lowerPath: String, lowerName: String): Boolean {

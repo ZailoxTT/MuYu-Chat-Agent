@@ -91,7 +91,7 @@ class AgentRunStopActionRouter(
                     code = AgentErrorCodes.INTERNAL_UNEXPECTED,
                     category = AgentErrorCategory.INTERNAL,
                     retryability = AgentRetryability.NEVER,
-                    safeMessage = "Agent 停止操作未能交给任务负责人，任务状态未改变。",
+                    safeMessage = "Could not send the stop request to the active Agent task.",
                     correlationId = action.runId,
                     causeRef = "agent_stop_callback_failed:${failure.javaClass.simpleName}",
                     possibleSideEffects = false

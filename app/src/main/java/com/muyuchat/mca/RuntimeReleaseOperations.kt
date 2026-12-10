@@ -58,7 +58,7 @@ internal suspend fun clearPendingRuntimeTransactionForLifecycleFor(
         transactionId = pending.journal.transactionId,
         failureStage = reason,
         failureCode = "LIFECYCLE_CLOSED",
-        failureSummary = "模型生命周期结束，未应用候选已安全撤销。"
+        failureSummary = "The model's life cycle is over and the candidate for non-application has been safely withdrawn."
     )
     runtimeProfileStore.completeRecovery(
         transactionId = pending.journal.transactionId,
@@ -87,7 +87,7 @@ internal suspend fun prepareLocalImageRuntimeMemoryFor(
                 admission = admission,
                 engine = engine,
                 lifecycle = AgentEngineLifecycle.UNLOADED,
-                statusMessage = "已释放聊天模型内存，正在准备本地生图；聊天模型可在生图结束后重新加载。"
+                statusMessage = "The chat model memory has been released and is being prepared; the chat model can be reloaded after the biograph has been completed."
             )
             clearPendingRuntimeTransactionForLifecycleFor(
                 runtimeProfileStore = runtimeProfileStore,

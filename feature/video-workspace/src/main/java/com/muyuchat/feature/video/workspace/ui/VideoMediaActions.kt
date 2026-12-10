@@ -40,16 +40,16 @@ internal fun defaultVideoExportName(nowMs: Long = System.currentTimeMillis()): S
 internal fun shareVideo(context: Context, media: VideoMediaProjection): String? {
     val uri = runCatching { Uri.parse(media.reference) }.getOrNull()
     if (uri == null || !uri.scheme.equals(ContentResolver.SCHEME_CONTENT, ignoreCase = true)) {
-        return "媒体引用不是 content URI，已阻止分享以避免暴露文件路径"
+        return "Media citation is not content URI. Sharing has been blocked to avoid exposing file paths"
     }
-    val clip = ClipData.newUri(context.contentResolver, "MCA 视频", uri)
+    val clip = ClipData.newUri(context.contentResolver, "MCA Video", uri)
     val sendIntent = Intent(Intent.ACTION_SEND).apply {
         type = "video/*"
         putExtra(Intent.EXTRA_STREAM, uri)
         clipData = clip
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    val chooser = Intent.createChooser(sendIntent, "分享视频").apply {
+    val chooser = Intent.createChooser(sendIntent, "Share Video").apply {
         clipData = clip
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -58,7 +58,7 @@ internal fun shareVideo(context: Context, media: VideoMediaProjection): String? 
         context.startActivity(chooser)
         null
     } catch (failure: Throwable) {
-        "分享失败：${failure.message ?: failure.javaClass.simpleName}"
+        "Sharing failed: ${failure.message ?: failure.javaClass.simpleName}"
     }
 }
 
@@ -74,14 +74,14 @@ internal suspend fun copyVideoToDocument(
 ): Long = withContext(Dispatchers.IO) {
     val source = Uri.parse(sourceReference)
     require(source.scheme.equals(ContentResolver.SCHEME_CONTENT, ignoreCase = true)) {
-        "媒体引用不是 content URI，无法另存"
+        "Media citation is not content URI and cannot be saved"
     }
     val resolver = context.contentResolver
-    val input = resolver.openInputStream(source) ?: error("无法读取 MCA 视频副本")
+    val input = resolver.openInputStream(source) ?: error("Could not read MCA video copy")
     var outputOpened = false
     try {
         input.use { sourceStream ->
-            val output = resolver.openOutputStream(target, "w") ?: error("无法写入所选位置")
+            val output = resolver.openOutputStream(target, "w") ?: error("Could not write to selected location")
             outputOpened = true
             output.use { targetStream ->
                 val buffer = ByteArray(VIDEO_COPY_BUFFER_BYTES)
@@ -95,7 +95,7 @@ internal suspend fun copyVideoToDocument(
                     copied += read
                 }
                 targetStream.flush()
-                require(copied > 0L) { "视频文件为空，未写入任何内容" }
+                require(copied > 0L) { "Video file is empty, not written to anything" }
                 copied
             }
         }

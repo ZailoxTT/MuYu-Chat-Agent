@@ -190,7 +190,7 @@ private fun InternalBrowserContent(
     fun submitSearch() {
         val url = InternalBrowserUrlPolicy.buildSearchUrl(searchUrlTemplate, searchQuery)
         if (url == null) {
-            localError = "搜索地址或关键词无效"
+            localError = "Search address or keyword invalid"
             return
         }
         localError = null
@@ -225,7 +225,7 @@ private fun InternalBrowserContent(
         }
         if (url == null || (task.phase != BrowserTaskPhase.NAVIGATING && task.phase != BrowserTaskPhase.SEARCHING)) return@LaunchedEffect
         if (!InternalBrowserUrlPolicy.allowsNavigation(task.initialUrl, url, additionalApprovedOrigins = task.approvedOrigins)) {
-            emit(BrowserTaskAction.FAIL, message = "导航来源未获批准")
+            emit(BrowserTaskAction.FAIL, message = "Navigation source not approved")
             return@LaunchedEffect
         }
         val navigation = BrowserNavigationKey(task.taskId, task.navigationId, url)
@@ -246,7 +246,7 @@ private fun InternalBrowserContent(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            McaIconButton(contentDescription = "返回", onClick = { goBack() }, modifier = Modifier.size(48.dp), glyphSize = McaIconSize.L) {
+            McaIconButton(contentDescription = "Back", onClick = { goBack() }, modifier = Modifier.size(48.dp), glyphSize = McaIconSize.L) {
                 Icon(McaIcons.Back, contentDescription = null)
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -255,11 +255,11 @@ private fun InternalBrowserContent(
                 Text(currentUrl, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             }
-            McaIconButton(contentDescription = "搜索网页", onClick = { searchExpanded = !searchExpanded }, modifier = Modifier.size(48.dp), glyphSize = McaIconSize.L) {
+            McaIconButton(contentDescription = "Search Web", onClick = { searchExpanded = !searchExpanded }, modifier = Modifier.size(48.dp), glyphSize = McaIconSize.L) {
                 Icon(McaIcons.Search, contentDescription = null)
             }
             McaIconButton(
-                contentDescription = "刷新网页",
+                contentDescription = "Refresh Web Page",
                 onClick = {
                     if (task.phase == BrowserTaskPhase.FAILED || task.phase == BrowserTaskPhase.BLOCKED) {
                         emit(BrowserTaskAction.RETRY)
@@ -268,7 +268,7 @@ private fun InternalBrowserContent(
                     }
                 }, modifier = Modifier.size(48.dp), glyphSize = McaIconSize.L
             ) { Icon(McaIcons.Refresh, contentDescription = null) }
-            McaIconButton(contentDescription = "关闭网页", onClick = { close() }, modifier = Modifier.size(48.dp), glyphSize = McaIconSize.L) {
+            McaIconButton(contentDescription = "Close Web Page", onClick = { close() }, modifier = Modifier.size(48.dp), glyphSize = McaIconSize.L) {
                 Icon(McaIcons.Close, contentDescription = null)
             }
         }
@@ -279,10 +279,10 @@ private fun InternalBrowserContent(
                 Text(it, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            McaIconButton(contentDescription = "缩小网页", onClick = { webView?.zoomOut() }, modifier = Modifier.size(48.dp), glyphSize = McaIconSize.L) {
+            McaIconButton(contentDescription = "Zoom Out Pages", onClick = { webView?.zoomOut() }, modifier = Modifier.size(48.dp), glyphSize = McaIconSize.L) {
                 Icon(McaIcons.ZoomOut, contentDescription = null)
             }
-            McaIconButton(contentDescription = "放大网页", onClick = { webView?.zoomIn() }, modifier = Modifier.size(48.dp), glyphSize = McaIconSize.L) {
+            McaIconButton(contentDescription = "Zoom in on the web page", onClick = { webView?.zoomIn() }, modifier = Modifier.size(48.dp), glyphSize = McaIconSize.L) {
                 Icon(McaIcons.ZoomIn, contentDescription = null)
             }
         }
@@ -291,10 +291,10 @@ private fun InternalBrowserContent(
                 verticalAlignment = Alignment.CenterVertically) {
                 TextField(value = searchQuery, onValueChange = { searchQuery = it.take(512) },
                     modifier = Modifier.weight(1f).onFocusChanged { searchFocused = it.isFocused },
-                    singleLine = true, label = { Text("搜索关键词") },
+                    singleLine = true, label = { Text("Search for keywords") },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { submitSearch() }))
-                McaIconButton(contentDescription = "开始搜索", onClick = { submitSearch() }, glyphSize = McaIconSize.L) {
+                McaIconButton(contentDescription = "Start Searching", onClick = { submitSearch() }, glyphSize = McaIconSize.L) {
                     Icon(McaIcons.Search, contentDescription = null)
                 }
             }
@@ -302,17 +302,17 @@ private fun InternalBrowserContent(
         if (task.phase == BrowserTaskPhase.AWAITING_CONFIRMATION) {
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("访问新的来源", style = MaterialTheme.typography.titleSmall)
+                Text("Visits to new sources", style = MaterialTheme.typography.titleSmall)
                 Text(task.pendingUrl.orEmpty(), maxLines = 3, overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     McaButton(style = McaButtonStyle.Text,onClick = { emit(BrowserTaskAction.CONFIRM_NAVIGATION, userInitiated = true) }) {
                         Icon(McaIcons.Check, contentDescription = null, modifier = Modifier.size(McaIconSize.Xs))
-                        Text("访问", modifier = Modifier.padding(start = 4.dp))
+                        Text("Visits", modifier = Modifier.padding(start = 4.dp))
                     }
-                    McaButton(style = McaButtonStyle.Text,onClick = { emit(BrowserTaskAction.REJECT_NAVIGATION, message = "已取消此跳转") }) {
+                    McaButton(style = McaButtonStyle.Text,onClick = { emit(BrowserTaskAction.REJECT_NAVIGATION, message = "Cancelled") }) {
                         Icon(McaIcons.Close, contentDescription = null, modifier = Modifier.size(McaIconSize.Xs))
-                        Text("取消跳转", modifier = Modifier.padding(start = 4.dp))
+                        Text("Cancel Jump", modifier = Modifier.padding(start = 4.dp))
                     }
                 }
             }
@@ -348,7 +348,7 @@ private fun InternalBrowserContent(
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) safeBrowsingEnabled = true
                         }
                         android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
-                        setDownloadListener { _, _, _, _, _ -> localError = "网页下载已拦截" }
+                        setDownloadListener { _, _, _, _, _ -> localError = "Web download intercepted" }
                         webViewClient = object : WebViewClient() {
                             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                                 if (!request.isForMainFrame) return false
@@ -405,17 +405,17 @@ private fun InternalBrowserContent(
                             }
                             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                                 if (request.isForMainFrame && request.url.toString() == ownedNavigation.url) {
-                                    emit(BrowserTaskAction.FAIL, message = "网页加载失败 (${error.errorCode})：${error.description}", expected = ownedNavigation)
+                                    emit(BrowserTaskAction.FAIL, message = "Page failed to load (${error.errorCode}): ${error.description}", expected = ownedNavigation)
                                 }
                             }
                             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
                                 if (request.isForMainFrame && request.url.toString() == ownedNavigation.url) {
-                                    emit(BrowserTaskAction.FAIL, message = "网页返回 HTTP ${errorResponse.statusCode}", expected = ownedNavigation)
+                                    emit(BrowserTaskAction.FAIL, message = "Page returns HTTP ${errorResponse.statusCode}", expected = ownedNavigation)
                                 }
                             }
                             override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
                                 handler.cancel()
-                                emit(BrowserTaskAction.FAIL, message = "HTTPS 证书校验失败 (${error.primaryError})", expected = ownedNavigation)
+                                emit(BrowserTaskAction.FAIL, message = "HTTPS Certificate Validation Failed (%1) ${error.primaryError})", expected = ownedNavigation)
                             }
                             override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
                                 val wasCurrent = webView === view
@@ -423,7 +423,7 @@ private fun InternalBrowserContent(
                                 if (wasCurrent) {
                                     rendererGone = true
                                 }
-                                emit(BrowserTaskAction.FAIL, message = "网页渲染进程已停止", expected = ownedNavigation)
+                                emit(BrowserTaskAction.FAIL, message = "Web Rendering Process stopped", expected = ownedNavigation)
                                 return true
                             }
                         }
@@ -453,12 +453,12 @@ private fun InternalBrowserContent(
 }
 
 private fun BrowserTaskPhase.browserLabel(): String = when (this) {
-    BrowserTaskPhase.QUEUED -> "等待窗口"
-    BrowserTaskPhase.SEARCHING -> "搜索中"
-    BrowserTaskPhase.AWAITING_CONFIRMATION -> "待批准"
-    BrowserTaskPhase.NAVIGATING -> "访问中"
-    BrowserTaskPhase.COMPLETED -> "已加载"
-    BrowserTaskPhase.CANCELLED -> "已取消"
-    BrowserTaskPhase.BLOCKED -> "已拦截"
-    BrowserTaskPhase.FAILED -> "加载失败"
+    BrowserTaskPhase.QUEUED -> "Waiting for Window"
+    BrowserTaskPhase.SEARCHING -> "Searching"
+    BrowserTaskPhase.AWAITING_CONFIRMATION -> "Pending approval"
+    BrowserTaskPhase.NAVIGATING -> "In the course of the visit"
+    BrowserTaskPhase.COMPLETED -> "Loaded"
+    BrowserTaskPhase.CANCELLED -> "Cancelled"
+    BrowserTaskPhase.BLOCKED -> "Intercepted"
+    BrowserTaskPhase.FAILED -> "Loading failed"
 }

@@ -71,12 +71,12 @@ internal fun resolveMnnDiffusionDimensions(
 ): Pair<Int, Int> {
     requestedWidth?.let { width ->
         require(width == defaultWidth) {
-            "MNN-Diffusion 当前模型只支持 ${defaultWidth}x${defaultHeight}，不能请求 ${width}x${requestedHeight ?: defaultHeight}。"
+            "MNN-Diffusion Current Model only supports ${defaultWidth} x ${defaultHeight} No request. ${width} x ${requestedHeight?: defaultHeight} 。"
         }
     }
     requestedHeight?.let { height ->
         require(height == defaultHeight) {
-            "MNN-Diffusion 当前模型只支持 ${defaultWidth}x${defaultHeight}，不能请求 ${requestedWidth ?: defaultWidth}x${height}。"
+            "MNN-Diffusion Current Model only supports ${defaultWidth} x ${defaultHeight} No request. ${requestedWidth?: defaultWidth} x ${height} 。"
         }
     }
     return defaultWidth to defaultHeight

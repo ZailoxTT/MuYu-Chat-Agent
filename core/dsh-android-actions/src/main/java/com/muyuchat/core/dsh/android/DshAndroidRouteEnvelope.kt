@@ -34,12 +34,12 @@ internal object DshAndroidWire {
     /** Parses a body that must be a JSON object; anything else is an invalid request. */
     fun parseObject(raw: String?): JSONObject {
         if (raw == null || raw.isBlank()) {
-            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "请求体不能为空")
+            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "The request body cannot be empty")
         }
         val parsed = try {
             JSONObject(raw)
         } catch (error: JSONException) {
-            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "请求体必须是合法 JSON 对象")
+            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "The request body must be a valid JSON object")
         }
         return parsed
     }
@@ -52,9 +52,9 @@ internal object DshAndroidWire {
         allowBlank: Boolean = false
     ): String {
         val value = optionalString(body, name, maxChars)
-            ?: throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "缺少字符串参数 $name")
+            ?: throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "Missing string parameter $name")
         if (!allowBlank && value.isBlank()) {
-            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "参数 $name 不能为空")
+            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "Parameter $name cannot be empty")
         }
         return value
     }
@@ -63,12 +63,12 @@ internal object DshAndroidWire {
         if (!body.has(name) || body.isNull(name)) return null
         val value = body.opt(name)
         if (value !is String) {
-            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "参数 $name 必须是字符串")
+            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "Parameter $name must be a string")
         }
         if (value.length > maxChars) {
             throw badRequest(
                 DshAndroidActionErrorCode.TOO_LARGE,
-                "参数 $name 超过 $maxChars 字符上限"
+                "Parameter $name exceeds the $maxChars-character limit"
             )
         }
         return value
@@ -77,14 +77,14 @@ internal object DshAndroidWire {
     fun optionalInt(body: JSONObject, name: String): Int? {
         if (!body.has(name) || body.isNull(name)) return null
         return asInt(body.opt(name))
-            ?: throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "参数 $name 必须是整数")
+            ?: throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "Parameter $name must be an integer")
     }
 
     fun optionalBoolean(body: JSONObject, name: String): Boolean? {
         if (!body.has(name) || body.isNull(name)) return null
         val value = body.opt(name)
         if (value !is Boolean) {
-            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "参数 $name 必须是布尔值")
+            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "Parameter $name must be a boolean")
         }
         return value
     }
@@ -133,13 +133,13 @@ internal object DshAndroidEnvelope {
         if (request.method != DshCapabilityHttpMethod.POST) {
             throw badRequest(
                 DshAndroidActionErrorCode.METHOD_NOT_ALLOWED,
-                "$path 只接受 POST"
+                "$path accepts POST only"
             )
         }
         if (request.query.isNotEmpty()) {
             throw badRequest(
                 DshAndroidActionErrorCode.UNEXPECTED_QUERY,
-                "$path 只读取 JSON 请求体，不接受查询参数"
+                "$path accepts a JSON request body only"
             )
         }
     }
@@ -152,14 +152,14 @@ internal object DshAndroidEnvelope {
         if (request.method != DshCapabilityHttpMethod.GET) {
             throw badRequest(
                 DshAndroidActionErrorCode.METHOD_NOT_ALLOWED,
-                "$path 只接受 GET"
+                "$path accepts GET only"
             )
         }
         val unexpected = request.query.keys - allowedQueryKeys
         if (unexpected.isNotEmpty()) {
             throw badRequest(
                 DshAndroidActionErrorCode.UNEXPECTED_QUERY,
-                "$path 不支持查询参数 " + unexpected.sorted().joinToString(",")
+                "$path does not accept query parameters " + unexpected.sorted().joinToString(",")
             )
         }
     }
@@ -176,7 +176,7 @@ internal object DshAndroidEnvelope {
         if (raw.length > maxChars) {
             throw badRequest(
                 DshAndroidActionErrorCode.TOO_LARGE,
-                "查询参数 $name 超过 $maxChars 字符上限"
+                "Query parameter $name exceeds the $maxChars-character limit"
             )
         }
         return raw
@@ -191,11 +191,11 @@ internal object DshAndroidEnvelope {
     ): Int {
         val raw = queryString(request, name, 16) ?: return default
         val value = raw.trim().toIntOrNull()
-            ?: throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "查询参数 $name 必须是整数")
+            ?: throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "Query parameter $name must be an integer")
         if (value !in minimum..maximum) {
             throw badRequest(
                 DshAndroidActionErrorCode.INVALID_REQUEST,
-                "查询参数 $name 必须在 $minimum..$maximum 之间"
+                "Query parameter $name must be between $minimum and $maximum"
             )
         }
         return value

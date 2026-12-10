@@ -165,7 +165,7 @@ internal suspend fun ModelRuntimeProfileStore.recoverInterruptedTransactionsImpl
                                 recordState = PersistedProfileRecordState.REJECTED.name,
                                 failureStage = "PROCESS_RECOVERY",
                                 failureCode = "SUPERSEDED_TRANSACTION",
-                                failureSummary = "同一模型存在更新的未完成事务；旧事务已隔离。",
+                                failureSummary = "The same model contains updated unfinished business; old services are segregated.",
                                 updatedAt = now
                             )
                         ) == 1
@@ -211,7 +211,7 @@ internal suspend fun ModelRuntimeProfileStore.recoverInterruptedTransactionsImpl
                         recordState = PersistedProfileRecordState.REJECTED.name,
                         failureStage = "PROCESS_RECOVERY",
                         failureCode = "INTERRUPTED_TRANSACTION",
-                        failureSummary = "调优事务在进程退出前未完成。",
+                        failureSummary = "The facilitation services were not completed before the process was withdrawn.",
                             updatedAt = now
                         )
                     )
@@ -253,7 +253,7 @@ internal suspend fun ModelRuntimeProfileStore.recoverInterruptedTransactionsImpl
                             state = if (recovery.canRecover) PersistedTuningJobState.RECOVERING.name else PersistedTuningJobState.FAILED.name,
                             phase = if (recovery.canRecover) "PROCESS_RECOVERY" else recovery.terminalStage,
                             failureCode = "INTERRUPTED_TRANSACTION",
-                            failureSummary = "调优事务在进程退出前未完成。",
+                            failureSummary = "The facilitation services were not completed before the process was withdrawn.",
                             updatedAt = now,
                             lastHeartbeatAt = now
                         )

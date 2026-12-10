@@ -40,7 +40,7 @@ internal object DshStopSnapshotPolicy {
             origin = null,
             failure = DshRuntimeFailure(
                 code = DshFailureCode.STOP_TIMEOUT,
-                message = "DSH 停止结果未知：运行时服务未确认停止，请重试",
+                message = "The DSH runtime service did not confirm it stopped. Try again.",
                 retryable = true,
                 diagnostics = "stop outcome unknown (timeout, unbound service, or stale reply)"
             ),

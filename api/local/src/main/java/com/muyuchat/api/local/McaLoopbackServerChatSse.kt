@@ -397,14 +397,15 @@ import java.util.UUID
             limit < 2048 -> "4096"
             limit < 4096 -> "8192"
             limit < 8192 -> "16384"
-            else -> "更高的输出长度"
+            else -> null
         }
         return buildString {
-            append("模型本轮")
-            if (generated != null) append("已生成 ").append(generated).append(" token，")
-            append("但没有产出可见正文。通常是思考模型把输出预算消耗在推理阶段，或思考内容被隐藏。")
-            append("当前 max_tokens/n_predict=").append(limit).append("；")
-            append("建议提高到 ").append(recommended).append("，或设置 reasoning_mode=off、hide_reasoning=true 后重试。")
+            append("The model returned no visible reply.")
+            if (generated != null) append(" It generated ").append(generated).append(" tokens.")
+            append(" It may have spent its output budget on reasoning, or reasoning may be hidden.")
+            append(" Current max_tokens/n_predict=").append(limit).append(". Increase the output limit")
+            if (recommended != null) append(" to ").append(recommended)
+            append(" or retry with reasoning_mode=off and hide_reasoning=true.")
         }
     }
 

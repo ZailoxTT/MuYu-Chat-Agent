@@ -42,21 +42,21 @@ class WebSearchDiagnosticEvidenceTest {
 
         val text = item.toEvidenceText()
 
-        assertTrue(text.contains("MCA 联网检索诊断"))
-        assertTrue(text.contains("服务: Jina Search"))
-        assertTrue(text.contains("触发: 智能"))
-        assertTrue(text.contains("缓存: 命中本机短缓存"))
-        assertTrue(text.contains("闭环证据:"))
+        assertTrue(text.contains("MCA web search diagnostics"))
+        assertTrue(text.contains("Services:  Jina Search"))
+        assertTrue(text.contains("Trigger:  智能"))
+        assertTrue(text.contains("Cache:  命中本机短缓存"))
+        assertTrue(text.contains("The closed circle evidence: "))
         assertTrue(text.contains("已生成来源卡片数据"))
-        assertTrue(text.contains("资料质量: 高 (82/100)"))
-        assertTrue(text.contains("来源类型: 官方/一手 1 个"))
-        assertTrue(text.contains("质量依据: 1 个可用来源"))
-        assertTrue(text.contains("触发依据:"))
+        assertTrue(text.contains("Quality of information:  高 (82/100)"))
+        assertTrue(text.contains("Source type:  官方/一手 1 个"))
+        assertTrue(text.contains("Quality basis:  1 个可用来源"))
+        assertTrue(text.contains("Trigger basis: "))
         assertTrue(text.contains("用户明确要求搜索/联网"))
-        assertTrue(text.contains("检索警告:"))
+        assertTrue(text.contains("Retrieval warning: "))
         assertTrue(text.contains("搜索接口返回 429"))
-        assertTrue(text.contains("检索健康: 降级 (76/100)"))
-        assertTrue(text.contains("健康依据: 获得 1 个可用来源；搜索服务限流"))
+        assertTrue(text.contains("Retrieving health:  降级 (76/100)"))
+        assertTrue(text.contains("Health grounds:  获得 1 个可用来源；搜索服务限流"))
         assertTrue(text.contains("MCA 最新说明 官方 文档"))
         assertTrue(text.contains("https://example.com/direct"))
         assertTrue(text.contains("https://example.com/mca"))
@@ -92,10 +92,10 @@ class WebSearchDiagnosticEvidenceTest {
 
         val text = item.toEvidenceText()
 
-        assertTrue(text.contains("研究置信度: 中高 (72/100)"))
-        assertTrue(text.contains("证据分组: 多角度检索 4 组"))
-        assertTrue(text.contains("冲突/不确定性: 来源年份跨度较大"))
-        assertTrue(text.contains("综合建议: 优先综合官方资料"))
+        assertTrue(text.contains("Research confidence:  中高 (72/100)"))
+        assertTrue(text.contains("Sub-group of evidence:  多角度检索 4 组"))
+        assertTrue(text.contains("Conflict/uncertainty:  来源年份跨度较大"))
+        assertTrue(text.contains("Consolidated recommendations:  优先综合官方资料"))
     }
 
     @Test
@@ -181,7 +181,7 @@ class WebSearchDiagnosticEvidenceTest {
 
         assertTrue(advice.any { it.contains("Web Search API") })
         assertTrue(advice.any { it.contains("API Key") })
-        assertTrue(evidence.contains("处理建议:"))
+        assertTrue(evidence.contains("Recommendations addressed: "))
         assertTrue(evidence.contains("X-Subscription-Token"))
     }
 }

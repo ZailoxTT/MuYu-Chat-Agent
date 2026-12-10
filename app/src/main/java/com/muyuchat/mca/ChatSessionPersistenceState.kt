@@ -148,7 +148,7 @@ internal fun publishReconciledChatSessionsInto(
                     generationTokenProgress = if (activeWasCorrected) null else current.generationTokenProgress,
                     generationPersistProgress = if (activeWasCorrected) null else current.generationPersistProgress,
                     statusMessage = if (activeWasCorrected) {
-                        "会话角色归属不明确，原始消息已保留；可从历史菜单创建角色分支。"
+                        "The session role is not clearly attributed; original messages are kept; role branches can be created from the history menu."
                     } else current.statusMessage
                 ) to activeWasCorrected
             }
@@ -183,7 +183,7 @@ internal fun cleanupPendingWorldBooksAfterOwnerCommitFor(
         }.onFailure { error ->
             store.update {
                 it.copy(
-                    statusMessage = "主体数据已保存，但关联世界书清理失败，原数据已保留：${error.message ?: "存储错误"}"
+                    statusMessage = "Subject data has been saved, but the World Book Cleanup failed and the original data has been retained: ${error.message?: "Storage Error"}"
                 )
             }
         }

@@ -71,7 +71,7 @@ internal class ImageLibraryStartupReconciliation(
     suspend fun await() {
         if (deferred.await() != null) {
             store.update { state ->
-                state.copy(statusMessage = "图片库启动清理未完全完成，将在下次启动重试。")
+                state.copy(statusMessage = "The library start-up clean-up has not been fully completed and will start again in the next time.")
             }
         }
     }

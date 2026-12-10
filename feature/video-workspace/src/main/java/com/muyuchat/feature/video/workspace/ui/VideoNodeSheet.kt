@@ -86,7 +86,7 @@ internal fun VideoNodeSheet(
             Spacer(Modifier.height(12.dp))
 
             A11yLabeledControl(
-                contentDescription = "删除此节点",
+                contentDescription = "Delete this node",
                 onClick = { confirmDelete = true },
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -98,7 +98,7 @@ internal fun VideoNodeSheet(
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),
                 ) {
-                    Text("删除此节点")
+                    Text("Delete this node")
                 }
             }
 
@@ -106,19 +106,19 @@ internal fun VideoNodeSheet(
                 val impact = viewModel.deleteImpact(node.nodeId)
                 AlertDialog(
                     onDismissRequest = { confirmDelete = false },
-                    title = { Text("删除节点") },
+                    title = { Text("Delete Node") },
                     text = {
                         Text(
                             if (impact.isEmpty()) {
-                                "该节点没有连线，删除只移除它本身。"
+                                "The node is not connected, and the deletion only removes it itself."
                             } else {
                                 buildString {
-                                    append("删除会同时移除 ${impact.size} 条连线：\n")
+                                    append("Delete will be removed simultaneously ${impact.size} Connection: \n")
                                     impact.take(6).forEach { edge ->
                                         append("· ${edge.fromNodeId}.${edge.fromPort} → ${edge.toNodeId}.${edge.toPort}\n")
                                     }
-                                    if (impact.size > 6) append("… 共 ${impact.size} 条\n")
-                                    append("下游节点会因缺少输入而标记问题，不会被自动删除。")
+                                    if (impact.size > 6) append("${impact.size} affected items \n")
+                                    append("Downstream nodes are marked for lack of input and are not automatically deleted.")
                                 }
                             },
                         )
@@ -130,18 +130,18 @@ internal fun VideoNodeSheet(
                             onDismiss()
                         }
                         A11yLabeledControl(
-                            contentDescription = "确认删除节点",
+                            contentDescription = "Confirm Delete Node",
                             onClick = confirmDeleteAction,
                         ) {
-                            TextButton(onClick = confirmDeleteAction) { Text("删除") }
+                            TextButton(onClick = confirmDeleteAction) { Text("Delete") }
                         }
                     },
                     dismissButton = {
                         A11yLabeledControl(
-                            contentDescription = "取消删除",
+                            contentDescription = "Cancel Delete",
                             onClick = { confirmDelete = false },
                         ) {
-                            TextButton(onClick = { confirmDelete = false }) { Text("取消") }
+                            TextButton(onClick = { confirmDelete = false }) { Text("Cancel") }
                         }
                     },
                 )
@@ -162,7 +162,7 @@ private fun IssuesBlock(issues: List<VideoWorkflowIssue>) {
         }
         if (issues.size > 5) {
             Text(
-                "… 另有 ${issues.size - 5} 个问题",
+                "There's something else ${issues.size - 5} A question",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -215,7 +215,7 @@ private fun NodeFieldRow(
                 isError = parseError,
                 supportingText = {
                     when {
-                        parseError -> Text("请输入整数")
+                        parseError -> Text("Enter the integer")
                         field.hint != null -> Text(field.hint)
                         else -> {}
                     }
@@ -247,7 +247,7 @@ private fun NodeFieldRow(
                 isError = parseError,
                 supportingText = {
                     when {
-                        parseError -> Text("请输入小数（如 6.0）")
+                        parseError -> Text("Enter decimal (e.g. 6.0)")
                         field.hint != null -> Text(field.hint)
                         else -> {}
                     }
@@ -266,7 +266,7 @@ private fun ConnectionsBlock(node: VideoNode, viewModel: VideoWorkspaceViewModel
     if (incoming.isEmpty() && outgoing.isEmpty()) return
     Column {
         Text(
-            "连线",
+            "Connect",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
         )
@@ -285,7 +285,7 @@ private fun ConnectionsBlock(node: VideoNode, viewModel: VideoWorkspaceViewModel
                 )
                 A11yLabeledControl(
                     contentDescription =
-                        "断开连线 ${edge.fromNodeId}.${edge.fromPort} → ${edge.toNodeId}.${edge.toPort}",
+                        "Disconnect ${edge.fromNodeId}.${edge.fromPort} → ${edge.toNodeId}.${edge.toPort}",
                     onClick = {
                         viewModel.disconnect(edge.fromNodeId, edge.fromPort, edge.toNodeId, edge.toPort)
                     },
@@ -295,7 +295,7 @@ private fun ConnectionsBlock(node: VideoNode, viewModel: VideoWorkspaceViewModel
                             viewModel.disconnect(edge.fromNodeId, edge.fromPort, edge.toNodeId, edge.toPort)
                         },
                     ) {
-                        Text("断开")
+                        Text("Disconnect")
                     }
                 }
             }

@@ -75,7 +75,7 @@ class AgentToolPackageAdminPreviewTest {
         assertEquals(1, preview.toolCount)
         assertTrue(preview.previewOnly)
         assertEquals("workspace.read_text", preview.tools.single().hostOperation)
-        assertEquals("只读", preview.tools.single().sideEffectLabel)
+        assertEquals("Read-only", preview.tools.single().sideEffectLabel)
         assertEquals(1, preview.resourceCount)
 
         val after = harness.service.list()

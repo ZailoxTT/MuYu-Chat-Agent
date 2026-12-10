@@ -28,7 +28,7 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedVisionBund
                 val components = modelScopeClient.recommendedVisionBundleFiles(model)
                 val primary = components.firstOrNull {
                     it.visionBundleRole == VisionModelBundleComponentRole.MAIN_MODEL
-                } ?: error("多模态模型包缺少主模型。")
+                } ?: error("Multi-mode model packages lack the main model.")
                 val projector = components.firstOrNull {
                     it.visionBundleRole == VisionModelBundleComponentRole.PROJECTOR
                 }
@@ -52,14 +52,14 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedVisionBund
                                 downloadSpeedBytesPerSecond = snapshot.speedBytesPerSecond,
                                 downloadRemainingSeconds = snapshot.remainingSeconds,
                                 downloadStatus = if (snapshot.status == DownloadStatus.DONE) DownloadStatus.RUNNING else snapshot.status,
-                                statusMessage = "正在下载多模态组件 ${index + 1}/${targets.size}：${remote.kindLabel()} · ${snapshot.fileName}"
+                                statusMessage = "Downloading multimodular components ${index + 1} / ${targets.size} ： ${remote.kindLabel()} · ${snapshot.fileName}"
                             )
                         }
                     }
                     completedBytes += finalFile.length()
                 }
-                integrityPassed("视觉模型和投影器全部通过大小和 SHA-256 校验。")
-                check(targets.any { it.first == primary }) { "多模态模型包主模型下载目标不存在。" }
+                integrityPassed("Visual models and projectors are all verified by size and SHA-256.")
+                check(targets.any { it.first == primary }) { "The target for downloading the main model of a multi-modular model does not exist." }
                 writeDownloadedVisionBundleManifest(
                     displayName = model.title,
                     bundleDir = candidateDir,
@@ -86,16 +86,16 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedVisionBund
                         val installedTargets = targets.map { (remote, _) ->
                             remote to modelStore.managedBundleFileFor(bundleDir, remote.path).also { installedFile ->
                                 check(installedFile.isFile && installedFile.length() > 0L) {
-                                    "已提交的多模态组件不完整：${remote.path}"
+                                    "The submitted multimodular components are incomplete: ${remote.path}"
                                 }
                             }
                         }
                         val installedPrimary = installedTargets.firstOrNull { it.first == primary }?.second
-                            ?: error("多模态模型包提交后缺少主模型。")
+                            ?: error("The main model is missing after the multi-modular model package is submitted.")
                         val installedResult = if (report == null) {
-                            val projectorRemote = projector ?: error("多模态模型包缺少 mmproj / projector。")
+                            val projectorRemote = projector ?: error("Multimodular model packages are missing mmproj / projector.")
                             val projectorFile = installedTargets.firstOrNull { it.first == projectorRemote }?.second
-                                ?: error("多模态模型包提交后缺少 projector。")
+                                ?: error("There is a lack of projector after the submission of the polymodular model package.")
                             val registered = modelStore.registerDownloadedModel(
                                 file = installedPrimary,
                                 repoId = primary.repoId,

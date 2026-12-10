@@ -131,7 +131,7 @@ internal class OfflinePromptTranslationService(
                 request = request,
                 protectedTokens = protectedTokens,
                 reason = OfflinePromptTranslationFallbackReason.PROTECTED_SYNTAX_LOST,
-                message = "提示词结构无法安全解析，已保留原始提示词。",
+                message = "The hint structure is not safe to resolve, and the original hint has been retained.",
                 detail = syntaxFailure.message,
                 stage = "syntax_validation",
                 errorCode = (syntaxFailure as? OfflinePromptTranslationSyntaxException)?.errorCode
@@ -312,14 +312,14 @@ internal class OfflinePromptTranslationService(
             detail, listOf(request.sourceText, request.negativePrompt)
         )
         val diagnostic = buildList {
-            safeStage?.let { add("阶段=$it") }
-            safeCode?.let { add("错误码=$it") }
+            safeStage?.let { add("Phase = ${it}") }
+            safeCode?.let { add("Error code = ${it}") }
             nativeCode?.let { add("native=$it") }
         }.joinToString("，")
         val fullMessage = buildString {
             append(message)
             if (diagnostic.isNotEmpty()) append(" ").append(diagnostic).append("。")
-            if (safeDetail.isNotBlank()) append(" 原因：").append(safeDetail)
+            if (safeDetail.isNotBlank()) append(" Reason: ").append(safeDetail)
         }
         return OfflinePromptTranslationResolution.Fallback(
             originalPrompt = request.sourceText,

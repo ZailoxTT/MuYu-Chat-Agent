@@ -108,7 +108,7 @@ internal suspend fun runLocalGenerationSmokeFor(
         }
     }
     errorMessage?.let { error(it) }
-    if (text.isBlank()) error("短流式生成没有产生可见正文")
+    if (text.isBlank()) error("Shortstream generation does not produce visible text")
     return LocalGenerationSmokeResult(
         visibleChars = text.length,
         completionTokens = finalStats.completionTokens,
@@ -138,8 +138,8 @@ internal suspend fun recoverInterruptedRuntimeProfilesFor(
                     } else {
                         state.engineLifecycle
                     },
-                    tuningPhase = "等待对应模型加载后恢复 LKG",
-                    statusMessage = "检测到 ${plans.size} 个中断的调参事务；加载对应模型时将最多回滚一次。"
+                    tuningPhase = "Restore LKG after waiting for the corresponding model to be loaded",
+                    statusMessage = "${plans.size} has detected several interrupted referral services; the back rolls will be carried up to once when the matching model is loaded."
                 )
             }
         }
@@ -147,8 +147,8 @@ internal suspend fun recoverInterruptedRuntimeProfilesFor(
         uiStateStore.update { state ->
             state.copy(
                 tuningJobState = AgentTuningJobState.FAILED,
-                tuningPhase = "启动恢复检查失败",
-                statusMessage = "运行配置恢复检查失败：${error.message ?: "未知错误"}"
+                tuningPhase = "Failed to initiate resumption check",
+                statusMessage = "Run configuration recovery check failed: ${error.message?: "Unknown error"}"
             )
         }
     }

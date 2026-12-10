@@ -69,10 +69,10 @@ internal class OfflinePromptTranslationBundleDownloader(
             val stageRoot = File(filesDir, STAGING_DIRECTORY)
             val translation = File(stageRoot, OfflinePromptTranslationContract.TRANSLATION_DIRECTORY)
             check(translation.isDirectory || translation.mkdirs()) {
-                "无法创建 Hy-MT2 下载暂存目录。"
+                "Could not close temporary folder: %s"
             }
             val partials = File(filesDir, PARTIALS_DIRECTORY)
-            check(partials.isDirectory || partials.mkdirs()) { "无法创建 Hy-MT2 续传目录。" }
+            check(partials.isDirectory || partials.mkdirs()) { "Could not close temporary folder: %s" }
 
             val artifacts = listOf(
                 pinnedFile(
@@ -99,7 +99,7 @@ internal class OfflinePromptTranslationBundleDownloader(
                 val temporary = File(partials, "${destination.name}.part")
                 if (!matchesPinnedFile(destination, expected, requireNotNull(remote.sha256))) {
                     if (destination.exists()) check(destination.delete()) {
-                        "无法移除损坏的 Hy-MT2 暂存文件。"
+                        "Could not remove the damaged Hy-MT2 suspense file."
                     }
                     downloader.download(remote, temporary, destination) { snapshot ->
                         onProgress(OfflineTranslationDownloadProgress(
@@ -127,7 +127,7 @@ internal class OfflinePromptTranslationBundleDownloader(
             val manifest = File(translation, OfflinePromptTranslationContract.MANIFEST_FILE_NAME)
             writeSynced(manifest, hyMt2PinnedManifest().toString().toByteArray(Charsets.UTF_8))
 
-            onProgress(OfflineTranslationDownloadProgress(total, total, "正在校验 Hy-MT2 完整包"))
+            onProgress(OfflineTranslationDownloadProgress(total, total, "Validateing full Hy-MT2 package"))
             OfflinePromptTranslationBundleVerifier.requireVerified(stageRoot)
             currentCoroutineContext().ensureActive()
 
@@ -187,14 +187,14 @@ internal fun runtimeNoticeFromOfficialLicense(source: ByteArray): ByteArray {
     require(source.size == 1_078 &&
         MessageDigest.getInstance("SHA-256").digest(source).hexLowercase() ==
         "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d") {
-        "llama.cpp 官方 LICENSE 与固定 revision 不匹配。"
+        "llama.cpp official LICENSE does not match fixed access."
     }
-    require(source.none { it == '\r'.code.toByte() }) { "llama.cpp LICENSE 的换行格式不符合预期。" }
+    require(source.none { it == '\r'.code.toByte() }) { "llama.cpp LICENSE does not match expectations." }
     val converted = String(source, Charsets.UTF_8).replace("\n", "\r\n").toByteArray(Charsets.UTF_8)
     require(converted.size == 1_099 &&
         MessageDigest.getInstance("SHA-256").digest(converted).hexLowercase() ==
         OfflinePromptTranslationContract.RUNTIME_NOTICE_ARTIFACT_SHA256) {
-        "llama.cpp NOTICE 与离线翻译包固定校验值不匹配。"
+        "llama.cpp NOTICE does not match the fixed verification value of the offline translation package."
     }
     return converted
 }

@@ -86,7 +86,7 @@ internal fun projectMcpServer(item: AgentMcpServerItem): AgentMcpUiItem = AgentM
     enabled = item.enabled,
     allowLocal = item.allowLocal,
     statusLabel = item.statusLabel?.takeIf { it.isNotBlank() }
-        ?: if (item.enabled) "已启用" else "已停用",
+        ?: if (item.enabled) "Enabled" else "Disabled",
     allowAgentNetwork = item.allowAgentNetwork
 )
 
@@ -101,23 +101,23 @@ internal fun mcpDraftValidationError(
     allowLocal: Boolean
 ): String? {
     val name = displayName.trim()
-    if (name.isEmpty()) return "请输入服务器名称。"
+    if (name.isEmpty()) return "Please enter the name of the server."
     if (name.length > AgentMcpAdminLimits.MAX_DISPLAY_NAME_CHARS) {
-        return "名称不能超过 ${AgentMcpAdminLimits.MAX_DISPLAY_NAME_CHARS} 个字符。"
+        return "You can't have more names than that ${AgentMcpAdminLimits.MAX_DISPLAY_NAME_CHARS} a character."
     }
     if (name.any { it == '\n' || it == '\r' || it.isISOControl() }) {
-        return "名称只能是一行，不能包含控制字符。"
+        return "The name can only be a line and cannot contain control characters."
     }
     val url = endpoint.trim()
-    if (url.isEmpty()) return "请输入 MCP 端点地址。"
+    if (url.isEmpty()) return "Please enter the MCP peer address."
     if (url.length > AgentMcpAdminLimits.MAX_ENDPOINT_CHARS) {
-        return "端点地址不能超过 ${AgentMcpAdminLimits.MAX_ENDPOINT_CHARS} 个字符。"
+        return "End address cannot exceed ${AgentMcpAdminLimits.MAX_ENDPOINT_CHARS} a character."
     }
-    if (url.any { it.isISOControl() }) return "端点地址不能包含控制字符。"
+    if (url.any { it.isISOControl() }) return "End address cannot contain control characters."
     val https = url.startsWith("https://", ignoreCase = true)
     val http = url.startsWith("http://", ignoreCase = true)
-    if (!https && !http) return "端点必须以 https:// 开头（本地服务器可使用 http://）。"
-    if (!https && !allowLocal) return "远程服务器必须使用 HTTPS 地址。"
+    if (!https && !http) return "The endpoint must start with https:// (local server available http://)."
+    if (!https && !allowLocal) return "A remote server must use an HTTPS address."
     return null
 }
 

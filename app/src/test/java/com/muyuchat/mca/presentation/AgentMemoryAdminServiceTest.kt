@@ -274,7 +274,7 @@ class AgentMemoryAdminServiceTest {
     @Test
     fun `the failure copy matches the coordinator fallback`() {
         assertEquals("MEMORY_ADMIN_FAILED", AgentMemoryAdminService.FAILURE_CODE)
-        assertEquals("记忆空间列表暂时无法载入，请稍后重试。", AgentMemoryAdminService.FAILURE_MESSAGE)
+        assertEquals("The list of memory spaces cannot be loaded for the time being. Please try again later.", AgentMemoryAdminService.FAILURE_MESSAGE)
     }
 
     @Test

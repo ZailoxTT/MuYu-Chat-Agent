@@ -61,7 +61,7 @@ internal fun VideoImportDialog(
     val dismissAction: (@Composable () -> Unit)? = if (state is ImportUiState.Preview) {
         {
             A11yLabeledControl(
-                contentDescription = "取消导入",
+                contentDescription = "Cancel import",
                 onClick = onDismiss,
             ) {
                 McaButton(
@@ -69,7 +69,7 @@ internal fun VideoImportDialog(
                     style = McaButtonStyle.Text,
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
-                    Text("取消")
+                    Text("Cancel")
                 }
             }
         }
@@ -88,7 +88,7 @@ internal fun VideoImportDialog(
             ) {
                 fileName?.let { name ->
                     Text(
-                        "文件：$name",
+                        "Documents: $name",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -109,9 +109,9 @@ internal fun VideoImportDialog(
                             CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                "正在保存修订…",
+                                "Saving changes…",
                                 style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.semantics { contentDescription = "正在保存修订" },
+                                modifier = Modifier.semantics { contentDescription = "Saving changes" },
                             )
                         }
                         state.diagnostics.takeIf { it.isNotEmpty() }?.let { diagnostics ->
@@ -121,7 +121,7 @@ internal fun VideoImportDialog(
                         if (!state.runnable) {
                             Spacer(Modifier.height(8.dp))
                             Text(
-                                "该修订不可运行，保存后不会执行。",
+                                "The revision is not operational and will not be executed after saving.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -140,7 +140,7 @@ internal fun VideoImportDialog(
         confirmButton = {
             when (state) {
                 is ImportUiState.Preview -> A11yLabeledControl(
-                    contentDescription = "保存导入修订",
+                    contentDescription = "Save imported revision",
                     onClick = onSave,
                 ) {
                     McaButton(
@@ -148,13 +148,13 @@ internal fun VideoImportDialog(
                         style = McaButtonStyle.Primary,
                         modifier = Modifier.heightIn(min = 48.dp).testTag("video.import_save"),
                     ) {
-                        Text("保存修订")
+                        Text("Save Amendment")
                     }
                 }
 
                 is ImportUiState.Saving -> A11yLabeledControl(
-                    contentDescription = "保存导入修订",
-                    stateDescription = "正在保存修订…",
+                    contentDescription = "Save imported revision",
+                    stateDescription = "Saving changes…",
                     enabled = false,
                     onClick = {},
                 ) {
@@ -165,12 +165,12 @@ internal fun VideoImportDialog(
                         loading = true,
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {
-                        Text("保存修订")
+                        Text("Save Amendment")
                     }
                 }
 
                 is ImportUiState.Saved, is ImportUiState.Rejected -> A11yLabeledControl(
-                    contentDescription = "关闭导入预览",
+                    contentDescription = "Close Import Preview",
                     onClick = onDismiss,
                 ) {
                     McaButton(
@@ -178,12 +178,12 @@ internal fun VideoImportDialog(
                         style = McaButtonStyle.Text,
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {
-                        Text("关闭")
+                        Text("Close")
                     }
                 }
 
                 is ImportUiState.Previewing -> A11yLabeledControl(
-                    contentDescription = "取消导入",
+                    contentDescription = "Cancel import",
                     onClick = onDismiss,
                 ) {
                     McaButton(
@@ -191,7 +191,7 @@ internal fun VideoImportDialog(
                         style = McaButtonStyle.Text,
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {
-                        Text("取消")
+                        Text("Cancel")
                     }
                 }
 
@@ -203,11 +203,11 @@ internal fun VideoImportDialog(
 }
 
 private fun importDialogTitle(state: ImportUiState): String = when (state) {
-    is ImportUiState.Previewing -> "正在读取 ComfyUI 工作流"
-    is ImportUiState.Preview -> "ComfyUI 导入预览"
-    is ImportUiState.Rejected -> if (state.code != null) "导入被拒绝" else "导入失败"
-    is ImportUiState.Saving -> "保存导入修订"
-    is ImportUiState.Saved -> "导入已保存"
+    is ImportUiState.Previewing -> "Reading ComfyUI workflow"
+    is ImportUiState.Preview -> "ComfyUI Import Preview"
+    is ImportUiState.Rejected -> if (state.code != null) "Import rejected" else "Import failed"
+    is ImportUiState.Saving -> "Save imported revision"
+    is ImportUiState.Saved -> "Import saved"
     is ImportUiState.Idle -> ""
 }
 
@@ -217,7 +217,7 @@ private fun PreviewingBody() {
         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
         Spacer(Modifier.width(10.dp))
         Text(
-            "正在解析 API 格式并校验可执行性…",
+            "Parsing API format and verifying enforceability…",
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -238,23 +238,23 @@ private fun PreviewBody(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                if (runnable) "可运行" else "不可运行，可保存，但不会执行",
+                if (runnable) "Runable" else "Not running, saveable, but not executed",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier
                     .testTag("video.import_runnable")
                     .semantics {
                         contentDescription =
-                            if (runnable) "此工作流可运行" else "此工作流不可运行，可保存但不会执行"
+                            if (runnable) "This workflow is ready to run" else "You can save this workflow. Execution is unavailable."
                     },
             )
         }
         Spacer(Modifier.height(6.dp))
         Text(
             if (runnable) {
-                "端口判定可运行：可执行节点已映射到固定基线。保存后可提交，实际执行仍取决于本机模型与资源。"
+                "Port determines that it is operational: the implementable nodes have been mapped to a fixed baseline. Saveable and submitted, the actual implementation remains dependent on the machine ' s model and resources."
             } else {
-                "端口判定不可运行。保存后仅作为修订记录，提交时仍会被拒绝。"
+                "The port determines that it cannot be run. Saves it as a record of the revision and it is still rejected at the time of submission."
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -278,7 +278,7 @@ private fun RejectedBody(state: ImportUiState.Rejected) {
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                state.code?.let { "错误码：${it.name}" } ?: "文件读取/解析失败",
+                state.code?.let { "Error code: ${it.name}" } ?: "File reading/ parsing failed",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -315,24 +315,24 @@ private fun SavedBody(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                "已保存为修订 $revisionId",
+                "Saved as Revision $revisionId",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier
                     .testTag("video.import_saved")
-                    .semantics { contentDescription = "已保存为修订 $revisionId" },
+                    .semantics { contentDescription = "Saved as Revision $revisionId" },
             )
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            "工作流已载入编辑器；在提交生成之前不会执行任何节点。",
+            "Workflows are loaded in the editor; no nodes will be executed until submitted for generation.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (!runnable) {
             Spacer(Modifier.height(6.dp))
             Text(
-                "此修订不可运行，仅作为记录保存；提交时会被拒绝。",
+                "This revision is not operational and is kept only as a record; it is rejected at the time of submission.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -356,7 +356,7 @@ private fun DiagnosticList(diagnostics: List<VideoImportDiagnostic>) {
         if (diagnostics.isEmpty()) {
             Spacer(Modifier.height(4.dp))
             Text(
-                "没有需要处理的诊断。",
+                "There are no diagnostics that need to be addressed.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

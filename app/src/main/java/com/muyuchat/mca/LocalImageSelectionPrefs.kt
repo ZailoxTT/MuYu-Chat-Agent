@@ -25,7 +25,7 @@ fun LocalImageModelStore.saveSelectedModelId(modelId: String?) = synchronized(im
             normalized.sortedByDescending { it.updatedAt }.forEach { rows.put(it.toJson()) }
             editor.putString(KEY_MODELS, rows.toString())
         }
-        check(editor.commit()) { "无法保存所选模型。请释放存储空间后重试。" }
+        check(editor.commit()) { "Could not save the selected model. Please try again after you have released the storage space." }
     }
 
 fun LocalImageModelStore.loadSelectedBackend(): ImageBackend =
@@ -42,7 +42,7 @@ internal fun LocalImageModelStore.importBundleFromSource(
         val catalogBefore = captureCatalogSnapshot()
         val workspace = File(managedDir, ".image-import-" + UUID.randomUUID())
         val stagedRoot = File(workspace, "content")
-        check(stagedRoot.mkdirs()) { "无法创建图像引擎包导入临时目录。" }
+        check(stagedRoot.mkdirs()) { "Could not close temporary folder: %s" }
         var promoted: File? = null
         try {
             val extraction = openSource().use { input ->
@@ -54,9 +54,9 @@ internal fun LocalImageModelStore.importBundleFromSource(
             val primary = manifest?.primaryFile ?: extraction.extractedFiles
                 .filter { it.extension.lowercase(Locale.ROOT) in MODEL_FILE_EXTENSIONS }
                 .sortedWith(compareByDescending<File> { it.name.isPrimaryImageModelName() }.thenByDescending { it.length() })
-                .firstOrNull() ?: error("引擎包内没有找到可识别的 GGUF / safetensors / ckpt / ONNX / MNN 模型文件。")
+                .firstOrNull() ?: error("No identifiable GGF / safetensors / ckpt / ONNX / MNN model file was found in the engine package.")
             require(primary.canonicalFile.toPath().startsWith(stagedRoot.canonicalFile.toPath())) {
-                "图像引擎包主模型位于导入目录之外。"
+                "The main model of the image engine package is located outside the imported directory."
             }
             val family = manifest?.family
                 ?: LocalImageModelFamily.infer(fileName).takeIf { it != LocalImageModelFamily.CUSTOM }
@@ -69,10 +69,10 @@ internal fun LocalImageModelStore.importBundleFromSource(
                 bundleRoot = stagedRoot.absolutePath, source = source,
                 recommendationId = manifest?.recommendationId ?: manifest?.id
             ).withObservedContent(checkCancelled)
-            draft.localImageStructuralReadinessMessage()?.let { readiness -> error("图像生成引擎包不完整：$readiness") }
+            draft.localImageStructuralReadinessMessage()?.let { readiness -> error("The image engine package is incomplete: $readiness") }
             checkCancelled()
             val target = uniqueBundleDir(fileName.substringBeforeLast('.', fileName))
-            require(!target.exists() && stagedRoot.renameTo(target)) { "图像引擎包导入提交失败，源文件仍可重新导入。" }
+            require(!target.exists() && stagedRoot.renameTo(target)) { "The image engine package import failed to be submitted, and the source file can still be re-imported." }
             promoted = target
             val finalPrimary = File(target, primary.relativeTo(stagedRoot).path)
             checkCancelled()

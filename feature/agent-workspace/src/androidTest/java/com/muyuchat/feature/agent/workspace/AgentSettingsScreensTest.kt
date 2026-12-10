@@ -60,7 +60,7 @@ class AgentSettingsScreensTest {
         composeRule.onNodeWithText(AgentToolPackagePolicy.PACKAGE_CATALOG_EXPOSURE_REQUIRED_COPY)
             .assertIsDisplayed()
         composeRule.onNodeWithText("只读笔记").assertIsDisplayed()
-        composeRule.onNodeWithText("1 个工具").assertIsDisplayed()
+        composeRule.onNodeWithText("1 tool").assertIsDisplayed()
         composeRule.onNodeWithTag("toolPackages.preview").assertIsEnabled()
         composeRule.onNodeWithTag("toolPackages.import").assertIsNotEnabled()
         composeRule.onNodeWithText(
@@ -104,9 +104,9 @@ class AgentSettingsScreensTest {
         )
 
         composeRule.onNodeWithTag("toolPackages.previewCard").assertIsDisplayed()
-        composeRule.onNodeWithText("仅预览").assertIsDisplayed()
-        composeRule.onNodeWithText("宿主操作：workspace.read_text").assertIsDisplayed()
-        composeRule.onNodeWithText("预览不会启用工具，也不会写入运行目录。").assertIsDisplayed()
+        composeRule.onNodeWithText("Preview only").assertIsDisplayed()
+        composeRule.onNodeWithText("Host operation: workspace.read_text").assertIsDisplayed()
+        composeRule.onNodeWithText("Preview does not enable tools or write to a running directory.").assertIsDisplayed()
     }
 
     @Test
@@ -142,7 +142,7 @@ class AgentSettingsScreensTest {
 
         composeRule.onNodeWithTag("memory.item.space-a").assertIsDisplayed()
         composeRule.onNodeWithTag("memory.selection.info").assertIsDisplayed()
-        composeRule.onNodeWithText("已选择").assertIsDisplayed()
+        composeRule.onNodeWithText("Selected").assertIsDisplayed()
         composeRule.onNodeWithTag("memory.item.space-a").performClick()
         assertEquals("space-a", selected)
     }
@@ -193,11 +193,11 @@ class AgentSettingsScreensTest {
             )
         )
 
-        composeRule.onNodeWithText("新建手动配方").assertIsDisplayed()
+        composeRule.onNodeWithText("New Manual Formula").assertIsDisplayed()
         composeRule.onNodeWithTag("workflows.name").assertIsDisplayed()
         composeRule.onNodeWithTag("workflows.goal").assertIsDisplayed()
         composeRule.onNodeWithTag("workflows.submit").assertIsDisplayed()
-        composeRule.onNodeWithText("只保存名称与任务目标；不会创建定时任务，也不会在后台运行。")
+        composeRule.onNodeWithText("Saves only the name and the task target; no time jobs will be created or run backstage.")
             .assertIsDisplayed()
     }
 

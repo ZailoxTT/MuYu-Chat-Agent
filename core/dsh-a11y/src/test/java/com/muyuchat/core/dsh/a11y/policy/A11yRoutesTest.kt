@@ -46,7 +46,7 @@ class A11yRoutesTest {
         val json = JSONObject(respond(routes, "/tap", mapOf("text" to "OK")))
         assertFalse(json.getBoolean("ok"))
         assertEquals(DshCapabilityErrorCode.NOT_ENABLED.name, json.getString("code"))
-        assertTrue(json.getString("error").contains("无障碍服务"))
+        assertTrue(json.getString("error").contains("accessibility service"))
     }
 
     @Test

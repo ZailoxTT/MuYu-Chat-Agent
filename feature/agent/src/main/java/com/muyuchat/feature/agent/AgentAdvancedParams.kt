@@ -58,15 +58,15 @@ internal fun AdvancedParamsCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("参数分层", fontWeight = FontWeight.Bold)
+                    Text("Parameter Layers", fontWeight = FontWeight.Bold)
                     Text(
-                        "模型执行配置与助手/会话生成配置独立保存，不再共用同一份参数。",
+                        "Model execution configuration and assistant/session generation configuration are independently saved and no longer share the same parameter.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 McaButton(style = McaButtonStyle.Text, onClick = { expanded = !expanded }) {
-                    Text(if (expanded) "收起" else "展开")
+                    Text(if (expanded) "Collapse" else "Expand")
                     Icon(
                         if (expanded) McaIcons.ExpandLess else McaIcons.ExpandMore,
                         contentDescription = null,
@@ -76,12 +76,12 @@ internal fun AdvancedParamsCard(
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    "执行：上下文 ${params.nCtx} · 线程 ${params.nThreads} · 模板 ${params.chatTemplateMode}",
+                    "Implementation: Context ${params.nCtx} • Threads ${params.nThreads} • Templates ${params.chatTemplateMode}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    "生成：最大输出 ${params.nPredict} · 温度 ${"%.2f".format(params.temperature)} · top_p ${"%.2f".format(params.topP)}",
+                    "Generating: Maximum output ${params.nPredict} Temperature ${"%.2f".format(params.temperature)} · top_p ${"%.2f".format(params.topP)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -89,24 +89,24 @@ internal fun AdvancedParamsCard(
             if (!expanded) return@Column
 
             ParameterLayerTitle(
-                title = "模型执行参数（加载 / 热执行）",
-                description = "只属于当前模型、设备和 runtime。加载字段变化会创建待应用候选；热执行字段仅在 runtime 明确支持时原位生效。"
+                title = "Model execution parameters (load / heat execution)",
+                description = "Only current models, devices and runtimes. Load field changes create candidates for application; thermal field is valid only when the runtime is clearly supported."
             )
             ParameterSubsectionTitle(
-                title = "加载参数",
-                description = "上下文、batch、KV、GPU/MoE、MTP、mmap/mlock 等会进入加载签名，修改后需要受控重载。"
+                title = "Loading arguments",
+                description = "Context, bat, KV, GPU/MoE, MTP, Map/mlock, etc. will enter the loaded signature and will require a controlled heavy load after modification."
             )
             ContextLengthEditor(params.nCtx) {
                 onParamsChange(params.copy(nCtx = it))
             }
             Text(
-                "下列结构化控件是 llama.cpp 专属字段；MNN、QAIRT 等 runtime 必须由各自适配器过滤，禁止跨 runtime 透传。",
+                "These controls apply only to llama.cpp. Other runtimes, such as MNN and QAIRT, must filter them through their own adapters. Do not pass runtime-specific settings to other runtimes.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (advanced == null) {
                 Text(
-                    "高级 JSON 格式无效，请先在下方修正后再使用结构化控件。",
+                    "Advanced JSON is not valid. Please amend below before using the structured control.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error
                 )
@@ -115,7 +115,7 @@ internal fun AdvancedParamsCard(
                     onParamsChange(params.copy(advancedJson = updated.toJsonString()))
                 }
                 AdvancedChoiceChips(
-                    title = "逻辑批大小",
+                    title = "Logical Batch Size",
                     selected = (advanced.nBatch ?: 512).toString(),
                     choices = listOf("256", "512", "1024", "2048")
                 ) { raw ->
@@ -130,7 +130,7 @@ internal fun AdvancedParamsCard(
                 }
                 val effectiveBatch = advanced.nBatch ?: 512
                 AdvancedChoiceChips(
-                    title = "物理批大小",
+                    title = "Physical batch size",
                     selected = (advanced.nUbatch ?: 256).toString(),
                     choices = listOf(32, 64, 128, 256, 512, 1024, 2048)
                         .filter { it <= effectiveBatch && effectiveBatch % it == 0 }
@@ -152,69 +152,69 @@ internal fun AdvancedParamsCard(
                     choices = listOf("auto", "on", "off")
                 ) { updateAdvanced(advanced.copy(flashAttn = it)) }
                 AdvancedChoiceChips(
-                    title = "推测解码",
+                    title = "Hypothetical decode",
                     selected = advanced.specType ?: "none",
                     choices = listOf("none", "draft-mtp")
                 ) { updateAdvanced(advanced.copy(specType = it)) }
                 if (advanced.specType == "draft-mtp") {
                     CompactIntSlider(
-                        "MTP 最大草稿 token",
+                        "MTP Max Draft token",
                         advanced.specDraftNMax ?: 2,
                         0f..8f
                     ) { updateAdvanced(advanced.copy(specDraftNMax = it)) }
                 }
                 AdvancedChoiceChips(
-                    title = "并行序列",
+                    title = "Parallel series",
                     selected = (advanced.nParallel ?: 1).toString(),
                     choices = listOf("1")
                 ) { updateAdvanced(advanced.copy(nParallel = it.toInt())) }
                 Text(
-                    "当前 Android JNI 为单会话执行器，并行序列固定为 1。",
+                    "The current Android JNI is a single session implementer with a parallel sequence fixed to 1.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 AdvancedChoiceChips(
-                    title = "GPU 层",
+                    title = "GPU Layer",
                     selected = (advanced.nGpuLayers ?: 0).toString(),
                     choices = listOf("0", "-1", "-2", "999"),
-                    labels = mapOf("0" to "CPU", "-1" to "自动", "-2" to "全部", "999" to "999")
+                    labels = mapOf("0" to "CPU", "-1" to "Auto", "-2" to "All", "999" to "999")
                 ) { updateAdvanced(advanced.copy(nGpuLayers = it.toInt())) }
                 CompactIntSlider(
-                    "主 GPU",
+                    "Lord GPU",
                     advanced.mainGpu ?: 0,
                     0f..3f
                 ) { updateAdvanced(advanced.copy(mainGpu = it)) }
                 AdvancedChoiceChips(
-                    title = "拆分模式",
+                    title = "Split Mode",
                     selected = advanced.splitMode ?: "none",
                     choices = listOf("none", "layer", "row", "tensor")
                 ) { updateAdvanced(advanced.copy(splitMode = it)) }
                 CompactIntSlider(
-                    "CPU MoE 层",
+                    "CPU MoE Layer",
                     advanced.nCpuMoe ?: 0,
                     0f..64f
                 ) { updateAdvanced(advanced.copy(nCpuMoe = it)) }
                 Text(
-                    "GPU/MoE 控件记录的是请求值；是否支持及最终有效值必须以当前 APK 注册的 backend 与 Native 回读为准。",
+                    "The GPU/MoE control records the requested value; whether or not the support and final validity value is based on the current APK registered backend and Native read-back.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                AdvancedBooleanChips("性能统计", advanced.perf ?: true) {
+                AdvancedBooleanChips("Performance statistics", advanced.perf ?: true) {
                     updateAdvanced(advanced.copy(perf = it))
                 }
-                AdvancedBooleanChips("内存映射 mmap", advanced.mmap ?: true) {
+                AdvancedBooleanChips("MemoryMapMap", advanced.mmap ?: true) {
                     updateAdvanced(advanced.copy(mmap = it))
                 }
-                AdvancedBooleanChips("锁定内存 mlock", advanced.mlock ?: false) {
+                AdvancedBooleanChips("Lock Memory", advanced.mlock ?: false) {
                     updateAdvanced(advanced.copy(mlock = it))
                 }
             }
 
             ParameterSubsectionTitle(
-                title = "热执行参数",
-                description = "线程与缓存复用只有在当前 runtime 策略声明 HOT_EXECUTION 时才可原位应用；否则仍会进入待重载候选。"
+                title = "Thermal execution parameters",
+                description = "Threads and caches can only be applied in situ when the current runtime policy statement HOT_EXECUTION; otherwise, you will still be in the waiting list."
             )
-            CompactIntSlider("运行线程 n_threads", params.nThreads, 1f..16f) {
+            CompactIntSlider("Run the threads n_threads", params.nThreads, 1f..16f) {
                 onParamsChange(params.copy(nThreads = it))
             }
             if (advanced != null) {
@@ -222,38 +222,38 @@ internal fun AdvancedParamsCard(
                     onParamsChange(params.copy(advancedJson = updated.toJsonString()))
                 }
                 CompactIntSlider(
-                    "批处理线程 n_threads_batch",
+                    "Batch processing thread n_threads_batch",
                     advanced.nThreadsBatch ?: params.nThreads,
                     1f..16f
                 ) { updateAdvanced(advanced.copy(nThreadsBatch = it)) }
                 AdvancedChoiceChips(
-                    title = "前缀缓存复用 cache_reuse",
+                    title = "Prefix Cache_use",
                     selected = (advanced.cacheReuse ?: 0).toString(),
                     choices = listOf("0", "128", "256", "512")
                 ) { updateAdvanced(advanced.copy(cacheReuse = it.toInt())) }
             }
 
             ParameterSubsectionTitle(
-                title = "模板与执行正确性 gate",
-                description = "模板/Jinja 会改变 role、prompt 与特殊 token。每次变化必须重跑完整正确性验证，不能进入纯性能搜索。"
+                title = "Templates and execution correctness",
+                description = "Templates/Jinja change role, prompt and special token. Each change must run back to full correctness and cannot be searched for pure performance."
             )
             OutlinedTextField(
                 value = params.chatTemplateMode,
                 onValueChange = { onParamsChange(params.copy(chatTemplateMode = it.ifBlank { "auto" })) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                label = { Text("对话模板模式 chat_template_mode") }
+                label = { Text("Dialogue template mode") }
             )
             if (advanced != null) {
                 val updateAdvanced: (LlamaAdvancedParams) -> Unit = { updated ->
                     onParamsChange(params.copy(advancedJson = updated.toJsonString()))
                 }
-                AdvancedBooleanChips("Jinja 模板 use_jinja", advanced.useJinja ?: true) {
+                AdvancedBooleanChips("Jinja Template", advanced.useJinja ?: true) {
                     updateAdvanced(advanced.copy(useJinja = it))
                 }
             }
             Text(
-                "cache_reuse 同样影响正确性，候选必须验证缓存命中与未命中回答等价。",
+                "Cache_reuse also affects correctness, and candidates must verify the value of a cache to the unfailing answer.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -271,36 +271,36 @@ internal fun AdvancedParamsCard(
                 onValueChange = { onParamsChange(params.copy(advancedJson = it.ifBlank { "{}" })) },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 3,
-                label = { Text("Runtime 高级 JSON（当前模型专属）") },
-                supportingText = { Text("未知或不支持字段必须隔离，不得直接透传 native。") }
+                label = { Text("Runtme Advanced JSON (current model exclusive)") },
+                supportingText = { Text("Unknown or unsupported fields must be isolated and cannot be passed directly through.") }
             )
 
             ParameterLayerTitle(
-                title = "助手 / 会话生成参数",
-                description = "采样参数和最大输出只影响生成，不触发模型重载。智能调参只能给出建议。"
+                title = "Assistant/ Session Generation Parameters",
+                description = "Sample parameters and maximum output only affect generation and do not trigger a model reload. Smart reference only gives suggestions."
             )
-            CompactIntSlider("最大输出 n_predict", params.nPredict, 128f..65536f) {
+            CompactIntSlider("Max output n_pririct", params.nPredict, 128f..65536f) {
                 onParamsChange(params.copy(nPredict = it))
             }
-            CompactFloatSlider("创造性 temperature", params.temperature, 0f..2f) {
+            CompactFloatSlider("Creative", params.temperature, 0f..2f) {
                 onParamsChange(params.copy(temperature = it))
             }
-            CompactFloatSlider("回答聚焦度 top_p", params.topP, 0.1f..1f) {
+            CompactFloatSlider("Answer Focus Top_p", params.topP, 0.1f..1f) {
                 onParamsChange(params.copy(topP = it))
             }
-            CompactIntSlider("候选数量 top_k", params.topK, 0f..200f) {
+            CompactIntSlider("Can not get folder: %s: %s", params.topK, 0f..200f) {
                 onParamsChange(params.copy(topK = it))
             }
-            CompactFloatSlider("最小概率 min_p", params.minP, 0f..1f) {
+            CompactFloatSlider("Min_p", params.minP, 0f..1f) {
                 onParamsChange(params.copy(minP = it))
             }
-            CompactFloatSlider("重复惩罚", params.repeatPenalty, 1.0f..1.3f) {
+            CompactFloatSlider("Repetition penalty", params.repeatPenalty, 1.0f..1.3f) {
                 onParamsChange(params.copy(repeatPenalty = it))
             }
-            CompactFloatSlider("存在惩罚", params.presencePenalty, -2f..2f) {
+            CompactFloatSlider("There are penalties", params.presencePenalty, -2f..2f) {
                 onParamsChange(params.copy(presencePenalty = it))
             }
-            CompactFloatSlider("频率惩罚", params.frequencyPenalty, -2f..2f) {
+            CompactFloatSlider("Frequency penalty", params.frequencyPenalty, -2f..2f) {
                 onParamsChange(params.copy(frequencyPenalty = it))
             }
         }
@@ -374,7 +374,7 @@ private fun AdvancedBooleanChips(
         title = title,
         selected = if (value) "on" else "off",
         choices = listOf("on", "off"),
-        labels = mapOf("on" to "开启", "off" to "关闭")
+        labels = mapOf("on" to "On", "off" to "Close")
     ) { onValue(it == "on") }
 }
 
@@ -386,7 +386,7 @@ private fun CompactIntSlider(
     onValue: (Int) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("$title：$value", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        Text("$title: $value", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         McaSlider(
             value = value.toFloat().coerceIn(range.start, range.endInclusive),
             onValueChange = { onValue(it.toInt()) },
@@ -420,16 +420,16 @@ private fun ContextLengthEditor(
             singleLine = true,
             isError = validation.error != null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            label = { Text("上下文长度 n_ctx（精确值）") },
+            label = { Text("Context length n_ctx (exact value)") },
             supportingText = {
                 Text(
                     validation.error
-                        ?: "精确值会原样保存；llama.cpp 如需内部分配对齐，不会改写这里的逻辑值。"
+                        ?: "MCA saves exact values. If llama.cpp needs to align its internal allocations, it keeps the values shown here."
                 )
             }
         )
         Text(
-            "快捷值：${contextLengthShortcutValue(nearestContextLengthShortcutStep(value))}",
+            "Shortcut: ${contextLengthShortcutValue(nearestContextLengthShortcutStep(value))}",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -444,7 +444,7 @@ private fun ContextLengthEditor(
             steps = CONTEXT_SHORTCUT_STEP_COUNT - 2
         )
         Text(
-            "滑杆提供 128、256、512…1048576 的 2 倍快捷值；也可在上方输入范围内任意整数，例如 8190。",
+            "The slider provides a 2-fold shortcut for 128, 256, 512 .1048576; it can also provide any integer within the upper input range, e.g. 8190.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -459,7 +459,7 @@ private fun CompactFloatSlider(
     onValue: (Float) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("$title：${"%.2f".format(value)}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        Text("$title: ${"%.2f".format(value)}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         McaSlider(
             value = value.coerceIn(range.start, range.endInclusive),
             onValueChange = onValue,

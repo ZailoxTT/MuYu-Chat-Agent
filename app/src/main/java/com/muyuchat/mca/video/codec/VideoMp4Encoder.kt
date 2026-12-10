@@ -48,12 +48,12 @@ class VideoMp4Encoder(private val isCancelled: () -> Boolean = { false }) {
      */
     fun open(width: Int, height: Int, fps: Int, output: File): Result? {
         if (width <= 0 || height <= 0 || width % 2 != 0 || height % 2 != 0) {
-            return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "编码尺寸必须是正偶数")
+            return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "Encoding sizes must be positive even")
         }
-        if (fps <= 0) return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "帧率必须为正整数")
+        if (fps <= 0) return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "Frame rate must be positive.")
         output.parentFile?.mkdirs()
         if (output.exists() && !output.delete()) {
-            return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "无法清理旧的暂存编码文件")
+            return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "Could not clear old suspense encoder file")
         }
         val bitrate = (width.toLong() * height * fps * 0.12).toInt().coerceIn(1_000_000, 20_000_000)
         val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height).apply {
@@ -65,10 +65,10 @@ class VideoMp4Encoder(private val isCancelled: () -> Boolean = { false }) {
         val selected = selectEncoder(width, height)
         val created = if (selected != null) {
             runCatching { MediaCodec.createByCodecName(selected) }
-                .getOrElse { return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "无法创建 H.264 编码器 $" + "{selected}") }
+                .getOrElse { return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "Unable to create H264 encoder \$" + "{selected}") }
         } else {
             runCatching { MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC) }
-                .getOrElse { return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "设备没有支持 $" + "{width}x$height 的 H.264 编码器") }
+                .getOrElse { return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "Device not supported" + "{width}x ${height} H.264 Encoder") }
         }
         val configured = runCatching {
             created.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
@@ -80,7 +80,7 @@ class VideoMp4Encoder(private val isCancelled: () -> Boolean = { false }) {
         }.isSuccess
         if (!configured) {
             created.release()
-            return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "编码器 $" + "{created.name} 拒绝 YUV420 输入配置")
+            return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "Encoder \$" + "{created.name} Reject YUV420 input configuration")
         }
         return try {
             created.start()
@@ -98,7 +98,7 @@ class VideoMp4Encoder(private val isCancelled: () -> Boolean = { false }) {
             runCatching { created.release() }
             Result.Failed(
                 VideoErrorCode.ENCODER_UNAVAILABLE,
-                "编码器启动失败：" + (error.message ?: error.javaClass.simpleName),
+                "Encoder startup failed:" + (error.message ?: error.javaClass.simpleName),
             )
         }
     }
@@ -113,7 +113,7 @@ class VideoMp4Encoder(private val isCancelled: () -> Boolean = { false }) {
             return false
         }
         if (rgb.size != width * height * 3) {
-            failure = Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "帧尺寸与请求不符（$" + "{rgb.size} 字节）")
+            failure = Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "Frame size does not match the request (\$)" + "Bytes)")
             return false
         }
         val deadline = System.currentTimeMillis() + ENCODER_STALL_TIMEOUT_MS
@@ -129,7 +129,7 @@ class VideoMp4Encoder(private val isCancelled: () -> Boolean = { false }) {
                     ?: run {
                         failure = Result.Failed(
                             VideoErrorCode.ENCODER_UNAVAILABLE,
-                            "编码器不支持 YUV420 Image 输入（不能伪造编码通过）",
+                            "The encoder does not support YUV420 Image input (can't falsify code pass)",
                         )
                         return false
                     }
@@ -147,7 +147,7 @@ class VideoMp4Encoder(private val isCancelled: () -> Boolean = { false }) {
             if (System.currentTimeMillis() - lastProgressAt > ENCODER_STALL_TIMEOUT_MS ||
                 System.currentTimeMillis() > deadline
             ) {
-                failure = Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "编码器长时间没有推进（输入停滞）")
+                failure = Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "Encoder has not advanced for a long time (entry stalled)")
                 return false
             }
         }
@@ -155,15 +155,15 @@ class VideoMp4Encoder(private val isCancelled: () -> Boolean = { false }) {
 
     /** Signals end of stream, drains the codec and finalises the container. */
     fun close(): Result {
-        val codec = codec ?: return failure ?: Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "编码器未启动")
-        val muxer = muxer ?: return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "封装器未创建")
+        val codec = codec ?: return failure ?: Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "Encoder not started")
+        val muxer = muxer ?: return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "Encumber not created")
         failure?.let { return it }
         try {
             val deadline = System.currentTimeMillis() + ENCODER_STALL_TIMEOUT_MS
             while (!inputDone) {
                 if (isCancelled()) return Result.Cancelled
                 if (System.currentTimeMillis() > deadline) {
-                    return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "编码器长时间没有推进（EOS 停滞）")
+                    return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "Encoder hasn't advanced for a long time (EOS stagnate)")
                 }
                 val inIndex = codec.dequeueInputBuffer(INPUT_TIMEOUT_US)
                 if (inIndex >= 0) {
@@ -182,12 +182,12 @@ class VideoMp4Encoder(private val isCancelled: () -> Boolean = { false }) {
             while (!outputDone) {
                 if (isCancelled()) return Result.Cancelled
                 if (System.currentTimeMillis() > drainDeadline) {
-                    return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "编码器长时间没有推进（输出停滞）")
+                    return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "Encoder has not advanced for long time (output stagnating)")
                 }
                 drain()
             }
             if (!muxerStarted || sampleCount == 0) {
-                return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "编码器没有产出任何视频采样")
+                return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "The encoder did not produce any video sampling")
             }
             this.muxer = null
             muxer.stop()
@@ -199,7 +199,7 @@ class VideoMp4Encoder(private val isCancelled: () -> Boolean = { false }) {
             if (sampleCount == 1) Mp4DurationRepair.repairSingleSampleDuration(file, fps.toLong())
             FileOutputStream(file, true).use { it.fd.sync() }
             if (file.length() <= 0) {
-                return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "编码输出为空文件")
+                return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "Encoding Output as Empty File")
             }
             return Result.Encoded(
                 sizeBytes = file.length(),
@@ -215,7 +215,7 @@ class VideoMp4Encoder(private val isCancelled: () -> Boolean = { false }) {
             android.util.Log.e("VideoMp4Encoder", "close failed", error)
             return Result.Failed(
                 VideoErrorCode.ENCODER_UNAVAILABLE,
-                "编码失败[close]：" + (error.message ?: error.javaClass.simpleName),
+                "Encoding failed [clos]:" + (error.message ?: error.javaClass.simpleName),
             )
         } finally {
             release()
@@ -308,15 +308,15 @@ class VideoMp4Encoder(private val isCancelled: () -> Boolean = { false }) {
         fps: Int,
         output: File,
     ): Result {
-        if (frameNames.isEmpty()) return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "没有可编码的视频帧")
+        if (frameNames.isEmpty()) return Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "No encoded video frame")
         open(width, height, fps, output)?.let { return it }
         val rgb = ByteArray(width * height * 3)
         try {
             for (name in frameNames) {
                 if (isCancelled()) return Result.Cancelled
                 val read = readPpm(frameDir, name, rgb, width, height)
-                    ?: return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "帧文件损坏或尺寸不符：$name")
-                if (!submit(read)) return failure ?: Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "编码失败")
+                    ?: return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "Frame file is damaged or not of the same size: ${name}")
+                if (!submit(read)) return failure ?: Result.Failed(VideoErrorCode.ENCODER_UNAVAILABLE, "Encoding Failed")
                 frameDir.resolve(name).delete()
             }
         } finally {

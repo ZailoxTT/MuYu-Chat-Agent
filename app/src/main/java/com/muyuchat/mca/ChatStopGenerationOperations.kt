@@ -145,9 +145,9 @@ internal fun stopActiveGeneration(port: ChatStopGenerationPort) {
                     isGenerating = false,
                     engineLifecycle = stoppedLifecycle,
                     statusMessage = if (stopRequested && joined) {
-                        "已停止生成"
+                        "Stopped Generating"
                     } else {
-                        "已请求停止，正在恢复本地推理进程…"
+                        "Requested to stop. Reactivating local reasoning..."
                     }
                 ).withGenerationProgressCleared()
             }

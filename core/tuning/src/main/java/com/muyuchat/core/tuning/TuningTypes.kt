@@ -10,11 +10,11 @@ import org.json.JSONObject
 import kotlin.math.roundToInt
 
 enum class PerformanceMode(val label: String) {
-    Speed("速度优先"),
-    Balanced("均衡"),
-    Quality("质量优先"),
-    LongContext("长上下文"),
-    PowerSave("省电")
+    Speed("Speed first"),
+    Balanced("Balanced"),
+    Quality("Quality first"),
+    LongContext("Long context"),
+    PowerSave("Battery saver")
 }
 
 data class UserPreference(
@@ -138,7 +138,7 @@ data class TuningPlan(
     }
 
     companion object {
-        fun fromParams(params: GenerationParams, reason: String = "当前手动参数"): TuningPlan =
+        fun fromParams(params: GenerationParams, reason: String = "Current manual settings"): TuningPlan =
             TuningPlan(
                 nCtx = params.nCtx,
                 nPredict = params.nPredict,
@@ -295,17 +295,17 @@ class TuningEngine {
         }
         val reason = buildString {
             append("${preference.mode.label}：")
-            append("按 ${device.socFamily.name}、${cores} 核、约 ${ramGb}GB 内存推荐。")
+            append("Recommended for ${device.socFamily.name}, $cores cores, and about $ramGb GB of RAM.")
             if (qwen36A3bMtp) {
-                append(" 已识别 Qwen3.6 35B-A3B/APEX MTP，按激活约 3B 的 Android CPU 安全预设配置。")
+                append(" Qwen3.6 35B-A3B/APEX MTP detected. Using the conservative Android CPU preset for about 3B active parameters.")
             }
-            if (hotOrLowBattery) append(" 当前电量或温控状态偏紧，已降到保守参数。")
+            if (hotOrLowBattery) append(" Conservative settings applied due to battery or thermal pressure.")
             when {
                 measuredTps == null -> Unit
-                measuredTps < 4.0 -> append(" 短基准速度低于 4 token/s，已明显收缩上下文和输出预算。")
-                measuredTps < 6.0 -> append(" 短基准速度偏低，已降低线程/输出预算。")
-                measuredTps >= 14.0 && !hotOrLowBattery -> append(" 短基准速度充足，保持当前档位的输出预算。")
-                else -> append(" 短基准速度正常，采用稳态参数。")
+                measuredTps < 4.0 -> append(" The quick benchmark ran below 4 tokens/s, so context size and output budget were reduced substantially.")
+                measuredTps < 6.0 -> append(" The quick benchmark was slow, so the thread count and output budget were reduced.")
+                measuredTps >= 14.0 && !hotOrLowBattery -> append(" The quick benchmark was fast enough to keep the current output budget.")
+                else -> append(" The quick benchmark ran at normal speed. Using steady-state settings.")
             }
         }
         return TuningPlan(

@@ -54,9 +54,9 @@ internal fun ModelImportProgressCard(
         }
         if (task.active || task.resumable) {
             McaButton(style = McaButtonStyle.Text, onClick = { if (task.active) onPause(task.id) else onResume(task.id) }) {
-                Text(if (task.active) "暂停导入" else "继续 / 重试导入")
+                Text(if (task.active) "Pause Import" else "Continue / Retry Import")
             }
-            Text("已完成组件经校验后可复用；未完成或源信息不明的组件重新复制。若源文件权限失效，请重新选择。", style = MaterialTheme.typography.bodySmall)
+            Text("Completed components can be reused after validation; uncompleted or the source information is not known. Re-select if source file permissions are not valid.", style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -82,41 +82,41 @@ internal fun StatusMessageCard(message: String, isError: Boolean = false) {
 
 internal fun chatBaseUrlPlaceholder(format: String): String =
     when (format) {
-        "ANTHROPIC" -> "例如 https://api.anthropic.com/v1"
-        "OPENAI_RESPONSES" -> "例如 https://api.example.com/v1 或完整 /responses 地址"
-        else -> "例如 https://api.example.com/v1"
+        "ANTHROPIC" -> "For example, https://api.anthropic.com/v1"
+        "OPENAI_RESPONSES" -> "e. g. https://api.example.com/v1 or complete/responses addresses"
+        else -> "For example, https://api.example.com/v1"
     }
 
 internal fun chatModelPlaceholder(format: String): String =
     when (format) {
-        "ANTHROPIC" -> "输入模型名，例如 your-anthropic-model"
-        else -> "输入模型名，例如 your-chat-model"
+        "ANTHROPIC" -> "Enter a model name, for example your-antropic-model"
+        else -> "Enter a model name, e. g. your-chat-model"
     }
 
 internal fun imageBaseUrlPlaceholder(format: String): String =
     when (format) {
-        "DASHSCOPE_IMAGE" -> "例如 https://dashscope.aliyuncs.com"
-        "CUSTOM_PATH" -> "例如 https://api.example.com/v1"
-        else -> "例如 https://api.example.com/v1"
+        "DASHSCOPE_IMAGE" -> "For example, https://dashscope.aliyuncs.com"
+        "CUSTOM_PATH" -> "For example, https://api.example.com/v1"
+        else -> "For example, https://api.example.com/v1"
     }
 
 internal fun imageEndpointPlaceholder(format: String): String =
     when (format) {
         "DASHSCOPE_IMAGE" -> "api/v1/services/aigc/multimodal-generation/generation"
-        "CUSTOM_PATH" -> "例如 images/generations 或自建 image 路径"
+        "CUSTOM_PATH" -> "e. g. images/generations or self-created image path"
         else -> "images/generations"
     }
 
 internal fun imageModelPlaceholder(format: String): String =
     when (format) {
-        "DASHSCOPE_IMAGE" -> "输入生图模型名，例如 your-image-model"
-        else -> "输入生图模型名，例如 your-image-model"
+        "DASHSCOPE_IMAGE" -> "Enter a raw image model name, such as your-image-model"
+        else -> "Enter a raw image model name, such as your-image-model"
     }
 
 internal fun imageSizePlaceholder(format: String): String =
     when (format) {
-        "DASHSCOPE_IMAGE" -> "例如 1024*1024 或 1024x1024"
-        else -> "例如 1024x1024"
+        "DASHSCOPE_IMAGE" -> "For example, 1024*1024 or 1024x1024"
+        else -> "For example, 1024x1024"
     }
 
 @Composable
@@ -156,23 +156,23 @@ internal fun localVisionStatusText(model: ModelManifest, isLoaded: Boolean): Str
     when {
         model.runtime == ChatModelRuntime.MNN ->
             if (isLoaded) {
-                "\u672c\u5730\u8bc6\u56fe\uff1aMNN \u591a\u6a21\u6001\u5305\u5df2\u52a0\u8f7d\uff1b\u5982\u5305\u5185\u542b visual.mnn\uff0c\u53ef\u76f4\u63a5\u53d1\u9001\u56fe\u7247\u3002"
+                "Local vision: MNN multimodal bundle loaded. Bundles with visual.mnn can accept images."
             } else {
-                "\u672c\u5730\u8bc6\u56fe\uff1aMNN \u591a\u6a21\u6001\u5305\u52a0\u8f7d\u540e\u53ef\u542f\u7528 visual.mnn\uff1b\u7eaf\u6587\u672c MNN \u4ecd\u53ea\u652f\u6301\u804a\u5929\u3002"
+                "Local vision: Load the MNN multimodal bundle to enable visual.mnn. Text-only MNN models can chat."
             }
         model.hasVisionProjector && isLoaded ->
-            "\u672c\u5730\u8bc6\u56fe\uff1a\u5df2\u7ed1\u5b9a ${model.visionProjectorFileName ?: "mmproj"}\uff0c\u5982\u804a\u5929\u9875\u4ecd\u63d0\u793a\u672a\u5c31\u7eea\uff0c\u8bf7\u91cd\u65b0\u52a0\u8f7d\u6a21\u578b\u3002"
+            "Local vision: ${model.visionProjectorFileName ?: "mmproj"} is attached. If chat still shows an unavailable state, reload the model."
         model.hasVisionProjector ->
-            "\u672c\u5730\u8bc6\u56fe\uff1a\u5df2\u7ed1\u5b9a ${model.visionProjectorFileName ?: "mmproj"}\uff0c\u52a0\u8f7d\u8be5\u6a21\u578b\u540e\u53ef\u53d1\u9001\u56fe\u7247\u3002"
+            "Local vision: ${model.visionProjectorFileName ?: "mmproj"} is attached. Load the model to send images."
         else ->
-            "\u672c\u5730\u8bc6\u56fe\uff1a\u7eaf\u6587\u672c\u6a21\u578b\u4e0d\u80fd\u76f4\u63a5\u8bc6\u56fe\uff1b\u8bf7\u4f7f\u7528 MNN \u591a\u6a21\u6001\u5305\u6216\u7ed1\u5b9a\u5339\u914d mmproj\u3002"
+            "Local vision: Use an MNN multimodal bundle or attach the matching mmproj to a GGUF model to send images."
     }
 
 internal fun sourceLabel(value: String): String = when (value.lowercase()) {
-    "modelscope" -> "魔塔"
+    "modelscope" -> "ModelScope"
     "hugging_face", "huggingface", "hugging-face" -> "Hugging Face"
-    "local" -> "本地"
-    else -> "本机"
+    "local" -> "Local"
+    else -> "On device"
 }
 
 internal fun totalRamGb(bytes: Long): Double = bytes / 1024.0 / 1024.0 / 1024.0
@@ -181,7 +181,7 @@ internal fun totalRamGb(bytes: Long): Double = bytes / 1024.0 / 1024.0 / 1024.0
 internal fun ModelStoragePath(path: String) {
     if (path.isBlank()) return
     var expanded by rememberSaveable(path) { mutableStateOf(false) }
-    McaButton(style = McaButtonStyle.Text, onClick = { expanded = !expanded }) { Text(if (expanded) "收起保存位置" else "查看保存位置") }
+    McaButton(style = McaButtonStyle.Text, onClick = { expanded = !expanded }) { Text(if (expanded) "Save Location" else "View Save Location") }
     AnimatedVisibility(
         visible = expanded,
         enter = fadeIn(animationSpec = McaMotion.fade()) +

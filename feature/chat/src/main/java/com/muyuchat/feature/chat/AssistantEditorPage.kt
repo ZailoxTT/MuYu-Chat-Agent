@@ -66,7 +66,7 @@ import com.muyuchat.core.designsystem.McaIconSize
 
 private const val MAX_ASSISTANT_SYSTEM_PROMPT_CHARS = 12_000
 private const val ASSISTANT_SAVE_DRAFT_PRESERVED_MESSAGE =
-    "当前有角色请求或图片任务进行中，草稿已保留，请结束后重试"
+    "Current role request or photo assignment in progress, draft retained, please try again after completion"
 
 @Composable
 internal fun AssistantEditorPage(
@@ -147,16 +147,16 @@ internal fun AssistantEditorPage(
     val presetPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             presetImporting = true
-            presetImportMessage = "正在读取酒馆预设…"
+            presetImportMessage = "Reading Tavern preset…"
             presetImportScope.launch {
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
                         val json = requireNotNull(context.contentResolver.openInputStream(uri)) {
-                            "无法读取所选文件。"
+                            "Could not close temporary folder: %s"
                         }.use { stream -> readSillyTavernPresetJson(stream) }
                         SillyTavernPresetCodec.parse(
                             rawJson = json,
-                            fallbackName = uri.lastPathSegment?.substringAfterLast('/') ?: "Tavern 预设"
+                            fallbackName = uri.lastPathSegment?.substringAfterLast('/') ?: "Tavern preset"
                         )
                     }
                 }
@@ -175,15 +175,15 @@ internal fun AssistantEditorPage(
                     }
                     advancedSamplingExpanded = true
                     presetImportMessage = buildString {
-                        append("已导入酒馆采样参数：").append(preset.name)
+                        append("Imported Tavern sampling parameters: ").append(preset.name)
                         if (preset.promptAppendix != null) {
-                            append("；已合并纯文本提示内容")
+                            append(";consolidated plain text hints")
                         } else if (preset.ignoredPromptFields.isNotEmpty()) {
-                            append("；模板字段未应用，继续使用模型原生聊天模板")
+                            append("; template fields are not applied, continue using model raw chat templates")
                         }
                     }
                 }.onFailure { error ->
-                    presetImportMessage = "酒馆预设导入失败：${error.message ?: "请确认选择的是生成参数 JSON 文件。"}"
+                    presetImportMessage = "Tavern preset import failed: ${error.message ?: "Select a generation settings JSON file."}"
                 }
                 presetImporting = false
             }
@@ -274,15 +274,15 @@ internal fun AssistantEditorPage(
             // Shared icon button: same 48dp target and 24dp glyph as the previous IconButton,
             // now with the layer-phase press weight; the accessible name stays on the button.
             McaIconButton(
-                contentDescription = "返回助手列表",
+                contentDescription = "Back to assistants",
                 onClick = onBack,
                 glyphSize = McaIconSize.L
             ) {
                 Icon(McaIcons.Back, contentDescription = null)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(if (assistant == null) "新建助手" else "编辑助手", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("角色卡、提示词、默认模型与生成参数", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(if (assistant == null) "New Assistant" else "Editorial Assistant", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("Character card, prompt, default model, and generation parameters", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -292,19 +292,19 @@ internal fun AssistantEditorPage(
             contentPadding = PaddingValues(bottom = 88.dp)
         ) {
                 item {
-                    Text("基础信息", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Basic information", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         OutlinedTextField(
                             value = avatar,
                             onValueChange = { avatar = it.take(4) },
-                            label = { Text("头像") },
+                            label = { Text("Heads") },
                             singleLine = true,
                             modifier = Modifier.weight(0.72f)
                         )
                         OutlinedTextField(
                             value = name,
                             onValueChange = { name = it },
-                            label = { Text("助手名称") },
+                            label = { Text("Assistant Name") },
                             singleLine = true,
                             modifier = Modifier.weight(1.28f)
                         )
@@ -313,7 +313,7 @@ internal fun AssistantEditorPage(
                     OutlinedTextField(
                         value = tag,
                         onValueChange = { tag = it.take(24) },
-                        label = { Text("标签") },
+                        label = { Text("Label") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -321,9 +321,9 @@ internal fun AssistantEditorPage(
                 item {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("角色演绎风格", style = MaterialTheme.typography.labelMedium)
+                            Text("Rolestyle", style = MaterialTheme.typography.labelMedium)
                             Text(
-                                "风格说明会加入可编辑提示词，并设置较短的移动端输出上限。",
+                                "Style description adds editable hints and sets a shorter upper limit for moving-end output.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -332,7 +332,7 @@ internal fun AssistantEditorPage(
                             McaButton(style = McaButtonStyle.Text,onClick = { roleplayPresetMenuExpanded = true }) {
                                 Text(
                                     RoleplayStylePresets.all.firstOrNull { it.id == roleplayPresetId }?.name
-                                        ?: "选择预设"
+                                        ?: "Select preset"
                                 )
                             }
                             DropdownMenu(
@@ -355,7 +355,7 @@ internal fun AssistantEditorPage(
                                     )
                                 }
                                 DropdownMenuItem(
-                                    text = { Text("移除风格说明") },
+                                    text = { Text("Remove Style Description") },
                                     onClick = {
                                         roleplayPresetMenuExpanded = false
                                         roleplayPresetId = null
@@ -371,7 +371,7 @@ internal fun AssistantEditorPage(
                             prompt = it.take(MAX_ASSISTANT_SYSTEM_PROMPT_CHARS)
                             roleplayPresetId = RoleplayStylePresets.selectedPresetId(prompt)
                         },
-                        label = { Text("系统提示词") },
+                        label = { Text("System Hints") },
                         minLines = 6,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -379,11 +379,11 @@ internal fun AssistantEditorPage(
                         prompt = GenerationParams().systemPrompt
                         roleplayPresetId = null
                     }) {
-                        Text("恢复默认提示词")
+                        Text("Restore default hints")
                     }
                 }
                 item {
-                    Text("默认模型", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Default Model", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     // 2.0x font: the two binding labels can exceed one line; FlowRow wraps them
                     // while 1.0x keeps the original single row and 8dp gap.
                     FlowRow(
@@ -396,7 +396,7 @@ internal fun AssistantEditorPage(
                                 defaultModelMode = "follow_current"
                                 defaultModelId = null
                             },
-                            label = { Text("跟随当前") }
+                            label = { Text("Follow Current") }
                         )
                         McaChip(
                             selected = defaultModelMode != "follow_current",
@@ -408,9 +408,9 @@ internal fun AssistantEditorPage(
                             label = {
                                 Text(
                                     when (defaultModelMode) {
-                                        "cloud" -> "已绑定云端"
-                                        "local" -> "已绑定本地"
-                                        else -> if (selectedModelIsCloud) "绑定当前云端" else "绑定当前本地"
+                                        "cloud" -> "The clouds are bound"
+                                        "local" -> "Locally bound"
+                                        else -> if (selectedModelIsCloud) "Tie Current Cloud" else "Bind Current Local"
                                     }
                                 )
                             }
@@ -418,24 +418,24 @@ internal fun AssistantEditorPage(
                     }
                     Text(
                         when {
-                            defaultModelMode == "follow_current" -> "切换到该助手时继续使用聊天页当前模型。"
-                            defaultModelId.isNullOrBlank() -> "当前绑定缺少模型，请先在聊天页选择可用模型。"
-                            else -> "切换到该助手时优先使用：${assistant?.modelSummary ?: selectedModelName ?: "已绑定模型"}"
+                            defaultModelMode == "follow_current" -> "Toggle to the assistant to continue using the current chat page model."
+                            defaultModelId.isNullOrBlank() -> "The current binding is missing a model. Select the available model first on the chat page."
+                            else -> "Toggle to the assistant 's priority: ${assistant?.modelSummary ?: selectedModelName ?: "Bind Model"}"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (modelChoices.isNotEmpty()) {
                         McaButton(style = McaButtonStyle.Text, onClick = { modelPickerOpen = true }) {
-                            Text(if (defaultModelMode == "follow_current") "从模型列表选择默认模型" else "更换绑定的模型")
+                            Text(if (defaultModelMode == "follow_current") "Select the default model from the model list" else "Replace bound models")
                         }
                     }
                 }
                 item {
-                    Text("能力", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Capacity", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        McaChip(selected = memoryEnabled, onClick = { memoryEnabled = !memoryEnabled }, label = { Text("记忆") })
-                        McaChip(selected = webSearchEnabled, onClick = { webSearchEnabled = !webSearchEnabled }, label = { Text("联网检索") })
+                        McaChip(selected = memoryEnabled, onClick = { memoryEnabled = !memoryEnabled }, label = { Text("Memory") })
+                        McaChip(selected = webSearchEnabled, onClick = { webSearchEnabled = !webSearchEnabled }, label = { Text("Web search") })
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     // 2.0x font: the second capability row is the one that overflows; FlowRow
@@ -444,16 +444,16 @@ internal fun AssistantEditorPage(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        McaChip(selected = fileContextEnabled, onClick = { fileContextEnabled = !fileContextEnabled }, label = { Text("文件上下文") })
-                        McaChip(selected = false, onClick = {}, enabled = false, label = { Text("本地工具预留") })
+                        McaChip(selected = fileContextEnabled, onClick = { fileContextEnabled = !fileContextEnabled }, label = { Text("Document Context") })
+                        McaChip(selected = false, onClick = {}, enabled = false, label = { Text("Local Tools Preset") })
                     }
                     if (memoryEnabled) {
                         Spacer(modifier = Modifier.height(8.dp))
                         OutlinedTextField(
                             value = memorySummaryIntervalText,
                             onValueChange = { value -> memorySummaryIntervalText = value.filter(Char::isDigit).take(3) },
-                            label = { Text("每几轮总结一次") },
-                            supportingText = { Text("2 - 100 轮") },
+                            label = { Text("Summarizing in several rounds") },
+                            supportingText = { Text("2 - 100 rounds") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -462,14 +462,14 @@ internal fun AssistantEditorPage(
                         McaButton(style = McaButtonStyle.Text,onClick = { showMemoryManager = true }) {
                             Icon(McaIcons.Psychology, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("管理记忆")
+                            Text("Manage Memory")
                         }
                     }
                 }
                 item {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "生成参数",
+                            "Generation parameters",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f)
@@ -484,27 +484,27 @@ internal fun AssistantEditorPage(
                                 CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                                 Spacer(modifier = Modifier.width(6.dp))
                             }
-                            Text(if (presetImporting) "读取中" else "导入酒馆预设")
+                            Text(if (presetImporting) "Reading" else "Import Tavern preset")
                         }
                     }
                     Text(
-                        "未修改的字段跟随当前模型预设；修改的字段会作为角色卡覆盖。",
+                        "Unmodified fields follow current model presets; modified fields are covered as role cards.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     McaButton(style = McaButtonStyle.Text, onClick = ::useModelPresetGenerationParams) {
-                        Text("使用模型预设")
+                        Text("Use model presets")
                     }
                     presetImportMessage?.let { message ->
                         Text(
                             text = message,
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (message.contains("失败")) MaterialTheme.colorScheme.error
+                            color = if ((message.contains("失败") || message.contains("failed", ignoreCase = true))) MaterialTheme.colorScheme.error
                                 else MaterialTheme.colorScheme.primary
                         )
                     }
                     Text(
-                        "支持 temperature、top_p/top_k、min_p、rep_pen、penalties、max_length/max_tokens 和 stop；模型模板、prompt_order、宏及其他未支持字段会忽略。",
+                        "Supports the typature, Top_p/top_k, Min_p, Rep_pen, Penalties, max_length/ max_tokens and stop; model templates, prompt_order, macros and other unsupported fields are ignored.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -512,7 +512,7 @@ internal fun AssistantEditorPage(
                         OutlinedTextField(
                             value = temperatureText,
                             onValueChange = { temperatureText = it },
-                            label = { Text("温度") },
+                            label = { Text("Temperature") },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
@@ -528,12 +528,12 @@ internal fun AssistantEditorPage(
                     OutlinedTextField(
                         value = nPredictText,
                         onValueChange = { nPredictText = it },
-                        label = { Text("输出长度") },
+                        label = { Text("Output Length") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     McaButton(style = McaButtonStyle.Text,onClick = { advancedSamplingExpanded = !advancedSamplingExpanded }) {
-                        Text(if (advancedSamplingExpanded) "收起高级采样参数" else "高级采样参数")
+                        Text(if (advancedSamplingExpanded) "Collect advanced sampling parameters" else "Advanced sampling parameters")
                     }
                     if (advancedSamplingExpanded) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -556,7 +556,7 @@ internal fun AssistantEditorPage(
                             OutlinedTextField(
                                 value = repeatPenaltyText,
                                 onValueChange = { repeatPenaltyText = it },
-                                label = { Text("重复惩罚") },
+                                label = { Text("Repetition penalty") },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
@@ -579,7 +579,7 @@ internal fun AssistantEditorPage(
                             OutlinedTextField(
                                 value = stopWordsText,
                                 onValueChange = { stopWordsText = it.take(4096) },
-                                label = { Text("停止词 JSON 数组") },
+                                label = { Text("Stopword JSON array") },
                                 placeholder = { Text("[\"<END>\", \"\\nUser:\"]") },
                                 minLines = 2,
                                 maxLines = 4,
@@ -598,23 +598,23 @@ internal fun AssistantEditorPage(
                         }
                     }
                     Text(
-                        "助手只保存生成参数；上下文、线程和 native 加载参数属于当前模型配置。",
+                        "The assistant saves only generation parameters; context, thread and native loading parameters are in the current model configuration.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 item {
-                    Text("角色卡", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Character card", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         McaButton(style = McaButtonStyle.Text,
                             onClick = {
-                                val copyName = name.trim().ifBlank { assistant?.name ?: "未命名助手" }.let { "$it 副本" }
+                                val copyName = name.trim().ifBlank { assistant?.name ?: "Unnamed Assistant" }.let { "$it Copy" }
                                 submitDraft(buildDraft(null, copyName), closeOnSuccess = false)
                             },
                             enabled = assistant != null,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("复制为新助手")
+                            Text("Copy as New Assistant")
                         }
                         McaButton(style = McaButtonStyle.Text,
                             onClick = { assistant?.id?.let(onDelete) },
@@ -625,7 +625,7 @@ internal fun AssistantEditorPage(
                             // Disabled delete inherits the Material3 disabled content colour
                             // instead of looking like the normal destructive action.
                             Text(
-                                "删除助手",
+                                "Remove Assistant",
                                 color = if (deletable) MaterialTheme.colorScheme.error else LocalContentColor.current
                             )
                         }
@@ -659,7 +659,7 @@ internal fun AssistantEditorPage(
                         // 2.0x font: keep the 48dp minimum, allow the button to grow.
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
-                        Text("取消")
+                        Text("Cancel")
                     }
                     McaButton(style = McaButtonStyle.Primary,
                         onClick = { submitDraft(buildDraft(assistant?.id), closeOnSuccess = true) },
@@ -667,7 +667,7 @@ internal fun AssistantEditorPage(
                         modifier = Modifier.weight(1.45f).heightIn(min = 48.dp),
                         shape = RoundedCornerShape(999.dp)
                     ) {
-                        Text("保存")
+                        Text("Save")
                     }
                 }
             }
@@ -684,7 +684,7 @@ internal fun AssistantEditorPage(
         if (modelPickerOpen) {
             McaDialog(
                 onDismissRequest = { modelPickerOpen = false },
-                title = { Text("选择默认模型", fontWeight = FontWeight.Bold) },
+                title = { Text("Select Default Model", fontWeight = FontWeight.Bold) },
                 text = {
                     // Cloud ids carry the choice prefix here; the save path strips it, exactly
                     // like the "绑定当前云端" chip that binds the chat page's active model.
@@ -708,7 +708,7 @@ internal fun AssistantEditorPage(
                                         modifier = Modifier.weight(1f)
                                     )
                                     if (bound) {
-                                        Text("当前绑定", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                        Text("Current binding", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                     }
                                 }
                                 Text(
@@ -723,7 +723,7 @@ internal fun AssistantEditorPage(
                 },
                 confirmButton = {
                     McaButton(style = McaButtonStyle.Text, onClick = { modelPickerOpen = false }) {
-                        Text("取消")
+                        Text("Cancel")
                     }
                 }
             )

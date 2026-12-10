@@ -42,7 +42,7 @@ internal fun qnnVerificationPersistence(
             ?.takeIf { it.isNotBlank() }
             ?.let(::File)
             ?: File(model.path).parentFile
-            ?: error("QNN 图像引擎缺少完整组件目录。")
+            ?: error("The QNN image engine lacks a complete catalogue of components.")
         QnnVerificationPersistence(
             verification = verification,
             stamp = qnnImageVerificationStampFor(
@@ -52,7 +52,7 @@ internal fun qnnVerificationPersistence(
         )
     }.getOrElse { error ->
         QnnVerificationPersistence(
-            verification = false to "QNN 生图校验完成，但无法保存当前设备/运行时校验戳：${error.message ?: "未知错误"}",
+            verification = false to "QNN pass check complete, but cannot save current device/time check stamp: ${error.message?: "Unknown error"}",
             stamp = ""
         )
     }
@@ -74,32 +74,32 @@ internal fun verifyLocalImageModelFor(
     scope.launch(Dispatchers.IO) {
         val model = store.state.value.localImageModels.firstOrNull { it.matchesCatalogId(modelId) }
         if (model == null) {
-            showStatus("未找到本地图像生成引擎")
+            showStatus("No local image generation engine found")
             return@launch
         }
         val verificationRequestId = "verify-image-${System.currentTimeMillis()}-${UUID.randomUUID()}"
         val generationLease = tryAcquireObservedImageGenerationLease(verificationRequestId)
         if (generationLease == null) {
             store.update {
-                it.copy(statusMessage = "已有图片任务正在运行，请等待完成后再校验模型。")
+                it.copy(statusMessage = "A photo job is already running. Please wait for the model to be validated.")
             }
             return@launch
         }
         try {
             model.localImageStructuralReadinessMessage()?.let { readiness ->
                 store.update {
-                    it.copy(statusMessage = "图像引擎校验未开始：$readiness")
+                    it.copy(statusMessage = "Image engine validation not started: ${readiness}")
                 }
                 return@launch
             }
-            busy("正在校验 ${model.displayName}...")
+            busy("Validation ${model.displayName}...")
             val primary = File(model.path)
             val readiness = model.localImageReadinessMessage()
             val structuralReadiness = model.localImageStructuralReadinessMessage()
             val readable = model.configured && primary.isFile && primary.canRead()
             var qnnExecution: QnnImageExecutionEvidence? = null
             var verification = when {
-                !readable -> false to "主模型文件不可读，请重新导入或重新下载。"
+                !readable -> false to "The main model file is not readable. Please re-import or redownload."
                 model.runtime == LocalImageRuntime.MNN_DIFFUSION && structuralReadiness != null ->
                     false to structuralReadiness
                 model.runtime == LocalImageRuntime.MNN_DIFFUSION ->
@@ -110,8 +110,8 @@ internal fun verifyLocalImageModelFor(
                     verifyQnnImageRuntime(localImageWorkerClient, model).also { qnnExecution = it.execution }.verification
                 readiness != null -> false to readiness
                 else -> {
-                    val componentText = if (model.componentCount > 1) "，组件 ${model.componentCount} 个" else ""
-                    true to "主模型可读$componentText，可用于图片页本地生图。"
+                    val componentText = if (model.componentCount > 1) ",Part ${model.componentCount} individual" else ""
+                    true to "Main model readable ${componentText}, which can be used for the local graphics of the picture page."
                 }
             }
             val qnnPersistence = qnnVerificationPersistence(application, model, verification, qnnExecution)
@@ -133,9 +133,9 @@ internal fun verifyLocalImageModelFor(
                 localImageModelStore.saveSelectedModelId(selectedId)
             }
             val message = if (verification.first) {
-                "图像引擎校验通过：${verification.second}"
+                "Image engine verified: ${verification.second}"
             } else {
-                "图像引擎校验失败：${verification.second}"
+                "Image engine verification failed: ${verification.second}"
             }
             managedRuntimeReadinessRefreshGate.invalidate()
             store.update {
@@ -170,8 +170,8 @@ internal fun verifyModelFor(
     launchModelOperation: (String, suspend CoroutineScope.() -> Unit) -> Job,
     model: ModelManifest
 ) {
-    launchModelOperation("模型操作未完成") {
-        busy("正在校验 ${model.displayName}...")
+    launchModelOperation("Model operation not completed") {
+        busy("Validation ${model.displayName}...")
         val result = modelStore.validateForLoad(model.id)
         val validatedCatalog = publishManagedChatCatalogAfterValidation()
         val validatedModel = validatedCatalog.models.firstOrNull { it.id == model.id } ?: model
@@ -181,7 +181,7 @@ internal fun verifyModelFor(
             validatedModel.id !in validatedCatalog.qairtVerifiedLocalModelIds
         ) {
             store.update {
-                it.copy(statusMessage = "模型包校验通过，正在独立进程执行 QAIRT create/generate/destroy 诊断…")
+                it.copy(statusMessage = "Model package verified, QAIRT profile/generate/destroy diagnostics being performed in an independent process...")
             }
             runCatching {
                 val params = store.state.value.params
@@ -213,18 +213,18 @@ internal fun verifyModelFor(
                     recommendations = it.recommendedRemoteModels
                 ),
                 statusMessage = when {
-                    !result.canLoad -> "模型校验失败：${result.message}"
+                    !result.canLoad -> "Model verification failed: ${result.message}"
                     qairtDryRun?.isFailure == true ->
-                        "QAIRT 运行诊断失败：${qairtDryRun.exceptionOrNull()?.message.orEmpty()}。仍可直接尝试加载，实际 native 结果决定兼容性。"
+                        "QAIRT running diagnosis failed: ${qairtDryRun.exceptionOrNull()?.message.orEmpty()}. Still can attempt to load it directly. The actual native result determines compatibility."
                     qairtDryRun?.isSuccess == true && !qairtVerified ->
-                        "QAIRT 运行诊断完成但未写入证据记录；这不会阻止模型加载。"
+                        "QAIRT runs a completed diagnosis but does not write to the evidence record; this does not prevent the model from loading."
                     validatedModel.runtime == ChatModelRuntime.GENIEX_QAIRT && !qairtVerified ->
-                        "模型包完整性校验通过；可直接在隔离 native worker 中尝试加载。"
+                        "Model package completeness verified; can be directly loaded in isolation."
                     qairtDryRun?.isSuccess == true ->
-                        "QAIRT 运行诊断通过：已确认骁龙 NPU、固定回答与干净卸载。"
+                        "QAIRT runs a diagnostic pass: Quillon NPU confirmed, fixed answer and clean unloaded."
                     validatedModel.runtime == ChatModelRuntime.GENIEX_QAIRT ->
-                        "模型包完整性校验通过，且已有当前设备运行诊断证据。"
-                    else -> "模型校验通过：${result.message}"
+                        "The complete validation of the model package has been completed and the diagnostic evidence of current equipment operation is available."
+                    else -> "Model validation is made: ${result.message}"
                 }
             )
         }

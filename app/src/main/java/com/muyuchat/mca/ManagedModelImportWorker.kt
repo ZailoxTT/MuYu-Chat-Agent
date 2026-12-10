@@ -34,12 +34,12 @@ import kotlinx.coroutines.withContext
 
 internal fun modelImportProgressMessage(progress: ModelImportProgress): String {
     val stage = when (progress.stage) {
-        "inspecting" -> "正在读取目录和模型配置"
-        "copying" -> "正在复制模型组件"
-        "verifying" -> "正在校验文件完整性"
-        "committing" -> "正在加入本地模型"
-        "completed" -> "模型导入完成"
-        else -> "正在准备导入"
+        "inspecting" -> "Reading directory and model configuration"
+        "copying" -> "Copying model component"
+        "verifying" -> "Verifying file integrity"
+        "committing" -> "Adding local models"
+        "completed" -> "Model import complete"
+        else -> "Preparing for import"
     }
     return stage + if (progress.fileCount > 0) "（${progress.fileIndex}/${progress.fileCount}）" else ""
 }
@@ -49,7 +49,7 @@ class ManagedModelImportWorker(context: Context, parameters: WorkerParameters) :
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
             val request = ManagedModelImportRequest.read(applicationContext.filesDir, requireNotNull(inputData.getString(REQUEST_ID)))
-            setForeground(foreground("正在等待导入…"))
+            setForeground(foreground("Waiting for import..."))
             importMutex.withLock {
                 coroutineScope {
                     val operationContext = coroutineContext
@@ -70,7 +70,7 @@ class ManagedModelImportWorker(context: Context, parameters: WorkerParameters) :
                         )
                         val checkCancelled = {
                             operationContext.ensureActive()
-                            if (isStopped) throw CancellationException("模型导入已暂停")
+                            if (isStopped) throw CancellationException("Model import has been suspended")
                         }
                         val model = if (request.directory) repository.importFromTreeUri(
                             Uri.parse(request.uris.single()), options = options,
@@ -80,7 +80,7 @@ class ManagedModelImportWorker(context: Context, parameters: WorkerParameters) :
                             onProgress = { progress.value = it }, checkCancelled = checkCancelled
                         )
                         Result.success(workDataOf("modelId" to model.id,
-                            "message" to "已导入${model.runtime.label}：${model.displayName.take(500)}"))
+                            "message" to "Imported ${model.runtime.label} ： ${model.displayName.take(500)}"))
                     } finally {
                         reporter.cancel()
                     }
@@ -90,21 +90,21 @@ class ManagedModelImportWorker(context: Context, parameters: WorkerParameters) :
             throw cancelled
         } catch (error: Exception) {
             android.util.Log.e("McaModelImport", "Model import failed", error)
-            val detail = if (error is SecurityException) "源文件访问权限已失效，请重新选择模型目录或文件。"
-                else "${error.message.orEmpty().take(900)}。请检查缺失组件、源文件权限和存储空间后重试。"
-            Result.failure(workDataOf("error" to "导入未完成：$detail"))
+            val detail = if (error is SecurityException) "Source file access permissions are invalid. Please re-select the model directory or file."
+                else "${error.message.orEmpty().take(900)}. Check the missing components, source file privileges and storage space and try again."
+            Result.failure(workDataOf("error" to "Import not completed: ${detail}"))
         }
     }
 
     private fun foreground(message: String): ForegroundInfo {
         val manager = applicationContext.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "模型导入", NotificationManager.IMPORTANCE_LOW))
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Model Import", NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(applicationContext, 0, Intent(applicationContext, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("MCA 模型导入")
+            .setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("MCA Model Import")
             .setContentText(message.take(120)).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
-            .addAction(0, "暂停", WorkManager.getInstance(applicationContext).createCancelPendingIntent(id)).build()
+            .addAction(0, "Pause", WorkManager.getInstance(applicationContext).createCancelPendingIntent(id)).build()
         return if (Build.VERSION.SDK_INT >= 29) ForegroundInfo(id.hashCode(), notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
             else ForegroundInfo(id.hashCode(), notification)
     }
@@ -135,7 +135,7 @@ class ManagedModelImportWorker(context: Context, parameters: WorkerParameters) :
                     }
                 }
             } catch (timeout: kotlinx.coroutines.TimeoutCancellationException) {
-                throw java.io.IOException("保存导入任务超时，请检查存储空间后重试。", timeout)
+                throw java.io.IOException("Saves the import task timed out, check the storage space and try again.", timeout)
             }
         }
     }

@@ -36,7 +36,7 @@ object DshFailureProjectionMapper {
             title = "DSH ${titleFor(code, runtimeExited)}",
             message = messageFor(code),
             retryable = retryable,
-            primaryActionLabel = if (runtimeExited) "重新启动" else "重试",
+            primaryActionLabel = if (runtimeExited) "Restart" else "Retry",
             runtimeExited = runtimeExited
         )
     }
@@ -60,45 +60,45 @@ object DshFailureProjectionMapper {
     )
 
     private fun titleFor(code: DshFailureCode, runtimeExited: Boolean): String = when {
-        runtimeExited -> "运行时已退出"
-        code == DshFailureCode.PAYLOAD_MISSING -> "运行组件缺失"
-        code == DshFailureCode.PAYLOAD_INTEGRITY -> "运行组件校验失败"
-        code == DshFailureCode.ABI_UNSUPPORTED -> "设备架构不受支持"
-        code == DshFailureCode.NODE_NOT_EXECUTABLE -> "Node 无法启动"
-        code == DshFailureCode.NODE_START_FAILED -> "Node 启动失败"
-        code == DshFailureCode.LOADER_NOT_READY -> "官方页面未就绪"
-        code == DshFailureCode.AUTH_ENTRY_MISSING -> "认证入口不可用"
-        code == DshFailureCode.GATEWAY_UNAVAILABLE -> "模型网关不可用"
-        code == DshFailureCode.STOP_TIMEOUT -> "停止超时"
-        code == DshFailureCode.STARTUP_RECOVERY_REQUIRED -> "启动恢复未完成"
-        else -> "启动失败"
+        runtimeExited -> "Quit on run"
+        code == DshFailureCode.PAYLOAD_MISSING -> "Run Component Missing"
+        code == DshFailureCode.PAYLOAD_INTEGRITY -> "Verification of running component failed"
+        code == DshFailureCode.ABI_UNSUPPORTED -> "Device architecture not supported"
+        code == DshFailureCode.NODE_NOT_EXECUTABLE -> "Node could not be started"
+        code == DshFailureCode.NODE_START_FAILED -> "Node Launch Failed"
+        code == DshFailureCode.LOADER_NOT_READY -> "Official page not ready"
+        code == DshFailureCode.AUTH_ENTRY_MISSING -> "Authentication portal not available"
+        code == DshFailureCode.GATEWAY_UNAVAILABLE -> "Model gateway not available"
+        code == DshFailureCode.STOP_TIMEOUT -> "Stop timeout"
+        code == DshFailureCode.STARTUP_RECOVERY_REQUIRED -> "Start recovery not completed"
+        else -> "Start Failed"
     }
 
     private fun messageFor(code: DshFailureCode): String = when (code) {
         DshFailureCode.PAYLOAD_MISSING ->
-            "应用内没有找到 DSH 运行组件。请更新或重新安装 MCA 后再试。"
+            "No DSH running component was found in the application. Please update or re-install MCA before trying again."
         DshFailureCode.PAYLOAD_INTEGRITY ->
-            "DSH 运行组件未通过完整性校验，文件可能损坏。请更新或重新安装 MCA。"
+            "The DSH running component has not been verified for completeness and the file may be damaged. Please update or re-install MCA."
         DshFailureCode.ABI_UNSUPPORTED ->
-            "当前设备的 ABI 没有对应的 DSH Node 可执行文件，此构建无法在本机运行 DSH。"
+            "The ABI of the current device does not have the corresponding DSH Node executable, and this construction cannot run DSH on this machine."
         DshFailureCode.NODE_NOT_EXECUTABLE ->
-            "DSH 的 Node 可执行文件无法在此设备上启动（系统拒绝执行或依赖不完整）。"
+            "The Node executable for DSH cannot be started on this device (system refuses implementation or relies on incompleteness)."
         DshFailureCode.NODE_START_FAILED ->
-            "DSH 的 Node 进程在官方 Web 服务就绪前退出，未能启动页面。"
+            "The Node process for DSH did not start the page before the official Web service was ready."
         DshFailureCode.LOADER_NOT_READY ->
-            "DSH 官方 Loader 未在限定时间内就绪，页面尚未可用。"
+            "DSH Official Loader is not ready within the time limit and the page is not yet available."
         DshFailureCode.AUTH_ENTRY_MISSING ->
-            "未能取得官方 DSH 的认证入口，或官方页面拒绝了当前浏览器会话。"
+            "Could not close temporary folder: %s"
         DshFailureCode.GATEWAY_UNAVAILABLE ->
-            "MCA 模型网关当前不可用，DSH 无法启动。请确认本机有可用模型后重试。"
+            "MCA model gateway is not currently available and DSH cannot be started. Please confirm that the machine has a usable model and try again."
         DshFailureCode.PROCESS_EXITED ->
-            "运行 DSH 的进程意外结束。重新启动会创建新的运行代次；官方 DSH 会话数据仍由 DSH 自身保存。"
+            "Unexpected end of running DSH. Restart will create a new running generation; official DSH session data is still saved by DSH itself."
         DshFailureCode.STOP_TIMEOUT ->
-            "停止 DSH 运行时超时，宿主仍保持停止状态。重试会重新建立运行时。"
+            "Stop DSH running timed out, the host remains in a state of suspension. Retry will re-establish running time."
         DshFailureCode.STARTUP_RECOVERY_REQUIRED ->
-            "上次的 DSH 维护或隔离试跑没有确认结束，为避免两个运行时同时存在，本次没有启动。重试会重新执行恢复检查；若持续出现，请到 DSH 控制台查看维护状态。"
+            "The last DSH maintenance or quarantine test did not confirm the end, and this time it was not started to avoid the simultaneous presence of two operations. The re-test will resume the check; if it continues, go to the DSH console to see the maintenance status."
         DshFailureCode.INTERNAL ->
-            "DSH 宿主内部错误。可重试一次；若持续出现，请导出诊断信息。"
+            "The DSH host has an internal error. You can try again; if you continue to appear, export the diagnosis information."
     }
 
     private fun defaultRetryable(code: DshFailureCode): Boolean = when (code) {

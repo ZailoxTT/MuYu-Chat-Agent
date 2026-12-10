@@ -16,12 +16,12 @@ internal const val MAX_CHAT_CONTEXT_LENGTH = 1_048_576
  */
 internal fun validateChatContextLength(value: String, nPredict: Int): String? {
     val parsed = value.trim().toIntOrNull()
-        ?: return "上下文 n_ctx 请输入 $MIN_CHAT_CONTEXT_LENGTH 到 $MAX_CHAT_CONTEXT_LENGTH 之间的整数"
+        ?: return "Context n_ctx Please enter $MIN_CHAT_CONTEXT_LENGTH Present $MAX_CHAT_CONTEXT_LENGTH Integer between"
     if (parsed !in MIN_CHAT_CONTEXT_LENGTH..MAX_CHAT_CONTEXT_LENGTH) {
-        return "上下文 n_ctx 请输入 $MIN_CHAT_CONTEXT_LENGTH 到 $MAX_CHAT_CONTEXT_LENGTH 之间的整数"
+        return "Context n_ctx Please enter $MIN_CHAT_CONTEXT_LENGTH Present $MAX_CHAT_CONTEXT_LENGTH Integer between"
     }
     if (parsed <= nPredict) {
-        return "上下文 n_ctx 必须大于最大输出 tokens（当前 $nPredict）"
+        return "Context n_ctx must be greater than maximum output tokens (current) $nPredict)"
     }
     return null
 }

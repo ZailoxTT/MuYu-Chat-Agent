@@ -122,7 +122,7 @@ internal suspend fun publishLoadedModelStateFor(
                     )
                 },
                 rollbackProfile = profileState?.pointers?.rollbackTargetProfileId?.let { targetId ->
-                    AgentRollbackProfile(targetId, null, "事务锁定的稳定回退目标", true)
+                    AgentRollbackProfile(targetId, null, "Stable target for lockdown.", true)
                 },
                 tuningJobState = profileState?.activeJob?.let(::agentJobState)
                     ?: if (pendingTransaction != null) AgentTuningJobState.VALIDATING else AgentTuningJobState.IDLE,
@@ -131,22 +131,22 @@ internal suspend fun publishLoadedModelStateFor(
                 logs = logsAfterLoad,
                 nativeStatsJson = nativeStatsAfterLoad,
                 statusMessage = buildString {
-                    append("已加载：").append(model.displayName)
+                    append("Loaded:").append(model.displayName)
                     if (memoryAdmission.mode == LocalModelMemoryAdmissionMode.SPARSE_MOE_MMAP) {
-                        append("，稀疏 MoE mmap 模式已启用")
+                        append("Rare MoE Map mode enabled")
                     }
                     if (visionReadyAfterLoad) {
-                        append("，本地视觉组件已就绪")
+                        append("Local visual components are ready")
                     } else if (visionReadinessWarning != null) {
                         // A failed projector must disable image input, not discard a
                         // perfectly usable text runner. Vision readiness is an
                         // independent capability from chat-model readiness.
-                        append("。图片输入未启用：").append(visionReadinessWarning)
+                        append(". Picture input is not enabled:").append(visionReadinessWarning)
                     }
                     if (visionReadinessWarning == null || visionReadyAfterLoad) {
-                        append("。安全基线和正确性校准通过，可直接聊天；性能调优可在 Agent 页单独启动。")
+                        append(". The security baseline and correctness calibration are passed and can be directly chatted; performance reconciliation can be started separately on the Agent page.")
                     } else {
-                        append("。安全基线和正确性校准通过，可继续文字聊天；图片输入需修复投影器后再用。性能调优可在 Agent 页单独启动。")
+                        append(". The security baseline and correctness calibration pass and can continue with the text chat; the image input needs to fix the projector before it is used. The performance is activated on the Agent page separately.")
                     }
                 },
                 // A model loaded from the DSH ball must not eject the user from DSH; the DSH

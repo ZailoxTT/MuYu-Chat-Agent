@@ -63,7 +63,7 @@ class AgentMemoryCoordinatorTest {
         assertFalse(state.loading)
         assertEquals(listOf("偏好", "项目笔记"), state.spaces.map { it.displayName })
         assertEquals(9, state.totalItemCount)
-        assertEquals("7 条记忆", state.spaces.single { it.spaceId == "space-b" }.itemsLabel)
+        assertEquals("7 A memory", state.spaces.single { it.spaceId == "space-b" }.itemsLabel)
         assertNull(state.selectedSpace)
         assertFalse(state.empty)
     }
@@ -88,11 +88,11 @@ class AgentMemoryCoordinatorTest {
 
         val selected = harness.coordinator.state.value.selectedSpace
         assertEquals("space-a", selected?.spaceId)
-        assertEquals("项目笔记", selected?.displayName)
+        assertEquals("Project notes", selected?.displayName)
         assertEquals(3, selected?.itemCount)
-        assertEquals("3 条记忆", selected?.itemsLabel)
+        assertEquals("3 Memories", selected?.itemsLabel)
         assertEquals("任务复盘", selected?.description)
-        assertEquals("仅本地", selected?.egressLabel)
+        assertEquals("Locally Only", selected?.egressLabel)
         assertTrue(harness.coordinator.state.value.isSelected(
             harness.coordinator.state.value.spaces.single()
         ))

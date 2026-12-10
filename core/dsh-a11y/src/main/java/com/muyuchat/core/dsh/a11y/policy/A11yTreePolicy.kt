@@ -12,8 +12,8 @@ object A11yTreePolicy {
 
     /** Shown when the readable tree is empty; the reference uses the same guidance. */
     const val EMPTY_SCREEN_HINT =
-        "当前界面没有可读控件（常见于 Unity/游戏/自绘界面）。请改用 android_see 截屏看图，" +
-            "并优先用分数坐标（fx/fy，0~1）点击/滑动——截图会被模型查看器缩放，绝对像素坐标会点偏。"
+        "There are no readable controls on this screen, which is common in games and custom interfaces. Use an android_see screenshot instead. " +
+            "Use fractional coordinates (fx/fy, 0 to 1) for taps and swipes. The viewer scales screenshots, so absolute pixel coordinates may miss the target."
 
     /**
      * Applies the node/depth/text caps and password redaction.

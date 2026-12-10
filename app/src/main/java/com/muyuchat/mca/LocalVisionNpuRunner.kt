@@ -57,7 +57,7 @@ internal class LiteRtQnnVisionRunner(
     private val context: Context? = null
 ) : LocalVisionNpuRunner {
     override val runnerReady: Boolean = runnerReady ?: smokeBridge.runnerReady
-    override val backendLabel: String = "骁龙 NPU"
+    override val backendLabel: String = "SnapSnapdragon NPU"
 
     override fun health(device: DeviceProfile, bundleRoot: File?): LocalVisionNpuReport {
         val manifest = bundleRoot?.let(::localVisionBundleManifestFromRoot)

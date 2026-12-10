@@ -273,23 +273,23 @@ internal fun AssistantImportPage(
             // Shared icon button: same 48dp target and 24dp glyph as the previous IconButton,
             // now with the layer-phase press weight; the accessible name stays on the button.
             McaIconButton(
-                contentDescription = "返回助手列表",
+                contentDescription = "Back to assistants",
                 onClick = onBack,
                 glyphSize = McaIconSize.L
             ) {
                 Icon(McaIcons.Back, contentDescription = null)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text("导入角色卡", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("粘贴 MCA 角色卡 JSON", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Import character card", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("Paste MCA character card JSON", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         statusMessage
-            ?.takeIf { it.contains("角色卡") && it.contains("导入") }
+            ?.takeIf { (it.contains("角色卡") || it.contains("character card", ignoreCase = true)) && (it.contains("导入") || it.contains("import", ignoreCase = true)) }
             ?.let { message ->
                 Text(
                     message,
-                    color = if (message.contains("失败") || message.contains("未完成")) MaterialTheme.colorScheme.error
+                    color = if ((message.contains("失败") || message.contains("failed", ignoreCase = true)) || (message.contains("未完成") || message.contains("could not complete", ignoreCase = true))) MaterialTheme.colorScheme.error
                         else MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -302,7 +302,7 @@ internal fun AssistantImportPage(
             OutlinedTextField(
                 value = rawJson,
                 onValueChange = { rawJson = it },
-                label = { Text("角色卡 JSON") },
+                label = { Text("Character card JSON") },
                 minLines = 8,
                 modifier = Modifier.fillMaxSize().padding(12.dp)
             )
@@ -314,7 +314,7 @@ internal fun AssistantImportPage(
         ) {
             Icon(McaIcons.Folder, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("选择 PNG / JSON 文件")
+            Text("Select PNG / JSON file")
         }
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -332,7 +332,7 @@ internal fun AssistantImportPage(
                     // 2.0x font: both actions keep their 48dp minimum and are allowed to grow.
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) {
-                    Text("取消")
+                    Text("Cancel")
                 }
                 McaButton(style = McaButtonStyle.Primary,
                     onClick = { onImport(rawJson) },
@@ -340,7 +340,7 @@ internal fun AssistantImportPage(
                     modifier = Modifier.weight(1.45f).heightIn(min = 48.dp),
                     shape = RoundedCornerShape(999.dp)
                 ) {
-                    Text("导入")
+                    Text("Import")
                 }
             }
         }

@@ -41,14 +41,14 @@ internal class DshMaintenanceUpgradeActions(
             in DshMaintenanceUpgradeProjection.RESUME_RAW_PHASES -> return DshMaintenanceConsoleResult.Refused(
                 intent.kind,
                 DshMaintenanceConsoleRefusal.UPGRADE_IN_PROGRESS,
-                "已有升级正在进行，请先恢复该升级"
+                "The upgrade is in progress. Please resume the upgrade."
             )
 
             DshUpgradePhase.RECOVERY_REQUIRED -> return DshMaintenanceConsoleResult.Failed(
                 intent.kind,
                 DshMaintenanceError.RECOVERY_REQUIRED.name,
                 retryable = false,
-                message = "升级状态需要人工处理，不能重新执行"
+                message = "Upgrading requires manual processing and cannot be re-executed"
             )
 
             // IDLE, COMMITTED and ROLLED_BACK have no pending trial/apply decision. A committed
@@ -61,7 +61,7 @@ internal class DshMaintenanceUpgradeActions(
             DshClosureCandidateLookup.None -> return DshMaintenanceConsoleResult.Refused(
                 intent.kind,
                 DshMaintenanceConsoleRefusal.NOT_ELIGIBLE,
-                "没有已暂存的候选闭包，升级不可执行"
+                "No pending candidate closed, upgrade not enforceable"
             )
 
             is DshClosureCandidateLookup.Rejected -> return map(intent, lookup.failure)
@@ -82,7 +82,7 @@ internal class DshMaintenanceUpgradeActions(
             return DshMaintenanceConsoleResult.Refused(
                 intent.kind,
                 DshMaintenanceConsoleRefusal.NO_ACTIVE_UPGRADE,
-                "升级状态不是 RECOVERY_REQUIRED（当前 ${state.phase.name}），无需放弃"
+                "Upgrade state is not RECOVERY_REQUIRED (current) ${state.phase.name} ) ), no need to give up"
             )
         }
         return map(intent, owner.upgrade.abandon(requester, quiescence))
@@ -98,7 +98,7 @@ internal class DshMaintenanceUpgradeActions(
             return DshMaintenanceConsoleResult.Refused(
                 intent.kind,
                 DshMaintenanceConsoleRefusal.NO_ACTIVE_UPGRADE,
-                "没有需要恢复的闭包升级"
+                "No closed upgrades to recover"
             )
         }
         return map(intent, owner.upgrade.resume(requester, quiescence))
@@ -110,7 +110,7 @@ internal class DshMaintenanceUpgradeActions(
         quiescence: DshQuiescenceEvidence
     ): DshMaintenanceFailure? {
         if (!backupsDir.isDirectory && !backupsDir.mkdirs() && !backupsDir.isDirectory) {
-            return DshMaintenanceFailure(DshMaintenanceError.IO_FAILURE, "备份目录不可用")
+            return DshMaintenanceFailure(DshMaintenanceError.IO_FAILURE, "Backup directory not available")
         }
         val output = File(backupsDir, "pre-upgrade-" + clock() + "-" + suffix() + ".zip")
         return when (
@@ -131,13 +131,13 @@ internal class DshMaintenanceUpgradeActions(
         result: DshUpgradeResult
     ): DshMaintenanceConsoleResult = when (result) {
         is DshUpgradeResult.Committed ->
-            DshMaintenanceConsoleResult.Applied(intent.kind, "闭包升级已提交并通过只读健康检查")
+            DshMaintenanceConsoleResult.Applied(intent.kind, "Closed upgrades have been submitted and passed for health check-ups only")
 
         is DshUpgradeResult.TrialFailed -> DshMaintenanceConsoleResult.Failed(
             intent.kind,
             result.failure.code.name,
             retryable = true,
-            message = "隔离试跑未通过：" + result.failure.message.take(120)
+            message = "The quarantine test didn't pass:" + result.failure.message.take(120)
         )
 
         is DshUpgradeResult.Rejected -> map(intent, result.failure)
@@ -145,14 +145,14 @@ internal class DshMaintenanceUpgradeActions(
             intent.kind,
             result.failure.code.name,
             retryable = true,
-            message = "升级已回滚：" + result.failure.message.take(120)
+            message = "Upgrade Rolls Back:" + result.failure.message.take(120)
         )
 
         is DshUpgradeResult.RecoveryRequired -> DshMaintenanceConsoleResult.Failed(
             intent.kind,
             "RECOVERY_REQUIRED",
             retryable = false,
-            message = "升级中断，需要人工处理：" + result.failure.message.take(100)
+            message = "The upgrade was interrupted and required manual processing:" + result.failure.message.take(100)
         )
 
         is DshUpgradeResult.NoChange -> DshMaintenanceConsoleResult.Applied(intent.kind, result.reason)

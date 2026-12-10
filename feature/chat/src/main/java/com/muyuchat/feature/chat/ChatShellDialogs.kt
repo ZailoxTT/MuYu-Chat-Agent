@@ -27,26 +27,26 @@ fun ModelImportDialog(
     var modelImportTextOnly by rememberSaveable { mutableStateOf(false) }
     ImeAwareAlertDialog(
         onDismissRequest = onDismissRequest,
-        title = { Text("导入本地聊天模型") },
+        title = { Text("Import local chat model") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("MNN 建议选择完整模型目录或 ZIP，以保留子目录、分词器和权重。GGUF、LiteRT-LM 可直接选择模型文件。导入进度在本地模型页查看。")
+                Text("MNN recommends that a complete model directory or ZIP be selected to preserve subdirectories, terminologists and weights. GGUF, LiteRT-LM can directly select the model file. Import progress is viewed on the local model page.")
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = modelImportTextOnly, onCheckedChange = { modelImportTextOnly = it })
-                    Text("仅导入 MNN 聊天组件（不启用视觉、音频）")
+                    Text("Import MNN chat component only (visual, audio not enabled)")
                 }
-                Text("默认完整导入。纯聊天模式需要完整的聊天权重和分词器，不会补齐缺失文件。")
+                Text("Default full import. Pure chat mode requires a full chat weight and word breaker, which does not complete the missing file.")
                 McaButton(style = McaButtonStyle.Text,onClick = {
                     onDismissRequest()
                     onImportDirectory(modelImportTextOnly)
-                }) { Text("选择模型目录") }
+                }) { Text("Select Model Directory") }
                 McaButton(style = McaButtonStyle.Text,onClick = {
                     onDismissRequest()
                     onImportFiles(modelImportTextOnly)
-                }) { Text("选择文件 / ZIP") }
+                }) { Text("Select File / ZIP") }
             }
         },
-        confirmButton = { McaButton(style = McaButtonStyle.Text,onClick = onDismissRequest) { Text("取消") } }
+        confirmButton = { McaButton(style = McaButtonStyle.Text,onClick = onDismissRequest) { Text("Cancel") } }
     )
 }
 
@@ -59,15 +59,15 @@ fun AppUpdatePromptDialog(
     if (versionName == null) return
     ImeAwareAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("发现新版本") },
+        title = { Text("New version found") },
         text = {
-            Text("MCA $versionName 已在官方 GitHub Release 发布。下载后会校验 SHA-256、包名和版本号，再交由系统安装。")
+            Text("MCA $versionName This is published in the official GitHub Release. After downloading, SHA-256, the package name and the version number are verified and then submitted to the system for installation.")
         },
         confirmButton = {
-            McaButton(style = McaButtonStyle.Text,onClick = onConfirm) { Text("查看更新") }
+            McaButton(style = McaButtonStyle.Text,onClick = onConfirm) { Text("View Updates") }
         },
         dismissButton = {
-            McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("稍后") }
+            McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("Later") }
         }
     )
 }

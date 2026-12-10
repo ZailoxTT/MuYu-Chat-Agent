@@ -30,7 +30,7 @@ private val TOOL_EVENT_TYPES = setOf(
 )
 
 private val FAILURE_MARKERS = listOf(
-    "failed", "denied", "unknown", "error:", "失败", "拒绝", "错误", "未知"
+    "failed", "denied", "unknown", "error:", "Failed", "Deny", "Error", "Unknown"
 )
 
 private const val MAX_DETAIL_LINES = 10
@@ -67,7 +67,7 @@ internal fun extractFinalAnswer(events: List<AgentEvent>): String? {
     } ?: return null
     val text = terminal.summary?.trim().orEmpty()
     if (text.isEmpty()) return null
-    return if (text.length <= MAX_FINAL_ANSWER_CHARS) text else text.take(MAX_FINAL_ANSWER_CHARS) + "\n…（内容已截断）"
+    return if (text.length <= MAX_FINAL_ANSWER_CHARS) text else text.take(MAX_FINAL_ANSWER_CHARS) + "\n... (content cut off)"
 }
 
 internal fun projectTimeline(
@@ -203,8 +203,8 @@ private fun buildDetails(events: List<AgentEvent>, toolActivity: Boolean): List<
             val parsed = parseToolLifecycleEvent(event)
             when {
                 parsed.summary != null -> parsed.summary
-                parsed.argumentsOmitted -> "参数已省略（不展示原始参数）"
-                parsed.malformedSummary -> "摘要不可解析（原始内容未展示）"
+                parsed.argumentsOmitted -> "Parameters omitted (no original parameters shown)"
+                parsed.malformedSummary -> "Summary is not parsable (original not displayed)"
                 else -> null
             }
         } else {
@@ -214,7 +214,7 @@ private fun buildDetails(events: List<AgentEvent>, toolActivity: Boolean): List<
         if (safeSummary == null) prefix else "$prefix\n$safeSummary"
     }
     if (lines.size <= MAX_DETAIL_LINES) return lines
-    return lines.take(MAX_DETAIL_LINES) + "…（还有 ${lines.size - MAX_DETAIL_LINES} 条活动未展开）"
+    return lines.take(MAX_DETAIL_LINES) + "..and ${lines.size - MAX_DETAIL_LINES} (No activity)"
 }
 
 private fun timelineKind(type: String): AgentTimelineKind = when {
@@ -234,26 +234,26 @@ private fun timelineKind(type: String): AgentTimelineKind = when {
 }
 
 private fun toolFallbackTitle(type: String): String = when (type) {
-    AgentEventTypes.TOOL_PROPOSED -> "准备工具调用"
-    AgentEventTypes.TOOL_APPROVAL_REQUESTED -> "请求工具授权"
-    AgentEventTypes.TOOL_APPROVAL_RESOLVED -> "授权已处理"
-    AgentEventTypes.TOOL_STARTED -> "工具调用"
-    AgentEventTypes.TOOL_RESULT -> "工具结果"
-    else -> "工具活动"
+    AgentEventTypes.TOOL_PROPOSED -> "Prepare tool for call"
+    AgentEventTypes.TOOL_APPROVAL_REQUESTED -> "Request Tool Authorization"
+    AgentEventTypes.TOOL_APPROVAL_RESOLVED -> "Authority processed"
+    AgentEventTypes.TOOL_STARTED -> "Tool Call"
+    AgentEventTypes.TOOL_RESULT -> "Tool Results"
+    else -> "Tool activities"
 }
 
 private fun activityTitle(type: String): String = when (type) {
-    AgentEventTypes.MODEL_ATTEMPT_STARTED -> "模型生成"
-    AgentEventTypes.MODEL_ATTEMPT_SETTLED -> "模型回复完成"
-    AgentEventTypes.PROTOCOL_ERROR -> "协议错误"
-    AgentEventTypes.QUESTION_ASKED -> "向你提问"
-    AgentEventTypes.QUESTION_ANSWERED -> "问题已回答"
-    AgentEventTypes.ARTIFACT_COMMITTED -> "产物已保存"
-    AgentEventTypes.BUDGET_PAUSED -> "运行达到上限"
-    AgentEventTypes.RUN_INTERRUPTED -> "运行中断"
-    AgentEventTypes.RUN_SUPERSEDED -> "运行被继续运行替代"
-    AgentEventTypes.RUN_TERMINAL -> "运行结束"
-    else -> "运行活动"
+    AgentEventTypes.MODEL_ATTEMPT_STARTED -> "Model Generation"
+    AgentEventTypes.MODEL_ATTEMPT_SETTLED -> "Model returned complete"
+    AgentEventTypes.PROTOCOL_ERROR -> "Protocol error"
+    AgentEventTypes.QUESTION_ASKED -> "Ask you a question"
+    AgentEventTypes.QUESTION_ANSWERED -> "Question answered"
+    AgentEventTypes.ARTIFACT_COMMITTED -> "The product is saved"
+    AgentEventTypes.BUDGET_PAUSED -> "Run to the maximum"
+    AgentEventTypes.RUN_INTERRUPTED -> "Run Interrupt"
+    AgentEventTypes.RUN_SUPERSEDED -> "Run was continued instead"
+    AgentEventTypes.RUN_TERMINAL -> "End of run"
+    else -> "Operation activities"
 }
 
 private fun previewText(rawSummary: String?): String? {
@@ -303,21 +303,21 @@ private fun toneRank(tone: AgentStatusTone): Int = when (tone) {
 }
 
 private fun eventTypeLabel(type: String): String = when (type) {
-    AgentEventTypes.MODEL_ATTEMPT_STARTED -> "模型开始"
-    AgentEventTypes.MODEL_ATTEMPT_SETTLED -> "模型结束"
-    AgentEventTypes.PROTOCOL_ERROR -> "协议错误"
-    AgentEventTypes.TOOL_PROPOSED -> "工具提案"
-    AgentEventTypes.TOOL_APPROVAL_REQUESTED -> "申请授权"
-    AgentEventTypes.TOOL_APPROVAL_RESOLVED -> "授权结果"
-    AgentEventTypes.TOOL_STARTED -> "工具开始"
-    AgentEventTypes.TOOL_RESULT -> "工具结果"
-    AgentEventTypes.QUESTION_ASKED -> "模型提问"
-    AgentEventTypes.QUESTION_ANSWERED -> "用户回答"
-    AgentEventTypes.ARTIFACT_COMMITTED -> "产物提交"
-    AgentEventTypes.BUDGET_PAUSED -> "预算暂停"
-    AgentEventTypes.RUN_INTERRUPTED -> "运行中断"
-    AgentEventTypes.RUN_SUPERSEDED -> "运行替代"
-    AgentEventTypes.RUN_TERMINAL -> "运行终态"
+    AgentEventTypes.MODEL_ATTEMPT_STARTED -> "Models begin"
+    AgentEventTypes.MODEL_ATTEMPT_SETTLED -> "Model End"
+    AgentEventTypes.PROTOCOL_ERROR -> "Protocol error"
+    AgentEventTypes.TOOL_PROPOSED -> "Tool proposal"
+    AgentEventTypes.TOOL_APPROVAL_REQUESTED -> "Request for authorization"
+    AgentEventTypes.TOOL_APPROVAL_RESOLVED -> "Mandated results"
+    AgentEventTypes.TOOL_STARTED -> "Tool Start"
+    AgentEventTypes.TOOL_RESULT -> "Tool Results"
+    AgentEventTypes.QUESTION_ASKED -> "Model questions"
+    AgentEventTypes.QUESTION_ANSWERED -> "User Answers"
+    AgentEventTypes.ARTIFACT_COMMITTED -> "Submission of products"
+    AgentEventTypes.BUDGET_PAUSED -> "Budget suspension"
+    AgentEventTypes.RUN_INTERRUPTED -> "Run Interrupt"
+    AgentEventTypes.RUN_SUPERSEDED -> "Run Alternative"
+    AgentEventTypes.RUN_TERMINAL -> "Run Final"
     else -> type
 }
 

@@ -53,7 +53,7 @@ internal fun describe(model: ModelManifest): String {
 }
 
 internal fun sizeLabel(bytes: Long): String {
-    if (bytes <= 0L) return "大小未知"
+    if (bytes <= 0L) return "Unknown size"
     val gb = bytes / 1_000_000_000.0
     if (gb >= 1.0) return String.format(java.util.Locale.US, "%.1f GB", gb)
     val mb = bytes / 1_000_000.0

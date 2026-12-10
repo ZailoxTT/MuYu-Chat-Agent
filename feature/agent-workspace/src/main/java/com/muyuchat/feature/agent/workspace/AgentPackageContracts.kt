@@ -102,7 +102,7 @@ interface AgentPackageActions {
         Result.failure(
             AgentPackageOperationException(
                 code = "PACKAGE_DOWNLOAD_EXPORT_UNAVAILABLE",
-                safeMessage = "当前设备未接入下载目录导出。"
+                safeMessage = "The current device does not access the download directory export."
             )
         )
 
@@ -130,7 +130,7 @@ interface AgentPackageActions {
             private fun <T> unavailable(): Result<T> = Result.failure(
                 AgentPackageOperationException(
                     code = "PACKAGE_UNAVAILABLE",
-                    safeMessage = "任务包功能尚未接入。"
+                    safeMessage = "The task pack function has not yet been accessed."
                 )
             )
         }
@@ -147,7 +147,7 @@ internal fun agentPackageErrorUi(error: Throwable): AgentPackageErrorUi = when (
     is AgentPackageOperationException -> AgentPackageErrorUi(error.code, error.safeMessage)
     else -> AgentPackageErrorUi(
         code = "PACKAGE_OPERATION_FAILED",
-        message = "任务包操作未能完成，请稍后重试。"
+        message = "The package operation is not complete, please try again later."
     )
 }
 

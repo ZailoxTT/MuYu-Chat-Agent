@@ -76,7 +76,7 @@ internal fun VideoThumbnail(
             when {
                 frame != null -> Image(
                     bitmap = frame.asImageBitmap(),
-                    contentDescription = "视频缩略图",
+                    contentDescription = "Video Thumbnail",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -89,7 +89,7 @@ internal fun VideoThumbnail(
                         modifier = Modifier.size(McaIconSize.S),
                     )
                     McaIconButton(
-                        contentDescription = "重新加载缩略图",
+                        contentDescription = "Reload Thumbnail",
                         onClick = { attempt += 1 },
                         size = 48.dp,
                         glyphSize = McaIconSize.S,
@@ -117,10 +117,10 @@ internal fun VideoDeleteConfirmDialog(
 ) {
     McaDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text("删除视频？") },
+        title = { Text("Delete the video?") },
         text = {
             Column {
-                Text("将删除 MCA 私有副本，不影响已导出的副本或原始输入。此操作无法撤销。")
+                Text("MCA will be deleted from the private copy, without prejudice to the exported copy or original input. This operation cannot be revoked.")
                 if (error != null) {
                     Text(
                         error,
@@ -129,15 +129,15 @@ internal fun VideoDeleteConfirmDialog(
                         modifier = Modifier
                             .padding(top = 8.dp)
                             .testTag("video.delete_error")
-                            .semantics { contentDescription = "删除失败：$error" },
+                            .semantics { contentDescription = "Could not initialise Bonobo: $error" },
                     )
                 }
             }
         },
         confirmButton = {
             A11yLabeledControl(
-                contentDescription = if (busy) "正在删除" else "删除作品",
-                stateDescription = if (busy) "正在删除，请稍候" else null,
+                contentDescription = if (busy) "Deleting" else "Remove the work",
+                stateDescription = if (busy) "Deleted. Please wait" else null,
                 enabled = !busy,
                 onClick = onConfirm,
             ) {
@@ -149,13 +149,13 @@ internal fun VideoDeleteConfirmDialog(
                     contentColor = MaterialTheme.colorScheme.error,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("video.delete_confirm"),
                 ) {
-                    Text(if (busy) "正在删除…" else "删除")
+                    Text(if (busy) "Deleting…" else "Delete")
                 }
             }
         },
         dismissButton = {
             A11yLabeledControl(
-                contentDescription = "取消删除",
+                contentDescription = "Cancel Delete",
                 enabled = !busy,
                 onClick = onDismiss,
             ) {
@@ -165,7 +165,7 @@ internal fun VideoDeleteConfirmDialog(
                     enabled = !busy,
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
-                    Text("取消")
+                    Text("Cancel")
                 }
             }
         },

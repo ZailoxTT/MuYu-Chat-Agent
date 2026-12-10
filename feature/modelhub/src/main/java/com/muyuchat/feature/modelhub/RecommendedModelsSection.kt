@@ -145,17 +145,17 @@ internal fun RecommendedModelsSection(
 
     val cpuChatGroups = remember(visibleCatalog) {
         listOf(
-            Triple("cpu-chat-light", "轻量档 · 4–8GB", visibleCatalog.lightChat),
-            Triple("cpu-chat-main", "主力档 · 8–16GB", visibleCatalog.mainChat),
-            Triple("cpu-chat-quality", "高质量档 · 12–24GB", visibleCatalog.qualityChat)
+            Triple("cpu-chat-light", "Lightweight 4-8GB", visibleCatalog.lightChat),
+            Triple("cpu-chat-main", "Main power package 8–16GB", visibleCatalog.mainChat),
+            Triple("cpu-chat-quality", "High-quality 12-24GB", visibleCatalog.qualityChat)
         )
     }
     val npuImageGroups = remember(visibleCatalog) {
         listOf(
             Triple("npu-image-sd15", "SD1.5 QNN", visibleCatalog.npuImageSd15),
             Triple("npu-image-sdxl", "SDXL QNN", visibleCatalog.npuImageSdxl),
-            Triple("npu-image-gen5", "骁龙 8 Elite Gen 5 官方模型", visibleCatalog.npuImageGen5),
-            Triple("npu-image-mediatek", "天玑 NPU", visibleCatalog.npuImageMediaTek)
+            Triple("npu-image-gen5", "Official Snapdragon 8 Elite Gen 5 models", visibleCatalog.npuImageGen5),
+            Triple("npu-image-mediatek", "Dimensity NPU", visibleCatalog.npuImageMediaTek)
         )
     }
     val litertGroups = remember(visibleCatalog) {
@@ -202,9 +202,9 @@ internal fun RecommendedModelsSection(
             val deviceLabel = recommendationDeviceLabel(state.deviceChipsetCode)
             Text(
                 buildString {
-                    append("当前设备：").append(deviceLabel)
+                    append("Current equipment: ").append(deviceLabel)
                     if (ramGb > 0.0) append(" · ").append(ramGb.roundToInt()).append("GB")
-                    append("。请选择适合用途与内存的模型，下载后可在本地页管理。")
+                    append(". Select a model suitable for use and memory, which can be managed locally after download.")
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -238,7 +238,7 @@ internal fun RecommendedModelsSection(
             !hasRecommendations -> {
                 if (!state.isBusy) {
                     item(key = "recommendations-empty") {
-                        EmptyCard("暂无推荐模型", "稍后刷新推荐列表，或到广场搜索公开模型。")
+                        EmptyCard("No recommended model", "The list of recommendations will be updated later, or the public model will be searched in the square.")
                     }
                 }
             }
@@ -265,8 +265,8 @@ internal fun RecommendedModelsSection(
                 if (cpuChatGroups.any { it.third.isNotEmpty() }) {
                     item(key = "cpu-chat-header") {
                         RecommendationSectionHeader(
-                            title = "CPU 图文聊天",
-                            body = "本机通用路线，按内存分档；每档默认展示首选模型。"
+                            title = "CPU Text Chat",
+                            body = "This is the common route of the machine, slotting by memory; the preferred model is shown by default for each slot."
                         )
                     }
                     cpuChatGroups.forEach { (key, title, models) ->
@@ -297,8 +297,8 @@ internal fun RecommendedModelsSection(
                 if (visibleCatalog.npuChat.isNotEmpty()) {
                     item(key = "npu-chat-header") {
                         RecommendationSectionHeader(
-                            title = "NPU 图文聊天",
-                            body = "使用 Qualcomm NPU 运行聊天模型，默认展示首选，可展开更多模型。"
+                            title = "NPU Text Chat",
+                            body = "Runs a chat model using Qualcomm NPU, defaults to display preferred models and expands more models."
                         )
                     }
                     val key = "npu-chat"
@@ -324,7 +324,7 @@ internal fun RecommendedModelsSection(
                     item(key = "litert-lm-header") {
                         RecommendationSectionHeader(
                             title = "LiteRT-LM",
-                            body = "LiteRT-LM 大类；下面按 CPU、GPU、Qualcomm NPU 分组，每组包含 E2B、E4B、12B。"
+                            body = "LiteRT-LM Large groups; each group comprising E2B, E4B, and 12B is grouped below by CPU, GPU, Qualcomm NPU."
                         )
                     }
                     litertGroups.forEach { (key, title, models) ->
@@ -345,8 +345,8 @@ internal fun RecommendedModelsSection(
                                     RecommendationExpandButton(
                                         expanded = expanded,
                                         hiddenCount = models.size - 1,
-                                        collapsedLabel = "查看其余模型（${models.size - 1}）",
-                                        expandedLabel = "收起其余模型",
+                                        collapsedLabel = "View the rest of the models (${models.size - 1})",
+                                        expandedLabel = "Put the rest of the model away",
                                         onClick = {
                                             expandedGroups = expandedGroups.toggle(collapseKey, expanded)
                                         }
@@ -360,14 +360,14 @@ internal fun RecommendedModelsSection(
                 if (!appliedQuery.hasFilters || visibleCatalog.cpuImage.isNotEmpty()) {
                     item(key = "cpu-image-header") {
                         RecommendationSectionHeader(
-                            title = "CPU 生图",
-                            body = "在手机上生成或编辑图片，默认展示首选，可展开更多模型。"
+                            title = "CPU raw map",
+                            body = "Generates or edits pictures on your mobile phone, defaults on the first option and expands more models."
                         )
                     }
                     if (visibleCatalog.cpuImage.isEmpty()) {
                         item(key = "cpu-image-empty") {
                             Text(
-                                "暂无可展示的 CPU 生图模型。",
+                                "No CPU image generation models to show.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -386,8 +386,8 @@ internal fun RecommendedModelsSection(
                                 RecommendationExpandButton(
                                     expanded = expanded,
                                     hiddenCount = visibleCatalog.cpuImage.size - 1,
-                                    collapsedLabel = "查看更多模型（${visibleCatalog.cpuImage.size - 1}）",
-                                    expandedLabel = "收起模型",
+                                    collapsedLabel = "View More Models ${visibleCatalog.cpuImage.size - 1})",
+                                    expandedLabel = "Collapse Model",
                                     onClick = { expandedGroups = expandedGroups.toggle(key, expanded) }
                                 )
                             }
@@ -398,8 +398,8 @@ internal fun RecommendedModelsSection(
                 if (visibleCatalog.gpuImage.isNotEmpty()) {
                     item(key = "gpu-image-header") {
                         RecommendationSectionHeader(
-                            title = "GPU 生图",
-                            body = "DiT 使用 OpenCL GPU；文本编码器和 VAE 可由 CPU 执行。"
+                            title = "GPU raw map",
+                            body = "DIT uses OpenCL GPU; text encoders and VAE can be executed by CPU."
                         )
                     }
                     val key = "gpu-image"
@@ -415,8 +415,8 @@ internal fun RecommendedModelsSection(
                             RecommendationExpandButton(
                                 expanded = expanded,
                                 hiddenCount = visibleCatalog.gpuImage.size - 1,
-                                collapsedLabel = "查看更多模型（${visibleCatalog.gpuImage.size - 1}）",
-                                expandedLabel = "收起模型",
+                                collapsedLabel = "View More Models ${visibleCatalog.gpuImage.size - 1})",
+                                expandedLabel = "Collapse Model",
                                 onClick = { expandedGroups = expandedGroups.toggle(key, expanded) }
                             )
                         }
@@ -426,7 +426,7 @@ internal fun RecommendedModelsSection(
                 if (visibleCatalog.npuImage.isNotEmpty()) {
                     item(key = "npu-image-header") {
                         RecommendationSectionHeader(
-                            title = "NPU 生图",
+                            title = "NPU raw map",
                             body = recommendationNpuImageSectionDescription()
                         )
                     }
@@ -532,9 +532,9 @@ private fun LazyListScope.recommendationFlatList(
 @Composable
 private fun RecommendationNoMatchCard(filterCount: Int, onClearFilters: () -> Unit) {
     CardBox {
-        Text("没有匹配模型", fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+        Text("No matching model", fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
         Text(
-            "当前筛选条件（$filterCount 个）没有命中推荐目录里的模型。可以调整条件，或清除筛选回到完整目录。",
+            "Current Filter Conditions ($filterCount ) There is no model in the hit directory. You can adjust the condition or clear the filter back to the complete directory.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -544,7 +544,7 @@ private fun RecommendationNoMatchCard(filterCount: Int, onClearFilters: () -> Un
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(999.dp)
         ) {
-            Text("清除筛选")
+            Text("Clear Filter")
         }
     }
 }
@@ -562,8 +562,8 @@ private fun RecommendationExpandButton(
     expanded: Boolean,
     hiddenCount: Int,
     onClick: () -> Unit,
-    collapsedLabel: String = "展开其他 $hiddenCount 个",
-    expandedLabel: String = "收起"
+    collapsedLabel: String = "Expand Other $hiddenCount One",
+    expandedLabel: String = "Collapse"
 ) {
     McaButton(style = McaButtonStyle.Outlined,
         onClick = onClick,
@@ -578,7 +578,7 @@ private fun List<String>.toggle(key: String, remove: Boolean): List<String> =
     if (remove) this - key else this + key
 
 internal fun recommendationDeviceLabel(chipsetCode: String): String =
-    if (chipsetCode.isBlank()) "通用 CPU"
+    if (chipsetCode.isBlank()) "Universal CPU"
     else DeviceAccelerationAnalyzer.publicChipsetDisplayName(chipsetCode)
 
 /** 推荐卡的主操作。**刻意不含 Verify** —— 验证状态不得替换加载/打开。 */

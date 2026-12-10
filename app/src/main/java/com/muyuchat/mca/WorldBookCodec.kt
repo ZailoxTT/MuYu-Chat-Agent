@@ -21,10 +21,10 @@ object WorldBookCodec {
         fallbackName: String = "Imported World Book"
     ): WorldBookImportResult = runCatching {
         require(rawJson.toByteArray(Charsets.UTF_8).size <= MAX_IMPORT_BYTES) {
-            "世界书文件超过 8 MiB。"
+            "The world book file is over 8 MiB."
         }
         require(CharacterCardCodec.validateJsonBounds(rawJson) == null) {
-            "世界书 JSON 结构无效或嵌套超过 ${CharacterCardCodec.MAX_JSON_NESTING} 层。"
+            "World Book JSON Structure Invalid or Embedded More ${CharacterCardCodec.MAX_JSON_NESTING} Layer."
         }
         parseDetailed(
             root = parseImportRoot(rawJson),
@@ -37,8 +37,8 @@ object WorldBookCodec {
         onSuccess = { it },
         onFailure = { error ->
             val message = when (error) {
-                is org.json.JSONException -> "世界书文件不是有效的 JSON，请重新从酒馆导出 World Info JSON。"
-                else -> error.message ?: "世界书导入失败，请检查文件格式后重试。"
+                is org.json.JSONException -> "The World Book file is not valid JSON. Export a World Info JSON file from SillyTavern again."
+                else -> error.message ?: "Could not import the World Book. Check the file format and try again."
             }
             WorldBookImportResult(error = message)
         }
@@ -51,7 +51,7 @@ object WorldBookCodec {
         chatSessionId: String? = null,
         fallbackName: String = "Imported World Book"
     ): WorldBookRecord = parseDetailed(root, scope, assistantId, chatSessionId, fallbackName)
-        .book ?: error("世界书没有可用条目。")
+        .book ?: error("There are no available entries for world books.")
 
     fun parseDetailed(
         root: JSONObject,
@@ -77,9 +77,9 @@ object WorldBookCodec {
         val entries = parsedEntries.mapNotNull(ParsedWorldBookEntry::entry)
         val unsupportedRegexEntries = parsedEntries.count(ParsedWorldBookEntry::regexUnsupported)
         require(entries.isNotEmpty()) {
-            "世界书没有可用条目。请检查 entries 中是否有非空 content。"
+            "There are no entries available in the world book. Check if there are non-empty links in the intestines."
         }
-        require(entries.size <= MAX_ENTRIES) { "世界书条目超过 $MAX_ENTRIES 条，请拆分后导入。" }
+        require(entries.size <= MAX_ENTRIES) { "The world book entries are over. ${MAX_ENTRIES} bar, unseparated and then imported." }
         val name = source.optString("name")
             .ifBlank { source.optString("title") }
             .ifBlank { root.optString("name") }
@@ -89,7 +89,7 @@ object WorldBookCodec {
             .take(96)
         val warnings = buildList {
             if (unsupportedRegexEntries > 0) {
-                add("有 $unsupportedRegexEntries 条正则触发条目含不受支持的表达式；条目已保留，但这些表达式不会触发。")
+                add("Yes. ${unsupportedRegexEntries} The regular article triggers entries with expressions that are not supported; the entries are retained, but they do not trigger.")
             }
         }
         return WorldBookImportResult(
@@ -113,7 +113,7 @@ object WorldBookCodec {
     /** Accepts Tavern JSON exports plus entry-oriented JSON arrays and JSONL files. */
     private fun parseImportRoot(rawJson: String): JSONObject {
         val sourceText = rawJson.removePrefix("\uFEFF").trim()
-        require(sourceText.isNotBlank()) { "世界书文件为空。" }
+        require(sourceText.isNotBlank()) { "The world books are empty." }
 
         val objectRoot = runCatching { JSONObject(sourceText) }.getOrNull()
         if (objectRoot != null) {
@@ -130,12 +130,12 @@ object WorldBookCodec {
         }
 
         val lines = sourceText.lineSequence().map(String::trim).filter(String::isNotEmpty).toList()
-        require(lines.isNotEmpty()) { "世界书文件为空。" }
+        require(lines.isNotEmpty()) { "The world books are empty." }
         val entries = JSONArray()
         var name = ""
         lines.forEachIndexed { index, line ->
             val row = runCatching { JSONObject(line) }.getOrElse { error ->
-                throw IllegalArgumentException("JSONL 第 ${index + 1} 行不是有效的 JSON 对象。", error)
+                throw IllegalArgumentException("JSONL. ${index + 1} Line is not a valid JSON object.", error)
             }
             if (name.isBlank()) {
                 name = row.optString("name").ifBlank { row.optString("title") }
@@ -164,7 +164,7 @@ object WorldBookCodec {
             if (looksLikeEntry(row)) entries.put(row)
         }
         require(entries.length() > 0) {
-            "没有找到世界书条目。请使用 World Info JSON，或每行一条 JSONL 条目（至少包含 content 和 key/constant）。"
+            "No world book entries were found. Use World Info JSON, or a JSONL entry for each line (at least include content and key/contant)."
         }
         return JSONObject()
             .put("name", name.ifBlank { "Imported World Book" })
@@ -183,7 +183,7 @@ object WorldBookCodec {
             .ifBlank { source.optString("entry") }
             .trim()
         if (content.isBlank()) return null
-        require(content.length <= MAX_ENTRY_CHARS) { "单条世界书内容超过 64 KiB，请拆分条目后重试。" }
+        require(content.length <= MAX_ENTRY_CHARS) { "A single world book has more than 64 KiB, please try again after dividing the entries." }
         val useRegex = source.optBoolean("use_regex", source.optBoolean("useRegex", false))
         val keys = readStringValues(source, listOf("key", "keys"))
             .flatMap { if (useRegex) listOf(it) else it.split(',', '\n') }

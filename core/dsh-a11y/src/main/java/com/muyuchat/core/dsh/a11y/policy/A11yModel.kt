@@ -30,7 +30,7 @@ data class A11yRejection(
          * disabled service always tells the user where to turn it on.
          */
         const val NOT_ENABLED_GUIDE =
-            "无障碍服务未开启或不可用：请在手机系统设置 → 无障碍 →（已下载的服务/服务）→ 开启「DeepSeek Harness 屏幕助手」，然后打开 App 后重试。"
+            "The accessibility service is unavailable. In Android Settings, open Accessibility > Downloaded apps, enable DeepSeek Harness Screen Assistant, then reopen MCA and retry."
 
         fun notEnabled(): A11yRejection =
             A11yRejection(DshCapabilityErrorCode.NOT_ENABLED, NOT_ENABLED_GUIDE)

@@ -23,9 +23,9 @@ class VideoRetryActionContractTest {
         )
         assertTrue(
             "completed runs are re-run with the same frozen snapshot",
-            section.contains("\"重新运行\""),
+            section.contains("\"Rerun\""),
         )
-        assertTrue("failed/cancelled/interrupted runs say retry", section.contains("\"重试\""))
+        assertTrue("failed/cancelled/interrupted runs say retry", section.contains("\"Retry\""))
         assertTrue(
             "retry stays limited to terminal states",
             section.contains("VideoRunState.COMPLETED") &&
@@ -41,7 +41,7 @@ class VideoRetryActionContractTest {
         )
         assertTrue(
             "retry rejection is surfaced verbatim",
-            viewModel.contains("_retryNotice") && viewModel.contains("重试被拒绝"),
+            viewModel.contains("_retryNotice") && viewModel.contains("Retry rejected"),
         )
     }
 

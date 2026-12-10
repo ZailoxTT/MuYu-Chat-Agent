@@ -151,15 +151,15 @@ object DeterministicContextSummarizer : ContextSummarizer {
     override fun summarize(input: ContextSummaryInput): String {
         val structured = deterministicContextEvidence(input)
         val builder = StringBuilder(CONTEXT_COMPRESSION_SUMMARY_MARKER)
-            .append("\n较早对话的来源摘录；未列出的内容不代表已完整保留。")
+            .append("\nExcerpts from earlier messages. Content omitted here may be missing from the summary.")
 
         input.previousSummary
             ?.let(::summaryBodyWithoutMarker)
             ?.takeIf { it.isNotBlank() }
             ?.let { previous ->
                 val allowance = (input.maxChars / 4).coerceAtMost(MAX_PREVIOUS_SUMMARY_CHARS)
-                builder.append("\n已有摘要摘录：").append(previous.take(allowance))
-                if (previous.length > allowance) builder.append(" [已有摘要截断]")
+                builder.append("\nExcerpt from the existing summary:").append(previous.take(allowance))
+                if (previous.length > allowance) builder.append(" [Existing summary truncated]")
             }
         for (evidence in structured.evidence) {
             val line = "\n${evidence.kind.name} [${evidence.sourceMessageIds.single()}] ${evidence.text}"
@@ -439,7 +439,7 @@ fun compressChatRequestContext(
                     estimatedTokensBefore = estimatedTokens,
                     thresholdPercent = thresholdPercent,
                     fallbackAdmission = safeFallback,
-                    failureReason = "压缩结果未通过上下文预算，已使用安全保留策略。",
+                    failureReason = "The compressed context exceeded the budget. A fallback retained the highest-priority content.",
                     summarySource = builtSummary.source,
                     protectedMessageIndices = protected,
                     protectedMessageIds = request.protectedMessageIds
@@ -458,7 +458,7 @@ fun compressChatRequestContext(
                 thresholdPercent = thresholdPercent,
                 fallbackAdmission = rejectedAdmission,
                 failureReason = rejectedAdmission?.userMessage
-                    ?: "上下文压缩和保留策略都无法满足当前窗口预算。",
+                    ?: "Neither context compression nor the retention fallback could fit the current context budget.",
                 summarySource = builtSummary.source,
                 protectedMessageIndices = protected,
                 protectedMessageIds = request.protectedMessageIds
@@ -534,7 +534,7 @@ private fun buildContextSummary(
 private fun normalizeContextSummary(summary: String, maxChars: Int): String {
     val body = summaryBodyWithoutMarker(summary)
         .trim()
-        .ifBlank { "较早对话已压缩，保留其上下文线索。" }
+        .ifBlank { "Earlier messages were compressed and their context was retained." }
     val normalized = "$CONTEXT_COMPRESSION_SUMMARY_MARKER\n$body"
     return normalized.take(maxChars.coerceAtLeast(CONTEXT_COMPRESSION_SUMMARY_MARKER.length + 1))
 }
@@ -549,7 +549,7 @@ private const val MAX_EVIDENCE_CHARS = 320
 private const val MAX_SOURCE_SCAN_CHARS = 32_000
 private const val MAX_SUMMARY_EVIDENCE = 20
 private const val SUMMARY_FIXED_OVERHEAD_CHARS = 260
-private const val SUMMARY_COVERAGE_NOTE = "\n[覆盖有限：未列出的来源片段仍需查看原始消息。]"
+private const val SUMMARY_COVERAGE_NOTE = "\n[Coverage is limited. Consult the original messages for omitted excerpts.]"
 private const val MAX_SUMMARY_ADMISSION_RETRIES = 6
 private const val MIN_COMPACT_SUMMARY_BODY_CHARS = 64
 

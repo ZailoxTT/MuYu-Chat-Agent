@@ -121,7 +121,7 @@ class AgentToolPackageAdminService(
             if (directory == null || copy == null) {
                 return@withContext AgentToolPackagePreviewResult.Rejected(
                     code = "TOOL_PACKAGE_ADMIN_UNAVAILABLE",
-                    safeMessage = "工具包预览尚未接入。"
+                    safeMessage = "The Toolkit preview has not yet been accessed."
                 )
             }
             val spool = File(directory, "tool-package-preview-${UUID.randomUUID()}.zip")
@@ -141,7 +141,7 @@ class AgentToolPackageAdminService(
             } catch (_: Throwable) {
                 AgentToolPackagePreviewResult.Rejected(
                     code = FAILURE_CODE,
-                    safeMessage = "工具包预览失败，请确认 ZIP 完整后重试。"
+                    safeMessage = "The toolkit preview failed, please confirm that ZIP is complete and try again."
                 )
             } finally {
                 runCatching { spool.delete() }
@@ -160,7 +160,7 @@ class AgentToolPackageAdminService(
             is ToolPackageImportPreview.LegacyInert -> null
             is ToolPackageImportPreview.Executable -> AgentToolPackagePreviewResult.Rejected(
                 code = IMPORT_FORMAT_V2_CODE,
-                safeMessage = "这是可执行工具包（v2），请使用可执行包的安装操作。",
+                safeMessage = "Use the executable package installer for this v2 tool package.",
                 details = executableFormatDetails(classified.manifest)
             )
             is ToolPackageImportPreview.ThirdParty -> AgentToolPackagePreviewResult.Rejected(
@@ -178,11 +178,11 @@ class AgentToolPackageAdminService(
     private fun thirdpartyImportMessage(translation: ThirdPartyTranslationResult): String =
         when (translation) {
             is ThirdPartyTranslationResult.Rejected ->
-                "识别为第三方工具包，但当前不支持其 ${translation.fieldPath}" +
-                    "（${translation.code.name}）：不会安装任何内容。"
+                "Identification as a third party toolkit, but not supported at present ${translation.fieldPath}" +
+                    "（ ${translation.code.name} ): No content will be installed."
             is ThirdPartyTranslationResult.Translated ->
-                "识别为第三方工具包：仅支持受限 CommonJS main(input)，" +
-                    "可用安装操作按该受限契约安装（默认停用）。"
+                "It's a third-party tool kit that only supports restricted CommonJSmain (input), which is used in the context of the Internet." +
+                    "The installation operation is available for installation under the restricted contract (default disablement)."
         }
 
     /**
@@ -196,30 +196,30 @@ class AgentToolPackageAdminService(
         }
         return buildList {
             add(
-                "格式：可执行工具包 v${manifest.formatVersion} · host API v${manifest.hostApiVersion}" +
-                    " · 工具 ${manifest.tools.size} 个"
+                "Format: Executable Toolkit v ${manifest.formatVersion} · host API v ${manifest.hostApiVersion}" +
+                    " • Tools ${manifest.tools.size} individual"
             )
-            add("包 ${manifest.packageId} · 版本 ${manifest.packageVersion}")
-            add("声明 host API：${manifest.hostApis.joinToString("、")}")
+            add("Package ${manifest.packageId} • Version ${manifest.packageVersion}")
+            add("Declaration of host API: ${manifest.hostApis.joinToString("、")}")
             if (writeApis.isNotEmpty()) {
-                add("写入型 host API：${writeApis.joinToString("、")} · 生产默认拒绝，逐次审批未接线")
+                add("Writing type host API: ${writeApis.joinToString("、")}. Production default refusal, approval of unconnected lines")
             }
             if (manifest.dependencies.isNotEmpty()) {
-                add("依赖 ${manifest.dependencies.size} 个")
+                add("Dependency ${manifest.dependencies.size} individual")
             }
         }
     }
 
     /** What this runtime supports of a third-party package, stated as the difference the user faces. */
     private fun thirdpartyFormatDetails(translation: ThirdPartyTranslationResult): List<String> = buildList {
-        add("格式：第三方工具包")
-        add("支持的执行上下文：受限 CommonJS main(input)")
-        add("未支持：UI、WASM、sandbox/provider、main 注册与 hooks")
+        add("Format: Third Party Toolkit")
+        add("Supported implementation context: limited CommonJS Main (input)")
+        add("Not supported: UI, WASM, Sandbox/provider, Main Registration and Hooks")
         when (translation) {
             is ThirdPartyTranslationResult.Rejected ->
-                add("拒绝位置：${translation.fieldPath} · 代码 ${translation.code.name}")
+                add("Deny location: ${translation.fieldPath} • Code ${translation.code.name}")
             is ThirdPartyTranslationResult.Translated ->
-                add("该包可翻译为受限 main(input)；翻译成功不等于生产兼容")
+                add("The package can be translated as limited main (input); translation success does not amount to production compatibility")
         }
     }
 
@@ -259,7 +259,7 @@ class AgentToolPackageAdminService(
             if (spool.length() > AgentToolPackageLimits.MAX_ARCHIVE_BYTES) {
                 return@withContext AgentExecutablePackageActionResult.Rejected(
                     code = "PACKAGE_TOO_LARGE",
-                    safeMessage = "工具包 ZIP 超过大小上限。"
+                    safeMessage = "The ZIP tool kit exceeds the size limit."
                 )
             }
             val bytes = spool.readBytes()
@@ -272,7 +272,7 @@ class AgentToolPackageAdminService(
                 )
                 else -> executableResult(
                     outcome = lifecycle.installArchive(bytes),
-                    appliedNotice = "已安装并校验；默认未启用。"
+                    appliedNotice = "Installed and verified; default not enabled."
                 )
             }
         } catch (cancelled: CancellationException) {
@@ -290,24 +290,24 @@ class AgentToolPackageAdminService(
     }
 
     override suspend fun enableExecutable(packageId: String): AgentExecutablePackageActionResult =
-        executableAction(packageId, "已启用") { it.enable(packageId) }
+        executableAction(packageId, "Enabled") { it.enable(packageId) }
 
     override suspend fun disableExecutable(packageId: String): AgentExecutablePackageActionResult =
-        executableAction(packageId, "已停用") { it.disable(packageId) }
+        executableAction(packageId, "Disabled") { it.disable(packageId) }
 
     override suspend fun rollbackExecutable(packageId: String): AgentExecutablePackageActionResult =
-        executableAction(packageId, "已回滚到上一版本") { it.rollback(packageId) }
+        executableAction(packageId, "Roll Back to Previous Version") { it.rollback(packageId) }
 
     override suspend fun revokeExecutable(packageId: String): AgentExecutablePackageActionResult =
-        executableAction(packageId, "已撤销；需要手动解除撤销才能再次启用") { it.revoke(packageId) }
+        executableAction(packageId, "Undoed; manual undeactivation required to be enabled again") { it.revoke(packageId) }
 
     override suspend fun clearExecutableRevocation(
         packageId: String
     ): AgentExecutablePackageActionResult =
-        executableAction(packageId, "已解除撤销；包仍保持停用") { it.clearRevocation(packageId) }
+        executableAction(packageId, "Cancelled; packages are still disabled") { it.clearRevocation(packageId) }
 
     override suspend fun uninstallExecutable(packageId: String): AgentExecutablePackageActionResult =
-        executableAction(packageId, "已卸载并清理未引用内容") { it.uninstall(packageId) }
+        executableAction(packageId, "Unmounted and Cleared Unquoted") { it.uninstall(packageId) }
 
     override suspend fun collectExecutableGarbage(): AgentExecutablePackageActionResult {
         val lifecycle = executableLifecycle ?: return executableNotSupportedAction()
@@ -325,7 +325,7 @@ class AgentToolPackageAdminService(
             when (outcome) {
                 is ToolPackageLifecycleOutcome.Applied -> AgentExecutablePackageActionResult.Applied(
                     packageId = null,
-                    notice = "已清理 ${outcome.detail.purgedContentHashes.size} 项未引用内容。"
+                    notice = "Cleared ${outcome.detail.purgedContentHashes.size} entry is not quoted."
                 )
                 is ToolPackageLifecycleOutcome.Rejected -> AgentExecutablePackageActionResult.Rejected(
                     code = outcome.code,
@@ -381,12 +381,12 @@ class AgentToolPackageAdminService(
     ): AgentExecutablePackageActionResult = when (result) {
         is ThirdPartyTranslationInstallResult.Installed -> AgentExecutablePackageActionResult.Applied(
             packageId = result.status?.packageId ?: result.translation.mcaPackageId,
-            notice = "已按受限 main(input) 翻译安装；默认未启用。"
+            notice = "Translator installed as limited Main (input); default not enabled."
         )
         is ThirdPartyTranslationInstallResult.TranslationRejected ->
             AgentExecutablePackageActionResult.Rejected(
                 code = result.result.code.name,
-                safeMessage = "该第三方工具包不被支持（${result.result.fieldPath}）：" +
+                safeMessage = "The third party toolkit (${result.result.fieldPath}) is not supported:" +
                     result.result.safeMessage
             )
         is ThirdPartyTranslationInstallResult.InstallRejected ->
@@ -474,29 +474,29 @@ class AgentToolPackageAdminService(
     }
 
     private fun sideEffectLabel(sideEffect: AgentToolSideEffect): String = when (sideEffect) {
-        AgentToolSideEffect.READ_ONLY -> "只读"
-        AgentToolSideEffect.WORKSPACE_WRITE -> "写入工作区"
-        AgentToolSideEffect.EXTERNAL_SIDE_EFFECT -> "外部副作用"
-        AgentToolSideEffect.NETWORK -> "网络访问"
+        AgentToolSideEffect.READ_ONLY -> "Read-only"
+        AgentToolSideEffect.WORKSPACE_WRITE -> "Writing Workspace"
+        AgentToolSideEffect.EXTERNAL_SIDE_EFFECT -> "External side effects"
+        AgentToolSideEffect.NETWORK -> "Network access"
     }
 
     private fun dataClassLabel(dataClass: AgentDataClass): String = when (dataClass) {
-        AgentDataClass.PUBLIC -> "公开"
-        AgentDataClass.PRIVATE -> "私有"
-        AgentDataClass.LOCAL_ONLY -> "仅本机"
-        AgentDataClass.SECRET -> "机密"
+        AgentDataClass.PUBLIC -> "Public"
+        AgentDataClass.PRIVATE -> "Private"
+        AgentDataClass.LOCAL_ONLY -> "It's just a machine."
+        AgentDataClass.SECRET -> "Confidentiality"
     }
 
     private fun previewFailureMessage(code: AgentToolPackageErrorCode): String = when (code) {
-        AgentToolPackageErrorCode.PACKAGE_TOO_LARGE -> "工具包 ZIP 超过大小上限。"
+        AgentToolPackageErrorCode.PACKAGE_TOO_LARGE -> "The ZIP tool kit exceeds the size limit."
         AgentToolPackageErrorCode.MISSING_MANIFEST ->
-            "ZIP 根目录缺少 ${AgentToolPackageLimits.MANIFEST_FILE_NAME}。"
-        AgentToolPackageErrorCode.MANIFEST_RESOURCE_HASH_MISMATCH -> "工具包资源与清单哈希不一致。"
-        AgentToolPackageErrorCode.DUPLICATE_PACKAGE_ID -> "已存在同一 ID 且内容不同的预览，未覆盖。"
-        AgentToolPackageErrorCode.PACKAGE_CORRUPT -> "工具包预览快照已损坏。"
-        AgentToolPackageErrorCode.INVALID_SOURCE -> "所选文件来源无效。"
-        AgentToolPackageErrorCode.STORE_FAILURE -> "工具包预览存储失败。"
-        else -> "工具包未通过校验（${code.name}）。"
+            "ZIP Root Directory Missing ${AgentToolPackageLimits.MANIFEST_FILE_NAME} 。"
+        AgentToolPackageErrorCode.MANIFEST_RESOURCE_HASH_MISMATCH -> "Toolkit resources are not consistent with the Hashi inventory."
+        AgentToolPackageErrorCode.DUPLICATE_PACKAGE_ID -> "There is already a different preview of the same ID, which is not covered."
+        AgentToolPackageErrorCode.PACKAGE_CORRUPT -> "The tool kit preview snapshot has been damaged."
+        AgentToolPackageErrorCode.INVALID_SOURCE -> "Could not close temporary folder: %s"
+        AgentToolPackageErrorCode.STORE_FAILURE -> "Cannot initialise Evolution's mail component."
+        else -> "The toolkit was not validated ( ${code.name} ）。"
     }
 
     companion object {
@@ -504,14 +504,14 @@ class AgentToolPackageAdminService(
          * Real P0 invariant: every stored package binds only to code-owned read-only host
          * operations, so no per-package write/network effect can exist to display.
          */
-        internal const val READ_ONLY_SIDE_EFFECT_SUMMARY: String = "只读宿主操作"
+        internal const val READ_ONLY_SIDE_EFFECT_SUMMARY: String = "Read-only host operations"
 
         /** Same safe copy the feature coordinator uses for a thrown list failure. */
         internal const val FAILURE_CODE: String = "TOOL_PACKAGE_ADMIN_FAILED"
-        internal const val FAILURE_MESSAGE: String = "工具包列表暂时无法载入，请稍后重试。"
+        internal const val FAILURE_MESSAGE: String = "The Toolkit list cannot be loaded for the time being, please try again later."
 
         /** Label shown for a locally picked ZIP; the raw content URI never reaches the page. */
-        internal const val PREVIEW_SOURCE_LABEL: String = "本机 ZIP 预览"
+        internal const val PREVIEW_SOURCE_LABEL: String = "Home ZIP Preview"
 
         /** Typed answers for archives this page cannot preview; the message names the right action. */
         internal const val IMPORT_FORMAT_V2_CODE: String = "TOOL_PACKAGE_IMPORT_FORMAT_V2"
@@ -570,13 +570,13 @@ private fun copyContentUri(
     val uri = try {
         Uri.parse(source.value)
     } catch (_: Exception) {
-        throw AgentToolPackageAdminRejection("INVALID_SOURCE", "所选文件来源无效。")
+        throw AgentToolPackageAdminRejection("INVALID_SOURCE", "Could not close temporary folder: %s")
     }
     val input = try {
         context.contentResolver.openInputStream(uri)
     } catch (_: Exception) {
         null
-    } ?: throw AgentToolPackageAdminRejection("INVALID_SOURCE", "无法读取所选 ZIP。")
+    } ?: throw AgentToolPackageAdminRejection("INVALID_SOURCE", "Could not close temporary folder: %s")
     try {
         input.use { sourceStream ->
             FileOutputStream(destination).use { output ->
@@ -589,7 +589,7 @@ private fun copyContentUri(
                     if (total > AgentToolPackageLimits.MAX_ARCHIVE_BYTES) {
                         throw AgentToolPackageAdminRejection(
                             code = "PACKAGE_TOO_LARGE",
-                            safeMessage = "工具包 ZIP 超过大小上限。"
+                            safeMessage = "The ZIP tool kit exceeds the size limit."
                         )
                     }
                     output.write(buffer, 0, read)
@@ -647,6 +647,6 @@ private object ToolPackageMetadataOnlyFilePort : AgentWorkspaceFilePort {
 
     private fun noExecution(): AgentFileResult.Failure = AgentFileResult.Failure(
         errorCode = "TOOL_PACKAGE_ADMIN_NO_EXECUTION",
-        safeMessage = "工具包管理页不执行任何工作区操作。"
+        safeMessage = "The Toolkit management page does not perform any workspace operations."
     )
 }

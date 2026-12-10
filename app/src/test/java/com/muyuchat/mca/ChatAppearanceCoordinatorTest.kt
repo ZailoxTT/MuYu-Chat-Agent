@@ -58,7 +58,7 @@ class ChatAppearanceCoordinatorTest {
         )
 
         coordinator.importChatBackground(ChatAppearanceScope.GLOBAL, "")
-        assertTrue(statuses.contains("无法读取所选背景图片"))
+        assertTrue(statuses.contains("Unable to read selected background pictures"))
     }
 
     @Test
@@ -83,7 +83,7 @@ class ChatAppearanceCoordinatorTest {
         )
 
         coordinator.setChatAppearance(ChatAppearanceScope.ASSISTANT, ChatAppearance())
-        assertTrue(statuses.contains("当前角色不可用"))
+        assertTrue(statuses.contains("Current Role Not Available"))
     }
 
     @Test
@@ -108,7 +108,7 @@ class ChatAppearanceCoordinatorTest {
         )
 
         coordinator.setChatAppearance(ChatAppearanceScope.SESSION, ChatAppearance())
-        assertTrue(statuses.contains("请先发送一条消息，再设置当前会话背景"))
+        assertTrue(statuses.contains("Please send a message before setting the current session background"))
     }
 
     @Suppress("UNCHECKED_CAST")

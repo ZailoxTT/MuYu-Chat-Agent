@@ -54,7 +54,7 @@ internal class OpenAiChatCompletionsBoundedTransport(
                 val body = response.body
                     ?: return@withContext AgentCloudStreamTerminal.Failed(
                         AgentErrorCodes.MODEL_TERMINAL_UNVERIFIED,
-                        "云端 chat/completions 接口没有返回内容。"
+                        "Cloud bit/complements interface does not return content."
                     )
                 if (!response.isSuccessful) {
                     val errorText = runCatching {
@@ -66,7 +66,7 @@ internal class OpenAiChatCompletionsBoundedTransport(
                     }.getOrDefault("")
                     return@withContext AgentCloudStreamTerminal.Failed(
                         AgentErrorCodes.MODEL_PROTOCOL_ERROR,
-                        "云端 chat/completions 接口错误 ${response.code}: ${errorText.take(200)}",
+                        "Cloud Chat/Complements Interface Error ${response.code} : ${errorText.take(200)}",
                         AgentRetryability.AFTER_USER_ACTION
                     )
                 }
@@ -86,7 +86,7 @@ internal class OpenAiChatCompletionsBoundedTransport(
                 } catch (limit: AgentStreamLimitExceeded) {
                     return@withContext AgentCloudStreamTerminal.Failed(
                         AgentErrorCodes.MODEL_PROTOCOL_ERROR,
-                        limit.message ?: "云端响应超过 Agent 接收上限。",
+                        limit.message ?: "Cloud response exceeded the Agent reception limit.",
                         AgentRetryability.NEVER
                     )
                 }
@@ -98,7 +98,7 @@ internal class OpenAiChatCompletionsBoundedTransport(
             } else {
                 AgentCloudStreamTerminal.Failed(
                     AgentErrorCodes.MODEL_TERMINAL_UNVERIFIED,
-                    "云端 chat/completions 在 ${idleTimeoutMillis / 1000} 秒内没有发送任何数据，未取得终止事件。",
+                    "Clouds Chat/complements in ${idleTimeoutMillis / 1000} No data was sent in seconds and no termination event was obtained.",
                     AgentRetryability.SAFE_RETRY
                 )
             }
@@ -142,7 +142,7 @@ internal class AgentChatCompletionsStreamDecoder {
         root.optJSONObject("error")?.let { error ->
             failure = AgentCloudStreamTerminal.Failed(
                 AgentErrorCodes.MODEL_PROTOCOL_ERROR,
-                (error.optString("message").ifBlank { "云端返回错误" }).take(200),
+                (error.optString("message").ifBlank { "Cloud Return Error" }).take(200),
                 AgentRetryability.SAFE_RETRY
             )
             return
@@ -169,13 +169,13 @@ internal class AgentChatCompletionsStreamDecoder {
         return when {
             finishReason == "length" -> AgentCloudStreamTerminal.Failed(
                 AgentErrorCodes.MODEL_TERMINAL_UNVERIFIED,
-                "云端回答被长度上限截断，不授权后续动作。",
+                "The cloud response was cut off by the length limit and no follow-up action was authorized.",
                 AgentRetryability.SAFE_RETRY
             )
 
             finishReason == "content_filter" -> AgentCloudStreamTerminal.Failed(
                 AgentErrorCodes.MODEL_TERMINAL_UNVERIFIED,
-                "云端回答被内容策略中断。",
+                "The cloud response was interrupted by the content strategy.",
                 AgentRetryability.AFTER_USER_ACTION
             )
 

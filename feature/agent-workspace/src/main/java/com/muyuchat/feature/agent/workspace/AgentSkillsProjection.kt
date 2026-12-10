@@ -91,9 +91,9 @@ internal fun skillVersionLabel(item: AgentSkillAdminItem): String {
 }
 
 internal fun skillAllowedToolsLabel(count: Int): String = when (count) {
-    0 -> "不限制工具"
-    1 -> "1 个工具"
-    else -> String.format(Locale.ROOT, "%d 个工具", count)
+    0 -> "Unlimited Tools"
+    1 -> "1 tool"
+    else -> String.format(Locale.ROOT, "%d tools", count)
 }
 
 private const val MAX_SKILL_DESCRIPTION_CHARS = 160

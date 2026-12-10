@@ -96,7 +96,7 @@ class AgentAdvisorTest {
 
         assertNotNull(result.recommended)
         assertEquals(RiskLevel.High, result.recommended!!.risk)
-        assertTrue(result.recommended!!.reason.contains("总 35.0B / 激活 3.0B"))
+        assertTrue(result.recommended!!.reason.contains("35.0B total / 3.0B active"))
         assertEquals(4096, result.tuningPlan.nCtx)
         assertEquals("none", JSONObject(result.tuningPlan.advancedJson).optString("spec_type", "none"))
     }

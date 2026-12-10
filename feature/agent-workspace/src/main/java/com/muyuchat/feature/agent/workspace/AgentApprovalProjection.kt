@@ -45,12 +45,12 @@ internal data class ParsedApprovalSummary(
 )
 
 internal fun approvalStatusLabel(status: AgentApprovalStatus): String = when (status) {
-    AgentApprovalStatus.PENDING -> "待授权"
-    AgentApprovalStatus.APPROVED -> "已允许"
-    AgentApprovalStatus.DENIED -> "已拒绝"
-    AgentApprovalStatus.EXPIRED -> "已过期"
-    AgentApprovalStatus.CONSUMED -> "已使用"
-    AgentApprovalStatus.INVALIDATED -> "已失效"
+    AgentApprovalStatus.PENDING -> "Awaiting approval"
+    AgentApprovalStatus.APPROVED -> "Allowed"
+    AgentApprovalStatus.DENIED -> "Denied"
+    AgentApprovalStatus.EXPIRED -> "Expired"
+    AgentApprovalStatus.CONSUMED -> "Used"
+    AgentApprovalStatus.INVALIDATED -> "Expired"
 }
 
 internal fun projectApprovalUi(
@@ -64,10 +64,10 @@ internal fun projectApprovalUi(
     val expired = remainingMillis <= 0L
     val remainingMinutes = ceil(remainingMillis.coerceAtLeast(0L) / 60_000.0).toInt()
     val expiresText = if (expired) {
-        "已于 ${formatClockTime(approval.expiresAtMillis)} 过期"
+        "Already ${formatClockTime(approval.expiresAtMillis)} Expiry"
     } else {
-        "有效期至 ${formatClockTime(approval.expiresAtMillis)}" +
-            "（剩余约 ${remainingMinutes.coerceAtLeast(1)} 分钟）"
+        "Valid until ${formatClockTime(approval.expiresAtMillis)}" +
+            "(Remaining balance) ${remainingMinutes.coerceAtLeast(1)} Minutes)"
     }
 
     val readTargets = boundedTargets(summary.readTargets)
@@ -79,7 +79,7 @@ internal fun projectApprovalUi(
     val toolAction = listOfNotNull(toolLabel, actionLabel)
         .distinct()
         .joinToString(" · ")
-        .ifBlank { "工具调用" }
+        .ifBlank { "Tool Call" }
     val rawArguments = summary.argumentsSummary
     val argumentsSummary = rawArguments?.let {
         boundedSafeText(it, MAX_APPROVAL_ARGUMENT_CHARS)
@@ -96,7 +96,7 @@ internal fun projectApprovalUi(
     val source = resolveToolSource(summary.source, toolLabel)
     val pending = approval.status == AgentApprovalStatus.PENDING
     val statusLabel = if (pending && expired) {
-        "已过期"
+        "Expired"
     } else {
         approvalStatusLabel(approval.status)
     }

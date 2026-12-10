@@ -111,7 +111,7 @@ internal data class ImageHistoryExecutionFacets(
  */
 internal fun ImageGenerationHistoryMetadata.executionFacets(): ImageHistoryExecutionFacets {
     if (backend == ImageBackend.CLOUD) {
-        return ImageHistoryExecutionFacets(runtimeLabel = "云端 API")
+        return ImageHistoryExecutionFacets(runtimeLabel = "Cloud API")
     }
     val root = runCatching { JSONObject(nativeExecutionJson) }.getOrNull()
         ?: return ImageHistoryExecutionFacets()
@@ -131,7 +131,7 @@ internal fun ImageGenerationHistoryMetadata.executionFacets(): ImageHistoryExecu
         LocalImageRuntime.MNN_DIFFUSION -> "MNN Diffusion"
         LocalImageRuntime.STABLE_DIFFUSION_CPP -> "stable-diffusion.cpp"
         LocalImageRuntime.ONNX_RUNTIME -> "ONNX Runtime"
-        LocalImageRuntime.CUSTOM -> "自定义本地引擎"
+        LocalImageRuntime.CUSTOM -> "Customize local engines"
         null -> ""
     }
 
@@ -343,11 +343,11 @@ private fun String.isPrivatePathEvidenceKey(): Boolean {
 
 // P5/S49: read by the retained history-codec members (pure helper).
 internal fun LocalImageTaskMode.displayName(): String = when (this) {
-    LocalImageTaskMode.TEXT_TO_IMAGE -> "文生图"
-    LocalImageTaskMode.IMG2IMG -> "图生图"
-    LocalImageTaskMode.INPAINT -> "局部重绘"
+    LocalImageTaskMode.TEXT_TO_IMAGE -> "Vincent."
+    LocalImageTaskMode.IMG2IMG -> "Figure"
+    LocalImageTaskMode.INPAINT -> "Localally repainted"
     LocalImageTaskMode.CONTROL -> "Control"
-    LocalImageTaskMode.EDIT -> "编辑"
+    LocalImageTaskMode.EDIT -> "Edit"
 }
 
 // P5/S49: read by the retained history-codec members (pure helper).

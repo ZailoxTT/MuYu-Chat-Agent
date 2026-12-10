@@ -126,7 +126,7 @@ class VideoGenerationOwner(
                     stage = row.stage,
                     resourceState = VideoResourceState.UNCONFIRMED,
                     errorCode = VideoErrorCode.INTERRUPTED_PROCESS_DEATH,
-                    errorDetail = "进程重启时任务仍在 ${row.state}，已按中断结算",
+                    errorDetail = "The task was still in place when the process was restarted ${row.state}, settled by interruption",
                 )
             }
         }
@@ -146,7 +146,7 @@ class VideoGenerationOwner(
 
     override suspend fun deleteMedia(mediaId: VideoMediaAssetId): VideoDeleteResult {
         val publisher = mediaPublisher
-            ?: return VideoDeleteResult.Failed(mediaId, VideoErrorCode.BACKEND_UNAVAILABLE, "媒体发布链未装配")
+            ?: return VideoDeleteResult.Failed(mediaId, VideoErrorCode.BACKEND_UNAVAILABLE, "Media release chain not assembled")
         val result = publisher.deleteOwnedMedia(mediaId)
         refreshMediaProjections()
         return result
@@ -174,17 +174,17 @@ class VideoGenerationOwner(
         val revision = store.revisionById(command.revisionId.value)
             ?: return VideoSubmitResult.Rejected(
                 VideoErrorCode.WORKFLOW_INVALID,
-                "修订 ${command.revisionId.value} 不存在或未保存",
+                "Revision ${command.revisionId.value} Cannot Exist or Save",
             )
         val document = store.decodeRevisionDocument(revision)
             ?: return VideoSubmitResult.Rejected(
                 VideoErrorCode.WORKFLOW_INVALID,
-                "修订 ${command.revisionId.value} 的图无法解析",
+                "Revision ${command.revisionId.value} The chart cannot be broken",
             )
         val manifest = store.manifestFor(command.backend)
             ?: return VideoSubmitResult.Rejected(
                 VideoErrorCode.MODEL_MISSING,
-                "当前后端 ${command.backend} 未绑定模型清单",
+                "Current Backend ${command.backend} List of unbound models",
             )
         // Seed authority: an explicit retry override wins, then the draft's own conditioning seed
         // (the UI labels 0 as "random at submit"), then a fresh random draw. Without the middle
@@ -204,7 +204,7 @@ class VideoGenerationOwner(
             loraSpecs = command.loraSpecs,
         )
         if (compiled is VideoWorkflowCompiler.Result.Rejected) {
-            return VideoSubmitResult.Rejected(compiled.firstCode(), compiled.issues.firstOrNull()?.detail ?: "工作流不可编译")
+            return VideoSubmitResult.Rejected(compiled.firstCode(), compiled.issues.firstOrNull()?.detail ?: "Workstream is not compiled")
         }
         val snapshot = (compiled as VideoWorkflowCompiler.Result.Compiled).snapshot
         val target = when (command.backend) {
@@ -212,12 +212,12 @@ class VideoGenerationOwner(
                 if (command.remoteBinding != null) {
                     return VideoSubmitResult.Rejected(
                         VideoErrorCode.INPUT_INVALID,
-                        "本地后端不得携带远端 endpoint 或凭据",
+                        "Local backends should not carry remote endpoints or supporting documents",
                     )
                 }
                 executor ?: return VideoSubmitResult.Rejected(
                     VideoErrorCode.BACKEND_UNAVAILABLE,
-                    "视频执行链尚未接入（owner 已冻结快照并拒绝排队，不伪造进度）",
+                    "The video execution chain is not yet accessible (owner has frozen snapshots and refused to line up without forging progress)",
                 )
             }
 
@@ -225,23 +225,23 @@ class VideoGenerationOwner(
                 if (command.remoteBinding == null) {
                     return VideoSubmitResult.Rejected(
                         VideoErrorCode.INPUT_INVALID,
-                        "远端后端必须显式提供 endpoint；本地失败不会自动切换",
+                        "Remote backends must be visible to endpoint; local failure does not automatically switch",
                     )
                 }
                 if (document.rawSourceRef.isNullOrBlank()) {
                     return VideoSubmitResult.Rejected(
                         VideoErrorCode.WORKFLOW_UNSUPPORTED_NODE,
-                        "该修订没有保存 ComfyUI API-format 原始图，不能提交到远端",
+                        "This revision does not save the ComfyUI API-format original map and cannot be submitted to a remote end",
                     )
                 }
                 remoteExecutor ?: return VideoSubmitResult.Rejected(
                     VideoErrorCode.BACKEND_UNAVAILABLE,
-                    "远端 ComfyUI 执行链尚未装配",
+                    "Remote ComfyUI execution chain not yet assembled",
                 )
             }
 
             com.muyuchat.core.video.contract.VideoBackendKind.FAKE -> {
-                return VideoSubmitResult.Rejected(VideoErrorCode.BACKEND_UNAVAILABLE, "FAKE 后端不可用于生产提交")
+                return VideoSubmitResult.Rejected(VideoErrorCode.BACKEND_UNAVAILABLE, "FAKE Backend is not available for production submission")
             }
         }
 
@@ -260,7 +260,7 @@ class VideoGenerationOwner(
             remoteEndpointId = command.remoteBinding?.endpointId,
         )
         if (!inserted) {
-            return VideoSubmitResult.Rejected(VideoErrorCode.INPUT_INVALID, "任务写入失败（runId 冲突）")
+            return VideoSubmitResult.Rejected(VideoErrorCode.INPUT_INVALID, "Job Writing Failed (runId Conflict)")
         }
         store.appendEvent(runId.value, attemptId.value, VideoRunState.QUEUED, VideoRunStage.NONE, null, now)
         launchAttempt(runId, attemptId, requestId, snapshot, document, target, command.remoteBinding)
@@ -290,10 +290,10 @@ class VideoGenerationOwner(
                 stage = row.stage,
                 resourceState = VideoResourceState.RELEASED,
                 errorCode = null,
-                errorDetail = "排队中取消，未分配执行资源",
+                errorDetail = "Queue cancelled, no implementation resources allocated",
             )
             if (applied > 0) {
-                store.appendEvent(row.runId, row.attemptId, VideoRunState.CANCELLED, VideoRunStage.NONE, "排队中取消", now)
+                store.appendEvent(row.runId, row.attemptId, VideoRunState.CANCELLED, VideoRunStage.NONE, "Cancel in queue", now)
                 activeJobs.remove(runId)?.cancel()
                 refreshProjections()
                 return VideoCancelResult.Accepted(runId)
@@ -334,7 +334,7 @@ class VideoGenerationOwner(
                 VideoCancelResult.Accepted(runId) // another writer already recorded the request
             }
         }
-        store.appendEvent(row.runId, row.attemptId, VideoRunState.CANCEL_REQUESTED, VideoRunStage.NONE, "用户请求取消", now)
+        store.appendEvent(row.runId, row.attemptId, VideoRunState.CANCEL_REQUESTED, VideoRunStage.NONE, "User Request Cancel", now)
         // Cooperative stop ONLY: the adapter confirms physical stop by returning Stopped; killing
         // the attempt coroutine here would interrupt the adapter mid-flight and lose that
         // confirmation (the coroutine itself is only a watchdog for scope shutdown). Remote runs
@@ -351,18 +351,18 @@ class VideoGenerationOwner(
 
     override suspend fun retry(runId: VideoRunId, command: com.muyuchat.core.video.contract.VideoRetryCommand): VideoSubmitResult {
         val row = store.runById(runId.value)
-            ?: return VideoSubmitResult.Rejected(VideoErrorCode.INPUT_MISSING, "原任务不存在")
+            ?: return VideoSubmitResult.Rejected(VideoErrorCode.INPUT_MISSING, "The original task does not exist")
         if (!VideoRunTransitions.isTerminal(VideoRunState.valueOf(row.state))) {
-            return VideoSubmitResult.Rejected(VideoErrorCode.INPUT_INVALID, "原任务尚未终态，不能重试")
+            return VideoSubmitResult.Rejected(VideoErrorCode.INPUT_INVALID, "The original mission is not final. We cannot try again.")
         }
         if (row.backend == com.muyuchat.core.video.contract.VideoBackendKind.REMOTE_COMFY.name) {
             return VideoSubmitResult.Rejected(
                 VideoErrorCode.INPUT_INVALID,
-                "远端任务重试必须重新显式提供 endpoint 与凭据（凭据从不持久化）",
+                "A remote retry must be re-introduced to provide endpoints and proofs.",
             )
         }
         val snapshot = store.decodeSnapshot(row.snapshotJson, command.newSeed)
-            ?: return VideoSubmitResult.Rejected(VideoErrorCode.INPUT_INVALID, "原任务快照无法恢复")
+            ?: return VideoSubmitResult.Rejected(VideoErrorCode.INPUT_INVALID, "The original snapshot could not be restored.")
         return submit(
             VideoSubmitCommand(
                 revisionId = com.muyuchat.core.video.contract.VideoRevisionId(row.revisionId),
@@ -416,7 +416,7 @@ class VideoGenerationOwner(
                 } catch (failure: Throwable) {
                     VideoExecutionOutcome.Failed(
                         VideoErrorCode.NATIVE_EXECUTION_FAILED,
-                        "执行适配器异常：${failure.javaClass.simpleName}",
+                        "Execute adaptor anomaly: ${failure.javaClass.simpleName}",
                     )
                 }
                 settleOutcome(runId, attemptId, outcome)
@@ -431,7 +431,7 @@ class VideoGenerationOwner(
                             runId.value, attemptId.value, row.stateVersion, row.state,
                             VideoRunState.INTERRUPTED, row.stage,
                             VideoResourceState.UNCONFIRMED,
-                            VideoErrorCode.INTERRUPTED_PROCESS_DEATH, "执行协程被取消且未确认物理停止",
+                            VideoErrorCode.INTERRUPTED_PROCESS_DEATH, "The execution process was cancelled and the physical stoppage was not confirmed",
                         )
                     }
                 }
@@ -518,9 +518,9 @@ class VideoGenerationOwner(
                         VideoResourceState.RELEASED,
                         VideoErrorCode.CANCELLED_AFTER_NATIVE_STOP,
                         if (remote) {
-                            "本机已停止等待；远端任务可能仍在运行（未确认远端取消）"
+                            "The aircraft has stopped waiting; a remote mission may still be in operation (no remote cancellation confirmed)"
                         } else {
-                            "native 已停止且资源已释放"
+                            "No, no, no, no."
                         },
                     )
                 } else {
@@ -529,7 +529,7 @@ class VideoGenerationOwner(
                         VideoRunState.FAILED,
                         VideoResourceState.RELEASED,
                         VideoErrorCode.NATIVE_EXECUTION_FAILED,
-                        "执行器在未收到取消请求时停止",
+                        "Executor stops when no request for cancellation is received",
                     )
                 }
             }
@@ -552,7 +552,7 @@ class VideoGenerationOwner(
                 VideoRunState.CANCELLED,
                 VideoResourceState.RELEASED,
                 VideoErrorCode.CANCELLED_AFTER_NATIVE_STOP,
-                "取消请求先于发布提交，未发布成功媒体",
+                "Cancel request before release submission, failed to publish successful media",
             )
         }
     }
@@ -577,7 +577,7 @@ class VideoGenerationOwner(
                 VideoRunState.FAILED,
                 VideoResourceState.RELEASED,
                 VideoErrorCode.NATIVE_EXECUTION_FAILED,
-                "执行器在未到达编码阶段时报告成功（阶段链不完整）",
+                "Executor reports success without reaching the coding stage (stage chain incomplete)",
             )
             return
         }
@@ -591,7 +591,7 @@ class VideoGenerationOwner(
                 VideoRunState.FAILED,
                 VideoResourceState.RELEASED,
                 VideoErrorCode.PUBLISH_FAILED,
-                "无法进入发布阶段",
+                "Unable to go into the publishing phase",
             )
             return
         }
@@ -614,7 +614,7 @@ class VideoGenerationOwner(
                 VideoRunState.FAILED,
                 VideoResourceState.RELEASED,
                 VideoErrorCode.PUBLISH_FAILED,
-                "运行快照无法恢复，拒绝发布",
+                "Runshot could not be restored. Release denied.",
             )
             return
         }
@@ -641,7 +641,7 @@ class VideoGenerationOwner(
                         attemptId.value,
                         VideoRunState.COMPLETED,
                         VideoRunStage.FINALIZE,
-                        "已发布媒体 ${result.record.mediaId}",
+                        "${result.record.mediaId} ZPS",
                         clock(),
                     )
                     publisher.finalizePublish(runId.value, result.record)
@@ -656,7 +656,7 @@ class VideoGenerationOwner(
                             VideoRunState.CANCELLED,
                             VideoResourceState.RELEASED,
                             VideoErrorCode.CANCELLED_AFTER_NATIVE_STOP,
-                            "发布提交前取消已生效；文件保留为待对账隔离项",
+                            "Cancelled effective before release; document retained as pending reconciliation item",
                         )
                     } else if (freshState != null && fresh != null && !VideoRunTransitions.isTerminal(freshState)) {
                         transitionOutcome(
@@ -664,7 +664,7 @@ class VideoGenerationOwner(
                             VideoRunState.FAILED,
                             VideoResourceState.RELEASED,
                             VideoErrorCode.PUBLISH_FAILED,
-                            "运行状态已变化，媒体事务未提交",
+                            "Operation status changed, media services not submitted",
                         )
                     }
                 }
@@ -679,7 +679,7 @@ class VideoGenerationOwner(
                         VideoRunState.CANCELLED,
                         VideoResourceState.RELEASED,
                         VideoErrorCode.CANCELLED_AFTER_NATIVE_STOP,
-                        "取消请求先于发布提交，已清理暂存媒体",
+                        "Cancel request filed before release and cleared pending media",
                     )
                 }
             }

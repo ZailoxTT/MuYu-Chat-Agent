@@ -55,7 +55,7 @@ import java.security.MessageDigest
     internal fun ModelStoreRepository.validateForLoadImpl(id: String): ModelCompatibilityResult {
         val model = getModel(id) ?: return ModelCompatibilityResult(
             canLoad = false,
-            title = "模型清单不存在",
+            title = "Model manifest not found",
             details = id
         )
         val file = File(model.path)
@@ -89,7 +89,7 @@ import java.security.MessageDigest
         if (!readiness.canLoad) {
             return ModelCompatibilityResult(
                 canLoad = false,
-                title = "MNN 模型包不完整",
+                title = "The MNN model bundle is incomplete",
                 details = readiness.diagnosticSummary()
             )
         }
@@ -112,7 +112,7 @@ import java.security.MessageDigest
             ) {
                 return ModelCompatibilityResult(
                     canLoad = true,
-                    title = "MNN 模型包校验通过",
+                    title = "MNN model bundle verification passed",
                     details = "runtime=${model.runtime.storageValue}, core=${formatBytes(coreSize)}"
                 )
             }
@@ -132,7 +132,7 @@ import java.security.MessageDigest
             // are the fast load-time integrity check; the real native load remains authoritative.
             return ModelCompatibilityResult(
                 canLoad = true,
-                title = "MNN 模型包校验通过",
+                title = "MNN model bundle verification passed",
                 details = "runtime=${model.runtime.storageValue}, core=${formatBytes(coreSize)}"
             )
         }
@@ -150,7 +150,7 @@ import java.security.MessageDigest
         return if (coreFingerprintOk || legacyDirectoryFingerprintOk || hasReadableCore) {
             ModelCompatibilityResult(
                 canLoad = true,
-                title = "MNN 模型包校验通过",
+                title = "MNN model bundle verification passed",
                 details = "runtime=${model.runtime.storageValue}, core=${formatBytes(coreSize)}"
             )
         } else {
@@ -161,25 +161,25 @@ import java.security.MessageDigest
             )
             ModelCompatibilityResult(
                 canLoad = false,
-                title = "MNN 模型包校验失败",
-                details = "核心组件不可读或为空，请重新下载 MNN 引擎包"
+                title = "MNN model bundle verification failed",
+                details = "Required components are empty or unreadable. Download the MNN engine bundle again"
             )
         }
     }
 
     private fun ModelStoreRepository.validateQairtBundle(model: ModelManifest, bundleDir: File): ModelCompatibilityResult {
         if (!bundleDir.exists()) {
-            return ModelCompatibilityResult(false, "QAIRT 模型包不存在", bundleDir.absolutePath)
+            return ModelCompatibilityResult(false, "QAIRT model bundle not found", bundleDir.absolutePath)
         }
         if (!bundleDir.isDirectory) {
-            return ModelCompatibilityResult(false, "QAIRT 模型包路径不是目录", bundleDir.absolutePath)
+            return ModelCompatibilityResult(false, "The QAIRT model bundle path does not point to a directory", bundleDir.absolutePath)
         }
         val readiness = QairtBundleReadinessAnalyzer.analyze(bundleDir)
         if (!readiness.canLoad) {
             return ModelCompatibilityResult(
                 canLoad = false,
-                title = "QAIRT 模型包不完整",
-                details = readiness.diagnosticSummary() + " 请删除后重新下载完整 GenieX QAIRT zip 包。"
+                title = "The QAIRT model bundle is incomplete",
+                details = readiness.diagnosticSummary() + " Delete it and download the complete GenieX QAIRT ZIP again."
             )
         }
         val size = directorySize(bundleDir)
@@ -193,7 +193,7 @@ import java.security.MessageDigest
         val graphProfile = QairtBundleRiskAnalyzer.analyze(bundleDir)
         return ModelCompatibilityResult(
             canLoad = true,
-            title = "QAIRT 模型包校验通过",
+            title = "QAIRT model bundle verification passed",
             details = "runtime=${model.runtime.storageValue}, files=${bundleDir.walkTopDown().count { it.isFile }}, " +
                 "size=${formatBytes(size)}, ${readiness.diagnosticSummary()} ${graphProfile.diagnosticSummary()}"
         )

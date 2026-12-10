@@ -60,11 +60,11 @@ internal suspend fun runLoopbackApiStreamSmokeFor(): LocalApiStreamSmokeResult =
         )
         val visibleSeen = response.contains("visible answer")
         val doneSeen = response.contains("data: [DONE]")
-        if (!response.startsWith("HTTP/1.1 200 OK")) error("本机 API smoke 返回异常")
-        if (!visibleSeen) error("本机 API smoke 未收到可见正文")
-        if (!doneSeen) error("本机 API smoke 未收到 [DONE] 终止帧")
-        if (response.contains("[MCA 提示]")) error("本机 API smoke 仍出现隐藏思考占位提示")
-        if (stopCalls.get() != 0) error("本机 API smoke 触发了 stopGeneration")
+        if (!response.startsWith("HTTP/1.1 200 OK")) error("API smoke returns abnormal")
+        if (!visibleSeen) error("This machine API smoke did not receive visible text")
+        if (!doneSeen) error("API smoke not received [DONE] Terminating frame")
+        if (response.contains("[MCA 提示]")) error("The API smoke still shows a hint of hidden thinking.")
+        if (stopCalls.get() != 0) error("The API smoke triggers stopGeneration")
         LocalApiStreamSmokeResult(
             visibleContentSeen = true,
             doneSeen = true,
@@ -95,7 +95,7 @@ internal suspend fun runLoopbackEngineStreamSmokeFor(params: GenerationParams): 
                 JSONArray().put(
                     JSONObject()
                         .put("role", "user")
-                        .put("content", "用一句中文回答：本机 API 实流自检完成。")
+                        .put("content", "Answer in Chinese: This machine API is self-censored.")
                 )
             )
             .toString()
@@ -111,12 +111,12 @@ internal suspend fun runLoopbackEngineStreamSmokeFor(params: GenerationParams): 
             )
         }
         if (!response.startsWith("HTTP/1.1 200 OK")) {
-            error("本机 API 实流 smoke 返回异常：${response.lineSequence().firstOrNull().orEmpty()}")
+            error("Current smoke returns abnormal: ${response.lineSequence().firstOrNull().orEmpty()}")
         }
-        if (!response.contains("data: [DONE]")) error("本机 API 实流 smoke 未收到 [DONE] 终止帧")
-        if (response.contains("[MCA 提示]")) error("本机 API 实流 smoke 仍出现隐藏思考占位提示")
+        if (!response.contains("data: [DONE]")) error("This machine API current smoke did not receive [DONE] termination frame")
+        if (response.contains("[MCA 提示]")) error("Inner API current smoke still shows a hidden thought position hint")
         val visibleSeen = Regex(""""content"\s*:\s*"(?!")""").containsMatchIn(response)
-        if (!visibleSeen) error("本机 API 实流 smoke 未收到可见正文")
+        if (!visibleSeen) error("Current Smoke does not receive visible text")
         LocalApiStreamSmokeResult(
             visibleContentSeen = true,
             doneSeen = true,

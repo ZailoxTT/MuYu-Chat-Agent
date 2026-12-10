@@ -45,7 +45,7 @@ internal fun localApiBusyStateFor(state: MainUiState, tuningJson: () -> String):
     return LocalApiBusyState(
         busy = true,
         code = busyCode,
-        message = state.statusMessage ?: "本地模型运行时正在执行独占操作，请稍后重试。",
+        message = state.statusMessage ?: "The local model is in the process of being operated with exclusive ownership, and please try again later.",
         retryAfterMs = 1_000L,
         detailsJson = tuningJson()
     )
@@ -71,7 +71,7 @@ internal fun localApiPreflightFor(
             return LocalApiPreflightResult.Rejected(
                 httpStatus = 409,
                 code = "model_mismatch",
-                message = "请求的模型不是当前正式 MainActivity 已加载模型。",
+                message = "The requested model is not the current official MainActivity loaded model.",
                 detailsJson = JSONObject()
                     .put("requestedModel", requestedModel)
                     .put("loadedModelId", state.loadedModelId)
@@ -133,7 +133,7 @@ internal fun localApiTuningJobFor(
         ?: return LocalApiControlResult.Rejected(
             httpStatus = 404,
             code = "tuning_job_not_found",
-            message = "未找到调优任务：$requested"
+            message = "No job to be done was found: ${requested}"
         )
     return LocalApiControlResult.Success(
         JSONObject(tuningJson())
@@ -212,26 +212,26 @@ internal fun localApiCreateTuningJobFor(
         ?: return localApiTuningRejected(
             httpStatus = 409,
             code = "model_not_loaded",
-            message = "请先通过正式 MainActivity 加载本地模型。"
+            message = "Please load local models through the official MainActivity."
         )
     val model = activeModelForRuntimeProfile()
         ?: return localApiTuningRejected(
             httpStatus = 409,
             code = "model_not_loaded",
-            message = "当前模型没有可调优的本地运行身份。"
+            message = "The current model does not have a monetized local running identity."
         )
     if (engine.activeExecutionProfile() == null) {
         return localApiTuningRejected(
             httpStatus = 409,
             code = "profile_not_loaded",
-            message = "当前模型尚未建立 active execution profile。"
+            message = "The current model has not been created."
         )
     }
     if (!localApiModelMatches(request.modelId, state, model)) {
         return localApiTuningRejected(
             httpStatus = 409,
             code = "model_mismatch",
-            message = "调优请求的模型不是当前正式 MainActivity 已加载模型。",
+            message = "The model for the request is not currently official MainActivity loaded.",
             details = JSONObject()
                 .put("requestedModel", request.modelId)
                 .put("loadedModelId", state.loadedModelId)
@@ -242,14 +242,14 @@ internal fun localApiCreateTuningJobFor(
         ?: return localApiTuningRejected(
             httpStatus = 400,
             code = "invalid_tuning_mode",
-            message = "mode 仅支持 quick、standard、deep 或 power_save。"
+            message = "Mode only supports quick, Standard, Deep or power_save."
         )
     val requestedPreference = localApiPerformancePreference(request.performancePreference)
     if (!request.performancePreference.isNullOrBlank() && requestedPreference == null) {
         return localApiTuningRejected(
             httpStatus = 400,
             code = "invalid_performance_preference",
-            message = "performancePreference 仅支持 balanced、speed、quality、long_context 或 power_save。"
+            message = "Only Balanced, Speed, Quality, Long_context or Power_Save are supported."
         )
     }
     val preference = requestedPreference ?: if (debugMode == AgentDebugMode.PowerSave) {
@@ -263,14 +263,14 @@ internal fun localApiCreateTuningJobFor(
         return localApiTuningRejected(
             httpStatus = 409,
             code = "tuning_state_unavailable",
-            message = error.message ?: "无法读取当前调优任务状态。"
+            message = error.message ?: "Could not close temporary folder: %s"
         )
     }
     if (existing != null) {
         return localApiTuningConflict(
             action = "create",
             activeJobId = existing.jobId,
-            message = "当前模型已有未结束的调优任务。"
+            message = "The current model has an uncompleted task of embedding."
         )
     }
     localApiExclusiveLifecycleConflict("create")?.let { return it }
@@ -286,15 +286,15 @@ internal fun localApiCreateTuningJobFor(
         return localApiTuningRejected(
             httpStatus = 409,
             code = "tuning_create_conflict",
-            message = error.message ?: "调优任务创建失败。"
+            message = error.message ?: "Modified task creation failed."
         )
     }
     assignActiveTuningJobId(job.jobId)
     updateUiState {
         it.copy(
             tuningJobState = AgentTuningJobState.QUEUED,
-            tuningPhase = "等待取得调优生命周期",
-            statusMessage = "Local API 已创建调优任务，正在进入安全候选搜索。"
+            tuningPhase = "Waiting for an optimisation life cycle",
+            statusMessage = "Local API has created an optimisation mission and is entering a secure candidate search."
         )
     }
     val started = startAgentTuning(
@@ -311,7 +311,7 @@ internal fun localApiCreateTuningJobFor(
                     state = PersistedTuningJobState.FAILED,
                     phase = "START_REJECTED",
                     failureCode = "LIFECYCLE_CONFLICT",
-                    failureSummary = "调优任务未能取得运行时生命周期所有权。"
+                    failureSummary = "Modified assignments do not acquire life cycle ownership."
                 )
             }
         }.getOrNull()
@@ -319,14 +319,14 @@ internal fun localApiCreateTuningJobFor(
         updateUiState {
             it.copy(
                 tuningJobState = AgentTuningJobState.FAILED,
-                tuningPhase = "启动冲突",
-                statusMessage = "调优任务未能启动，运行时状态已变化。"
+                tuningPhase = "Commence conflict",
+                statusMessage = "The modulation task could not be started and the running-time status has changed."
             )
         }
         return localApiTuningConflict(
             action = "create",
             activeJobId = failed?.jobId,
-            message = "调优任务未能启动，运行时状态已变化。"
+            message = "The modulation task could not be started and the running-time status has changed."
         )
     }
     return com.muyuchat.api.local.LocalApiControlResult.Success(
@@ -352,22 +352,22 @@ internal fun localApiApplyTuningJobFor(
     port: LocalApiTuningControlPort
 ): LocalApiControlResult = with(port) {
     val identity = activeRuntimeIdentity()
-        ?: return localApiTuningRejected(409, "model_not_loaded", "当前没有已加载的本地模型。")
+        ?: return localApiTuningRejected(409, "model_not_loaded", "Currently, there are no loaded local models.")
     if (activeModelForRuntimeProfile() == null) {
-        return localApiTuningRejected(409, "model_not_loaded", "当前模型没有可应用的运行配置。")
+        return localApiTuningRejected(409, "model_not_loaded", "The current model does not have an operational configuration that can be applied.")
     }
     val job = runCatching {
         runBlocking(Dispatchers.IO) { tuningJob(jobId) }
     }.getOrNull() ?: return localApiTuningRejected(
         httpStatus = 404,
         code = "tuning_job_not_found",
-        message = "未找到调优任务：$jobId"
+        message = "No job to be done was found: ${jobId}"
     )
     if (job.identityKey != identity.identityHash) {
         return localApiTuningRejected(
             409,
             "tuning_job_model_mismatch",
-            "该调优任务不属于当前已加载模型。"
+            "This task is not part of the currently loaded model."
         )
     }
     localApiExclusiveLifecycleConflict("apply", allowedStagedJobId = jobId)?.let { return it }
@@ -377,28 +377,28 @@ internal fun localApiApplyTuningJobFor(
         return localApiTuningRejected(
             409,
             "pending_profile_unavailable",
-            error.message ?: "无法读取 staged candidate。"
+            error.message ?: "Can not get message: %s %s"
         )
     }
     if (pending == null || pending.journal.jobId != jobId) {
         return localApiTuningRejected(
             409,
             "staged_candidate_not_found",
-            "该任务没有可应用的 staged candidate。"
+            "There is no applicable service for this task."
         )
     }
     if (pending.journal.state != TuningJournalState.STAGED.name) {
         return localApiTuningRejected(
             409,
             "staged_candidate_not_ready",
-            "候选事务当前处于 ${pending.journal.state.lowercase()}，不能重复应用。"
+            "Candidates are in the middle of the campaign. ${pending.journal.state.lowercase()}, application cannot be repeated."
         )
     }
     if (job.state !in setOf(PersistedTuningJobState.PAUSED.name, PersistedTuningJobState.RUNNING.name)) {
         return localApiTuningRejected(
             409,
             "tuning_apply_state_conflict",
-            "调优任务当前处于 ${job.state.lowercase()}，不能应用 staged candidate。"
+            "Optimizing task currently in place ${job.state.lowercase()}, cannot apply staged candidate."
         )
     }
     assignActiveTuningJobId(jobId)
@@ -409,8 +409,8 @@ internal fun localApiApplyTuningJobFor(
             busy = true,
             engineLifecycle = AgentEngineLifecycle.RELOADING,
             tuningJobState = AgentTuningJobState.VALIDATING,
-            tuningPhase = "等待应用 staged candidate",
-            statusMessage = "Local API 已接受 apply，正在取得运行时生命周期。"
+            tuningPhase = "Waiting for application",
+            statusMessage = "Local API has accepted apply, is gaining a run-time life cycle."
         )
     }
     launchTuningApply(pending)
@@ -437,36 +437,36 @@ internal fun localApiRollbackTuningFor(
     port: LocalApiTuningControlPort
 ): LocalApiControlResult = with(port) {
     val identity = activeRuntimeIdentity()
-        ?: return localApiTuningRejected(409, "model_not_loaded", "当前没有已加载的本地模型。")
+        ?: return localApiTuningRejected(409, "model_not_loaded", "Currently, there are no loaded local models.")
     val model = activeModelForRuntimeProfile()
-        ?: return localApiTuningRejected(409, "model_not_loaded", "当前模型没有可回滚的运行配置。")
+        ?: return localApiTuningRejected(409, "model_not_loaded", "The current model does not have a running configuration to roll back.")
     val runtimeState = runCatching {
         runBlocking(Dispatchers.IO) { currentRuntimeState(identity.identityHash) }
     }.getOrElse { error ->
-        return localApiTuningRejected(409, "rollback_state_unavailable", error.message ?: "无法读取回滚状态。")
-    } ?: return localApiTuningRejected(409, "rollback_not_available", "当前运行配置尚未持久化。")
+        return localApiTuningRejected(409, "rollback_state_unavailable", error.message ?: "Could not close temporary folder: %s")
+    } ?: return localApiTuningRejected(409, "rollback_not_available", "The current operating configuration is not sustainable.")
     runtimeState.activeJob?.let { activeJob ->
         return localApiTuningConflict(
             action = "rollback",
             activeJobId = activeJob.jobId,
-            message = "存在未结束的调优任务，不能并发回滚。"
+            message = "Unfinished task of reprioritization exists and cannot be sent back."
         )
     }
     localApiExclusiveLifecycleConflict("rollback")?.let { return it }
     val active = runtimeState.activeProfile
-        ?: return localApiTuningRejected(409, "rollback_not_available", "当前没有 committed profile。")
+        ?: return localApiTuningRejected(409, "rollback_not_available", "Currently there is no defined profile.")
     val rollbackTarget = active.parentCommittedProfileId
         ?: runtimeState.pointers?.lastKnownGoodProfileId?.takeIf { it != active.profileId }
     if (rollbackTarget == null) {
-        return localApiTuningRejected(409, "rollback_not_available", "当前 profile 没有更早的稳定版本可回滚。")
+        return localApiTuningRejected(409, "rollback_not_available", "There is currently no earlier stable version to roll back.")
     }
     updateUiState {
         it.copy(
             busy = true,
             engineLifecycle = AgentEngineLifecycle.ROLLING_BACK,
             tuningJobState = AgentTuningJobState.RECOVERING,
-            tuningPhase = "等待回滚生命周期",
-            statusMessage = "Local API 已接受 rollback，正在取得运行时生命周期。"
+            tuningPhase = "Waiting for rollback life cycle",
+            statusMessage = "Local API accepts rollback, which is gaining a run-time life cycle."
         )
     }
     launchTuningRollback(identity, model)

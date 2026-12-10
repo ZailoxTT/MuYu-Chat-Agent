@@ -112,7 +112,7 @@ internal fun RecommendedModelCompactCard(
         deviceIsSnapdragon = host.state.deviceIsSnapdragon
     )
     var detailsExpanded by rememberSaveable(model.id) { mutableStateOf(false) }
-    val fitColor = if (state.fitLabel == "低于建议内存") {
+    val fitColor = if (state.fitLabel == "Below recommended RAM") {
         MaterialTheme.colorScheme.error
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
@@ -141,7 +141,7 @@ internal fun RecommendedModelCompactCard(
             }
         }
         Text(
-            "功能：${state.capabilityLine} · ${state.specificationLine}",
+            "Function: ${state.capabilityLine} · ${state.specificationLine}",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
@@ -181,7 +181,7 @@ internal fun RecommendedModelCompactCard(
         RecommendedCardInstallStatus(state)
         RecommendedCardBlockLine(state)
         McaButton(style = McaButtonStyle.Text, onClick = { detailsExpanded = !detailsExpanded }) {
-            Text(if (detailsExpanded) "收起详情" else "详情")
+            Text(if (detailsExpanded) "Collapse Details" else "Details")
         }
         AnimatedVisibility(
             visible = detailsExpanded,
@@ -192,7 +192,7 @@ internal fun RecommendedModelCompactCard(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    "后端：${state.routeLabel}",
+                    "Backend: ${state.routeLabel}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

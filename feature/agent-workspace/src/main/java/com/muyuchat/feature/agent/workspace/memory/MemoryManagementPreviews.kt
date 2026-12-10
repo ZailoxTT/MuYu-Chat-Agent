@@ -18,20 +18,20 @@ import com.muyuchat.core.designsystem.McaTheme
 private fun previewSpaces(): List<MemorySpaceRowUi> = listOf(
     MemorySpaceRowUi(
         spaceId = "space-preferences",
-        displayName = "偏好",
+        displayName = "Preferences",
         description = "",
         itemCount = 3,
-        itemsLabel = "3 条记忆",
-        egressLabel = "仅本地",
+        itemsLabel = "3 Memories",
+        egressLabel = "Locally Only",
         updatedLabel = "10:24"
     ),
     MemorySpaceRowUi(
         spaceId = "space-projects",
-        displayName = "项目笔记",
-        description = "任务复盘与接口约定",
+        displayName = "Project notes",
+        description = "Job Rewinding and Interface Engagement",
         itemCount = 12,
-        itemsLabel = "12 条记忆",
-        egressLabel = "仅本地",
+        itemsLabel = "12 Memories",
+        egressLabel = "Locally Only",
         updatedLabel = null
     )
 )
@@ -40,33 +40,33 @@ private fun previewItems(): List<MemoryItemRowUi> = listOf(
     MemoryItemRowUi(
         spaceId = "space-preferences",
         itemId = "memory-1",
-        title = "明天九点开会",
-        excerpt = "明天九点开会",
+        title = "The meeting's tomorrow at 9:00",
+        excerpt = "The meeting's tomorrow at 9:00",
         revision = 2L,
-        sourceLabel = "自动提取",
-        updatedLabel = "2 分钟前",
+        sourceLabel = "Autoextract",
+        updatedLabel = "Two minutes ago",
         revoked = false,
         hasSourceRef = true
     ),
     MemoryItemRowUi(
         spaceId = "space-preferences",
         itemId = "memory-2",
-        title = "我喜欢喝乌龙茶",
-        excerpt = "我喜欢喝乌龙茶",
+        title = "I like to drink ulong tea",
+        excerpt = "I like to drink ulong tea",
         revision = 1L,
-        sourceLabel = "手动记录",
-        updatedLabel = "1 小时前",
+        sourceLabel = "Manual Recording",
+        updatedLabel = "1 hour ago",
         revoked = false,
         hasSourceRef = false
     ),
     MemoryItemRowUi(
         spaceId = "space-preferences",
         itemId = "memory-3",
-        title = "已删除的旧偏好",
-        excerpt = "已删除的旧偏好，可在显示已删除后恢复。",
+        title = "Deleted preference",
+        excerpt = "The old preference that has been deleted can be restored after the display has been deleted.",
         revision = 3L,
-        sourceLabel = "文件导入",
-        updatedLabel = "3 天前",
+        sourceLabel = "File Import",
+        updatedLabel = "3 Days ago",
         revoked = true,
         hasSourceRef = true
     )
@@ -75,19 +75,19 @@ private fun previewItems(): List<MemoryItemRowUi> = listOf(
 private fun previewCandidates(): List<MemoryCandidateRowUi> = listOf(
     MemoryCandidateRowUi(
         candidateId = "candidate-1",
-        title = "周五发版",
-        text = "请记住：周五发版",
-        confidenceLabel = "高",
-        originLabel = "规则：remember_explicit",
+        title = "Friday edition",
+        text = "Remember: Friday",
+        confidenceLabel = "High",
+        originLabel = "Rule: number_explicit",
         duplicateLabel = null
     ),
     MemoryCandidateRowUi(
         candidateId = "candidate-2",
-        title = "喜欢乌龙茶",
-        text = "我喜欢喝乌龙茶",
-        confidenceLabel = "中",
-        originLabel = "模型：local-fake-v1",
-        duplicateLabel = "已存在于该空间"
+        title = "Love the ulong tea",
+        text = "I like to drink ulong tea",
+        confidenceLabel = "Medium",
+        originLabel = "Model: local-fake-v1",
+        duplicateLabel = "Exists in that space"
     )
 )
 
@@ -103,13 +103,13 @@ private fun loadedState(
     itemsTotal = if (includeRevoked) items.size else items.count { !it.revoked },
     hasMoreItems = true,
     candidates = previewCandidates(),
-    candidatesSubmittedLabel = "刚刚",
-    semanticLabel = "仅词法检索（未配置本地向量）"
+    candidatesSubmittedLabel = "Just now",
+    semanticLabel = "Word only search (no local vector configured)"
 )
 
 private fun previewActions(): MemoryManagementActions = MemoryManagementActions()
 
-@Preview(name = "记忆管理-已加载", showBackground = true, widthDp = 400, heightDp = 900)
+@Preview(name = "Memory Management - Loaded", showBackground = true, widthDp = 400, heightDp = 900)
 @Composable
 private fun MemoryManagementLoadedPreview() {
     McaTheme {
@@ -119,7 +119,7 @@ private fun MemoryManagementLoadedPreview() {
     }
 }
 
-@Preview(name = "记忆管理-含已删除", showBackground = true, widthDp = 400, heightDp = 900)
+@Preview(name = "Memory Management - Contained Deleted", showBackground = true, widthDp = 400, heightDp = 900)
 @Composable
 private fun MemoryManagementRevokedPreview() {
     McaTheme {
@@ -129,7 +129,7 @@ private fun MemoryManagementRevokedPreview() {
     }
 }
 
-@Preview(name = "记忆管理-空态", showBackground = true, widthDp = 400, heightDp = 700)
+@Preview(name = "Memory management - empty", showBackground = true, widthDp = 400, heightDp = 700)
 @Composable
 private fun MemoryManagementEmptyPreview() {
     McaTheme {
@@ -140,7 +140,7 @@ private fun MemoryManagementEmptyPreview() {
                     selectedSpaceId = "space-preferences",
                     items = emptyList(),
                     itemsTotal = 0,
-                    semanticLabel = "仅词法检索（未配置本地向量）"
+                    semanticLabel = "Word only search (no local vector configured)"
                 ),
                 actions = previewActions()
             )
@@ -148,7 +148,7 @@ private fun MemoryManagementEmptyPreview() {
     }
 }
 
-@Preview(name = "记忆管理-错误与编辑", showBackground = true, widthDp = 400, heightDp = 900)
+@Preview(name = "Memory Management - Errors & Edit", showBackground = true, widthDp = 400, heightDp = 900)
 @Composable
 private fun MemoryManagementErrorEditorPreview() {
     McaTheme {
@@ -157,12 +157,12 @@ private fun MemoryManagementErrorEditorPreview() {
                 state = loadedState().copy(
                     actionError = MemoryManagementErrorUi(
                         code = "MEMORY_REVISION_CONFLICT",
-                        message = "该条目已被其他操作修改，请重新打开后再保存。"
+                        message = "The entry has been modified by another operation, and please reopen it and save it."
                     ),
                     editor = MemoryEditorUi(
                         itemId = "memory-1",
-                        title = "明天九点开会",
-                        text = "明天九点开会，地点在三层会议室。",
+                        title = "The meeting's tomorrow at 9:00",
+                        text = "The meeting will be held tomorrow at 9:00 p.m. in the third floor conference room.",
                         expectedRevision = 2L,
                         loading = false
                     )

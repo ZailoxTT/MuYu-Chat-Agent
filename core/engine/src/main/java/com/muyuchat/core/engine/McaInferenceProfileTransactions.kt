@@ -318,35 +318,35 @@ internal suspend fun McaInferenceService.rollbackAuthorizedPendingLocked(
 internal fun CompletionPreflight.Rejected.userFacingPresentation(): PreflightRejectionPresentation =
         when (code) {
             "model_not_loaded" -> PreflightRejectionPresentation(
-                message = "模型运行参数尚未就绪，请重新加载当前模型后再试。",
+                message = "Model runtime settings are unavailable. Reload the current model and retry.",
                 action = "load_model"
             )
             "model_mismatch" -> PreflightRejectionPresentation(
-                message = "请求的模型与当前已加载模型不一致，请切换到正确的模型后再试。",
+                message = "The requested model differs from the loaded model. Switch models and retry.",
                 action = "select_model"
             )
             "active_profile_drift" -> PreflightRejectionPresentation(
-                message = "当前模型的实际运行参数与已保存配置不一致，请重新加载当前模型后再试。",
+                message = "The active model settings differ from the saved configuration. Reload the current model and retry.",
                 action = "reload_model"
             )
             "model_reload_required" -> PreflightRejectionPresentation(
-                message = "本次请求修改了需要重新加载模型的参数，请先应用参数并重新加载模型。",
+                message = "This request changes settings that require a model reload. Apply the settings and reload the model.",
                 action = "apply_and_reload"
             )
             "model_reload_required_authorized" -> PreflightRejectionPresentation(
-                message = "新模型参数已获授权，但模型尚未完成重新加载，请重新加载后再试。",
+                message = "The new model settings were authorized. Reload the model before retrying.",
                 action = "reload_model"
             )
             "execution_override_forbidden" -> PreflightRejectionPresentation(
-                message = "本次请求包含不允许临时修改的运行参数，请在模型参数中应用后再试。",
+                message = "This request changes runtime settings that require a permanent update. Apply them in the model settings and retry.",
                 action = "review_parameters"
             )
             "model_behavior_override_forbidden" -> PreflightRejectionPresentation(
-                message = "本次请求包含模板或模型行为参数，请通过受信任的模型配置应用并完成校验。",
+                message = "This request includes template or model behavior settings. Apply and verify them through a trusted model configuration.",
                 action = "review_parameters"
             )
             else -> PreflightRejectionPresentation(
-                message = "模型参数校验未通过，请检查模型参数后重试。",
+                message = "Model settings failed validation. Check the settings and retry.",
                 action = "review_parameters"
             )
         }

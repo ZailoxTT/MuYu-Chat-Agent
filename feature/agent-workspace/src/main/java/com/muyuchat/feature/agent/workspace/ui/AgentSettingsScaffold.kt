@@ -66,7 +66,7 @@ internal fun AgentSettingsScaffold(
                         enabled = refreshEnabled,
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
-                        Text("刷新")
+                        Text("Refresh")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

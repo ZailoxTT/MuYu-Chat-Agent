@@ -313,10 +313,10 @@ internal suspend fun QnnHtpExecutionContext.runQnnHtpExecution(): LocalImageResu
                     null
                 }
                 if (cancellationRequested.get()) {
-                    error("本地生图已停止")
+                    error("Local map stopped.")
                 }
 
-                progress("sampling", "正在骁龙 NPU 上运行 QNN UNet 和 VAE")
+                progress("sampling", "Running QNN UNet and VAE on the NPU")
                 var sharedQnnLastJournalProgress: LocalImageProgress? = null
                 var sharedQnnNativeCompletedSuccessfully = false
                 val raw = if (usesSplitQnnWorkers) {
@@ -403,7 +403,7 @@ internal suspend fun QnnHtpExecutionContext.runQnnHtpExecution(): LocalImageResu
                         }
                     error(
                         if (json.optBoolean("cancelled", false)) {
-                            "本地生图已停止"
+                            "Local map stopped."
                         } else {
                             json.optString("message").ifBlank { "Snapdragon NPU image generation failed." }
                         }

@@ -29,11 +29,11 @@ internal class ChatAppearanceCoordinator(
     fun importChatBackground(scopeKind: ChatAppearanceScope, uriString: String) {
         val uri = runCatching { Uri.parse(uriString) }.getOrNull()
         if (uri == null || uri.scheme.isNullOrBlank()) {
-            showStatus("无法读取所选背景图片")
+            showStatus("Unable to read selected background pictures")
             return
         }
         val target = captureChatAppearanceTarget(scopeKind) ?: return
-        uiStateStore.update { it.copy(chatBackgroundImporting = true, statusMessage = "正在处理背景图片…") }
+        uiStateStore.update { it.copy(chatBackgroundImporting = true, statusMessage = "Processing background pictures...") }
         scope.launch {
             mutex.withLock {
                 runCatching {
@@ -45,13 +45,13 @@ internal class ChatAppearanceCoordinator(
                     cleanupUnusedChatBackgrounds()
                 }.onSuccess {
                     uiStateStore.update {
-                        it.copy(chatBackgroundImporting = false, statusMessage = "聊天背景已更新")
+                        it.copy(chatBackgroundImporting = false, statusMessage = "Chat background updated")
                     }
                 }.onFailure { error ->
                     uiStateStore.update {
                         it.copy(
                             chatBackgroundImporting = false,
-                            statusMessage = "背景图片设置失败：${error.message ?: "无法处理图片"}"
+                            statusMessage = "Background picture setting failed: ${error.message?: "Unable to process pictures"}"
                         )
                     }
                 }
@@ -69,7 +69,7 @@ internal class ChatAppearanceCoordinator(
         if (normalized?.backgroundImagePath != null &&
             backgroundImageStore.resolve(normalized.backgroundImagePath) == null
         ) {
-            showStatus("背景图片已失效，请重新选择")
+            showStatus("Background picture is dead, please recheck")
             return
         }
         scope.launch {
@@ -80,7 +80,7 @@ internal class ChatAppearanceCoordinator(
                     cleanupUnusedChatBackgrounds()
                 }.onFailure { error ->
                     uiStateStore.update {
-                        it.copy(statusMessage = "保存聊天外观失败：${error.message ?: "存储错误"}")
+                        it.copy(statusMessage = "Could not close temporary folder: %s ${error.message?: "Storage Error"}")
                     }
                 }
             }
@@ -100,7 +100,7 @@ internal class ChatAppearanceCoordinator(
             ChatAppearanceScope.ASSISTANT -> {
                 val assistant = state.assistants.firstOrNull { it.id == state.selectedAssistantId }
                 if (assistant == null) {
-                    showStatus("当前角色不可用")
+                    showStatus("Current Role Not Available")
                     null
                 } else {
                     ChatAppearanceTarget(scopeKind, assistant.id, assistant.appearance)
@@ -109,7 +109,7 @@ internal class ChatAppearanceCoordinator(
             ChatAppearanceScope.SESSION -> {
                 val session = state.chatSessions.firstOrNull { it.id == state.activeChatSessionId }
                 if (session == null) {
-                    showStatus("请先发送一条消息，再设置当前会话背景")
+                    showStatus("Please send a message before setting the current session background")
                     null
                 } else {
                     ChatAppearanceTarget(scopeKind, session.id, session.appearanceOverride ?: ChatAppearance())
@@ -140,7 +140,7 @@ internal class ChatAppearanceCoordinator(
             ChatAppearanceScope.ASSISTANT -> {
                 val ownerId = requireNotNull(target.ownerId)
                 checkNotNull(assistantStore.updateAppearance(ownerId, appearance ?: ChatAppearance())) {
-                    "角色已不存在"
+                    "Role no longer exists"
                 }
             }
             ChatAppearanceScope.SESSION -> {

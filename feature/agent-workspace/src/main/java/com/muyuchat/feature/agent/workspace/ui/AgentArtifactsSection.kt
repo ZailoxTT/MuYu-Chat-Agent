@@ -43,7 +43,7 @@ internal fun AgentArtifactRow(
     modifier: Modifier = Modifier
 ) {
     val clickModifier = if (artifact.committed) {
-        Modifier.clickable(onClickLabel = "查看产物信息", onClick = onClick)
+        Modifier.clickable(onClickLabel = "View product information", onClick = onClick)
     } else {
         Modifier
     }
@@ -104,7 +104,7 @@ internal fun AgentArtifactRow(
                 )
             } else {
                 Text(
-                    text = "不可打开",
+                    text = "Do not open",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -139,7 +139,7 @@ internal fun AgentArtifactInfoDialog(
                 }
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text("产物信息", style = MaterialTheme.typography.titleMedium)
+                    Text("Product Information", style = MaterialTheme.typography.titleMedium)
                     Text(
                         text = artifact.relativePath,
                         style = MaterialTheme.typography.labelSmall,
@@ -161,16 +161,16 @@ internal fun AgentArtifactInfoDialog(
                     )
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
-                        ArtifactInfoLine("类型", artifact.mediaType)
-                        ArtifactInfoLine("大小", artifact.sizeText)
+                        ArtifactInfoLine("Type", artifact.mediaType)
+                        ArtifactInfoLine("Size", artifact.sizeText)
                         ArtifactInfoLine("SHA-256", artifact.sha256Short)
-                        ArtifactInfoLine("状态", artifact.statusText)
-                        ArtifactInfoLine("创建时间", artifact.createdText)
+                        ArtifactInfoLine("Status", artifact.statusText)
+                        ArtifactInfoLine("Created", artifact.createdText)
                     }
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "这里只展示已经登记的产物元数据。",
+                    text = "Only registered product metadata are shown here.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -181,7 +181,7 @@ internal fun AgentArtifactInfoDialog(
                 style = McaButtonStyle.Text,
                 shape = ButtonDefaults.textShape,
                 onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("关闭")
+                Text("Close")
             }
         }
     )

@@ -64,7 +64,7 @@ internal fun ImageEditorScaffold(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     McaIconButton(
-                        contentDescription = "返回",
+                        contentDescription = "Back",
                         onClick = onBack,
                         enabled = !saving,
                         modifier = Modifier.size(48.dp),
@@ -94,7 +94,7 @@ internal fun ImageEditorScaffold(
                                 strokeWidth = 2.dp
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text("保存中")
+                            Text("Saving")
                         } else {
                             Text(confirmLabel)
                         }

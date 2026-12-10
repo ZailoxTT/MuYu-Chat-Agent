@@ -47,25 +47,25 @@ internal fun runAgentStabilitySmokeFor(
         scope.launch(Dispatchers.IO) {
             val initialState = store.current
             if (initialState.isGenerating) {
-                store.showStatus("请先停止当前生成，再运行稳定性自检")
+                store.showStatus("Please stop the current generation and run the stability self-check.")
                 return@launch
             }
             val requestedModel = initialState.models.firstOrNull { it.id == initialState.loadedModelId }
             if (requestedModel == null) {
-                store.showStatus("请先加载一个本地推理模型，再运行稳定性自检")
+                store.showStatus("Please load a local reasoning model and run the stability self-check.")
                 return@launch
             }
-            busy("正在运行稳定性自检...")
+            busy("Running stability self-checking...")
             runCatching {
                 cancelGeneration()
                 engine.stopGeneration()
                 val preflight = modelStore.validateForLoad(requestedModel.id)
                 val validatedCatalog = publishChatCatalogSnapshot(readinessPort)
-                if (!preflight.canLoad) error("加载前检查失败：${preflight.message}")
+                if (!preflight.canLoad) error("Could not close temporary folder: %s ${preflight.message}")
                 val model = validatedCatalog.models.firstOrNull { it.id == requestedModel.id }
                     ?: requestedModel
                 LocalModelMemoryAdmissionPolicy.evaluate(model, deviceReader.read()).blocker
-                    ?.let { error("加载前内存检查失败：$it") }
+                    ?.let { error("Could not close temporary folder: %s ${it}") }
 
                 val runtime = model.runtime.toLocalChatRuntime()
                 val loadParams = model.buildLoadParamsFor(initialState.params)
@@ -77,9 +77,9 @@ internal fun runAgentStabilitySmokeFor(
                 val nativeStats = engine.nativeStatsJson()
                 val summary = buildString {
                     append("Reload ").append(firstLoadMs).append("ms / ").append(secondLoadMs).append("ms")
-                    append(" · Stream ").append(generation.visibleChars).append(" 字")
-                    append(" · API 防截断 ").append(if (apiGuard.stopCalls == 0 && apiGuard.visibleContentSeen && apiGuard.doneSeen) "通过" else "需排查")
-                    append(" · HTTP 实流 ").append(if (apiEngine.visibleContentSeen && apiEngine.doneSeen) "通过" else "需排查")
+                    append(" · Stream ").append(generation.visibleChars).append(" Word")
+                    append(" · API truncation check ").append(if (apiGuard.stopCalls == 0 && apiGuard.visibleContentSeen && apiGuard.doneSeen) "Pass." else "We need to check.")
+                    append(" :: HTTP current ").append(if (apiEngine.visibleContentSeen && apiEngine.doneSeen) "Pass." else "We need to check.")
                     append(" · n_ctx ").append(JSONObject(nativeStats).optInt("nCtx", initialState.params.nCtx))
                 }
                 modelStore.markLoaded(model.id)
@@ -99,11 +99,11 @@ internal fun runAgentStabilitySmokeFor(
                         logs = currentLogs,
                         localStabilitySmokeSummary = summary,
                         diagnosticReport = diagnosticReport,
-                        statusMessage = "稳定性自检通过：$summary"
+                        statusMessage = "The stability check is through: ${summary}"
                     )
                 }
             }.onFailure { error ->
-                val message = "稳定性自检失败：${error.message ?: "未知错误"}"
+                val message = "The stability self-check failed: ${error.message?: "Unknown error"}"
                 val nativeStats = engine.nativeStatsJson()
                 val diagnosticReport = diagnostics.buildDiagnosticReport()
                 store.update {

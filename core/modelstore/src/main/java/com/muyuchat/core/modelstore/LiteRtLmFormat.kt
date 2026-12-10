@@ -63,29 +63,29 @@ fun validateLiteRtLmLoadPreflight(
 ): ModelCompatibilityResult {
     val actualSize = runCatching { file.length() }.getOrDefault(-1L)
     when {
-        !file.exists() -> return rejected("LiteRT-LM 模型不存在", file.absolutePath)
-        !file.isFile -> return rejected("LiteRT-LM 路径不是普通文件", file.absolutePath)
-        !file.canRead() -> return rejected("LiteRT-LM 模型不可读", file.absolutePath)
-        actualSize <= 0L -> return rejected("LiteRT-LM 模型为空", file.absolutePath)
+        !file.exists() -> return rejected("LiteRT-LM model not found", file.absolutePath)
+        !file.isFile -> return rejected("LiteRT-LM path is not a regular file", file.absolutePath)
+        !file.canRead() -> return rejected("LiteRT-LM model is unreadable", file.absolutePath)
+        actualSize <= 0L -> return rejected("LiteRT-LM model file is empty", file.absolutePath)
         expectedSizeBytes <= 0L || actualSize != expectedSizeBytes -> {
-            return rejected("LiteRT-LM 模型大小不一致", "expected=$expectedSizeBytes, actual=$actualSize")
+            return rejected("LiteRT-LM model size mismatch", "expected=$expectedSizeBytes, actual=$actualSize")
         }
         actualSize < LITERT_LM_FIXED_HEADER_SIZE -> {
-            return rejected("LiteRT-LM 文件头不完整", "文件只有 $actualSize 字节，至少需要 $LITERT_LM_FIXED_HEADER_SIZE 字节")
+            return rejected("LiteRT-LM header is incomplete", "The file contains $actualSize bytes. At least $LITERT_LM_FIXED_HEADER_SIZE are required")
         }
     }
 
     val result = runCatching { readAndVerifyHeader(file, actualSize) }
         .getOrElse { error ->
             return rejected(
-                "LiteRT-LM 文件头/结构无效",
-                error.message?.takeIf { it.isNotBlank() } ?: "FlatBuffers metadata 校验失败"
+                "Invalid LiteRT-LM header or structure",
+                error.message?.takeIf { it.isNotBlank() } ?: "FlatBuffers metadata validation failed"
             )
         }
 
     return ModelCompatibilityResult(
         canLoad = true,
-        title = "LiteRT-LM 模型预检通过",
+        title = "LiteRT-LM model preflight passed",
         details = "runtime=${ChatModelRuntime.LITERT_LM.storageValue}, size=$actualSize, " +
             "headerEnd=${result.headerEnd}, sections=${result.sectionCount}"
     )
@@ -170,30 +170,30 @@ private fun readAndVerifyHeader(
 ): HeaderVerification {
     val headerPrefix = file.inputStream().use { it.readPrefix(LITERT_LM_FIXED_HEADER_SIZE) }
     require(headerPrefix.size == LITERT_LM_FIXED_HEADER_SIZE) {
-        "无法读取完整 LiteRT-LM preamble"
+        "Could not read the full LiteRT-LM preamble"
     }
     require(headerPrefix.hasLiteRtLmMagic()) {
-        "文件不是有效的 $LITERT_LM_MAGIC 容器，可能是下载错误页、损坏文件或其他模型格式"
+        "The file is not a valid $LITERT_LM_MAGIC container. It may be an error page, corrupt file, or different model format"
     }
     val major = headerPrefix.readLittleEndianUInt32(8)
     require(major == LITERT_LM_SUPPORTED_MAJOR_VERSION) {
-        "不支持 LiteRT-LM major version $major"
+        "Unsupported LiteRT-LM major version $major"
     }
     val headerEnd = headerPrefix.readLittleEndianUInt64(24)
     require(headerEnd >= LITERT_LM_FIXED_HEADER_SIZE.toLong()) {
-        "metadata header offset ($headerEnd) 小于 preamble 大小"
+        "Metadata header offset ($headerEnd) comes before the end of the preamble"
     }
     require(headerEnd <= LITERT_LM_HEADER_MAX_SIZE) {
-        "metadata header offset ($headerEnd) 超过 ${LITERT_LM_HEADER_MAX_SIZE} 字节上限"
+        "Metadata header offset ($headerEnd) exceeds the $LITERT_LM_HEADER_MAX_SIZE-byte limit"
     }
     require(headerEnd <= fileSize) {
-        "metadata header offset ($headerEnd) 超出文件大小 ($fileSize)，文件可能被截断"
+        "Metadata header offset ($headerEnd) exceeds the file size ($fileSize). The file may be truncated"
     }
-    require(headerEnd <= Int.MAX_VALUE.toLong()) { "metadata header 太大" }
+    require(headerEnd <= Int.MAX_VALUE.toLong()) { "Metadata header exceeds the size limit" }
 
     val header = file.inputStream().use { it.readPrefix(headerEnd.toInt()) }
     require(header.size.toLong() == headerEnd) {
-        "metadata header 读取不完整：expected=$headerEnd, actual=${header.size}"
+        "Incomplete metadata header: expected=$headerEnd, actual=${header.size}"
     }
     val metadata = LiteRtLmFlatBufferVerifier(
         bytes = header.copyOfRange(LITERT_LM_FIXED_HEADER_SIZE, header.size),
@@ -236,13 +236,13 @@ private class LiteRtLmFlatBufferVerifier(
     private var tableCount = 0
 
     fun verify(): MetadataVerification {
-        require(bytes.size >= 4) { "FlatBuffers metadata 缺少 root offset" }
+        require(bytes.size >= 4) { "FlatBuffers metadata is missing the root offset" }
         val root = tableFromOffset(0, required = true)
         val sectionMetadataSlot = requireNotNull(fieldSlot(root, 1, width = 4, required = true))
         val sectionMetadata = tableFromOffset(sectionMetadataSlot, required = true)
         val objectsSlot = requireNotNull(fieldSlot(sectionMetadata, 0, width = 4, required = true))
         val objects = tableVector(objectsSlot, required = true)
-        require(objects.isNotEmpty()) { "LiteRT-LM metadata 没有任何 section" }
+        require(objects.isNotEmpty()) { "LiteRT-LM metadata has no sections" }
 
         // SystemMetadata is optional in the schema, but if present all of its
         // pointers are verified because the native loader may inspect entries.
@@ -265,28 +265,28 @@ private class LiteRtLmFlatBufferVerifier(
             val end = readUInt64(endSlot)
             val typeSlot = requireNotNull(fieldSlot(section, 3, width = 1, required = true))
             val type = readUInt8(typeSlot)
-            require(type in 1..9) { "section[$index] 使用未知 data_type=$type" }
+            require(type in 1..9) { "Section[$index] uses unknown data_type=$type" }
             if (type == LITERT_LM_TFLITE_MODEL_SECTION_TYPE) {
                 val modelType = items.firstOrNull {
                     it.key.equals(LITERT_LM_MODEL_TYPE_KEY, ignoreCase = true)
                 }?.stringValue?.trim().orEmpty()
                 require(modelType.isNotEmpty()) {
-                    "section[$index] TFLiteModel 缺少字符串元数据 $LITERT_LM_MODEL_TYPE_KEY"
+                    "TFLiteModel section[$index] is missing string metadata $LITERT_LM_MODEL_TYPE_KEY"
                 }
                 modelTypes += modelType
             }
             require(begin >= LITERT_LM_FIXED_HEADER_SIZE) {
-                "section[$index] begin_offset=$begin 小于文件头"
+                "Section[$index] begin_offset=$begin is inside the file header"
             }
-            require(begin < end) { "section[$index] 的 begin_offset=$begin 不小于 end_offset=$end" }
+            require(begin < end) { "Section[$index] begin_offset=$begin must be less than end_offset=$end" }
             require(end <= fileSize) {
-                "section[$index] end_offset=$end 超出文件大小=$fileSize，模型包可能被截断"
+                "Section[$index] end_offset=$end exceeds file size=$fileSize. The bundle may be truncated"
             }
             ranges += SectionRange(begin, end, index)
         }
         ranges.sortedBy { it.begin }.zipWithNext().forEach { (left, right) ->
             require(left.end <= right.begin) {
-                "section[${right.index}] 与 section[${left.index}] 数据范围重叠"
+                "Data ranges overlap for section[${right.index}] and section[${left.index}]"
             }
         }
         return MetadataVerification(
@@ -302,7 +302,7 @@ private class LiteRtLmFlatBufferVerifier(
         // table offset. For KeyValuePair those are vtable fields 1 and 2.
         val typeSlot = requireNotNull(fieldSlot(table, 1, width = 1, required = true))
         val type = readUInt8(typeSlot)
-        require(type in 1..12) { "metadata value 使用未知 union type=$type" }
+        require(type in 1..12) { "Metadata value uses unknown union type=$type" }
         val valueSlot = requireNotNull(fieldSlot(table, 2, width = 4, required = true))
         val value = tableFromOffset(valueSlot, required = true)
         val stringValue = if (type == LITERT_LM_STRING_VALUE_UNION_TYPE) {
@@ -327,11 +327,11 @@ private class LiteRtLmFlatBufferVerifier(
         val vectorStart = offsetTarget(slot, required)
         if (vectorStart == null) return emptyList()
         val count = readUInt32(vectorStart)
-        require(count <= FLATBUFFER_MAX_VECTOR_ELEMENTS) { "FlatBuffer vector 元素数量过大：$count" }
+        require(count <= FLATBUFFER_MAX_VECTOR_ELEMENTS) { "FlatBuffer vector has too many elements: $count" }
         val countInt = count.toIntChecked("vector length")
         val dataStart = checkedAdd(vectorStart, 4L, "vector data start")
         val dataEnd = checkedAdd(dataStart, count * 4L, "vector data end")
-        require(dataEnd <= bytes.size) { "FlatBuffer table vector 超出 metadata 边界" }
+        require(dataEnd <= bytes.size) { "FlatBuffer table vector exceeds the metadata range" }
         return List(countInt) { index ->
             tableFromOffset((dataStart + index * 4L).toInt(), required = true)
         }
@@ -351,28 +351,28 @@ private class LiteRtLmFlatBufferVerifier(
             return null
         }
         val target = checkedAdd(slot, raw, "offset target")
-        require(target < bytes.size) { "FlatBuffer offset target $target 超出 metadata 边界" }
+        require(target < bytes.size) { "FlatBuffer offset target $target is outside the metadata range" }
         return target.toInt()
     }
 
     private fun tableAt(start: Int): Table {
         requireRange(start, 4, "table")
         val signedVtableOffset = readInt32(start).toLong()
-        require(signedVtableOffset != 0L) { "FlatBuffer table 的 vtable offset 无效" }
+        require(signedVtableOffset != 0L) { "Invalid FlatBuffer table vtable offset" }
         val vtableLong = start.toLong() - signedVtableOffset
-        require(vtableLong >= 0L && vtableLong <= Int.MAX_VALUE) { "FlatBuffer vtable 指针越界" }
+        require(vtableLong >= 0L && vtableLong <= Int.MAX_VALUE) { "FlatBuffer vtable pointer is out of bounds" }
         val vtable = vtableLong.toInt()
         requireRange(vtable, 4, "vtable")
         val vtableSize = readUInt16(vtable)
         val objectSize = readUInt16(vtable + 2)
-        require(vtableSize >= 4 && vtableSize % 2 == 0) { "FlatBuffer vtable 大小无效：$vtableSize" }
-        require(objectSize >= 4) { "FlatBuffer table 大小无效：$objectSize" }
-        require(vtableLong + vtableSize <= bytes.size) { "FlatBuffer vtable 超出 metadata 边界" }
-        require(start.toLong() + objectSize <= bytes.size) { "FlatBuffer table 超出 metadata 边界" }
-        require(vtableSize <= objectSize + 2) { "FlatBuffer vtable/table 大小关系无效" }
+        require(vtableSize >= 4 && vtableSize % 2 == 0) { "Invalid FlatBuffer vtable size: $vtableSize" }
+        require(objectSize >= 4) { "Invalid FlatBuffer table size: $objectSize" }
+        require(vtableLong + vtableSize <= bytes.size) { "FlatBuffer vtable exceeds the metadata range" }
+        require(start.toLong() + objectSize <= bytes.size) { "FlatBuffer table exceeds the metadata range" }
+        require(vtableSize <= objectSize + 2) { "FlatBuffer vtable and table sizes are inconsistent" }
         if (visitedTables.add(start)) {
             tableCount += 1
-            require(tableCount <= FLATBUFFER_MAX_VECTOR_ELEMENTS) { "FlatBuffer table 数量过大" }
+            require(tableCount <= FLATBUFFER_MAX_VECTOR_ELEMENTS) { "Too many FlatBuffer tables" }
         }
         return Table(start, vtable, vtableSize, objectSize)
     }
@@ -380,17 +380,17 @@ private class LiteRtLmFlatBufferVerifier(
     private fun fieldSlot(table: Table, fieldIndex: Int, width: Int, required: Boolean): Int? {
         val entry = 4 + fieldIndex * 2
         if (entry + 2 > table.vtableSize) {
-            require(!required) { "required FlatBuffer field[$fieldIndex] 缺失" }
+            require(!required) { "Required FlatBuffer field[$fieldIndex] is missing" }
             return null
         }
         val offset = readUInt16(table.vtableStart + entry)
         if (offset == 0) {
-            require(!required) { "required FlatBuffer field[$fieldIndex] 缺失" }
+            require(!required) { "Required FlatBuffer field[$fieldIndex] is missing" }
             return null
         }
-        require(offset >= 4) { "FlatBuffer field[$fieldIndex] 指向 vtable 区域" }
+        require(offset >= 4) { "FlatBuffer field[$fieldIndex] points into the vtable" }
         require(offset.toLong() + width <= table.objectSize) {
-            "FlatBuffer field[$fieldIndex] 超出 table 边界"
+            "FlatBuffer field[$fieldIndex] points outside the table"
         }
         val slot = table.start + offset
         requireRange(slot, width, "field[$fieldIndex]")
@@ -429,13 +429,13 @@ private class LiteRtLmFlatBufferVerifier(
         repeat(8) { index ->
             value = value or ((bytes[slot + index].toLong() and 0xffL) shl (index * 8))
         }
-        require(value >= 0L) { "uint64 offset 超过 Long 范围" }
+        require(value >= 0L) { "uint64 offset exceeds the Long range" }
         return value
     }
 
     private fun requireRange(start: Int, length: Int, label: String) {
         require(start >= 0 && length >= 0 && start.toLong() + length <= bytes.size) {
-            "$label 读取越过 metadata 边界"
+            "$label read exceeded the metadata range"
         }
     }
 
@@ -443,12 +443,12 @@ private class LiteRtLmFlatBufferVerifier(
         checkedAdd(left.toLong(), right, label)
 
     private fun checkedAdd(left: Long, right: Long, label: String): Long {
-        require(left >= 0L && right >= 0L && left <= Long.MAX_VALUE - right) { "$label 溢出" }
+        require(left >= 0L && right >= 0L && left <= Long.MAX_VALUE - right) { "$label overflowed" }
         return left + right
     }
 
     private fun Long.toIntChecked(label: String): Int {
-        require(this <= Int.MAX_VALUE) { "$label 过大：$this" }
+        require(this <= Int.MAX_VALUE) { "$label is too large: $this" }
         return toInt()
     }
 }
@@ -467,6 +467,6 @@ private fun ByteArray.readLittleEndianUInt64(offset: Int): Long {
     repeat(8) { index ->
         value = value or ((this[offset + index].toLong() and 0xffL) shl (index * 8))
     }
-    require(value >= 0L) { "LiteRT-LM offset 超过 Long 范围" }
+    require(value >= 0L) { "LiteRT-LM offset exceeds the Long range" }
     return value
 }

@@ -14,8 +14,8 @@ internal data class ChatSlashCommand(
 internal val CHAT_SLASH_COMMAND_CATALOG = listOf(
     ChatSlashCommand(
         command = "/image",
-        title = "生成图片",
-        description = "用中文描述图片，直接在当前对话中生成"
+        title = "Generate image",
+        description = "Describe the picture in Chinese and generate it directly in the current conversation"
     )
 )
 

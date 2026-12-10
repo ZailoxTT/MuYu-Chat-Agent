@@ -51,10 +51,10 @@ import com.muyuchat.core.designsystem.McaIconSize
 // P9/S12：从 ChatChromeScreens.kt 等值移出的文件库页面簇。
 // 原样逐字迁移，未做行为改动；无新增提升（FileLibraryPage 原即 internal）。
 private enum class FileLibraryFilter(val label: String) {
-    ALL("全部"),
-    TEXT("文本"),
-    CODE("代码"),
-    DATA("数据")
+    ALL("All"),
+    TEXT("Text"),
+    CODE("Code"),
+    DATA("Data")
 }
 
 @Composable
@@ -91,16 +91,16 @@ internal fun FileLibraryPage(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("文件库", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("File library", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(
-                        "${files.size} 个本机文件索引",
+                        "${files.size} Index to a local file",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 McaIconButton(
                     onClick = onBack,
-                    contentDescription = "关闭文件库",
+                    contentDescription = "Close File Library",
                     glyphSize = McaIconSize.L,
                     tint = LocalContentColor.current
                 ) {
@@ -112,7 +112,7 @@ internal fun FileLibraryPage(
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text("搜索文件名或内容预览") },
+                placeholder = { Text("Search for filename or content preview") },
                 shape = RoundedCornerShape(20.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = libraryInputFieldColor,
@@ -146,12 +146,12 @@ internal fun FileLibraryPage(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            if (files.isEmpty()) "文件库为空" else "没有匹配文件",
+                            if (files.isEmpty()) "Library is empty" else "No matching file",
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            if (files.isEmpty()) "从输入框上传文本、Markdown、JSON、代码文件后，会自动出现在这里。"
-                            else "换个关键词或切换筛选类型试试。",
+                            if (files.isEmpty()) "This will automatically appear after uploading text, Markdown, JSON, code files from the input box."
+                            else "Try changing the keyword or switching the filter type.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -216,7 +216,7 @@ private fun FileLibraryRow(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        "${file.sizeText} · ${file.createdAtText}${if (file.truncated) " · 已截取" else ""}",
+                        "${file.sizeText} · ${file.createdAtText}${if (file.truncated) " • Intercepted" else ""}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -234,10 +234,10 @@ private fun FileLibraryRow(
                 horizontalArrangement = Arrangement.End
             ) {
                 McaButton(style = McaButtonStyle.Text,onClick = onDelete) {
-                    Text("删除")
+                    Text("Delete")
                 }
                 McaButton(style = McaButtonStyle.Primary,onClick = onInsert) {
-                    Text("插入当前聊天")
+                    Text("Insert Current Chat")
                 }
             }
         }

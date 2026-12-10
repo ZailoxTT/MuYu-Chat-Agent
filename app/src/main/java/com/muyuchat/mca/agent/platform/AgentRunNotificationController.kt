@@ -108,24 +108,24 @@ object AgentRunNotificationText {
 
     fun forState(state: AgentRunState): AgentNotificationContent {
         val text = when (state) {
-            AgentRunState.RUNNING -> "Agent 正在执行任务"
-            AgentRunState.WAITING_APPROVAL -> "Agent 等待授权"
+            AgentRunState.RUNNING -> "Agent is running a task"
+            AgentRunState.WAITING_APPROVAL -> "Agent is waiting for approval"
             AgentRunState.WAITING_RESOURCE,
             AgentRunState.WAITING_USER,
-            AgentRunState.QUEUED -> "Agent 正在等待"
+            AgentRunState.QUEUED -> "Agent is waiting"
 
             AgentRunState.PAUSING,
-            AgentRunState.STOPPING -> "Agent 正在停止"
+            AgentRunState.STOPPING -> "Agent is stopping"
 
             AgentRunState.PAUSED,
             AgentRunState.NEEDS_REVIEW,
-            AgentRunState.INTERRUPTED -> "Agent 已暂停"
+            AgentRunState.INTERRUPTED -> "Agent paused"
 
-            AgentRunState.SUCCEEDED -> "Agent 已完成"
+            AgentRunState.SUCCEEDED -> "Agent finished"
 
             AgentRunState.FAILED,
             AgentRunState.CANCELLED,
-            AgentRunState.SUPERSEDED -> "Agent 已结束"
+            AgentRunState.SUPERSEDED -> "Agent task ended"
         }
         val ongoing = state == AgentRunState.RUNNING ||
             state == AgentRunState.PAUSING ||
@@ -178,7 +178,7 @@ class AgentRunNotificationController(
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setAutoCancel(false)
             if (stopIntent != null) {
-                builder.addAction(0, "停止", stopIntent)
+                builder.addAction(0, "Stop", stopIntent)
             }
             NotificationManagerCompat.from(appContext).notify(NOTIFICATION_ID, builder.build())
             AgentNotificationResult.Updated(state = state, stopActionAvailable = stopIntent != null)
@@ -235,10 +235,10 @@ class AgentRunNotificationController(
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "Agent 任务",
+                "Agent tasks",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Agent 任务的后台运行状态"
+                description = "Background status for Agent tasks"
                 setShowBadge(false)
             }
         )
@@ -249,7 +249,7 @@ class AgentRunNotificationController(
             code = AgentPlatformErrorCodes.NOTIFICATION_UNAVAILABLE,
             correlationId = runId,
             causeRef = "agent_notification_failed:${failure.javaClass.simpleName}",
-            safeMessage = "Agent 任务通知不可用，任务继续在应用内运行。"
+            safeMessage = "Agent notifications are unavailable. The task is still running in MCA."
         )
 
     companion object {

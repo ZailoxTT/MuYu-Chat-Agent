@@ -36,7 +36,7 @@ internal class DshDownloader(context: Context) {
         origin: DshOrigin
     ): DshDownloadOutcome {
         val manager = appContext.getSystemService(DownloadManager::class.java)
-            ?: return DshDownloadOutcome.Failed("系统下载服务不可用，无法下载。")
+            ?: return DshDownloadOutcome.Failed("The system download service is not available and cannot be downloaded.")
         val publicDownloads = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
         val firstAttempt = runCatching {
             manager.enqueue(buildRequest(download, origin, publicDestination = publicDownloads))
@@ -52,7 +52,7 @@ internal class DshDownloader(context: Context) {
                 return DshDownloadOutcome.Started(downloadMessage(download, publicDestination = false))
             }
         }
-        return DshDownloadOutcome.Failed("下载未能开始，请稍后重试。")
+        return DshDownloadOutcome.Failed("Could not close temporary folder: %s")
     }
 
     private fun buildRequest(
@@ -62,7 +62,7 @@ internal class DshDownloader(context: Context) {
     ): DownloadManager.Request {
         val request = DownloadManager.Request(Uri.parse(download.url)).apply {
             setTitle(download.suggestedFileName)
-            setDescription("DeepSeek Harness 下载")
+            setDescription("DeepSeek Harness Download")
             download.mimeType
                 ?.substringBefore(';')
                 ?.trim()
@@ -99,8 +99,8 @@ internal class DshDownloader(context: Context) {
         download: DshDownloadInspection.Http,
         publicDestination: Boolean
     ): String = if (publicDestination) {
-        "已开始下载：${download.suggestedFileName}"
+        "Download has begun: ${download.suggestedFileName}"
     } else {
-        "已保存到应用专属下载目录：${download.suggestedFileName}"
+        "Saved to applied exclusive download directory: ${download.suggestedFileName}"
     }
 }

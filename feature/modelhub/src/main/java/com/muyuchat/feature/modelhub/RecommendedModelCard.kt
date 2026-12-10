@@ -61,7 +61,7 @@ private fun RowScope.VerifyLocalModelButton(
         )
         Spacer(Modifier.width(6.dp))
         Text(
-            if (failed) "重新诊断" else "本机诊断",
+            if (failed) "Rediagnosing" else "This is a diagnostic",
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -142,16 +142,16 @@ internal fun rememberRecommendedCardState(
     val localStatusLine = when {
         localImageModel != null -> localImageModel.let {
             when {
-                localImageVerificationPassed -> "已安装 · ${formatBytes(it.sizeBytes)}"
-                it.verificationStatus == "FAILED" -> "校验失败 · ${it.verificationMessage.ifBlank { "请重新校验" }}"
-                else -> "已安装 · ${formatBytes(it.sizeBytes)}"
+                localImageVerificationPassed -> "Installed ${formatBytes(it.sizeBytes)}"
+                it.verificationStatus == "FAILED" -> "Validation failed ${it.verificationMessage.ifBlank { "Please recheck" }}"
+                else -> "Installed ${formatBytes(it.sizeBytes)}"
             }
         }
         localChatModel != null -> when {
             localChatModel.runtime == ChatModelRuntime.GENIEX_QAIRT &&
                 localChatModel.id !in qairtVerifiedLocalModelIds ->
-                "已安装 · 待本机 QNN 诊断 · ${formatBytes(localChatModel.sizeBytes)}"
-            else -> "已安装 · ${formatBytes(localChatModel.sizeBytes)}"
+                "Installed. Standby QNN Diagnosis ${formatBytes(localChatModel.sizeBytes)}"
+            else -> "Installed ${formatBytes(localChatModel.sizeBytes)}"
         }
         else -> null
     }
@@ -221,7 +221,7 @@ internal fun RecommendedModelCard(
         deviceIsSnapdragon = deviceIsSnapdragon
     )
     var detailsExpanded by rememberSaveable(model.id) { mutableStateOf(false) }
-    val fitColor = if (state.fitLabel == "低于建议内存") {
+    val fitColor = if (state.fitLabel == "Below recommended RAM") {
         MaterialTheme.colorScheme.error
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
@@ -230,7 +230,7 @@ internal fun RecommendedModelCard(
         Text(model.title, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
         if (model.status == com.muyuchat.core.download.RecommendedModelStatus.IN_DEVELOPMENT) {
             Text(
-                "待开发",
+                "To be developed",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.secondary
             )
@@ -250,7 +250,7 @@ internal fun RecommendedModelCard(
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            "后端：${state.routeLabel}",
+            "Backend: ${state.routeLabel}",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
@@ -275,7 +275,7 @@ internal fun RecommendedModelCard(
             )
         }
         Text(
-            "功能：${state.capabilityLine}",
+            "Function: ${state.capabilityLine}",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
@@ -306,7 +306,7 @@ internal fun RecommendedModelCard(
         RecommendedCardInstallStatus(state)
         RecommendedCardBlockLine(state)
         McaButton(style = McaButtonStyle.Text, onClick = { detailsExpanded = !detailsExpanded }) {
-            Text(if (detailsExpanded) "收起介绍" else "完整介绍")
+            Text(if (detailsExpanded) "Close the introduction" else "Full introduction")
         }
         AnimatedVisibility(
             visible = detailsExpanded,
@@ -399,7 +399,7 @@ internal fun RecommendedCardActionRow(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    "打开本地模型",
+                    "Open Local Model",
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -428,7 +428,7 @@ internal fun RecommendedCardActionRow(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    "打开本地模型",
+                    "Open Local Model",
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -449,7 +449,7 @@ internal fun RecommendedCardActionRow(
             ) {
                 Icon(McaIcons.UploadFile, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                 Spacer(Modifier.width(6.dp))
-                Text("导入本地包", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Import local package", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         } else {
             McaButton(style = McaButtonStyle.Primary,
@@ -466,10 +466,10 @@ internal fun RecommendedCardActionRow(
             }
         }
         McaButton(style = McaButtonStyle.Outlined, onClick = onShowFiles, enabled = enabled && state.canDownload, modifier = Modifier.weight(1f), shape = RoundedCornerShape(999.dp)) {
-            Text("文件")
+            Text("File")
         }
         McaIconButton(
-            contentDescription = "打开页面",
+            contentDescription = "Open Page",
             onClick = onOpenPage,
             enabled = state.hasModelPage,
             glyphSize = McaIconSize.L,
@@ -483,7 +483,7 @@ internal fun recommendedRouteLabel(model: ModelScopeRecommendedModel): String {
     val imageBundle = model.imageEngineBundle
     val visionBundle = model.visionModelBundle
     return when {
-        model.plannedImageAccelerator == com.muyuchat.core.download.ImageEngineAccelerator.MEDIATEK_NPU -> "天玑 NPU"
+        model.plannedImageAccelerator == com.muyuchat.core.download.ImageEngineAccelerator.MEDIATEK_NPU -> "Dimensity NPU"
         imageBundle != null -> imageBundle.runtimeSummary
         model.mnnModelBundle != null -> "MNN · CPU / OpenCL GPU"
         visionBundle != null -> visionBundle.runtimeSummary
@@ -507,9 +507,9 @@ private fun deviceFitLabel(
     val ramGb = totalRamGb(totalRamBytes)
     val availableGb = totalRamGb(availableRamBytes)
     return when {
-        ramGb <= 0.0 -> "按设备内存选择"
-        model.minRamGb <= ramGb && availableGb >= 1.5 -> "达到建议内存"
-        model.minRamGb <= ramGb -> "当前空闲内存较少"
-        else -> "低于建议内存"
+        ramGb <= 0.0 -> "Select by Device Memory"
+        model.minRamGb <= ramGb && availableGb >= 1.5 -> "Meets recommended RAM"
+        model.minRamGb <= ramGb -> "Current free memory is low"
+        else -> "Below recommended RAM"
     }
 }

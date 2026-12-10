@@ -27,9 +27,9 @@ internal fun filterHistoryItems(
 
 internal fun historySections(items: List<ChatHistoryItem>, query: String): List<HistorySection> {
     if (query.trim().isNotEmpty()) {
-        return listOf(HistorySection("搜索结果", items))
+        return listOf(HistorySection("Search Results", items))
     }
-    val order = listOf("置顶", "今天", "昨天", "7 天内", "更早")
+    val order = listOf("Pin", "Today", "Yesterday", "7 days", "Even earlier")
     return items
         .groupBy { historySectionTitle(it) }
         .map { (title, sectionItems) -> HistorySection(title, sectionItems) }
@@ -37,16 +37,16 @@ internal fun historySections(items: List<ChatHistoryItem>, query: String): List<
 }
 
 private fun historySectionTitle(item: ChatHistoryItem): String {
-    if (item.pinned) return "置顶"
+    if (item.pinned) return "Pin"
     val now = Calendar.getInstance()
     val updated = Calendar.getInstance().apply { timeInMillis = item.updatedAtMillis }
-    if (sameDay(now, updated)) return "今天"
+    if (sameDay(now, updated)) return "Today"
 
     val yesterday = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
-    if (sameDay(yesterday, updated)) return "昨天"
+    if (sameDay(yesterday, updated)) return "Yesterday"
 
     val sevenDaysAgo = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -7) }
-    return if (updated.after(sevenDaysAgo)) "7 天内" else "更早"
+    return if (updated.after(sevenDaysAgo)) "7 days" else "Even earlier"
 }
 
 private fun sameDay(a: Calendar, b: Calendar): Boolean =

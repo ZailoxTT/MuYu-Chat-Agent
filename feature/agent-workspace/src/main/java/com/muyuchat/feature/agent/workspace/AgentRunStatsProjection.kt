@@ -44,8 +44,8 @@ internal fun projectRunStats(run: AgentRun): AgentRunStatsUiState {
 /** Rounds and steps are joint counters; a known side is still rendered when the other is absent. */
 internal fun formatRunRoundsAndSteps(rounds: Int?, steps: Int?): String? {
     val parts = buildList {
-        rounds?.let { add("$it 轮") }
-        steps?.let { add("$it 步") }
+        rounds?.let { add("$it Wheel") }
+        steps?.let { add("$it Step") }
     }
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" ")
 }
@@ -85,4 +85,4 @@ internal fun formatRunContextPercent(contextPercent: Int?): String? =
     contextPercent?.let { "$it%" }
 
 internal fun formatRunCacheHitPercent(cacheHitPercent: Int?): String? =
-    cacheHitPercent?.let { "缓存命中 $it%" }
+    cacheHitPercent?.let { "Cache Killed $it%" }

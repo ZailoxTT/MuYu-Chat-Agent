@@ -18,9 +18,9 @@ internal fun requiresExplicitAcceleratorReload(code: String?): Boolean =
 
 internal fun explicitAcceleratorReloadMessage(code: String?): String? = when {
         code.orEmpty().lowercase().startsWith("litert_gpu_") ->
-            "LiteRT-LM GPU 未在限定时间内完成，隔离会话已回收。当前请求不会自动回退到 CPU；请显式重新加载 GPU，或在模型设置中选择 CPU 后重试。"
+            "The LiteRT-LM GPU is not completed within the time limit and the quarantine session has been recovered. The current request does not automatically retreat to the CPU; please reload the GPU visiblely or try again after selecting the CPU in the model settings."
         code.orEmpty().lowercase().startsWith("mnn_opencl_") ->
-            "MNN OpenCL 未在限定时间内完成，隔离会话已回收。当前请求不会自动回退到 CPU；请显式重新加载 OpenCL，或在模型设置中选择 CPU 后重试。"
+            "MNN OpenCL is not completed within the time limit and the quarantine session has been recovered. The current request does not automatically retreat to CPU; please reload OpenCL visiblely or try again after selecting CPU in the model settings."
         else -> null
     }
 

@@ -69,7 +69,7 @@ internal object QwenImage21SizeContract {
     }
 
     const val MNN_SIZE_LINE: String =
-        "MNN 原生形状规则是宽高至少 256 且为 32 的倍数；以下 7 种比例 × 3 档、共 21 个尺寸组合（Standard/Fast/Tiny）是推荐预设。实际可执行性由当前模型和设备上的生成结果判定。"
+        "The MNN primary shape rule is a multiple of width at least 256 and 32; the following seven ratios x 3 and a total of 21 dimensions (Standard/Fast/Tiny) are recommended presets. Practical enforceability is determined by the results of the current model and equipment generation."
 
     /** Official upstream example sizes; they require a separate high-resolution export. */
     val OFFICIAL_EXAMPLE_SIZES: List<Pair<Int, Int>> = listOf(
@@ -87,11 +87,11 @@ internal object QwenImage21SizeContract {
     }
 
     val RECOMMENDATION_SIZE_LINE: String =
-        "$MNN_SIZE_LINE $RECOMMENDED_SIZE_TIERS_LABEL；官方原始模型还支持 2K 示例尺寸（$OFFICIAL_EXAMPLE_SIZES_LABEL），" +
-            "这些高分辨率尺寸需要对应专用导出，当前 Android MNN 包不宣称支持。"
+        "${MNN_SIZE_LINE} ${RECOMMENDED_SIZE_TIERS_LABEL} ; the official original model also supports the 2K illustrative dimensions ( ${OFFICIAL_EXAMPLE_SIZES_LABEL} ），" +
+            "These high resolution dimensions need to be exported for specific purposes, and the current Android MNN package does not claim support."
 
     fun unsupportedSizeMessage(width: Int, height: Int): String =
-        "${width}×${height} 不符合当前 Qwen-Image-2.1 MNN 形状规则：宽高至少 ${NATIVE_MIN_DIMENSION} 且均为 ${NATIVE_DIMENSION_MULTIPLE} 的倍数，像素总量不超过 ${MAX_ANDROID_BUNDLE_PIXELS}。" +
-            "可选择推荐预设：$SUPPORTED_SIZES_LABEL。" +
-            "官方原始模型的 2K 示例（$OFFICIAL_EXAMPLE_SIZES_LABEL）需要另一套高分辨率运行包。"
+        "${width} × ${height} Not in line with the current Qwen-Image-2.1 MNN shape rule: width at least ${NATIVE_MIN_DIMENSION} And both. ${NATIVE_DIMENSION_MULTIPLE}, the total pixels do not exceed ${MAX_ANDROID_BUNDLE_PIXELS} 。" +
+            "Optionally recommend presets: ${SUPPORTED_SIZES_LABEL} 。" +
+            "The 2K example of the official original model (${OFFICIAL_EXAMPLE_SIZES_LABEL}) requires another high-resolution running package."
 }

@@ -146,16 +146,16 @@ object DshConsoleIntentPolicy {
 
 /** User-facing explanation of a refusal. Fixed strings; never echoes snapshot content. */
 fun DshConsoleRejection.messageFor(): String = when (this) {
-    DshConsoleRejection.HOST_NOT_READY -> "DSH 运行时尚未就绪。"
-    DshConsoleRejection.HOST_BUSY -> "DSH 运行时正在切换状态，请稍候。"
-    DshConsoleRejection.STOP_REQUESTED -> "DSH 已被请求停止，不会自动恢复。"
-    DshConsoleRejection.MAINTENANCE_ACTIVE -> "维护屏障已被持有。"
-    DshConsoleRejection.MAINTENANCE_NOT_HELD -> "当前没有持有的维护屏障。"
-    DshConsoleRejection.SURFACE_UNAVAILABLE -> "该官方页面入口当前不可用。"
-    DshConsoleRejection.NOT_AVAILABLE -> "当前没有可用的诊断信息。"
-    DshConsoleRejection.SCREEN_CAPTURE_UNAVAILABLE -> "虚拟屏通道尚未注册，无法申请屏幕捕获。"
-    DshConsoleRejection.SCREEN_CAPTURE_ALREADY_GRANTED -> "屏幕捕获已授权。"
-    DshConsoleRejection.SCREEN_CAPTURE_PENDING -> "屏幕捕获授权请求正在进行中。"
-    DshConsoleRejection.USER_PRESENCE_REQUIRED -> "该操作需要在可见页面完成。"
-    DshConsoleRejection.UNKNOWN_INTENT -> "不支持的控制台操作。"
+    DshConsoleRejection.HOST_NOT_READY -> "DSH was not ready when it was running."
+    DshConsoleRejection.HOST_BUSY -> "DSH is in transition while running, please wait."
+    DshConsoleRejection.STOP_REQUESTED -> "DSH has been requested to stop and will not be restored automatically."
+    DshConsoleRejection.MAINTENANCE_ACTIVE -> "The maintenance barrier has been held."
+    DshConsoleRejection.MAINTENANCE_NOT_HELD -> "There are currently no maintenance barriers in place."
+    DshConsoleRejection.SURFACE_UNAVAILABLE -> "This official page entry is currently not available."
+    DshConsoleRejection.NOT_AVAILABLE -> "Currently, no diagnostic information is available."
+    DshConsoleRejection.SCREEN_CAPTURE_UNAVAILABLE -> "The virtual screen channel is not yet registered and cannot apply for screen capture."
+    DshConsoleRejection.SCREEN_CAPTURE_ALREADY_GRANTED -> "Screen capture is authorized."
+    DshConsoleRejection.SCREEN_CAPTURE_PENDING -> "A request for permission to capture the screen is in progress."
+    DshConsoleRejection.USER_PRESENCE_REQUIRED -> "This operation needs to be done on the visible page."
+    DshConsoleRejection.UNKNOWN_INTENT -> "Could not close temporary folder: %s"
 }

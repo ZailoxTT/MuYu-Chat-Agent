@@ -75,7 +75,7 @@ class DshOverlayController(
         if (requested.service != DshOverlayServiceState.STARTING) {
             return requested.failure ?: DshOverlayFailure.of(
                 DshOverlayFailureCode.SERVICE_START_FAILED,
-                "悬浮窗无法启动"
+                "Fading windows can't start."
             )
         }
         return start(DshOverlayService.intent(appContext, DshOverlayService.ACTION_SHOW, requested.status))
@@ -112,7 +112,7 @@ class DshOverlayController(
     } catch (error: RuntimeException) {
         val failure = DshOverlayFailure.of(
             DshOverlayFailureCode.SERVICE_START_FAILED,
-            "无法启动悬浮窗服务（需应用在前台且已声明服务）：" + error.message
+            "Could not start the floating window service (to be applied at the front desk and declared service):" + error.message
         )
         dispatch(DshOverlayEvent.StartFailed(failure))
         failure

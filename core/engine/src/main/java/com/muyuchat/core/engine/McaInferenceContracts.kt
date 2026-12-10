@@ -260,5 +260,5 @@ internal fun localVisionUnavailableMessage(runtime: LocalChatRuntime, nativeStat
             LITERT_LM_VISION_TRANSPORT_UNAVAILABLE_MESSAGE
         }
     }
-    return "当前本地模型未启用识图。请加载 MNN 多模态包，或加载本地多模态 GGUF 并绑定匹配 mmproj 后重新加载模型。"
+    return "The current local model has no image input. Load a multimodal MNN bundle or attach the matching mmproj to a multimodal GGUF model and reload it."
 }

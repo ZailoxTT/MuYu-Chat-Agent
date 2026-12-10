@@ -89,13 +89,13 @@ internal fun ChatWebSearchTrace.summaryLine(): String {
     val targetCount = (searchedQueries.size + directUrls.size).coerceAtLeast(sourceCount)
     return buildList {
         if (providerLabel.isNotBlank()) add(providerLabel)
-        if (targetCount > 0) add(if (running) "计划 ${targetCount} 个目标" else "${targetCount} 个目标")
-        if (sourceCount > 0) add("${sourceCount} 个来源")
+        if (targetCount > 0) add(if (running) "Planned ${targetCount} Goal" else "${targetCount} Goal")
+        if (sourceCount > 0) add("${sourceCount} Source")
         if (elapsedMs > 0) add(formatWebSearchElapsed(elapsedMs))
-        if (qualityLabel.isNotBlank()) add("质量 $qualityLabel ${qualityScore}/100")
-        if (researchConfidenceLabel.isNotBlank()) add("置信度 $researchConfidenceLabel ${researchConfidenceScore}/100")
+        if (qualityLabel.isNotBlank()) add("Quality $qualityLabel ${qualityScore}/100")
+        if (researchConfidenceLabel.isNotBlank()) add("Confidence $researchConfidenceLabel ${researchConfidenceScore}/100")
     }.ifEmpty {
-        listOf(message.ifBlank { query.ifBlank { "已记录本轮联网检索" } })
+        listOf(message.ifBlank { query.ifBlank { "Web search activity recorded for this turn" } })
     }.joinToString(" · ")
 }
 
@@ -151,7 +151,7 @@ internal fun WebSearchSourceDetailCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 McaIconButton(
-                    contentDescription = "收起来源详情",
+                    contentDescription = "Collection Source Details",
                     onClick = onClose,
                     modifier = Modifier.size(48.dp),
                     glyphSize = McaIconSize.Xs
@@ -207,16 +207,16 @@ internal fun WebSearchSourceDetailCard(
                     onClick = {
                         scope.launch {
                             clipboard.setClipEntry(
-                                ClipEntry(ClipData.newPlainText("MCA 来源链接", source.url))
+                                ClipEntry(ClipData.newPlainText("MCA Source Link", source.url))
                             )
-                            notify("已复制来源链接")
+                            notify("Copyed Source Link")
                         }
                     }
                 ) {
-                    Text("复制链接")
+                    Text("Copy Link")
                 }
                 McaButton(style = McaButtonStyle.Primary,onClick = onOpen) {
-                    Text("应用内打开")
+                    Text("Apply Open")
                 }
             }
         }
@@ -225,7 +225,7 @@ internal fun WebSearchSourceDetailCard(
 
 // P9/S7: private→internal（跨文件被 ChatChromeScreens 复合区引用的 UI 助手）
 internal fun List<ChatSourceReference>.webSearchSourceSummaryLabel(): String {
-    if (isEmpty()) return "联网来源"
+    if (isEmpty()) return "Networking sources"
     val summary = map { it.displayTrustLabel() }
         .filter { it.isNotBlank() }
         .groupingBy { it }
@@ -235,10 +235,10 @@ internal fun List<ChatSourceReference>.webSearchSourceSummaryLabel(): String {
         .take(2)
         .joinToString(" · ") { "${it.key} ${it.value}" }
     return buildString {
-        append("联网来源")
+        append("Networking sources")
         append(" · ")
         append(size)
-        append(" 个")
+        append(" One")
         if (summary.isNotBlank()) {
             append(" · ")
             append(summary)
@@ -256,16 +256,27 @@ internal fun ChatSourceReference.displayHostLabel(): String =
 
 // P9/S7: private→internal（跨文件被 ChatChromeScreens 复合区引用的 UI 助手）
 internal fun ChatSourceReference.displayTrustLabel(): String =
-    trustLabel.ifBlank {
+    when (trustLabel) {
+        "官方/一手" -> "Official or primary source"
+        "开发者文档" -> "Developer docs"
+        "模型社区" -> "Model community"
+        "代码仓库" -> "Code repository"
+        "学术论文" -> "Research paper"
+        "社区讨论" -> "Community discussion"
+        "媒体报道" -> "Media coverage"
+        "安全拦截" -> "Blocked for safety"
+        "普通网页" -> "Web page"
+        else -> trustLabel
+    }.ifBlank {
         val host = displayHostLabel().lowercase()
         when {
-            provider == "安全拦截" -> "安全拦截"
-            host == "github.com" || host.endsWith(".github.com") -> "代码仓库"
-            host == "huggingface.co" || host == "modelscope.cn" -> "模型社区"
-            host == "arxiv.org" || host.endsWith(".arxiv.org") -> "学术论文"
-            host.contains("docs") || url.contains("/docs", ignoreCase = true) || url.contains("/developer", ignoreCase = true) -> "开发者文档"
-            host.contains("reddit") || host.contains("stackoverflow") || host.contains("zhihu") -> "社区讨论"
-            else -> "普通网页"
+            provider == "Blocked for safety" || provider == "安全拦截" -> "Blocked for safety"
+            host == "github.com" || host.endsWith(".github.com") -> "Code repository"
+            host == "huggingface.co" || host == "modelscope.cn" -> "Model community"
+            host == "arxiv.org" || host.endsWith(".arxiv.org") -> "Research paper"
+            host.contains("docs") || url.contains("/docs", ignoreCase = true) || url.contains("/developer", ignoreCase = true) -> "Developer docs"
+            host.contains("reddit") || host.contains("stackoverflow") || host.contains("zhihu") -> "Community discussion"
+            else -> "Web page"
         }
     }
 
@@ -273,12 +284,12 @@ internal fun ChatSourceReference.displayTrustLabel(): String =
 internal fun ChatSourceReference.displayTrustReason(): String =
     trustReason.ifBlank {
         when (displayTrustLabel()) {
-            "安全拦截" -> "受限地址未读取"
-            "代码仓库" -> "开发者仓库"
-            "模型社区" -> "模型托管与下载站点"
-            "学术论文" -> "论文或预印本来源"
-            "开发者文档" -> "文档、指南或开发者资料"
-            "社区讨论" -> "论坛、问答或社交讨论"
+            "Blocked for safety" -> "Limited Address Not Read"
+            "Code repository" -> "Developer repository"
+            "Model community" -> "Model hosting and download sites"
+            "Research paper" -> "Source of papers or pre-prints"
+            "Developer docs" -> "Document, guide or developer information"
+            "Community discussion" -> "Forums, questions and answers or social discussions"
             else -> ""
         }
     }
@@ -287,9 +298,9 @@ internal fun ChatSourceReference.displayTrustReason(): String =
 // P9/S7: private→internal（跨文件被 ChatChromeScreens 复合区引用的 UI 助手）
 internal fun ChatSourceReference.webSearchTrustColor(): Color =
     when (displayTrustLabel()) {
-        "官方/一手", "开发者文档", "模型社区", "代码仓库" -> McaPrimaryBlue
-        "学术论文" -> Color(0xFF5E6AD2)
-        "社区讨论", "媒体报道" -> Color(0xFF0F9D58)
-        "安全拦截" -> MaterialTheme.colorScheme.error
+        "Official or primary source", "Developer docs", "Model community", "Code repository" -> McaPrimaryBlue
+        "Research paper" -> Color(0xFF5E6AD2)
+        "Community discussion", "Media coverage" -> Color(0xFF0F9D58)
+        "Blocked for safety" -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }

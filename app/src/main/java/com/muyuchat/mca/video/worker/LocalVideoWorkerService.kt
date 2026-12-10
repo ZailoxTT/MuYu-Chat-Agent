@@ -148,8 +148,8 @@ class LocalVideoWorkerService : Service() {
         )
         val notification: Notification = NotificationCompat.Builder(this, FOREGROUND_CHANNEL_ID)
             .setSmallIcon(applicationInfo.icon)
-            .setContentTitle("MCA 本地视频任务")
-            .setContentText("正在执行视频生成，返回应用可查看进度")
+            .setContentTitle("MCA Local Video Task")
+            .setContentText("Video generation is under way, and back application will be able to see progress")
             .setContentIntent(openApp)
             .setOngoing(true)
             .setSilent(true)
@@ -175,7 +175,7 @@ class LocalVideoWorkerService : Service() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.createNotificationChannel(
-            NotificationChannel(FOREGROUND_CHANNEL_ID, "本地视频任务", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(FOREGROUND_CHANNEL_ID, "Local Video Tasks", NotificationManager.IMPORTANCE_LOW),
         )
     }
 

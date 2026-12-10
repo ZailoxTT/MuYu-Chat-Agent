@@ -48,7 +48,7 @@ data class MainUiState(
     val offlineTranslationDownloadBytes: Long = 0L,
     val offlineTranslationDownloadTotalBytes: Long = 0L,
     val offlineTranslationDownloadProgress: Float? = null,
-    val offlineTranslationStatus: String = "未安装",
+    val offlineTranslationStatus: String = "Not installed",
     val offlineTranslationInstalled: Boolean = false,
     val pendingChatImageTranslationDraft: com.muyuchat.feature.chat.ChatImageTranslationDraftUi? = null,
     val pendingChatImageActionDraft: com.muyuchat.feature.chat.ChatImageActionDraftUi? = null,

@@ -93,7 +93,7 @@ class CloudImageProvider(
         withContext(Dispatchers.IO) {
         val requestConfig = config.normalizedForImageRequest()
         if (!requestConfig.imageConfigured) {
-            error("当前云端 API 未配置可用的生图协议。请启用 OpenAI Images、DashScope Image 或自定义路径，并填写生图模型。")
+            error("The current cloud API does not configure available biograph protocols. Enable OpenAI Images, DashScope Image or custom path and fill in the biograph model.")
         }
         val capability = capabilities(requestConfig)
         require(imageRequest.negativePrompt.isNullOrBlank()) {
@@ -116,8 +116,8 @@ class CloudImageProvider(
                 val responseBody = response.body?.string().orEmpty()
                 if (!response.isSuccessful) {
                     error(
-                        "生图接口错误 ${response.code}: ${parseProviderError(responseBody)}。" +
-                            "协议：${requestConfig.imageApiFormat.label}，路径：${request.url.encodedPath}"
+                        "Image API HTTP error ${response.code}: ${parseProviderError(responseBody)}" +
+                            "Agreements: ${requestConfig.imageApiFormat.label}, path: ${request.url.encodedPath}"
                     )
                 }
                 responseBody
@@ -196,11 +196,11 @@ class CloudImageProvider(
     internal suspend fun parseOpenAiImageResponse(body: String): List<CloudImageResult> {
         val root = JSONObject(body)
         root.imageError()?.let { error(it) }
-        val data = root.optJSONArray("data") ?: error("生图接口未返回图片数据")
-        require(data.length() in 1..8) { "生图接口返回的图片数量无效。" }
+        val data = root.optJSONArray("data") ?: error("Livechart interface did not return photo data")
+        require(data.length() in 1..8) { "Invalid number of pictures returned from the raw map interface." }
         return buildList(data.length()) {
             for (index in 0 until data.length()) {
-                add(parseImageItem(data.optJSONObject(index) ?: error("图片 ${index + 1} 不是对象。"), index))
+                add(parseImageItem(data.optJSONObject(index) ?: error("Picture ${index + 1} Not objects."), index))
             }
         }
     }
@@ -255,42 +255,42 @@ class CloudImageProvider(
             ?: output?.optJSONArray("images")
             ?: root.optJSONArray("results")
         if (items != null) {
-            require(items.length() in 1..8) { "生图接口返回的图片数量无效。" }
+            require(items.length() in 1..8) { "Invalid number of pictures returned from the raw map interface." }
             return buildList(items.length()) {
                 for (index in 0 until items.length()) {
-                    add(parseImageItem(items.optJSONObject(index) ?: error("图片 ${index + 1} 不是对象。"), index))
+                    add(parseImageItem(items.optJSONObject(index) ?: error("Picture ${index + 1} Not objects."), index))
                 }
             }
         }
         findFirstImageUrl(root)?.let {
             return listOf(downloadImage(it, root.optString("revised_prompt")))
         }
-        error("生图接口未返回可下载图片。协议：${config.imageApiFormat.label}")
+        error("The living map interface does not return the downloadable picture. Protocol: ${config.imageApiFormat.label}")
     }
 
     private suspend fun parseImageItem(item: JSONObject, index: Int): CloudImageResult {
         val revisedPrompt = item.optString("revised_prompt", item.optString("revisedPrompt"))
         val b64 = item.optString("b64_json", item.optString("b64Json"))
         if (b64.isNotBlank()) {
-            require(b64.length <= MAX_IMAGE_BYTES * 4 / 3 + 16) { "图片 ${index + 1} 超过大小限制。" }
+            require(b64.length <= MAX_IMAGE_BYTES * 4 / 3 + 16) { "Picture ${index + 1} Excesses the size limit." }
             val bytes = runCatching { java.util.Base64.getDecoder().decode(b64) }
-                .getOrElse { error("图片 ${index + 1} 的 base64 数据无效。") }
+                .getOrElse { error("Picture ${index + 1}. The data is invalid.") }
             return validatedImage(bytes, item.optString("mime_type"), revisedPrompt, index)
         }
         val url = listOf("url", "image_url", "image", "output_url")
             .firstNotNullOfOrNull { key -> item.optString(key).takeIf(String::isNotBlank) }
         if (url != null) return downloadImage(url, revisedPrompt)
-        error("图片 ${index + 1} 缺少 b64_json 或 url。")
+        error("Picture ${index + 1} b64_json or url is missing.")
     }
 
     private fun validatedImage(bytes: ByteArray, declaredMime: String, revisedPrompt: String, index: Int): CloudImageResult {
-        require(bytes.isNotEmpty() && bytes.size <= MAX_IMAGE_BYTES) { "图片 ${index + 1} 的字节数无效。" }
+        require(bytes.isNotEmpty() && bytes.size <= MAX_IMAGE_BYTES) { "Picture ${index + 1}, the byte is invalid." }
         val actualMime = when {
             bytes.size >= 24 && bytes.copyOfRange(0, 8).contentEquals(PNG_SIGNATURE) -> {
                 val width = readPngDimension(bytes, 16)
                 val height = readPngDimension(bytes, 20)
                 require(width in 1..MAX_IMAGE_DIMENSION && height in 1..MAX_IMAGE_DIMENSION) {
-                    "图片 ${index + 1} 的 PNG 尺寸无效。"
+                    "Picture ${index + 1} is invalid for PNG size."
                 }
                 "image/png"
             }
@@ -298,10 +298,10 @@ class CloudImageProvider(
                 (bytes[1].toInt() and 255) == 0xd8 && (bytes[2].toInt() and 255) == 0xff -> "image/jpeg"
             bytes.size >= 12 && bytes.copyOfRange(0, 4).contentEquals("RIFF".toByteArray()) &&
                 bytes.copyOfRange(8, 12).contentEquals("WEBP".toByteArray()) -> "image/webp"
-            else -> error("图片 ${index + 1} 不是受支持的 PNG、JPEG 或 WebP 格式。")
+            else -> error("Picture ${index + 1} Not a supported PNG, JPEG or WebP format.")
         }
         require(declaredMime.isBlank() || declaredMime.substringBefore(';').trim().equals(actualMime, ignoreCase = true)) {
-            "图片 ${index + 1} 的 MIME 声明与实际格式不一致。"
+            "Picture ${index + 1} the MIME statement does not match the actual format."
         }
         return CloudImageResult(bytes, actualMime, revisedPrompt)
     }
@@ -313,21 +313,21 @@ class CloudImageProvider(
             (bytes[offset + 3].toInt() and 255)
 
     private suspend fun downloadImage(url: String, revisedPrompt: String): CloudImageResult {
-        val parsed = url.toHttpUrlOrNull() ?: error("图片下载地址无效。")
+        val parsed = url.toHttpUrlOrNull() ?: error("Can not get folder: %s: %s")
         require(parsed.scheme == "https" || (parsed.scheme == "http" && parsed.host in LOOPBACK_HOSTS)) {
-            "图片下载地址必须使用 HTTPS。"
+            "The photo downloading address must be HTTPS."
         }
         return executeImageRequest(Request.Builder().url(parsed).get().build()) { response ->
-            if (!response.isSuccessful) error("图片下载失败 ${response.code}")
-            val body = response.body ?: error("图片下载没有返回内容")
-            require(body.contentLength() <= MAX_IMAGE_BYTES) { "下载图片超过大小限制。" }
+            if (!response.isSuccessful) error("Image download failed (HTTP ${response.code})")
+            val body = response.body ?: error("The image download returned no data")
+            require(body.contentLength() <= MAX_IMAGE_BYTES) { "Downloads pictures above the size limit." }
             val bytes = body.byteStream().use { stream ->
                 val buffer = ByteArray(8192)
                 val output = java.io.ByteArrayOutputStream()
                 while (true) {
                     val read = stream.read(buffer)
                     if (read < 0) break
-                    require(read <= MAX_IMAGE_BYTES - output.size()) { "下载图片超过大小限制。" }
+                    require(read <= MAX_IMAGE_BYTES - output.size()) { "Downloads pictures above the size limit." }
                     output.write(buffer, 0, read)
                 }
                 output.toByteArray()
@@ -357,7 +357,7 @@ class CloudImageProvider(
         return error.optString("message")
             .takeIf { it.isNotBlank() }
             ?: error.optString("type").takeIf { it.isNotBlank() }
-            ?: "云端图片接口返回错误"
+            ?: "Cloud image interface returned error"
     }
 
     private suspend fun <T> executeImageRequest(request: Request, read: (Response) -> T): T = suspendCancellableCoroutine { continuation ->
@@ -380,7 +380,7 @@ class CloudImageProvider(
     }
 
     private fun parseProviderError(body: String): String {
-        if (body.isBlank()) return "请求失败"
+        if (body.isBlank()) return "Request Failed"
         val root = runCatching { JSONObject(body) }.getOrNull() ?: return body.take(240)
         return root.imageError() ?: root.optString("message", body.take(240))
     }

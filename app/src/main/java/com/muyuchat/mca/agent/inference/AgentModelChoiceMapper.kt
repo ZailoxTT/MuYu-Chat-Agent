@@ -76,21 +76,21 @@ internal object AgentNativeToolCapabilities {
         CloudApiFormat.OPENAI_RESPONSES -> AgentNativeToolCapability(
             supported = NATIVE_WIRE_ENABLED,
             evidenceVersion = RESPONSES_EVIDENCE_VERSION,
-            note = "Responses 原生工具已接线：tools 声明、terminal function_call 重建、" +
-                "call_id 配对与 function_call_output 回注均由受控 Responses 服务验证；" +
-                "真实 provider 回合未验证（运行失败会以类型化协议错误终止，不静默降级）。",
+            note = "Responses Original Tool has been connected: tools declaration, triminal funcing_call reconstruction," +
+                "Call_id pairs and funcing_call_output returns are verified by the controlled Responses service;" +
+                "The real provider round is unverified (the running failure will end with an error in the type protocol and will not be downgraded silently).",
             controlledVerification = true
         )
         CloudApiFormat.OPENAI_COMPATIBLE -> AgentNativeToolCapability(
             supported = false,
             evidenceVersion = PROMPTED_CHAT_EVIDENCE_VERSION,
-            note = "chat/completions 线缆只承载 prompted 信封：不声明 provider 原生工具，" +
-                "工具目录留在提示词中，结果按 prompted 协议回注。"
+            note = "Chat/complements cables carry only prompted envelopes: undeclared provider tools, which can be used in the event of a crisis." +
+                "The tool directory is left in the hint, and the result is replayed by the programd protocol."
         )
         else -> AgentNativeToolCapability(
             supported = false,
             evidenceVersion = RESPONSES_EVIDENCE_VERSION,
-            note = "该 API 格式尚无原生工具的严格终态策略。"
+            note = "The API format does not yet have a strict terminal strategy for primary tools."
         )
     }
 }
@@ -129,7 +129,7 @@ internal object AgentModelChoiceMapper {
                         ),
                         displayName = local.displayName.ifBlank { local.modelId },
                         isLocal = true,
-                        note = "本地文本模型默认使用 PROMPTED_V1 协议。"
+                        note = "Local text models use the PROMPTED_V1 protocol by default."
                     )
                 )
             }
@@ -169,9 +169,9 @@ internal object AgentModelChoiceMapper {
                             protocol == AgentProtocolMode.NATIVE -> capability.note
                             protocol == AgentProtocolMode.NONE -> capability.note
                             model.supportsTools && !capability.supported ->
-                                "该 API 格式尚未实现原生工具线缆；按 prompted 兼容路径执行。"
+                                "This API format has not yet achieved the original tool cable; it is implemented using a programted compatible path."
                             else ->
-                                "该模型未开启 supportsTools；按 prompted 兼容路径执行，不声明原生工具能力。"
+                                "The model does not open supportsTools; executes the programd compatible path without declaring the original tool capability."
                         }
                     )
                 )

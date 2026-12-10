@@ -31,8 +31,8 @@ internal fun MacrobenchmarkScope.waitForChatSurface(
     timeoutMs: Long = BenchmarkTarget.UI_TIMEOUT_MS,
 ) {
     val device = device
-    val ready = device.wait(Until.hasObject(By.desc("打开历史")), timeoutMs) ||
-        device.wait(Until.hasObject(By.text("问问 MCA")), 1_500)
+    val ready = device.wait(Until.hasObject(By.desc("Open history")), timeoutMs) ||
+        device.wait(Until.hasObject(By.text("Ask MCA")), 1_500)
     check(ready) {
         "Chat surface did not become interactive within ${timeoutMs}ms. " +
             "A startup/frame measurement against a blank or crashed screen is invalid."
@@ -46,15 +46,15 @@ internal fun MacrobenchmarkScope.waitForChatSurface(
  * cloud model this scenario is NOT_RUN. It must never be reported as a performance result.
  *
  * Readiness is inferred from the production model-header subtitle instead of a test seam:
- * `待加载`, the `选择模型` placeholder, loading/reloading/stopping states, `需要重载` and
- * `加载失败` all mean "not ready". If a state string changes, the benchmark skips instead of
+ * `No model loaded`, the `Select model` placeholder, loading/reloading/stopping states, `Reload required` and
+ * `Load failed` all mean "not ready". If a state string changes, the benchmark skips instead of
  * driving a model-less screen and calling it a measurement.
  */
 internal fun MacrobenchmarkScope.requireChatBackendFixture() {
     val device = device
     // The chat surface is identified by the composer, which keeps its accessibility name.
     val composerPresent = device.wait(
-        Until.hasObject(By.desc("消息输入框")),
+        Until.hasObject(By.desc("Message input")),
         BenchmarkTarget.UI_TIMEOUT_MS
     )
     Assume.assumeTrue(
@@ -64,14 +64,14 @@ internal fun MacrobenchmarkScope.requireChatBackendFixture() {
     )
 
     // Readiness is read from the production model-capsule subtitle instead of a duplicated
-    // contentDescription: `已就绪` marks a loaded local model, `云端 API` a selected cloud model.
+    // contentDescription: `Ready` marks a loaded local model, `Cloud API` a selected cloud model.
     // Everything in `unavailableMarkers` means the run would drive a model-less screen.
-    val readyMarkers = listOf("已就绪", "云端 API")
+    val readyMarkers = listOf("Ready", "Cloud API")
     val ready = readyMarkers.any { marker ->
         device.wait(Until.hasObject(By.textContains(marker)), BenmarkReadyTimeoutMs)
     }
     val unavailableMarkers = listOf(
-        "待加载", "选择模型", "正在读取模型权重", "重新加载中", "恢复参数中", "停止中", "需要重载", "加载失败"
+        "No model loaded", "Select model", "Loading", "Reloading", "Restoring settings", "Stopping", "Reload required", "Load failed"
     )
     val unavailable = unavailableMarkers.filter { marker -> device.hasObject(By.textContains(marker)) }
     Assume.assumeTrue(
@@ -88,7 +88,7 @@ private const val BenmarkReadyTimeoutMs = 3_000L
 /** Prefer the explicit new-chat action; a restored session is an acceptable fallback. */
 internal fun MacrobenchmarkScope.startFreshChatIfAvailable() {
     val device = device
-    val newChat = device.findObject(By.desc("新建聊天"))
+    val newChat = device.findObject(By.desc("New chat"))
     if (newChat != null && newChat.isEnabled) {
         newChat.click()
         device.waitForIdle()
@@ -99,7 +99,7 @@ internal fun MacrobenchmarkScope.focusChatEditor(): UiObject2 {
     val device = device
     device.wait(Until.findObject(By.clazz("android.widget.EditText")), 2_000)?.let { return it }
     // Blank composer: the hint text is a separate node, so tap it once and re-resolve the field.
-    requireObject(By.text("问问 MCA"), "chat composer placeholder").click()
+    requireObject(By.text("Ask MCA"), "chat composer placeholder").click()
     device.waitForIdle()
     return requireObject(
         By.clazz("android.widget.EditText"),
@@ -116,7 +116,7 @@ internal fun MacrobenchmarkScope.typePrompt(prompt: String) {
 }
 
 internal fun MacrobenchmarkScope.pressSend() {
-    val send = requireObject(By.desc("发送"), "send button")
+    val send = requireObject(By.desc("Send"), "send button")
     check(send.isEnabled) {
         "Send button is present but disabled; the benchmark fixture did not reach a sendable state."
     }
@@ -125,11 +125,11 @@ internal fun MacrobenchmarkScope.pressSend() {
 
 /** Returns true when the stop state was observed; false means generation never started. */
 internal fun MacrobenchmarkScope.awaitGenerationStart(): Boolean =
-    device.wait(Until.hasObject(By.desc("停止")), BenchmarkTarget.GENERATION_START_TIMEOUT_MS)
+    device.wait(Until.hasObject(By.desc("Stop")), BenchmarkTarget.GENERATION_START_TIMEOUT_MS)
 
 internal fun MacrobenchmarkScope.awaitGenerationTerminal() {
     val timeoutMs = BenchmarkArguments.generationTimeoutMs()
-    check(device.wait(Until.gone(By.desc("停止")), timeoutMs)) {
+    check(device.wait(Until.gone(By.desc("Stop")), timeoutMs)) {
         "Streaming generation did not reach a terminal state within ${timeoutMs}ms. " +
             "This iteration is invalid, not a slow-but-successful sample."
     }
@@ -142,19 +142,19 @@ internal fun MacrobenchmarkScope.awaitGenerationTerminal() {
  */
 internal fun MacrobenchmarkScope.openImageGallery() {
     val device = device
-    if (device.wait(Until.hasObject(By.text("我的图片")), 1_000)) return
+    if (device.wait(Until.hasObject(By.text("My images")), 1_000)) return
 
-    device.findObject(By.desc("打开历史"))?.click()
+    device.findObject(By.desc("Open history"))?.click()
     device.waitForIdle()
 
-    val galleryEntry = device.wait(Until.findObject(By.text("图片")), BenchmarkTarget.UI_TIMEOUT_MS)
+    val galleryEntry = device.wait(Until.findObject(By.text("Images")), BenchmarkTarget.UI_TIMEOUT_MS)
         ?: throw AssertionError(
-            "Could not open the history drawer; the 图片 gallery entry is unavailable."
+            "Could not open the history drawer; the Images gallery entry is unavailable."
         )
     galleryEntry.click()
     device.waitForIdle()
 
-    check(device.wait(Until.hasObject(By.text("我的图片")), BenchmarkTarget.UI_TIMEOUT_MS)) {
+    check(device.wait(Until.hasObject(By.text("My images")), BenchmarkTarget.UI_TIMEOUT_MS)) {
         "Image gallery did not open within ${BenchmarkTarget.UI_TIMEOUT_MS}ms."
     }
 }

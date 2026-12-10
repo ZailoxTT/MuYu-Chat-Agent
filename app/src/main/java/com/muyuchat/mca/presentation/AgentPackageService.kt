@@ -42,7 +42,7 @@ class AgentPackageService(
         val uri = Uri.parse(destination.value)
         try {
             val descriptor = resolver.openFileDescriptor(uri, "wt")
-                ?: return@withContext failure("PACKAGE_DESTINATION_UNAVAILABLE", "无法写入所选位置。")
+                ?: return@withContext failure("PACKAGE_DESTINATION_UNAVAILABLE", "Could not close temporary folder: %s")
             FileOutputStream(descriptor.fileDescriptor).use { output ->
                 when (val result = runtime.exportTaskPackage(taskId, output)) {
                     is AgentPackageResult.Success -> Unit
@@ -55,7 +55,7 @@ class AgentPackageService(
             Result.success(AgentExportOutcome.Saved)
         } catch (failure: Exception) {
             discardDocument(uri)
-            failure("PACKAGE_EXPORT_FAILED", "任务包导出失败，请重试。")
+            failure("PACKAGE_EXPORT_FAILED", "Synchronising \"%s\"")
         }
     }
 
@@ -64,7 +64,7 @@ class AgentPackageService(
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
                 return@withContext failure(
                     "PACKAGE_DOWNLOAD_EXPORT_UNAVAILABLE",
-                    "当前系统版本不支持免选择器导出。"
+                    "The current version of the system does not support unselector export."
                 )
             }
             val displayName = "agent-$taskId.mca-task.zip"
@@ -81,7 +81,7 @@ class AgentPackageService(
                 resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
             }.getOrNull() ?: return@withContext failure(
                 "PACKAGE_DOWNLOAD_EXPORT_FAILED",
-                "无法在下载目录创建任务包。"
+                "Could not close temporary folder: %s"
             )
             try {
                 val output = resolver.openOutputStream(uri, "w")
@@ -89,7 +89,7 @@ class AgentPackageService(
                         discardDocument(uri)
                         return@withContext failure(
                             "PACKAGE_DOWNLOAD_EXPORT_FAILED",
-                            "无法写入下载目录。"
+                            "Could not close temporary folder: %s"
                         )
                     }
                 output.use { stream ->
@@ -110,7 +110,7 @@ class AgentPackageService(
                 Result.success(AgentExportOutcome.Saved)
             } catch (failure: Exception) {
                 discardDocument(uri)
-                failure("PACKAGE_DOWNLOAD_EXPORT_FAILED", "任务包导出到下载目录失败，请重试。")
+                failure("PACKAGE_DOWNLOAD_EXPORT_FAILED", "Could not close temporary folder: %s")
             }
         }
 
@@ -119,7 +119,7 @@ class AgentPackageService(
             val uri = Uri.parse(source.value)
             try {
                 val input = resolver.openInputStream(uri)
-                    ?: return@withContext failure("PACKAGE_SOURCE_UNAVAILABLE", "无法读取所选文件。")
+                    ?: return@withContext failure("PACKAGE_SOURCE_UNAVAILABLE", "Could not close temporary folder: %s")
                 input.use { stream ->
                     when (val result = runtime.importTaskPackage(stream)) {
                         is AgentPackageResult.Success -> Result.success(
@@ -132,7 +132,7 @@ class AgentPackageService(
                     }
                 }
             } catch (failure: Exception) {
-                failure("PACKAGE_IMPORT_FAILED", "任务包导入失败，请确认文件完整后重试。")
+                failure("PACKAGE_IMPORT_FAILED", "Could not close temporary folder: %s")
             }
         }
 
@@ -143,11 +143,11 @@ class AgentPackageService(
                     Result.success(AgentDeleteOutcome(result.taskId))
                 is AgentTaskDeletionResult.CancellationRequested -> failure(
                     "PACKAGE_DELETE_CANCELING",
-                    "正在停止任务，请稍后重试删除。"
+                    "Could not close temporary folder: %s"
                 )
                 is AgentTaskDeletionResult.AwaitingStop -> failure(
                     "PACKAGE_DELETE_AWAITING_STOP",
-                    "任务正在停止，确认停止后可重试删除。"
+                    "The task is being stopped and can be deleted again after confirmation of cessation."
                 )
                 is AgentTaskDeletionResult.Rejected -> failure(result.code.name, result.safeMessage)
             }

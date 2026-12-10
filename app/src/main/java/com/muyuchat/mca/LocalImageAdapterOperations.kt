@@ -45,7 +45,7 @@ uriString: String) {
         val uri = runCatching { Uri.parse(uriString.trim()) }.getOrNull()
         if (uri == null || !uri.scheme.equals("content", ignoreCase = true)) {
             port.updateUiState {
-                it.copy(localImageLoraMessage = "请选择可读取的 LoRA 文档。")
+                it.copy(localImageLoraMessage = "Please select a readable LoRA document.")
             }
             return
         }
@@ -54,7 +54,7 @@ uriString: String) {
         port.updateUiState {
             it.copy(
                 localImageLoraImporting = true,
-                localImageLoraMessage = "正在导入 LoRA…"
+                localImageLoraMessage = "Importing LoRA..."
             )
         }
         scope.launch(Dispatchers.IO) {
@@ -66,9 +66,9 @@ uriString: String) {
                             localImageLoras = records,
                             localImageLoraImporting = false,
                             localImageLoraMessage = if (record.id in existingIds) {
-                                "相同 LoRA 已存在：${record.name}"
+                                "Same LoRA already exists: ${record.name}"
                             } else {
-                                "已导入 LoRA：${record.name}"
+                                "Imported LoRA: ${record.name}"
                             }
                         )
                     }
@@ -77,7 +77,7 @@ uriString: String) {
                     port.updateUiState {
                         it.copy(
                             localImageLoraImporting = false,
-                            localImageLoraMessage = "LoRA 导入失败：${error.message ?: "文件无效"}"
+                            localImageLoraMessage = "LoRA import failed: ${error.message?: "File Invalid"}"
                         )
                     }
                 }
@@ -93,13 +93,13 @@ id: String) {
         scope.launch(Dispatchers.IO) {
             val deletion = port.withLoraLifecycleLock {
                 if (adapterId in port.uiState().activeLocalImageLoraIds) {
-                    false to "该 LoRA 正被当前图片任务使用，任务结束后才能删除。"
+                    false to "This LoRA is in use. Wait for the image task to finish before deleting it."
                 } else {
                     val record = port.uiState().localImageLoras.firstOrNull { it.id == adapterId }
                     when {
-                        record == null -> false to "LoRA 已不存在。"
-                        port.loraStore.delete(adapterId) -> true to "已删除 LoRA：${record.name}"
-                        else -> false to "LoRA 文件删除失败，索引和文件均已保留。"
+                        record == null -> false to "LoRA no longer exists."
+                        port.loraStore.delete(adapterId) -> true to "_Other Organiser ${record.name}"
+                        else -> false to "The LoRA file failed to be deleted, and the index and file were kept."
                     }
                 }
             }
@@ -119,7 +119,7 @@ internal fun importLocalImageTextualInversionArtifact(
 uriString: String, trigger: String) {
         if (port.uiState().localImageTextualInversionLoading) {
             port.updateUiState {
-                it.copy(localImageTextualInversionMessage = "Textual Inversion 库仍在加载，请稍后重试。")
+                it.copy(localImageTextualInversionMessage = "Textual Inversion Library is still loaded, please try again later.")
             }
             return
         }
@@ -127,13 +127,13 @@ uriString: String, trigger: String) {
         val normalizedTrigger = trigger.trim()
         if (uri == null || !uri.scheme.equals("content", ignoreCase = true)) {
             port.updateUiState {
-                it.copy(localImageTextualInversionMessage = "请选择可读取的 Textual Inversion 文档。")
+                it.copy(localImageTextualInversionMessage = "Select a readable Textual Investment document.")
             }
             return
         }
         if (!TextualInversionContract.TRIGGER_PATTERN.matches(normalizedTrigger)) {
             port.updateUiState {
-                it.copy(localImageTextualInversionMessage = "Textual Inversion 触发词格式无效。")
+                it.copy(localImageTextualInversionMessage = "Textual Inversion trigger word format is invalid.")
             }
             return
         }
@@ -141,7 +141,7 @@ uriString: String, trigger: String) {
         port.updateUiState {
             it.copy(
                 localImageTextualInversionImporting = true,
-                localImageTextualInversionMessage = "正在导入 Textual Inversion…"
+                localImageTextualInversionMessage = "Importing Textual Inversion..."
             )
         }
         scope.launch(Dispatchers.IO) {
@@ -156,9 +156,9 @@ uriString: String, trigger: String) {
                         localImageTextualInversions = records,
                         localImageTextualInversionImporting = false,
                         localImageTextualInversionMessage = if (imported.duplicate) {
-                            "相同 Textual Inversion 已存在：${imported.artifact.name}"
+                            "Same Textual Inversion already exists: ${imported.artifact.name}"
                         } else {
-                            "已导入 Textual Inversion：${imported.artifact.name}"
+                            "Imported Textual Inversion: ${imported.artifact.name}"
                         }
                     )
                 }
@@ -169,7 +169,7 @@ uriString: String, trigger: String) {
                     it.copy(
                         localImageTextualInversionImporting = false,
                         localImageTextualInversionMessage =
-                            "Textual Inversion 导入失败：${error.message ?: "文件无效"}"
+                            "Textual Inversion import failed: ${error.message?: "File Invalid"}"
                     )
                 }
             }
@@ -182,7 +182,7 @@ internal fun deleteLocalImageTextualInversionArtifact(
 id: String) {
         if (port.uiState().localImageTextualInversionLoading) {
             port.updateUiState {
-                it.copy(localImageTextualInversionMessage = "Textual Inversion 库仍在加载，请稍后重试。")
+                it.copy(localImageTextualInversionMessage = "Textual Inversion Library is still loaded, please try again later.")
             }
             return
         }
@@ -208,7 +208,7 @@ id: String) {
                 port.updateUiState {
                     it.copy(
                         localImageTextualInversionMessage =
-                            "该 Textual Inversion 正被任务使用或删除中。"
+                            "The Textual Inversion is being used or deleted by the task."
                     )
                 }
                 return@launch
@@ -222,8 +222,8 @@ id: String) {
                     it.copy(
                         localImageTextualInversions = records,
                         localImageTextualInversionMessage = when {
-                            record == null || !deleted -> "Textual Inversion 已不存在。"
-                            else -> "已删除 Textual Inversion：${record.name}"
+                            record == null || !deleted -> "Textual Inversion no longer exists."
+                            else -> "Textual Inversion: ${record.name}"
                         }
                     )
                 }
@@ -233,7 +233,7 @@ id: String) {
                 port.updateUiState {
                     it.copy(
                         localImageTextualInversionMessage =
-                            "Textual Inversion 删除失败：${error.message ?: "文件已保留"}"
+                            "Textual Inversion deleted: ${error.message?: "File Reserved"}"
                     )
                 }
             } finally {

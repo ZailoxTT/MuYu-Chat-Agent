@@ -213,7 +213,7 @@ class WebSearchWorkflowCoordinatorTest {
 
         assertEquals(1, port.diagnostics.size)
         assertEquals(1, port.uiState().webSearchDiagnostics.size)
-        assertEquals("联网检索测试失败", port.uiState().statusMessage)
+        assertEquals("Network search test failed", port.uiState().statusMessage)
         assertEquals(null, port.uiState().settingsOperations.webSearch)
     }
 

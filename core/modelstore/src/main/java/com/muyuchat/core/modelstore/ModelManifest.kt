@@ -139,8 +139,8 @@ data class ModelManifest(
             physicalCopies = copies,
             integrityState = if (damaged || invalidDigest || invalidProjectorDigest) ModelIntegrityState.DAMAGED else persistedState,
             diagnostic = json.optString("diagnostic").takeIf { it.isNotBlank() && it != "null" }
-                ?: if (damaged) "模型清单字段缺失：id/path/fileName"
-                else if (invalidDigest || invalidProjectorDigest) "模型清单 SHA-256 格式错误" else null
+                ?: if (damaged) "Model manifest is missing id, path, or fileName"
+                else if (invalidDigest || invalidProjectorDigest) "Model manifest contains an invalid SHA-256" else null
         )
         }
     }
@@ -248,11 +248,11 @@ enum class ModelSource {
 }
 
 enum class ChatModelRuntime(val storageValue: String, val label: String) {
-    MNN("mnn", "MNN 高速引擎"),
-    LLAMA_CPP("llama_cpp", "GGUF 兼容引擎"),
-    GENIEX_LLAMA_CPP("geniex_llama_cpp", "GenieX llama.cpp / 骁龙 HTP"),
+    MNN("mnn", "High-speed MNN engine"),
+    LLAMA_CPP("llama_cpp", "GGUF compatibility engine"),
+    GENIEX_LLAMA_CPP("geniex_llama_cpp", "GenieX llama.cpp / Snapdragon HTP"),
     GENIEX_QAIRT("geniex_qairt", "GenieX QAIRT NPU"),
-    LITERT_LM("litert_lm", "LiteRT-LM 引擎");
+    LITERT_LM("litert_lm", "LiteRT-LM engine");
 
     companion object {
         fun from(value: String?): ChatModelRuntime = when (value?.lowercase()) {

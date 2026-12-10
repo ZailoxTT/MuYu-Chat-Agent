@@ -47,7 +47,7 @@ internal fun WorkflowScheduleDialog(
         onDismissRequest = { if (!state.busy) settings.onCloseWorkflowSchedule() },
         title = {
             Text(
-                text = state.recipeName?.let { "定时计划 · $it" } ?: "定时计划",
+                text = state.recipeName?.let { "Time plan $it" } ?: "Timeline plan",
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -64,14 +64,14 @@ internal fun WorkflowScheduleDialog(
                     )
                     schedule.lastDeliveredLabel?.let { last ->
                         Text(
-                            text = "上次触发：$last",
+                            text = "Last Trigger: $last",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "固定使用 v${schedule.definitionVersion}；编辑配方不会自动升级此计划。",
+                        text = "Fixed Use v ${schedule.definitionVersion}; editing the formula does not automatically upgrade the plan.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -83,14 +83,14 @@ internal fun WorkflowScheduleDialog(
                 val draft = state.draft
                 when {
                     state.loading -> Text(
-                        text = "正在载入定时计划…",
+                        text = "Loading schedule…",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     draft == null -> Column {
                         Text(
-                            text = state.error?.message ?: "定时计划暂时不可用。",
+                            text = state.error?.message ?: "The schedule is temporarily unavailable.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -104,7 +104,7 @@ internal fun WorkflowScheduleDialog(
                                 .heightIn(min = 44.dp)
                                 .testTag("workflows.schedule.retry")
                         ) {
-                            Text("重试")
+                            Text("Retry")
                         }
                     }
 
@@ -147,7 +147,7 @@ internal fun WorkflowScheduleDialog(
                             .heightIn(min = 48.dp)
                             .testTag("workflows.schedule.delete")
                     ) {
-                        Text("删除计划")
+                        Text("Remove Schedule")
                     }
                 }
                 McaButton(
@@ -159,7 +159,7 @@ internal fun WorkflowScheduleDialog(
                         .heightIn(min = 48.dp)
                         .testTag("workflows.schedule.cancel")
                 ) {
-                    Text("关闭")
+                    Text("Close")
                 }
             }
         },
@@ -173,7 +173,7 @@ internal fun WorkflowScheduleDialog(
                     .heightIn(min = 48.dp)
                     .testTag("workflows.schedule.submit")
             ) {
-                Text(if (state.busy) "正在保存…" else "保存")
+                Text(if (state.busy) "Saving…" else "Save")
             }
         }
     )
@@ -188,7 +188,7 @@ private fun ScheduleDraftFields(
     val settings = actions.settings
     Column {
         Text(
-            text = "触发方式",
+            text = "Trigger Method",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -216,7 +216,7 @@ private fun ScheduleDraftFields(
             AgentWorkflowScheduleKind.INTERVAL -> OutlinedTextField(
                 value = draft.everyMinutesText,
                 onValueChange = settings.onWorkflowScheduleMinutesChange,
-                label = { Text("间隔（分钟）") },
+                label = { Text("Interval (minutes)") },
                 singleLine = true,
                 enabled = enabled,
                 modifier = Modifier
@@ -227,7 +227,7 @@ private fun ScheduleDraftFields(
             AgentWorkflowScheduleKind.DAILY, AgentWorkflowScheduleKind.WEEKLY -> OutlinedTextField(
                 value = draft.timeText,
                 onValueChange = settings.onWorkflowScheduleTimeChange,
-                label = { Text("时间（HH:mm）") },
+                label = { Text("Time (HH:mm)") },
                 singleLine = true,
                 enabled = enabled,
                 modifier = Modifier
@@ -238,7 +238,7 @@ private fun ScheduleDraftFields(
         if (draft.kind == AgentWorkflowScheduleKind.WEEKLY) {
             Spacer(Modifier.height(10.dp))
             Text(
-                text = "星期",
+                text = "Weeks",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -273,11 +273,11 @@ private fun ScheduleDraftFields(
                 .heightIn(min = 44.dp)
                 .testTag("workflows.schedule.enabled")
         ) {
-            Text(if (draft.enabled) "状态：已启用（点按停用）" else "状态：已停用（点按启用）")
+            Text(if (draft.enabled) "Status: Enabled (point-to-do disabled)" else "Status: disabled (point-by-point enabled)")
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "时区 ${draft.zoneId} · 由系统唤醒执行，可能延迟；同一时段最多执行一次。",
+            text = "Organisation ${draft.zoneId} • Implementation by system awakening, possibly delayed; implementation at most once during the same period.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -295,7 +295,7 @@ private fun ScheduleDraftFields(
 }
 
 private fun kindLabel(kind: AgentWorkflowScheduleKind): String = when (kind) {
-    AgentWorkflowScheduleKind.INTERVAL -> "间隔"
-    AgentWorkflowScheduleKind.DAILY -> "每天"
-    AgentWorkflowScheduleKind.WEEKLY -> "每周"
+    AgentWorkflowScheduleKind.INTERVAL -> "Interval"
+    AgentWorkflowScheduleKind.DAILY -> "Chile"
+    AgentWorkflowScheduleKind.WEEKLY -> "Weekly"
 }

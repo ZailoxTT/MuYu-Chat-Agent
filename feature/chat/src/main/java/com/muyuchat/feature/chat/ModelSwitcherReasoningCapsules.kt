@@ -92,7 +92,7 @@ internal fun ReasoningModeInlineCapsule(
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             Text(
-                text = "思考模式",
+                text = "Reasoning mode",
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.5.sp),
                 color = if (darkTheme) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF80868B),
@@ -205,7 +205,7 @@ internal fun ReasoningModePill(
 
 // P9/S14: private→internal（跨文件被 ChatChromeScreens 复合区引用）
 internal fun ReasoningMode.shortLabel(): String = when (this) {
-    ReasoningMode.OFF -> "关闭"
-    ReasoningMode.STANDARD -> "标准"
-    ReasoningMode.ADVANCED -> "进阶"
+    ReasoningMode.OFF -> "Close"
+    ReasoningMode.STANDARD -> "Standard"
+    ReasoningMode.ADVANCED -> "Progress"
 }

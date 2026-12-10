@@ -132,7 +132,7 @@ internal class AgentWorkflowScheduleCoordinator(
         } catch (_: Throwable) {
             AgentWorkflowScheduleListResult.Rejected(
                 code = "WORKFLOW_SCHEDULE_FAILED",
-                safeMessage = "定时计划暂时无法载入，请稍后重试。"
+                safeMessage = "The schedule is not available for the time being and please try again later."
             )
         }
         if (token != loadToken || mutable.value.recipeId != recipeId) return
@@ -169,7 +169,7 @@ internal class AgentWorkflowScheduleCoordinator(
         } catch (_: Throwable) {
             AgentWorkflowScheduleOutcome.Rejected(
                 code = "WORKFLOW_SCHEDULE_FAILED",
-                safeMessage = "定时计划未能保存，请稍后重试。"
+                safeMessage = "The schedule cannot be saved. Please try again later."
             )
         }
         when (outcome) {
@@ -180,9 +180,9 @@ internal class AgentWorkflowScheduleCoordinator(
                     draft = scheduleDraftFrom(outcome.schedule),
                     error = null,
                     notice = if (outcome.wakeArmed) {
-                        "定时计划已保存，系统唤醒已安装。"
+                        "Time plan saved and system awakening installed."
                     } else {
-                        "定时计划已保存，但系统未能安装唤醒；计划可能延迟。"
+                        "The schedule was saved, but the system was not installed to wake up; the plan may be delayed."
                     }
                 )
             }
@@ -209,7 +209,7 @@ internal class AgentWorkflowScheduleCoordinator(
         } catch (_: Throwable) {
             AgentWorkflowScheduleOutcome.Rejected(
                 code = "WORKFLOW_SCHEDULE_FAILED",
-                safeMessage = "定时计划未能删除，请稍后重试。"
+                safeMessage = "The schedule could not be deleted, please try again later."
             )
         }
         when (outcome) {
@@ -219,7 +219,7 @@ internal class AgentWorkflowScheduleCoordinator(
                     schedule = null,
                     draft = AgentWorkflowScheduleDraftUi(zoneId = zoneProvider()),
                     error = null,
-                    notice = if (outcome.removed) "定时计划已删除。" else "没有可删除的定时计划。"
+                    notice = if (outcome.removed) "The schedule has been deleted." else "There is no scheduled schedule to be deleted."
                 )
             }
 

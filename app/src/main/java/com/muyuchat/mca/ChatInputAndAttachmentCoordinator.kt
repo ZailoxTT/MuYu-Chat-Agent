@@ -34,7 +34,7 @@ internal class ChatInputAndAttachmentCoordinator(
             it.copy(
                 input = bounded.text,
                 statusMessage = if (bounded.truncated) {
-                    "输入超过 256 KiB，已保留前半部分；较长资料请导入知识库或作为文件使用。"
+                    "Enter more than 256 KiB, the first half of which is retained; for longer information, please import the knowledge base or use it as a file."
                 } else {
                     it.statusMessage
                 }

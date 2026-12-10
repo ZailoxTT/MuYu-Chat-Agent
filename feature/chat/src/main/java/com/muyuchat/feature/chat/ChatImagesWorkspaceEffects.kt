@@ -188,9 +188,9 @@ internal fun ImagesWorkspaceEffectsSection(bindings: ImagesWorkspaceOverlayBindi
         val missingLoraCount = snapshot?.loras.orEmpty().size - restoredLoras.size
         imageLoraRestoreWarning = when {
             !model.supportsImageLora && snapshot?.loras?.isNotEmpty() == true ->
-                "当前模型不支持 LoRA，已停用之前保存的选择。"
+                "The current model does not support LoRA, the option saved before it is disabled."
             missingLoraCount > 0 ->
-                "之前选择的 $missingLoraCount 个 LoRA 已删除，请重新导入后选择。"
+                "Selected earlier $missingLoraCount LoRA has been deleted, please re-import and select."
             else -> null
         }
         val restoredInputUri = persistedGenerationImageUriOrNull(context, snapshot?.inputImageUri)
@@ -200,12 +200,12 @@ internal fun ImagesWorkspaceEffectsSection(bindings: ImagesWorkspaceOverlayBindi
         imageMaskUri = restoredMaskUri
         imageControlUri = restoredControlUri
         val invalidatedRoles = buildList {
-            if (!snapshot?.inputImageUri.isNullOrBlank() && restoredInputUri == null) add("原图")
-            if (!snapshot?.maskImageUri.isNullOrBlank() && restoredMaskUri == null) add("蒙版")
-            if (!snapshot?.controlImageUri.isNullOrBlank() && restoredControlUri == null) add("控制图")
+            if (!snapshot?.inputImageUri.isNullOrBlank() && restoredInputUri == null) add("Source image")
+            if (!snapshot?.maskImageUri.isNullOrBlank() && restoredMaskUri == null) add("Mask")
+            if (!snapshot?.controlImageUri.isNullOrBlank() && restoredControlUri == null) add("Control image")
         }
         imageInputRestoreWarning = invalidatedRoles.takeIf { it.isNotEmpty() }?.let { roles ->
-            "之前选择的${roles.joinToString("、")}已被删除或读取权限已失效，请重新选择。"
+            "MCA can no longer read the selected ${roles.joinToString(", ")}. Choose the required images again."
         }
         restoredImageParameterModelId = modelId
     }
@@ -453,7 +453,7 @@ internal fun ImagesWorkspaceEffectsSection(bindings: ImagesWorkspaceOverlayBindi
         if (retainedLoras != currentLoras) {
             imageLoraDraftJson = imageLoraDraftsToJson(retainedLoras)
             if (supportsImageLora && currentLoras.isNotEmpty()) {
-                imageLoraRestoreWarning = "所选 LoRA 已删除，请重新导入后选择。"
+                imageLoraRestoreWarning = "The selected LoRA has been deleted. Please re-import and select."
             }
         }
         imageBatchCount = imageBatchCount.coerceIn(1, maxImageBatchCount)

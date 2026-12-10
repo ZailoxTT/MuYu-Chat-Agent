@@ -95,11 +95,11 @@ internal fun selectChatSession(port: SelectChatSessionPort, sessionId: String) {
         if (port.hasActiveAssistantImageExecution(state.activeChatSessionId) ||
             port.hasActiveAssistantImageExecution(sessionId)
         ) {
-            port.showStatus("角色图片请求尚未完成，请先确认、取消或等待任务结束。")
+            port.showStatus("The role picture request has not been completed and please confirm, cancel or wait for the end of the task.")
             return
         }
         if (state.isGenerating) {
-            port.showStatus("请先停止当前生成，再切换对话")
+            port.showStatus("Please stop the current generation and then switch the conversation.")
             return
         }
         val session = state.chatSessions.firstOrNull { it.id == sessionId } ?: return
@@ -149,16 +149,16 @@ internal fun selectChatSession(port: SelectChatSessionPort, sessionId: String) {
         }
         val status = when {
             session.mixedAssistantHistory ->
-                "混合会话已保留原始消息，仅供查看；请从历史菜单手动创建角色分支。"
+                "Mixed sessions have been kept with original messages for viewing only; please create a role branch manually from the history menu."
             session.assistantId == null || session.assistantSnapshot?.assistantId != session.assistantId ||
                 state.assistants.none { it.id == session.assistantId } ->
-                "原角色已不存在或会话归属不明确，此会话仅供查看。"
+                "The original role does not exist or the attribution of the session is not clear and is available for viewing only."
             sessionBackend == ChatBackend.LOCAL &&
                 !session.modelId.isNullOrBlank() &&
                 session.modelId != state.loadedModelId ->
-                "已打开对话；该会话原本使用的本地模型尚未加载，可在顶部模型胶囊中重新加载。"
+                "The dialogue has been opened; the local model that was originally used for the session has not been loaded and can be reloaded in the top model capsule."
             sessionBackend == ChatBackend.CLOUD && session.modelId != null && !restoreCloud ->
-                "已打开对话；该会话原本使用的云端模型已不可用，请重新选择云端推理引擎。"
+                "The dialogue has been opened; the cloud-based model that was used for this session is no longer available. Please re-select the cloud-based reasoning engine."
             else -> null
         }
         val compressionPending = port.isContextCompressionPending(session.id)

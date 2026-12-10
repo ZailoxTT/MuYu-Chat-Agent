@@ -84,7 +84,7 @@ internal data class PreparedChatInput(
 )
 
 internal const val EMPTY_ASSISTANT_COMPLETION_MESSAGE =
-    "本次生成没有返回可见正文。请重试；如果问题持续，请重新加载当前模型。"
+    "This generation does not return the visible body. Try again; if the problem continues, reload the current model."
 
 internal fun List<ChatMessage>.withVisibleAssistantCompletionFallback(): List<ChatMessage> {
     val index = indexOfLast { it.role == Role.ASSISTANT }
@@ -123,9 +123,9 @@ internal fun LocalImageModelRecord.localImageReadinessLabelForUi(
     imageCapabilities: LocalImageUiCapabilitiesSnapshot? = null
 ): String =
     if ((imageCapabilities ?: imageCapabilitiesForUi()).readinessError != null) {
-        "配置错误"
+        "Configure Error"
     } else if (runtime == LocalImageRuntime.QNN_HTP && qnnVerificationCurrent != true) {
-        "NPU 可直接尝试"
+        "NPU can try directly"
     } else {
         localImageReadinessLabel()
     }

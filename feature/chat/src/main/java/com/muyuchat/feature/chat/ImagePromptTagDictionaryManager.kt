@@ -83,7 +83,7 @@ internal fun ImagePromptTagDictionaryManagerDialog(
     val haptics = rememberMcaHaptics()
     McaDialog(
         onDismissRequest = onDismiss,
-        title = { Text("标签联想词典") },
+        title = { Text("Label Association Dictionary") },
         text = {
             Column(
                 modifier = Modifier
@@ -108,9 +108,9 @@ internal fun ImagePromptTagDictionaryManagerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("启用标签联想", style = MaterialTheme.typography.titleSmall)
+                        Text("Enable label association", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            "正向与负向提示词共用同一份词典。",
+                            "A dictionary is being shared with negative hints.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -124,7 +124,7 @@ internal fun ImagePromptTagDictionaryManagerDialog(
 
                 HorizontalDivider()
                 DictionaryStateSection(
-                    title = "主标签词典",
+                    title = "Main Tab Dictionary",
                     supportingText = imagePromptTagDictionaryStateText(session.status.tags),
                     configured = session.status.tags !is ImagePromptTagDictionaryState.NotConfigured,
                     busy = session.busy,
@@ -133,7 +133,7 @@ internal fun ImagePromptTagDictionaryManagerDialog(
                 )
                 HorizontalDivider()
                 DictionaryStateSection(
-                    title = "翻译词典（可选）",
+                    title = "Translation dictionary (optional)",
                     supportingText = imagePromptTagDictionaryStateText(session.status.translations),
                     configured = session.status.translations !is ImagePromptTagDictionaryState.NotConfigured,
                     busy = session.busy,
@@ -160,7 +160,7 @@ internal fun ImagePromptTagDictionaryManagerDialog(
             McaButton(style = McaButtonStyle.Text,
                 onClick = onDismiss,
                 modifier = Modifier.heightIn(min = MIN_TOUCH_TARGET_DP)
-            ) { Text("完成") }
+            ) { Text("Completed") }
         }
     )
 }
@@ -186,14 +186,14 @@ private fun DictionaryStateSection(
                 onClick = onImport,
                 enabled = !busy,
                 modifier = Modifier.heightIn(min = MIN_TOUCH_TARGET_DP)
-            ) { Text(if (configured) "替换 CSV" else "导入 CSV") }
+            ) { Text(if (configured) "Replace CSV" else "Import CSV") }
             if (configured) {
                 McaButton(style = McaButtonStyle.Text,
                     onClick = onClear,
                     enabled = !busy,
                     contentColor = MaterialTheme.colorScheme.error,
                     modifier = Modifier.heightIn(min = MIN_TOUCH_TARGET_DP)
-                ) { Text("清除") }
+                ) { Text("Clear") }
             }
         }
     }

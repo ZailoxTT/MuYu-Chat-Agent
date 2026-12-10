@@ -293,7 +293,7 @@ class ContextCompressionPolicyTest {
         })
         assertTrue(structured.evidence.any { it.kind == ContextSummaryKind.OPEN_TASK })
         assertTrue(structured.coverageLimited)
-        assertTrue(text.contains("[覆盖有限"))
+        assertTrue(text.contains("[Coverage is limited"))
         assertTrue(old.content.contains(structured.evidence.first { it.kind == ContextSummaryKind.PREFERENCE }.text))
     }
 

@@ -45,12 +45,12 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedQairtChatB
                             downloadSpeedBytesPerSecond = snapshot.speedBytesPerSecond,
                             downloadRemainingSeconds = snapshot.remainingSeconds,
                             downloadStatus = if (snapshot.status == DownloadStatus.DONE) DownloadStatus.RUNNING else snapshot.status,
-                            statusMessage = "正在下载 QNN 聊天引擎：${snapshot.fileName}"
+                            statusMessage = "Downloading QNN chat engine: ${snapshot.fileName}"
                         )
                     }
                 }
-                busy("下载完成，正在解压并校验 QNN 模型…")
-                integrityPassed("QNN 聊天引擎压缩包已通过大小和 SHA-256 校验。")
+                busy("Download complete, depressing and verifying QNN model...")
+                integrityPassed("The QNN chat engine compression package has been verified by size and SHA-256.")
                 extractResumableModelZip(finalZip, candidateDir)
                 modelStore.resolveQairtBundleRoot(candidateDir)
                 val registered = modelStore.withCatalogTransaction {
@@ -74,7 +74,7 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedMnnBundle(
                 val components = modelScopeClient.recommendedMnnBundleFiles(model)
                 val config = components.firstOrNull {
                     it.mnnBundleRole == MnnModelBundleComponentRole.CONFIG
-                } ?: error("MNN 模型包缺少 config.json。")
+                } ?: error("MNN model package missing config.json.")
                 val bundleDir = modelStore.managedBundleDirFor(modelBundleSourceIdentity(components, "mnn:" + bundle.installProfile.name))
                 val installer = ModelBundleInstaller(
                     BundleComponentDownloader { remote, tempFile, stagedFile, onProgress ->
@@ -106,15 +106,15 @@ internal suspend fun ManagedModelDownloadInstaller.downloadRecommendedMnnBundle(
                                 knownTotalBytes, downloadedBytesByPath.values.sum(), snapshot.speedBytesPerSecond
                             ),
                             downloadStatus = if (snapshot.status == DownloadStatus.DONE) DownloadStatus.RUNNING else snapshot.status,
-                            statusMessage = "正在下载 MNN 组件 ${(targetIndex + 1).coerceAtLeast(1)}/${plan.targets.size}：${target?.remote?.kindLabel() ?: "组件"} · $progressPath"
+                            statusMessage = "Downloading MNN component ${(targetIndex + 1).coerceAtLeast(1)} / ${plan.targets.size} ： ${target?.remote?.kindLabel()?: "Component"} · ${progressPath}"
                         )
                     }
                 }
-                busy("下载完成，正在校验并自动导入本地模型…")
+                busy("Download completed, checking and auto-importing local models...")
                 require(installer.verifyInstalledBundle(installed.bundleRoot).isVerified) {
-                    "MNN 模型包安装后的组件校验失败，请重新下载。"
+                    "The verification of components after the MNN model package has been installed has failed."
                 }
-                integrityPassed("MNN 全部组件已完成大小、SHA-256 和安装审计校验。")
+                integrityPassed("MNN completed all components size, SHA-256 and installed audit verification.")
                 modelStore.registerDownloadedMnnBundle(
                     displayName = model.title,
                     bundleDir = installed.bundleRoot,

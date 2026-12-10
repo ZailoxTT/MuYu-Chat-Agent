@@ -65,7 +65,7 @@ internal class QnnHtpImageRunner(
     private val context: Context? = null
 ) : LocalImageQnnRunner {
     override val runnerReady: Boolean = runnerReady ?: smokeBridge.runnerReady
-    override val backendLabel: String = "骁龙 NPU"
+    override val backendLabel: String = "Snapdragon NPU"
 
     override fun health(device: DeviceProfile, bundleRoot: File?): LocalImageQnnReport {
         val manifest = inspectManifest(bundleRoot)?.let { inspection ->
@@ -284,7 +284,7 @@ internal class QnnHtpImageRunner(
             state = if (passed) LocalImageQnnState.NPU_ACTIVE else LocalImageQnnState.SMOKE_FAILED,
             backend = lastBackend,
             message = failureMessage
-                ?: "QNN 生图 smoke 通过；已在骁龙 NPU 执行 ${smokeSpecs.size} 个图。",
+                ?: "QNN image generation check passed. Ran ${smokeSpecs.size} graphs on the Snapdragon NPU.",
             npuActive = passed,
             smokePassed = passed,
             smokeElapsedMs = elapsedMs,

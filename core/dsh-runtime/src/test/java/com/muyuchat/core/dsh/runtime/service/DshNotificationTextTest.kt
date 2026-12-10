@@ -36,17 +36,17 @@ class DshNotificationTextTest {
                 retryable = false
             )
         )
-        assertFalse(text.contains("已停止"))
-        assertTrue(text.contains("未确认"))
-        assertTrue(text.contains("重试"))
-        assertEquals("停止未确认，请重试", text)
+        assertFalse(text.contains("runtime stopped"))
+        assertTrue(text.contains("did not confirm"))
+        assertTrue(text.contains("Try again"))
+        assertEquals("The runtime did not confirm it stopped. Try again.", text)
     }
 
     @Test
     fun stoppedStillSaysStopped() {
         val text = DshNotificationText.forSnapshot(snapshot(DshRuntimePhase.STOPPED))
-        assertTrue(text.contains("已停止"))
-        assertEquals("DSH 运行时已停止", text)
+        assertTrue(text.contains("runtime stopped"))
+        assertEquals("DSH runtime stopped", text)
     }
 
     @Test
@@ -54,17 +54,17 @@ class DshNotificationTextTest {
         val text = DshNotificationText.forSnapshot(
             snapshot(DshRuntimePhase.FAILED, DshFailureCode.INTERNAL)
         )
-        assertTrue(text.contains("不可用"))
+        assertTrue(text.contains("unavailable"))
         assertTrue(text.contains("INTERNAL"))
-        assertFalse(text.contains("已停止"))
-        assertEquals("DSH 运行时不可用（INTERNAL）", text)
+        assertFalse(text.contains("runtime stopped"))
+        assertEquals("DSH runtime unavailable (INTERNAL)", text)
     }
 
     @Test
     fun failedWithoutFailureCodeFallsBackToFailedLabel() {
         val text = DshNotificationText.forSnapshot(snapshot(DshRuntimePhase.FAILED))
-        assertTrue(text.contains("不可用"))
-        assertEquals("DSH 运行时不可用（FAILED）", text)
+        assertTrue(text.contains("unavailable"))
+        assertEquals("DSH runtime unavailable (FAILED)", text)
     }
 
     @Test

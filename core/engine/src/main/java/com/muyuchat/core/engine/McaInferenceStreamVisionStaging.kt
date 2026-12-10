@@ -61,7 +61,7 @@ internal suspend fun McaInferenceService.stageVisionInputsForStreamChat(
                         }
                     }
                 }.getOrElse { error ->
-                    val message = "本地图片预处理失败：${error.message ?: "无法读取图片"}"
+                    val message = "Local image preprocessing failed: ${error.message ?: "Unable to read the image"}"
                     val errorStats = current.copy(lastError = message)
                     _stats.value = errorStats
                     emit(

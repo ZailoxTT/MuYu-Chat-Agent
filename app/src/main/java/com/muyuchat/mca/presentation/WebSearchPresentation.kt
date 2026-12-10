@@ -21,16 +21,16 @@ internal fun List<WebSearchBackupProviderDraft>.toWebSearchBackupConfigs(): List
     }
 
 internal fun MainUiState.toWebSearchTurnModeLabel(): String {
-    if (!webSearchConfig.enabled) return "未启用"
+    if (!webSearchConfig.enabled) return "Not enabled"
     val assistantDefault = assistants.firstOrNull { it.id == selectedAssistantId }?.webSearchEnabled == true
     return when (webSearchTurnMode) {
-        WebSearchTurnMode.ON -> "本轮开启"
-        WebSearchTurnMode.OFF -> "本轮关闭"
+        WebSearchTurnMode.ON -> "This round is open."
+        WebSearchTurnMode.OFF -> "Close this round"
         WebSearchTurnMode.FOLLOW -> when {
-            assistantDefault -> "助手默认"
-            webSearchConfig.triggerMode == WebSearchTriggerMode.ALWAYS -> "始终"
-            webSearchConfig.triggerMode == WebSearchTriggerMode.SMART -> "智能"
-            else -> "手动"
+            assistantDefault -> "Assistant default"
+            webSearchConfig.triggerMode == WebSearchTriggerMode.ALWAYS -> "Always"
+            webSearchConfig.triggerMode == WebSearchTriggerMode.SMART -> "Smart"
+            else -> "Manual"
         }
     }
 

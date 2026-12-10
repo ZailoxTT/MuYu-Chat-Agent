@@ -67,6 +67,6 @@ internal fun qnnContextSocCompatibilityMessage(
     val bundleChipset = DeviceAccelerationAnalyzer.userFacingQnnSocModelName(binaryMetadata.socModel)
     val deviceChipset = DeviceAccelerationAnalyzer.userFacingChipsetName(currentChipset)
         ?: DeviceAccelerationAnalyzer.userFacingQnnSocModelName(expectedSocModel)
-    return "QNN 模型包适配 $bundleChipset，当前设备为 $deviceChipset。" +
-        "请选择为当前骁龙平台导出的 QNN 模型包。"
+    return "QNN model package adaptation ${bundleChipset}, the current device is ${deviceChipset} 。" +
+        "Select the QNN model package that is exported to the current Quilone platform."
 }

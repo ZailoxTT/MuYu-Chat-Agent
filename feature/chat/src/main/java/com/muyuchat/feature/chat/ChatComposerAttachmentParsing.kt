@@ -114,7 +114,9 @@ internal fun mergeInputWithExistingAttachment(currentInput: String, visibleText:
     }
 }
 
-private val ATTACHMENT_PREFIXES = listOf("【上传文件：", "【上传图片：")
+private val ATTACHMENT_PREFIXES = listOf(
+    "【Attached file: ", "【Attached image: ", "【上传文件：", "【上传图片："
+)
 
 private fun firstAttachmentMarker(input: String): Int =
     ATTACHMENT_PREFIXES
@@ -123,12 +125,14 @@ private fun firstAttachmentMarker(input: String): Int =
         .minOrNull() ?: -1
 
 private val ATTACHMENT_NAME_PATTERNS = listOf(
-    Regex("""【上传文件：([^】]+)】"""),
-    Regex("""【上传图片：([^】]+)】""")
+    Regex("""【(?:Attached file: |上传文件：)([^】]+)】"""),
+    Regex("""【(?:Attached image: |上传图片：)([^】]+)】""")
 )
 
-private val IMAGE_ATTACHMENT_PATTERN = Regex("""【上传图片：([^】]+)】""")
-private val IMAGE_ATTACHMENT_WITH_URI_PATTERN = Regex("""【上传图片：([^】]+)】(?:\s*\n描述：[^\n]+)?\s*\n(\S+)""")
+private val IMAGE_ATTACHMENT_PATTERN = ATTACHMENT_NAME_PATTERNS[1]
+internal val chatImageAttachmentWithUriPattern = Regex(
+    """【(?:Attached image: |上传图片：)([^】]+)】(?:\s*\n(?:Description: |描述：)[^\n]+)?\s*\n(\S+)"""
+)
 
 private const val CHAT_ATTACHMENT_IDENTITY_MAX_BYTES = 64L * 1024L * 1024L
 
@@ -186,24 +190,24 @@ internal fun hasImageAttachmentMarker(input: String): Boolean =
 
 // P9/S13: private→internal（跨文件被 ChatChromeScreens 复合区引用）
 internal fun extractAttachmentMeta(input: String): String? {
-    val uriString = IMAGE_ATTACHMENT_WITH_URI_PATTERN.find(input)
+    val uriString = chatImageAttachmentWithUriPattern.find(input)
         ?.groupValues
         ?.getOrNull(2)
         ?.trim()
         ?.takeIf { it.isNotBlank() }
         ?: return null
     val sourceLabel = when {
-        uriString.startsWith("content://", ignoreCase = true) -> "系统图片"
-        uriString.startsWith("file://", ignoreCase = true) -> "本地文件"
-        uriString.startsWith("http://", ignoreCase = true) || uriString.startsWith("https://", ignoreCase = true) -> "网络图片"
-        uriString.startsWith("data:image", ignoreCase = true) -> "内联图片"
-        else -> "图片输入"
+        uriString.startsWith("content://", ignoreCase = true) -> "System image"
+        uriString.startsWith("file://", ignoreCase = true) -> "Local file"
+        uriString.startsWith("http://", ignoreCase = true) || uriString.startsWith("https://", ignoreCase = true) -> "Web image"
+        uriString.startsWith("data:image", ignoreCase = true) -> "Inline image"
+        else -> "Image input"
     }
     val extension = uriString
         .substringBefore('?')
         .substringAfterLast('.', "")
         .takeIf { it.length in 2..5 }
         ?.uppercase()
-    return listOfNotNull(sourceLabel, extension, "发送前自动压缩").joinToString(" · ")
+    return listOfNotNull(sourceLabel, extension, "Compressed before sending").joinToString(" · ")
 }
 

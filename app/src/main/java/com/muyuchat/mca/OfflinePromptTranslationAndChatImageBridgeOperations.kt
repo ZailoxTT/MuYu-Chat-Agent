@@ -82,14 +82,14 @@ internal class OfflinePromptTranslationAndChatImageCoordinator(
     fun cancelChatImageTranslationDraft(id: String) {
         if (admission.pendingImageTranslation?.id != id) return
         invalidatePendingChatImagePreparation()
-        showStatus("译文草稿已取消，原文已保留。")
+        showStatus("The draft translation has been cancelled and the original text has been retained.")
     }
 
     fun resolveChatImageActionDraft(id: String, primary: Boolean, editedText: String) {
         val pending = admission.pendingChatImageAction?.takeIf { it.id == id } ?: return
         if (!pending.stillOwned()) {
             invalidatePendingChatImagePreparation()
-            showStatus("会话、模型或原始草稿已变化，请重新发送。")
+            showStatus("The session, model or original draft has changed, and please retransmit.")
             return
         }
         val text = editedText.takeUtf8Prefix(MainViewModel.MAX_DIRECT_COMPOSER_UTF8_BYTES).text
@@ -119,7 +119,7 @@ internal class OfflinePromptTranslationAndChatImageCoordinator(
                         true
                     )
                 } else {
-                    showStatus("已取消云端整理，原始描述仍在输入框。")
+                    showStatus("The cloud organized has been cancelled, and the original description is still entered in the box.")
                 }
             }
         }
@@ -130,27 +130,27 @@ internal class OfflinePromptTranslationAndChatImageCoordinator(
         invalidatePendingChatImagePreparation()
         if (rejectWhileConversationMutationInProgress()) return
         if (hasUnresolvedAssistantImageToolTurn(state.activeChatSessionId)) {
-            showStatus("请先处理上一张角色请求的图片，再开始新的聊天生图。")
+            showStatus("Please process a picture of the last character request before you start a new chat.")
             return
         }
         if (state.isGenerating) {
             store.update {
-                it.copy(statusMessage = "当前对话仍在生成，结束或停止本轮后再发送生图请求。")
+                it.copy(statusMessage = "The current dialogue is still being generated, and the request for the circulation of the map is closed or discontinued after the current round.")
             }
             return
         }
         val preparedInput = prepareChatInput(state)
         if (preparedInput.imageAttachments.isNotEmpty() ||
-            preparedInput.text.contains(FILE_ATTACHMENT_MARKER)
+            preparedInput.text.containsFileAttachmentMarker()
         ) {
             store.update {
-                it.copy(statusMessage = "聊天内生图暂不使用上传附件作为参考图。请移除附件后重试，或在图片页使用图生图。")
+                it.copy(statusMessage = "The chat's internal graphics are not available as an upload attachment for reference. Please try again after removing the attachments or use the graphics on the photo page.")
             }
             return
         }
         val prompt = preparedInput.text.trim()
         if (prompt.isBlank()) {
-            showStatus("先写下图片描述，再点击生成图片。")
+            showStatus("Write the picture description, then click to generate the picture.")
             return
         }
         val imagePrompt = parseExplicitChatImageIntent(prompt)?.sourceText ?: prompt
@@ -193,15 +193,15 @@ internal fun chatImageToolPermissionUiStateFor(
     val imageModelIdentity = imageModelBinding?.authorizationIdentity()
     val unavailableReason = when {
         state.selectedChatBackend != ChatBackend.CLOUD ->
-            "角色自主生图目前仅支持 OpenAI Responses 云端聊天；本地模型可用输入框的聊天内生图。"
+            "The role autonomy map currently only supports OpenAI Responses cloud chats; local models can be used to input box chat inner maps."
         cloudModelId.isNullOrBlank() || config == null || !config.configured ->
-            "请先配置并选择一个云端聊天模型。"
+            "Please configure and select a cloud chat model first."
         config.apiFormat != CloudApiFormat.OPENAI_RESPONSES ->
-            "当前聊天协议不支持角色生图工具调用，请切换到 OpenAI Responses。"
+            "The current chat protocol does not support a call for the rolechart tool, switch to OpenAI Responses."
         !config.supportsTools ->
-            "当前 Responses 模型尚未启用工具调用，请到模型管理 > 云端编辑该模型并开启“支持工具调用”。"
+            "The current Reponses model has not yet enabled a tool to call. Go to the Model Management > Cloud to edit the model and open the Support Tool Call."
         imageModelBinding == null ->
-            "请先选择一个可用的本地或云端生图模型。"
+            "Please select a local or cloud image model that is available first."
         else -> ""
     }
     val sessionId = state.activeChatSessionId

@@ -4,16 +4,16 @@ import com.muyuchat.feature.agent.AgentEngineLifecycle
 
 /** UI projection only: the retained model identity remains available for worker recovery. */
 internal fun MainUiState.localChatReadinessLabel(): String = when (engineLifecycle) {
-    AgentEngineLifecycle.LOADING -> "加载中"
-    AgentEngineLifecycle.RELOADING -> "重新加载中"
-    AgentEngineLifecycle.ROLLING_BACK -> "恢复参数中"
-    AgentEngineLifecycle.STOPPING -> "停止中"
+    AgentEngineLifecycle.LOADING -> "Loading"
+    AgentEngineLifecycle.RELOADING -> "Reloading"
+    AgentEngineLifecycle.ROLLING_BACK -> "Restoring settings"
+    AgentEngineLifecycle.STOPPING -> "Stopping"
     else -> when {
-        stats.loaded && loadedModelId != null -> if (isGenerating) "生成中" else "已就绪"
-        loadedModelId != null -> "需要重载 · 点击模型重试"
+        stats.loaded && loadedModelId != null -> if (isGenerating) "Generating" else "Ready"
+        loadedModelId != null -> "Reload required · Tap the model to retry"
         engineLifecycle == AgentEngineLifecycle.ERROR || !stats.lastError.isNullOrBlank() ->
-            "加载失败 · 打开模型页重试"
-        else -> "待加载 · 点击选择模型"
+            "Load failed · Open Models to retry"
+        else -> "No model loaded · Tap to select a model"
     }
 }
 

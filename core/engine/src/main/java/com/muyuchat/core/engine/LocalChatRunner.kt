@@ -95,8 +95,8 @@ internal fun unavailableStats(runtime: LocalChatRuntime, error: Throwable?): JSO
         .put(
             "lastError",
             buildString {
-                append(runtime.label).append("不可用：当前 APK 尚未打包对应 native runner")
+                append(runtime.label).append(" unavailable. This APK does not contain the native runner.")
                 val message = error?.message
-                if (!message.isNullOrBlank()) append("；").append(message)
+                if (!message.isNullOrBlank()) append(' ').append(message)
             }
         )

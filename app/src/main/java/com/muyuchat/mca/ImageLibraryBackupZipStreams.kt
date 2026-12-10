@@ -79,7 +79,7 @@ private class BoundedCompressedBackupInputStream(
         if (length == 0) return 0
         val remainingWithSentinel = maxBytes - bytesRead + 1L
         if (remainingWithSentinel <= 0L) {
-            throw ImageLibraryBackupFormatException("备份压缩文件超过大小限制")
+            throw ImageLibraryBackupFormatException("Backup compression file exceeding size limit")
         }
         val boundedLength = minOf(length.toLong(), remainingWithSentinel).toInt()
         val read = super.read(buffer, offset, boundedLength)
@@ -90,7 +90,7 @@ private class BoundedCompressedBackupInputStream(
     private fun recordRead(count: Long) {
         bytesRead = safeAddBackupBytes(bytesRead, count)
         if (bytesRead > maxBytes) {
-            throw ImageLibraryBackupFormatException("备份压缩文件超过大小限制")
+            throw ImageLibraryBackupFormatException("Backup compression file exceeding size limit")
         }
     }
 }
@@ -104,7 +104,7 @@ internal suspend fun readBounded(input: ImageLibraryBackupZipInput, maxBytes: In
         val read = input.read(buffer)
         if (read < 0) break
         total += read
-        if (total > maxBytes) throw ImageLibraryBackupFormatException("备份清单过大")
+        if (total > maxBytes) throw ImageLibraryBackupFormatException("The backup list is too big.")
         output.write(buffer, 0, read)
     }
     return output.toByteArray()
@@ -119,7 +119,7 @@ internal suspend fun discardBounded(input: ImageLibraryBackupZipInput, maxBytes:
         if (read < 0) break
         total = safeAddBackupBytes(total, read.toLong())
         if (total > maxBytes) {
-            throw ImageLibraryBackupFormatException("备份图片超过单文件大小限制")
+            throw ImageLibraryBackupFormatException("Backup pictures exceed single file size limits")
         }
     }
     return total

@@ -61,11 +61,11 @@ internal object StartupLog {
  * must stay truthful: a phase is only entered when the corresponding work actually starts.
  */
 internal enum class AppStartupPhase(val label: String) {
-    PREPARING("正在准备本地引擎…"),
-    MIGRATING("正在整理本地数据…"),
-    ASSEMBLING("正在装载应用组件…"),
-    READING("正在读取本地记录…"),
-    FINISHING("即将完成…"),
+    PREPARING("Preparing the local engine…"),
+    MIGRATING("Organizing local data…"),
+    ASSEMBLING("Loading app components…"),
+    READING("Reading local records…"),
+    FINISHING("Finishing up…"),
 }
 
 internal data class AppStartupState(
@@ -134,7 +134,7 @@ class AppStartupViewModel(application: Application) : AndroidViewModel(applicati
                 mark(AppStartupPhase.PREPARING, 0.05f)
                 if (checkPreviousAttempt && previous.optBoolean("starting")) {
                     mutableState.value = AppStartupState(loading = false,
-                        problem = "上次启动未完成。可以暂缓扫描模型后进入应用，模型和聊天记录都会保留。",
+                        problem = "The last startup was interrupted. You can open MCA and scan models later. Your models and chats are still saved.",
                         diagnostic = previous.toString(2))
                     return@launch
                 }
@@ -202,7 +202,7 @@ class AppStartupViewModel(application: Application) : AndroidViewModel(applicati
                     StartupDiagnostics.record(getApplication(), false, error)
                 }
                 mutableState.value = AppStartupState(loading = false,
-                    problem = "启动未完成：${error.message.orEmpty().take(300)}。请检查剩余存储空间，释放空间后重试；也可以暂缓模型扫描。",
+                    problem = "Startup failed: ${error.message.orEmpty().take(300)}. Free up storage and retry, or continue without scanning models.",
                     diagnostic = diagnostic)
             } finally {
                 if (!published) {

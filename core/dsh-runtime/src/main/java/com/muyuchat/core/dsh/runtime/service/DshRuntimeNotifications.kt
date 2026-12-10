@@ -50,7 +50,7 @@ object DshRuntimeNotifications {
             .addAction(
                 Notification.Action.Builder(
                     null,
-                    "停止",
+                    "Stop",
                     stopPendingIntent(context)
                 ).build()
             )
@@ -96,19 +96,19 @@ object DshRuntimeNotifications {
 internal object DshNotificationText {
 
     fun forSnapshot(snapshot: DshRuntimeSnapshot): String = when (snapshot.phase) {
-        DshRuntimePhase.STARTING -> "正在启动本机 DSH 运行时…"
-        DshRuntimePhase.READY -> "DSH 运行时正在运行"
-        DshRuntimePhase.STOPPING -> "正在停止 DSH 运行时…"
+        DshRuntimePhase.STARTING -> "Starting the local DSH runtime…"
+        DshRuntimePhase.READY -> "DSH runtime is running"
+        DshRuntimePhase.STOPPING -> "Stopping the DSH runtime…"
         DshRuntimePhase.FAILED -> failedText(snapshot)
-        DshRuntimePhase.STOPPED -> "DSH 运行时已停止"
+        DshRuntimePhase.STOPPED -> "DSH runtime stopped"
     }
 
     private fun failedText(snapshot: DshRuntimeSnapshot): String {
         val code = snapshot.failure?.code
         return if (code == DshFailureCode.STOP_TIMEOUT) {
-            "停止未确认，请重试"
+            "The runtime did not confirm it stopped. Try again."
         } else {
-            "DSH 运行时不可用（${code?.name ?: "FAILED"}）"
+            "DSH runtime unavailable (${code?.name ?: "FAILED"})"
         }
     }
 }

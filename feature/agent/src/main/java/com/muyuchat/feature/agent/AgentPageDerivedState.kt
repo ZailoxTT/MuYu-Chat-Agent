@@ -126,8 +126,8 @@ internal data class AgentInfoResultKey(
 internal fun benchmarkHistoryRowPresentation(item: BenchmarkHistoryItem): BenchmarkHistoryRowPresentation =
     BenchmarkHistoryRowPresentation(
         titleText = "${item.timeText} · ${shortName(item.modelName)}",
-        detailText = "速度 ${"%.2f".format(item.decodeTps)} token/s · 首 token ${item.ttftMs}ms · " +
-            "上下文 ${item.nCtx} · 线程 ${item.nThreads} · ${if (item.stable) "稳定" else "异常"}"
+        detailText = "Speed ${"%.2f".format(item.decodeTps)} Token/s First token ${item.ttftMs}ms · " +
+            "Context ${item.nCtx} • Threads ${item.nThreads} · ${if (item.stable) "Stable" else "Error"}"
     )
 
 internal fun agentDecisionRowPresentation(item: AgentDecisionItem): AgentDecisionRowPresentation =
@@ -138,18 +138,18 @@ internal fun agentDecisionRowPresentation(item: AgentDecisionItem): AgentDecisio
 
 internal fun tuningTrialRowPresentation(item: TuningTrialItem): TuningTrialRowPresentation =
     TuningTrialRowPresentation(
-        headerText = "threads=${item.threads}${if (item.selected) " · 最佳" else ""}",
+        headerText = "threads=${item.threads}${if (item.selected) " :: Best" else ""}",
         speedText = "${"%.2f".format(item.decodeTps)} token/s",
-        detailText = "TTFT ${item.ttftMs}ms · 输出 ${item.genTokens} · ${if (item.stable) "稳定" else "异常"}",
+        detailText = "TTFT ${item.ttftMs} ms. Output ${item.genTokens} · ${if (item.stable) "Stable" else "Error"}",
         selected = item.selected
     )
 
 private fun benchmarkLabels(benchmark: BenchmarkResult): AgentBenchmarkLabels =
     AgentBenchmarkLabels(
-        speedText = "速度 ${"%.2f".format(benchmark.decodeTps)} token/s",
+        speedText = "Speed ${"%.2f".format(benchmark.decodeTps)} token/s",
         ttftText = "TTFT ${benchmark.ttftMs}ms",
-        firstTokenText = "首 token ${benchmark.ttftMs}ms",
-        stabilityText = if (benchmark.stable) "稳定" else "需排查"
+        firstTokenText = "First token ${benchmark.ttftMs}ms",
+        stabilityText = if (benchmark.stable) "Stable" else "We need to check"
     )
 
 internal fun currentModelReportPresentation(
@@ -171,19 +171,19 @@ internal fun diagnosticsPresentation(
     return AgentDiagnosticsPresentation(
         summary = AgentDebugSummaryPresentation(
             completionText = if (key.trials.isNotEmpty()) {
-                "已完成 ${key.trials.size} 轮线程测试，最佳 $bestThread 线程。"
+                "Completed ${key.trials.size} Ride test, best $bestThread Threads."
             } else {
-                "已完成短基准测试。"
+                "Short baseline tests have been completed."
             },
             labels = labels,
-            resourceText = "输出 ${key.benchmark.genTokens} token · 内存 ${formatAgentBytes(rssKb * 1024)} · " +
-                "温控变化 ${key.benchmark.thermalDelta}",
-            errorText = key.benchmark.error?.let { "问题：$it" }
+            resourceText = "Output ${key.benchmark.genTokens} Token. Memory ${formatAgentBytes(rssKb * 1024)} · " +
+                "Temperature change ${key.benchmark.thermalDelta}",
+            errorText = key.benchmark.error?.let { "Question: $it" }
         ),
         details = AgentDebugDetailsPresentation(
-            collapsedText = reason ?: "展开后查看线程扫描和调参解释。",
+            collapsedText = reason ?: "See thread scanning and referencing after expansion.",
             trialRows = key.trials.map(trialPresentation),
-            shortBenchmarkText = "速度 ${"%.2f".format(key.benchmark.decodeTps)} token/s · " +
+            shortBenchmarkText = "Speed ${"%.2f".format(key.benchmark.decodeTps)} token/s · " +
                 "TTFT ${key.benchmark.ttftMs}ms · decode ${key.benchmark.decodeMs}ms",
             explanationText = key.recommendationExplanation?.let { explanation ->
                 reason.orEmpty().ifBlank { explanation }
@@ -194,8 +194,8 @@ internal fun diagnosticsPresentation(
 
 internal fun agentInfoResultPresentation(key: AgentInfoResultKey): AgentInfoResultPresentation =
     AgentInfoResultPresentation(
-        speedText = "本次实测速度 ${"%.2f".format(key.benchmark.decodeTps)} token/s，TTFT ${key.benchmark.ttftMs}ms。",
-        planText = "推荐线程 ${key.nThreads}，上下文 ${key.nCtx}，回复长度 ${key.nPredict}。",
+        speedText = "This is a measured speed ${"%.2f".format(key.benchmark.decodeTps)} token/s, TTFT ${key.benchmark.ttftMs}ms.",
+        planText = "Recommended thread ${key.nThreads}, Context ${key.nCtx},Longitude ${key.nPredict}.",
         reasonText = key.recommendationReason.ifBlank { key.explanation }
     )
 

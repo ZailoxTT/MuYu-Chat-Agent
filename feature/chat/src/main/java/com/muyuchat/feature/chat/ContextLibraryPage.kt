@@ -280,7 +280,7 @@ internal fun ContextLibraryPage(
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             McaIconButton(
-                contentDescription = "返回助手列表",
+                contentDescription = "Back to assistants",
                 onClick = onBack,
                 modifier = Modifier.size(48.dp),
                 glyphSize = McaIconSize.L
@@ -288,9 +288,9 @@ internal fun ContextLibraryPage(
                 Icon(McaIcons.Back, contentDescription = null)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text("上下文资料", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("Context information", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(
-                    "世界书与本地知识库",
+                    "World books and local knowledge banks",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -298,15 +298,15 @@ internal fun ContextLibraryPage(
             McaButton(style = McaButtonStyle.Text,onClick = { showUsageGuide = true }) {
                 Icon(McaIcons.Info, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                 Spacer(modifier = Modifier.width(5.dp))
-                Text("使用说明")
+                Text("Description of use")
             }
         }
         statusMessage
-            ?.takeIf { it.contains("世界书") || it.contains("知识库") }
+            ?.takeIf { (it.contains("世界书") || it.contains("world book", ignoreCase = true)) || (it.contains("知识库") || it.contains("knowledge base", ignoreCase = true)) }
             ?.let { message ->
                 Text(
                     text = message,
-                    color = if (message.contains("失败") || message.contains("未找到")) {
+                    color = if ((message.contains("失败") || message.contains("failed", ignoreCase = true)) || (message.contains("未找到") || message.contains("not found", ignoreCase = true))) {
                         MaterialTheme.colorScheme.error
                     } else {
                         MaterialTheme.colorScheme.primary
@@ -326,33 +326,33 @@ internal fun ContextLibraryPage(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("世界书", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text("World book", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Box {
                         McaButton(style = McaButtonStyle.Text,onClick = { worldBookScopeMenuOpen = true }) {
                             Icon(McaIcons.Folder, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("导入")
+                            Text("Import")
                         }
                         DropdownMenu(
                             expanded = worldBookScopeMenuOpen,
                             onDismissRequest = { worldBookScopeMenuOpen = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("导入到全局") },
+                                text = { Text("Import to Global") },
                                 onClick = {
                                     worldBookScopeMenuOpen = false
                                     onImportWorldBook(WorldBookImportScope.GLOBAL)
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("导入到当前角色") },
+                                text = { Text("Import to Current Role") },
                                 onClick = {
                                     worldBookScopeMenuOpen = false
                                     onImportWorldBook(WorldBookImportScope.ASSISTANT)
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("导入到当前对话") },
+                                text = { Text("Import to Current Dialogue") },
                                 enabled = hasActiveConversation,
                                 onClick = {
                                     worldBookScopeMenuOpen = false
@@ -365,7 +365,7 @@ internal fun ContextLibraryPage(
             }
             item {
                 Text(
-                    "支持 Tavern World Info JSON 常用字段；角色卡 v2/v3 的内嵌世界书会随角色卡自动导入。",
+                    "Supports common Tavern World Info JSON fields. Embedded world books import automatically with v2 or v3 character cards.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
@@ -374,7 +374,7 @@ internal fun ContextLibraryPage(
             if (worldBooks.isEmpty()) {
                 item {
                     Text(
-                        "尚未导入世界书",
+                        "Not yet imported into world books",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
@@ -399,23 +399,23 @@ internal fun ContextLibraryPage(
                             )
                             Text(
                                 buildString {
-                                    append(book.scopeLabel).append(" · ").append(book.entryCount).append(" 条")
+                                    append(book.scopeLabel).append(" · ").append(book.entryCount).append(" entries")
                                     if (book.constantEntryCount > 0) {
-                                        append(" · 常驻 ").append(book.constantEntryCount)
+                                        append(" :: Permanent presence ").append(book.constantEntryCount)
                                     }
                                     if (book.keywordEntryCount > 0) {
-                                        append(" · 关键词触发 ").append(book.keywordEntryCount)
+                                        append(" • Keyword trigger ").append(book.keywordEntryCount)
                                     }
-                                    if (!book.enabled) append(" · 已停用")
+                                    if (!book.enabled) append(" • Disabled")
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 when {
-                                    !book.enabled -> "已停用，不会注入任何条目。"
-                                    book.constantEntryCount > 0 -> "常驻条目每轮注入；其余条目需要消息命中关键词。"
-                                    else -> "本轮消息命中关键词后才会注入。"
+                                    !book.enabled -> "is disabled and does not inject any entry."
+                                    book.constantEntryCount > 0 -> "The permanent entry is injected per round; the rest of the entry requires message hit keywords."
+                                    else -> "This round of messages will only be injected after the key words have been hit."
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -424,9 +424,9 @@ internal fun ContextLibraryPage(
                         McaSwitch(
                             checked = book.enabled,
                             onCheckedChange = { enabled -> onSetWorldBookEnabled(book.id, enabled) },
-                            contentDescription = if (book.enabled) "停用世界书：${book.name}" else "启用世界书：${book.name}"
+                            contentDescription = if (book.enabled) "Disable world book: ${book.name}" else "Enable world book: ${book.name}"
                         )
-                        McaIconButton(contentDescription = "删除世界书", onClick = { onDeleteWorldBook(book.id) }, glyphSize = McaIconSize.L) {
+                        McaIconButton(contentDescription = "Delete World Book", onClick = { onDeleteWorldBook(book.id) }, glyphSize = McaIconSize.L) {
                             Icon(McaIcons.Delete, contentDescription = null)
                         }
                     }
@@ -435,9 +435,9 @@ internal fun ContextLibraryPage(
             }
             item {
                 Spacer(modifier = Modifier.height(14.dp))
-                Text("知识库", style = MaterialTheme.typography.titleMedium)
+                Text("Knowledge base", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "导入后会自动选中当前会话。支持 TXT、Markdown、JSON、XML、CSV 和代码文本，每个文件不超过 1 MiB；提问时带上资料里的关键词，更容易检索到相关片段。",
+                    "When imported, the current session is automatically selected. TXT, Markdown, JSON, XML, CSV and code text are supported, each file does not exceed 1 MiB; key words from the information are included in the query and the relevant clips are easily retrieved.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -446,13 +446,13 @@ internal fun ContextLibraryPage(
                     OutlinedTextField(
                         value = knowledgeBaseName,
                         onValueChange = { knowledgeBaseName = it.take(96) },
-                        label = { Text("知识库名称") },
+                        label = { Text("Knowledge base name") },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     McaIconButton(
-                        contentDescription = "创建知识库",
+                        contentDescription = "Create a knowledge base",
                         onClick = {
                             val name = knowledgeBaseName.trim()
                             if (name.isNotEmpty()) {
@@ -470,7 +470,7 @@ internal fun ContextLibraryPage(
             if (knowledgeBases.isEmpty()) {
                 item {
                     Text(
-                        "尚未创建知识库",
+                        "No knowledge base created yet",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
@@ -497,8 +497,8 @@ internal fun ContextLibraryPage(
                             Text(
                                 buildList {
                                     knowledgeBase.description.takeIf { it.isNotBlank() }?.let(::add)
-                                    add("${knowledgeBase.documentCount} 个文件")
-                                    add(if (knowledgeBase.importing) "导入中" else knowledgeBase.indexStateLabel)
+                                    add("${knowledgeBase.documentCount} A file")
+                                    add(if (knowledgeBase.importing) "Importing" else knowledgeBase.indexStateLabel)
                                 }.joinToString(" · "),
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
@@ -507,7 +507,7 @@ internal fun ContextLibraryPage(
                             )
                         }
                         McaIconButton(
-                            contentDescription = "导入知识库文档",
+                            contentDescription = "Import Knowledge Base Document",
                             onClick = { onImportKnowledgeDocument(knowledgeBase.id) },
                             enabled = !knowledgeBase.importing,
                             glyphSize = McaIconSize.L
@@ -521,7 +521,7 @@ internal fun ContextLibraryPage(
                                 Icon(McaIcons.Folder, contentDescription = null)
                             }
                         }
-                        McaIconButton(contentDescription = "删除知识库", onClick = { onDeleteKnowledgeBase(knowledgeBase.id) }, glyphSize = McaIconSize.L) {
+                        McaIconButton(contentDescription = "Delete Knowledge Base", onClick = { onDeleteKnowledgeBase(knowledgeBase.id) }, glyphSize = McaIconSize.L) {
                             Icon(McaIcons.Delete, contentDescription = null)
                         }
                     }
@@ -533,7 +533,7 @@ internal fun ContextLibraryPage(
     if (showUsageGuide) {
         AlertDialog(
             onDismissRequest = { showUsageGuide = false },
-            title = { Text("世界书和知识库怎么用") },
+            title = { Text("How does the world book and knowledge base work?") },
             text = {
                 Column(
                     modifier = Modifier
@@ -541,15 +541,15 @@ internal fun ContextLibraryPage(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text("世界书：把设定写成条目。常驻条目每轮都会加入上下文；普通条目需要聊天消息命中关键词才会加入。导入时可选全局、当前角色或当前对话。")
-                    Text("Tavern 兼容：读取 World Info JSON 和角色卡 v2/v3 的 character_book；支持常驻、关键词、正则、二级关键词、优先级和大小写选项。不支持的正则会保留并提示，宏和脚本不执行。")
-                    Text("知识库：先创建知识库，再点文件夹图标导入文本文件。导入后默认选中；取消勾选后该库不会参与检索。它按关键词找相关片段，不会把整份文档常驻塞进提示词，也不会训练模型。")
-                    Text("确认生效：提问时使用资料里的专有名词或关键词；回答下方的上下文详情会显示世界书/知识库命中与跳过情况。")
-                    Text("目前不直接导入 PDF、Word 或压缩包；请先另存为 TXT/Markdown。单个文件上限 1 MiB。")
+                    Text("World Books: Write settings into entries. The context is added to each round of a permanent entry; normal entries need chat messages to hit a keyword before they are added. You can select the global, current role or current dialogue when importing.")
+                    Text("Tavern Compatibility: read World Info JSON and V2/v3 card caractor_book; support permanent residence, keyword, regular, secondary keyword, priority and case options. If you do not support regulars, you keep and warn that macros and scripts are not executed.")
+                    Text("Knowledge base: Create a knowledge base, then click a folder icon to import text files. The database is selected by default after import; it does not participate in search after unchecking. It searchs for relevant clips by keyword, does not place the entire document in a reminder or train a model.")
+                    Text("Confirm effective: Use the term or keyword in the information when asking questions; details of the context below the answer will show world book/knowledge base hits and skips.")
+                    Text("Currently does not directly import PDF, Word or compression packages; save as TXT/ Markdown first. Single file cap 1 MiB.")
                 }
             },
             confirmButton = {
-                McaButton(style = McaButtonStyle.Text,onClick = { showUsageGuide = false }) { Text("知道了") }
+                McaButton(style = McaButtonStyle.Text,onClick = { showUsageGuide = false }) { Text("Okay") }
             }
         )
     }

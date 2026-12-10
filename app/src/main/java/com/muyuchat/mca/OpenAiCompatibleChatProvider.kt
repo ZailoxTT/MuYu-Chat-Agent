@@ -53,7 +53,7 @@ class OpenAiCompatibleChatProvider(
         streamOpenAiResponsesChat(client, config, request)
     } else flow {
         if (!config.configured) {
-            emit(GenerateEvent.Error("云端模型未配置完整。请填写协议、Base URL、模型名和必要的 API Key。", cloudStats(config)))
+            emit(GenerateEvent.Error("The cloud model is not configured. Please fill in the protocol, Base URL, model name and necessary API Key.", cloudStats(config)))
             return@flow
         }
         val startedAt = clock.nowMs()
@@ -65,11 +65,11 @@ class OpenAiCompatibleChatProvider(
         executeChatRequest(config, request) { response ->
             if (!response.isSuccessful) {
                 val errorBody = response.body?.string().orEmpty()
-                emit(GenerateEvent.Error("云端接口错误 ${response.code}: ${parseErrorMessage(errorBody)}", cloudStats(config)))
+                emit(GenerateEvent.Error("Cloud API HTTP error ${response.code}: ${parseErrorMessage(errorBody)}", cloudStats(config)))
                 return@executeChatRequest
             }
             val body = response.body ?: run {
-                emit(GenerateEvent.Error("云端接口没有返回内容", cloudStats(config)))
+                emit(GenerateEvent.Error("Cloud interface did not return content", cloudStats(config)))
                 return@executeChatRequest
             }
             var sawStreamData = false
@@ -124,7 +124,7 @@ class OpenAiCompatibleChatProvider(
             if (!sawStreamData) {
                 val fallback = parseNonStreamResponse(config.apiFormat, nonStreamBody.toString())
                 if (fallback == null) {
-                    emit(GenerateEvent.Error("云端接口没有返回可解析的 SSE 或 JSON 内容。请确认协议、模型名和 Base URL。", cloudStats(config)))
+                    emit(GenerateEvent.Error("The cloud interface does not return the parsable SSE or JSON content. Please confirm the protocol, model name and Base URL.", cloudStats(config)))
                     return@executeChatRequest
                 }
                 fallback.error?.let { error ->
@@ -211,12 +211,12 @@ class OpenAiCompatibleChatProvider(
     } else withContext(Dispatchers.IO) {
         runCatching {
             if (!config.configured) {
-                error("云端模型未配置完整。请填写协议、Base URL、模型名和必要的 API Key。")
+                error("The cloud model is not configured. Please fill in the protocol, Base URL, model name and necessary API Key.")
             }
             quickClient.newCall(buildQuickTestHttpRequest(config)).execute().use { response ->
                 val body = response.body?.string().orEmpty()
                 if (!response.isSuccessful) {
-                    error("云端接口错误 ${response.code}: ${parseErrorMessage(body)}")
+                    error("Cloud API HTTP error ${response.code}: ${parseErrorMessage(body)}")
                 }
                 val parsedError = runCatching { JSONObject(body).jsonError() }.getOrNull()
                 if (!parsedError.isNullOrBlank()) {
@@ -238,7 +238,7 @@ class OpenAiCompatibleChatProvider(
         runCatching {
             val baseUrl = config.baseUrl.trim().trimEnd('/')
             if (baseUrl.isBlank()) {
-                error("请先填写 Base URL，再获取模型列表。")
+                error("Please fill in the Base URL and then get a list of models.")
             }
             val request = if (config.apiFormat == CloudApiFormat.ANTHROPIC) {
                 Request.Builder()
@@ -259,7 +259,7 @@ class OpenAiCompatibleChatProvider(
             quickClient.newCall(request).execute().use { response ->
                 val body = response.body?.string().orEmpty()
                 if (!response.isSuccessful) {
-                    error("云端接口错误 ${response.code}: ${parseErrorMessage(body)}")
+                    error("Cloud API HTTP error ${response.code}: ${parseErrorMessage(body)}")
                 }
                 parseModelsResponse(body)
             }
@@ -279,8 +279,8 @@ class OpenAiCompatibleChatProvider(
 
     /** Accepts `data[].id` (OpenAI/Anthropic) plus lenient `models[]` shapes used by gateways. */
     private fun parseModelsResponse(body: String): List<String> {
-        if (body.isBlank()) error("接口没有返回模型列表。")
-        val root = runCatching { JSONObject(body) }.getOrElse { error("接口返回的不是有效 JSON。") }
+        if (body.isBlank()) error("The interface does not return the model list.")
+        val root = runCatching { JSONObject(body) }.getOrElse { error("The interface does not return valid JSON.") }
         val models = mutableListOf<String>()
         fun collect(array: JSONArray?) {
             if (array == null) return
@@ -297,7 +297,7 @@ class OpenAiCompatibleChatProvider(
         collect(root.optJSONArray("models"))
         val unique = models.distinct().take(MAX_LISTED_MODELS)
         if (unique.isEmpty()) {
-            error("接口返回的模型列表为空，请手动填写模型名。")
+            error("The list of models returned by the interface is empty. Please fill in the model name manually.")
         }
         return unique
     }
@@ -504,7 +504,7 @@ class OpenAiCompatibleChatProvider(
         return error.cleanString("message")
             .takeIf { it.isNotBlank() }
             ?: error.cleanString("type").takeIf { it.isNotBlank() }
-            ?: "云端接口返回错误"
+            ?: "Cloud interface returned error"
     }
 
     private fun JSONObject.cleanString(vararg keys: String): String =
@@ -519,7 +519,7 @@ class OpenAiCompatibleChatProvider(
         }.orEmpty()
 
     private fun parseErrorMessage(body: String): String {
-        if (body.isBlank()) return "请求失败"
+        if (body.isBlank()) return "Request Failed"
         val json = runCatching { JSONObject(body) }.getOrNull() ?: return body.take(240)
         val error = json.optJSONObject("error")
         return error?.optString("message")?.takeIf { it.isNotBlank() }

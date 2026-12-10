@@ -82,7 +82,7 @@ import com.muyuchat.core.designsystem.McaIconSize
 
 
 internal fun composerStatusIsError(message: String): Boolean =
-    listOf("失败", "无法", "未发送", "未加载", "请先", "超过").any(message::contains)
+    listOf("Failed", "Cannot", "Not sent", "Not loaded", "After you", "More than").any(message::contains)
 
 @Composable
 internal fun ComposerStatusMessage(
@@ -118,7 +118,7 @@ internal fun ComposerStatusMessage(
             overflow = TextOverflow.Ellipsis
         )
         McaIconButton(
-            contentDescription = "关闭提示",
+            contentDescription = "Close the hint",
             onClick = onDismiss,
             modifier = Modifier.size(28.dp),
             size = 28.dp,

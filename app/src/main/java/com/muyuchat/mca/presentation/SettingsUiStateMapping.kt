@@ -31,7 +31,7 @@ internal fun MainUiState.settingsUiState(): SettingsUiState = SettingsUiState(
             ?.optString("displayName")
             .orEmpty()
         val risk = recommendation?.optString("risk").orEmpty()
-        "${java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date(log.time))} · ${name.ifBlank { "无推荐" }} · risk=$risk · confirmed=${log.userConfirmed}"
+        "${java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date(log.time))} · ${name.ifBlank { "No recommendation" }} · risk=$risk · confirmed=${log.userConfirmed}"
     },
     apiEnabled = apiEnabled,
     restEnabled = restEnabled,

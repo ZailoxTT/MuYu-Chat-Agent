@@ -225,9 +225,9 @@ class RecommendationQueryTest {
             ).filterCount
         )
         assertEquals("排序不是筛选条件", 0, RecommendationQuery(sort = RecommendationSort.DOWNLOAD_SIZE_ASC).filterCount)
-        assertEquals("筛选", recommendationFilterChipLabel(RecommendationQuery()))
+        assertEquals("Filter", recommendationFilterChipLabel(RecommendationQuery()))
         assertEquals(
-            "筛选 · 2",
+            "Screening  2",
             recommendationFilterChipLabel(
                 RecommendationQuery(tasks = setOf(RecommendationTask.IMAGE), ramTiers = setOf(8))
             )
@@ -246,7 +246,7 @@ class RecommendationQueryTest {
         assertEquals(0, catalog.matchingModelCount(noMatch))
         assertTrue(catalog.flatEntries(noMatch).isEmpty())
         assertTrue("目录本身仍有推荐，零结果只是筛选结果为空", catalog.ids().isNotEmpty())
-        assertEquals("显示 0 个模型", recommendationResultCountLabel(0))
+        assertEquals("Show 0 Model", recommendationResultCountLabel(0))
     }
 
     @Test
@@ -286,7 +286,7 @@ class RecommendationQueryTest {
             tiers.takeLastWhile { it == RECOMMENDATION_RAM_TIER_UNKNOWN }.size
         )
         assertEquals("8 GB", recommendationRamTierLabel(8))
-        assertEquals("未标注", recommendationRamTierLabel(RECOMMENDATION_RAM_TIER_UNKNOWN))
+        assertEquals("Unmarked", recommendationRamTierLabel(RECOMMENDATION_RAM_TIER_UNKNOWN))
     }
 
     @Test
@@ -366,7 +366,7 @@ class RecommendationQueryTest {
 
     @Test
     fun summaryLineStatesTheComparisonAndItsUnknownRule() {
-        assertTrue(recommendationSortSummaryLine(RecommendationSort.DOWNLOAD_SIZE_ASC, 42).contains("下载体积"))
+        assertTrue(recommendationSortSummaryLine(RecommendationSort.DOWNLOAD_SIZE_ASC, 42).contains("Download Volume"))
         assertTrue(recommendationSortSummaryLine(RecommendationSort.DOWNLOAD_SIZE_ASC, 42).contains("末尾"))
         assertTrue(recommendationSortSummaryLine(RecommendationSort.MINIMUM_RAM_ASC, 42).contains("最低内存"))
         assertTrue(recommendationSortSummaryLine(RecommendationSort.MINIMUM_RAM_ASC, 42).contains("42"))

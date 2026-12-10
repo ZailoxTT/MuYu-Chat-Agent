@@ -103,27 +103,27 @@ private fun LocalImageProgress.toImageUpscaleMessage(): String {
         val elapsedSeconds = (elapsedMs / 1_000L).coerceAtLeast(0L)
         val size = if (width > 0 && height > 0) " · ${width}x$height" else ""
         return when {
-            cancelRequested || phase == "cancelling" -> "正在停止图片放大 · ${elapsedSeconds}s"
+            cancelRequested || phase == "cancelling" -> "Stopping image zooming. ${elapsedSeconds} s"
             phase == "loading" || phase == "loading_upscaler" ->
-                "正在加载 ESRGAN 放大模型 · ${elapsedSeconds}s"
+                "Loading ESRgan magnification model ${elapsedSeconds} s"
             phase == "upscaling" || phase == "sampling" ->
-                "正在分块放大图片 · ${elapsedSeconds}s$size"
-            phase == "writing" -> "正在写入放大结果 · ${elapsedSeconds}s$size"
-            phase == "completed" -> "图片放大完成 · ${elapsedSeconds}s$size"
-            phase == "failed" -> message.ifBlank { "图片放大失败" }
-            else -> "正在准备图片放大 · ${elapsedSeconds}s$size"
+                "I'm trying to zoom in on the picture. ${elapsedSeconds} s ${size}"
+            phase == "writing" -> "Writing magnification. ${elapsedSeconds} s ${size}"
+            phase == "completed" -> "Image zoomed out. ${elapsedSeconds} s ${size}"
+            phase == "failed" -> message.ifBlank { "Image Zooming Failed" }
+            else -> "We're preparing a zooming up of the picture. ${elapsedSeconds} s ${size}"
         }
     }
 
     fun upscaleImageAsset(imageId: String, targetScale: Int, scope: CoroutineScope) {        if (targetScale !in setOf(2, 3, 4)) {
-            port.showStatus("图片放大仅支持 2x、3x 或 4x。")
+            port.showStatus("Picture magnification only supports 2x, 3x or 4x.")
             return
         }
         val requestId = "ui-upscale-${UUID.randomUUID()}"
         val lease = port.tryAcquireObservedImageGenerationLease(requestId)
         if (lease == null) {
             port.updateUiState {
-                it.copy(statusMessage = "已有 UI 或 Local API 图片任务正在运行，请等待完成或先停止当前任务")
+                it.copy(statusMessage = "A UI or Local API picture job is running, please wait or stop the current job")
             }
             return
         }
@@ -142,9 +142,9 @@ private fun LocalImageProgress.toImageUpscaleMessage(): String {
                         localImageUpscalers = port.localImageUpscalerStore.load(),
                         selectedLocalImageUpscalerId = upscaler?.id,
                         localImageUpscalerMessage = if (source == null) {
-                            "源图片已不存在。"
+                            "Can not get message: %s %s"
                         } else {
-                            "请先导入并选择一个 ESRGAN 放大模型。"
+                            "Please import and select an ESRGAN magnification model first."
                         }
                     )
                 }
@@ -167,9 +167,9 @@ private fun LocalImageProgress.toImageUpscaleMessage(): String {
                             id = requestId,
                             spec = snapshot,
                             status = ImageUpscaleStatusRecord.QUEUED,
-                            message = "图片放大任务已排队"
+                            message = "Picture Zooming Queue"
                         ),
-                        localImageUpscalerMessage = "图片放大任务已排队"
+                        localImageUpscalerMessage = "Picture Zooming Queue"
                     )
                 }
             }
@@ -195,7 +195,7 @@ private fun LocalImageProgress.toImageUpscaleMessage(): String {
                         state.copy(
                             imageUpscaleJob = job.copy(
                                 status = ImageUpscaleStatusRecord.RUNNING,
-                                message = "正在运行本地 ESRGAN 放大"
+                                message = "Running local ESRgan Zooming"
                             )
                         )
                     } else {
@@ -264,10 +264,10 @@ private fun LocalImageProgress.toImageUpscaleMessage(): String {
                                     imageUpscaleJob = job.copy(
                                         status = ImageUpscaleStatusRecord.DONE,
                                         resultImageAssetId = generated.id,
-                                        message = "放大结果已保存到图片库"
+                                        message = "The magnification results were saved in the Gallery"
                                     ),
-                                    localImageUpscalerMessage = "放大结果已保存：${generated.name}",
-                                    statusMessage = "图片放大完成并已保存到图片库"
+                                    localImageUpscalerMessage = "The magnification result was saved: ${generated.name}",
+                                    statusMessage = "Picture zoomed and saved to Gallery"
                                 )
                             }
                         }
@@ -301,11 +301,11 @@ private fun LocalImageProgress.toImageUpscaleMessage(): String {
                                         imageUpscaleJob = job.copy(
                                             status = ImageUpscaleStatusRecord.DONE,
                                             resultImageAssetId = generated.id,
-                                            message = "放大结果已保存到图片库"
+                                            message = "The magnification results were saved in the Gallery"
                                         ),
                                         localImageUpscalerMessage =
-                                            "放大结果已保存：${generated.name}",
-                                        statusMessage = "图片放大完成并已保存到图片库"
+                                            "The magnification result was saved: ${generated.name}",
+                                        statusMessage = "Picture zoomed and saved to Gallery"
                                     )
                                 }
                             }
@@ -324,9 +324,9 @@ private fun LocalImageProgress.toImageUpscaleMessage(): String {
                 val cancelled = error is CancellationException ||
                     error is LocalImageWorkerCancelledException
                 val message = if (cancelled) {
-                    "已取消图片放大"
+                    "Canceled Image Zooming"
                 } else {
-                    error.message ?: "图片放大失败"
+                    error.message ?: "Image Zooming Failed"
                 }
                 port.updateUiState { state ->
                     val job = state.imageUpscaleJob
@@ -341,7 +341,7 @@ private fun LocalImageProgress.toImageUpscaleMessage(): String {
                             message = message
                         ),
                         localImageUpscalerMessage = message,
-                        statusMessage = if (cancelled) message else "图片放大失败：$message"
+                        statusMessage = if (cancelled) message else "Image zooming failed: ${message}"
                     )
                 }
             }
@@ -363,7 +363,7 @@ private fun LocalImageProgress.toImageUpscaleMessage(): String {
                         ) {
                             job.copy(
                                 status = ImageUpscaleStatusRecord.CANCELLED,
-                                message = "已取消图片放大"
+                                message = "Canceled Image Zooming"
                             )
                         } else {
                             job
@@ -378,12 +378,12 @@ private fun LocalImageProgress.toImageUpscaleMessage(): String {
                             localImageUpscalerMessage = if (terminalJob?.status ==
                                 ImageUpscaleStatusRecord.CANCELLED
                             ) {
-                                "已取消图片放大"
+                                "Canceled Image Zooming"
                             } else {
                                 state.localImageUpscalerMessage
                             },
                             statusMessage = if (!released) {
-                                "图片放大任务已结束，但 coordinator lease 状态不一致。"
+                                "The zooming up of the picture is over, but the coordonator case is not in a consistent state."
                             } else {
                                 state.statusMessage
                             }
@@ -404,7 +404,7 @@ private fun LocalImageProgress.toImageUpscaleMessage(): String {
         scope.launch(Dispatchers.IO) {
             val requestId = activeImageUpscaleJobId
             if (requestId == null) {
-                port.updateUiState { it.copy(localImageUpscalerMessage = "当前没有正在运行的图片放大任务。") }
+                port.updateUiState { it.copy(localImageUpscalerMessage = "There are currently no active photo zooming tasks.") }
                 return@launch
             }
             port.updateUiState { state ->
@@ -413,9 +413,9 @@ private fun LocalImageProgress.toImageUpscaleMessage(): String {
                     state.copy(
                         imageUpscaleJob = job.copy(
                             status = ImageUpscaleStatusRecord.CANCEL_REQUESTED,
-                            message = "正在停止图片放大，等待 worker 释放本次执行"
+                            message = "Stopping image zooming, waiting for workr to release this execution"
                         ),
-                        localImageUpscalerMessage = "正在停止图片放大…"
+                        localImageUpscalerMessage = "Stopping image zooming..."
                     )
                 } else {
                     state

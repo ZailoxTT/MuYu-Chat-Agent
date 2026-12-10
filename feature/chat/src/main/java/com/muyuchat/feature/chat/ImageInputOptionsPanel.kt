@@ -200,7 +200,7 @@ internal fun ImageInputOptionsPanel(
                 )
             }
             .onFailure { error ->
-                notify(error.message?.takeIf(String::isNotBlank) ?: "无法识别剪贴板图片参数。")
+                notify(error.message?.takeIf(String::isNotBlank) ?: "Could not close temporary folder: %s")
             }
     }
     fun applyParameterImport(application: ImageGenerationParameterImportApplication) {
@@ -225,7 +225,7 @@ internal fun ImageInputOptionsPanel(
                     (structured.targetWidth < ultraFixSourceTarget.first ||
                         structured.targetHeight < ultraFixSourceTarget.second))
             ) {
-                notify("源图或目标尺寸已变化，无法安全应用 UltraFix 参数")
+                notify("Source chart or target size changed to secure UltraFix parameters")
                 return
             }
             // Cross the mode switch before mutating any imported field. A rejected switch leaves
@@ -330,7 +330,7 @@ internal fun ImageInputOptionsPanel(
             ImageGenerationParameterImportSource.MCA -> "MCA"
             ImageGenerationParameterImportSource.LOCAL_DREAM -> "Local Dream"
         }
-        notify("已从 $sourceLabel 应用 ${fields.size} 项参数。")
+        notify("From $sourceLabel Apply ${fields.size} item parameters.")
     }
     LaunchedEffect(pendingLoraDeleteId, loras) {
         val pendingId = pendingLoraDeleteId ?: return@LaunchedEffect
@@ -394,29 +394,29 @@ internal fun ImageInputOptionsPanel(
                     append(heightText)
                     if (executionModel.imageMinWidth == executionModel.imageMaxWidth &&
                         executionModel.imageMinHeight == executionModel.imageMaxHeight && !ultraFixEnabled) {
-                        append(" · 模型固定尺寸")
+                        append(" Model fixed sizes")
                     }
                     if (selectedLoras.isNotEmpty()) append(" · LoRA ${selectedLoras.size}")
-                    if (selectedTextualInversionIds.isNotEmpty()) append(" · 嵌入 ${selectedTextualInversionIds.size}")
+                    if (selectedTextualInversionIds.isNotEmpty()) append(" · • Embedding ${selectedTextualInversionIds.size}")
                     if (ultraFixEnabled) append(" · UltraFix")
-                    if (batchCount > 1) append(" · ${batchCount} 张")
+                    if (batchCount > 1) append(" · $batchCount images")
                 }
             } else {
-                "负面提示词、批量与高级控制"
+                "Negative hints, batches and advanced controls"
             }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
                     .semantics(mergeDescendants = true) {
-                        stateDescription = if (advancedParametersExpanded) "已展开" else "已收起"
+                        stateDescription = if (advancedParametersExpanded) "Expanded" else "Collapsed"
                     }
                     .clickable(
                         role = SemanticsRole.Button,
                         onClickLabel = if (advancedParametersExpanded) {
-                            "收起生成参数"
+                            "Collect Generating Parameters"
                         } else {
-                            "展开生成参数"
+                            "Expand Generating Parameters"
                         }
                     ) {
                         advancedParametersExpanded = !advancedParametersExpanded
@@ -427,7 +427,7 @@ internal fun ImageInputOptionsPanel(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        "更多参数",
+                        "More arguments",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -456,11 +456,11 @@ internal fun ImageInputOptionsPanel(
                 McaButton(style = McaButtonStyle.Text,onClick = ::importParametersFromClipboard) {
                     Icon(McaIcons.ContentCopy, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("从剪贴板导入")
+                    Text("Import from clipboard")
                 }
             }
             Text(
-                "支持 MCA JSON / MCAPARAMS 与 Local Dream LDPARAMS；仅应用当前模型兼容字段。",
+                "Support MCA JSON / MMAPAMS and Local Dream LDPARAMS; only current model compatible fields are applied.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )

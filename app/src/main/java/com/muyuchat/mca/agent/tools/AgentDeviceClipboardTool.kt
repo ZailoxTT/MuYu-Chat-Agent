@@ -49,13 +49,13 @@ class AgentDeviceClipboardTool(
                     command,
                     descriptor,
                     "DEVICE_CLIPBOARD_WRITE_FAILED",
-                    "系统没有接受剪贴板写入；本次没有可见效果。"
+                    "The system did not accept the clipboard for writing; no visible effect this time."
                 )
             }
             AgentToolResults.success(
                 command = command,
                 descriptor = descriptor,
-                summary = "已写入剪贴板。",
+                summary = "writes the clipboard.",
                 data = JSONObject().put("written", true).put("chars", text.length)
             )
         }

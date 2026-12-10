@@ -123,7 +123,7 @@ internal fun ChatGeneratedImageGrid(
                             when (val imageState = loadState) {
                                 is ChatImageLoadState.Ready -> Image(
                                     bitmap = imageState.bitmap.asImageBitmap(),
-                                    contentDescription = "生成图片第 ${itemIndex} 张 ${item.name}",
+                                    contentDescription = "Generated image $itemIndex · ${item.name}",
                                     contentScale = ContentScale.Fit,
                                     modifier = Modifier.fillMaxSize()
                                 )
@@ -139,11 +139,11 @@ internal fun ChatGeneratedImageGrid(
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
-                                        "图片加载失败",
+                                        "Failed to load pictures",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                    McaButton(style = McaButtonStyle.Text,onClick = { retryEpoch++ }) { Text("重试") }
+                                    McaButton(style = McaButtonStyle.Text,onClick = { retryEpoch++ }) { Text("Retry") }
                                 }
                                 ChatImageLoadState.Loading -> CircularProgressIndicator(
                                     modifier = Modifier.align(Alignment.Center).size(18.dp),

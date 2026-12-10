@@ -35,33 +35,33 @@ internal fun List<ImageGenerationJobRecord>.updateImageJob(
 
 internal fun LocalImageProgress.toImageGenerationMessage(): String {
     val elapsedSeconds = (elapsedMs / 1000L).coerceAtLeast(0L)
-    val progress = if (steps > 0) "第 ${step.coerceIn(0, steps)}/$steps 步" else "准备中"
+    val progress = if (steps > 0) "Step ${step.coerceIn(0, steps)}/$steps" else "Preparing"
     val size = if (width > 0 && height > 0) " · ${width}x$height" else ""
-    val threadText = if (threads > 0) " · ${threads} 线程" else ""
+    val threadText = if (threads > 0) " · $threads threads" else ""
     val batchPrefix = message.substringBefore(" · ")
-        .takeIf { prefix -> Regex("^第 [1-8]/[1-8] 张$").matches(prefix) }
+        .takeIf { prefix -> Regex("^(?:Image [1-8]/[1-8]|第 [1-8]/[1-8] 张)$").matches(prefix) }
     val detailMessage = batchPrefix
         ?.let { prefix -> message.removePrefix("$prefix · ") }
         ?: message
     val status = when {
-        cancelRequested || phase == "cancelling" -> "正在停止本地生图 · ${elapsedSeconds}s"
-        phase == "loading" -> "正在加载本地图像引擎 · ${elapsedSeconds}s$threadText"
-        phase == "conditioning" -> "正在编码提示词 · ${elapsedSeconds}s$threadText"
-        phase == "encoding" -> "正在准备初始图像 · ${elapsedSeconds}s$size$threadText"
-        phase == "decoding" -> "正在解码图片 · ${elapsedSeconds}s$size"
-        phase == "preparing" -> "正在准备采样 · ${elapsedSeconds}s$size$threadText"
+        cancelRequested || phase == "cancelling" -> "Stopping local image generation · ${elapsedSeconds}s"
+        phase == "loading" -> "Loading the local image engine · ${elapsedSeconds}s$threadText"
+        phase == "conditioning" -> "Encoding the prompt · ${elapsedSeconds}s$threadText"
+        phase == "encoding" -> "Preparing the source image · ${elapsedSeconds}s$size$threadText"
+        phase == "decoding" -> "Decoding the image · ${elapsedSeconds}s$size"
+        phase == "preparing" -> "Preparing to sample · ${elapsedSeconds}s$size$threadText"
         phase == "sampling" && step <= 0 -> {
             if (elapsedSeconds >= 60L) {
-                "首步计算中 · ${elapsedSeconds}s$size$threadText"
+                "Running the first step · ${elapsedSeconds}s$size$threadText"
             } else {
-                "即将开始采样 · ${elapsedSeconds}s$size$threadText"
+                "Starting sampling · ${elapsedSeconds}s$size$threadText"
             }
         }
-        phase == "sampling" -> "本地生图 $progress · ${elapsedSeconds}s$size$threadText"
-        phase == "writing" -> "正在写入图片 · ${elapsedSeconds}s"
-        phase == "completed" -> "本地生图完成 · ${elapsedSeconds}s"
-        phase == "failed" -> detailMessage.ifBlank { "本地生图失败" }
-        else -> "正在准备本地生图 · ${elapsedSeconds}s$threadText"
+        phase == "sampling" -> "Generating locally · $progress · ${elapsedSeconds}s$size$threadText"
+        phase == "writing" -> "Writing the image · ${elapsedSeconds}s"
+        phase == "completed" -> "Local image generation complete · ${elapsedSeconds}s"
+        phase == "failed" -> detailMessage.ifBlank { "Local image generation failed" }
+        else -> "Preparing local image generation · ${elapsedSeconds}s$threadText"
     }
     return appendLocalImagePreviewDegradationMessage(
         message = batchPrefix?.let { "$it · $status" } ?: status,

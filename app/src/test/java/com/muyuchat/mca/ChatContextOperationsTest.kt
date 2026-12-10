@@ -91,7 +91,7 @@ class ChatContextOperationsTest {
             snapshot(selected = setOf("kb")),
             plan(knowledgeChunks = 2)
         )
-        assertEquals("本轮知识库命中 2 段", change.statusMessage)
+        assertEquals("Knowledge base passages found: 2", change.statusMessage)
     }
 
     @Test
@@ -101,7 +101,7 @@ class ChatContextOperationsTest {
             snapshot(selected = setOf("kb")),
             plan(knowledgeChunks = 0)
         )
-        assertEquals("本轮知识库未命中（已按当前问题检索）", change.statusMessage)
+        assertEquals("No knowledge base matches for this question", change.statusMessage)
     }
 
     @Test
@@ -111,7 +111,7 @@ class ChatContextOperationsTest {
             snapshot(selected = setOf("kb"), fileContextEnabled = false),
             plan(knowledgeChunks = 0)
         )
-        assertEquals("知识库检索已关闭（当前助手的文件上下文开关已关闭）", change.statusMessage)
+        assertEquals("Knowledge base search is disabled in this assistant's file context settings", change.statusMessage)
     }
 
     @Test
@@ -121,7 +121,7 @@ class ChatContextOperationsTest {
             snapshot(worldBooks = listOf(worldBook("b"))),
             plan(worldBookEntries = 3)
         )
-        assertEquals("本轮世界书命中 3 条", change.statusMessage)
+        assertEquals("World Book entries matched: 3", change.statusMessage)
     }
 
     @Test
@@ -131,7 +131,7 @@ class ChatContextOperationsTest {
             snapshot(worldBooks = listOf(worldBook("b"))),
             plan(worldBookEntries = 0)
         )
-        assertEquals("本轮世界书未命中关键词", change.statusMessage)
+        assertEquals("No World Book entries matched", change.statusMessage)
     }
 
     @Test
@@ -141,7 +141,7 @@ class ChatContextOperationsTest {
             snapshot(selected = setOf("kb"), worldBooks = listOf(worldBook("b"))),
             plan(knowledgeChunks = 1, worldBookEntries = 2)
         )
-        assertEquals("本轮知识库命中 1 段；本轮世界书命中 2 条", change.statusMessage)
+        assertEquals("Knowledge base passages found: 1；World Book entries matched: 2", change.statusMessage)
     }
 
     @Test
@@ -232,7 +232,7 @@ class ChatContextOperationsTest {
             plan(knowledgeChunks = 0)
         )
         assertNull("an unreadable availability must not drop the user's selection", change.selectedKnowledgeBaseIds)
-        assertEquals("the turn still reports its own result", "本轮知识库未命中（已按当前问题检索）", change.statusMessage)
+        assertEquals("the turn still reports its own result", "No knowledge base matches for this question", change.statusMessage)
         assertEquals(1, port.calls)
     }
 
@@ -289,10 +289,10 @@ class ChatContextOperationsTest {
     fun `a non-null field in a change is applied`() {
         val original = MainUiState(selectedKnowledgeBaseIds = setOf("stale"), statusMessage = "旧")
         val applied = original.withChatContextChange(
-            ChatContextChange(selectedKnowledgeBaseIds = emptySet(), statusMessage = "本轮知识库命中 1 段")
+            ChatContextChange(selectedKnowledgeBaseIds = emptySet(), statusMessage = "Knowledge base passages found: 1")
         )
         assertTrue(applied.selectedKnowledgeBaseIds.isEmpty())
-        assertEquals("本轮知识库命中 1 段", applied.statusMessage)
+        assertEquals("Knowledge base passages found: 1", applied.statusMessage)
     }
 
     @Test

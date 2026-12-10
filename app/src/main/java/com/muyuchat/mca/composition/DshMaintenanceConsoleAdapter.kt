@@ -216,7 +216,7 @@ internal class DshMaintenanceConsoleAdapter(
             return DshMaintenanceConsoleResult.Refused(
                 kind = intent.kind,
                 reason = DshMaintenanceConsoleRefusal.CONFIRMATION_REQUIRED,
-                message = "该操作会修改用户数据，需要显式确认"
+                message = "The operation changes the user data and requires explicit confirmation"
             )
         }
         if (intent is DshMaintenanceConsoleIntent.ListBackups ||
@@ -228,11 +228,11 @@ internal class DshMaintenanceConsoleAdapter(
         // behind the stopped-host requirement used by mutations.
         if (intent is DshMaintenanceConsoleIntent.RunSelfCheck) {
             val selfCheckOwner = runCatching(maintenance).getOrNull()
-                ?: return refused(intent, DshMaintenanceConsoleRefusal.UNAVAILABLE, "维护接口不可用")
+                ?: return refused(intent, DshMaintenanceConsoleRefusal.UNAVAILABLE, "Maintenance interface not available")
             return runSelfCheck(selfCheckOwner, intent)
         }
         if (runtime.snapshot.value.phase != DshRuntimePhase.STOPPED) {
-            return refused(intent, DshMaintenanceConsoleRefusal.BUSY, "请先停止 DSH 运行时再执行维护操作")
+            return refused(intent, DshMaintenanceConsoleRefusal.BUSY, "Please stop DSH running before performing maintenance")
         }
         // The MCP declaration has its own owner (the declaration store), not the maintenance owner.
         // Handling it here keeps the import independent of a maintenance transaction and lets the
@@ -241,7 +241,7 @@ internal class DshMaintenanceConsoleAdapter(
             return importMcpDeclaration(intent)
         }
         val owner = runCatching(maintenance).getOrNull()
-            ?: return refused(intent, DshMaintenanceConsoleRefusal.UNAVAILABLE, "维护接口不可用")
+            ?: return refused(intent, DshMaintenanceConsoleRefusal.UNAVAILABLE, "Maintenance interface not available")
         val requester = DshMaintenanceRequester(
             owner = "dsh-console",
             operationId = "console-" + clock(),
@@ -276,7 +276,7 @@ internal class DshMaintenanceConsoleAdapter(
                 is DshMaintenanceConsoleIntent.AbandonClosureUpgrade ->
                     upgradeActions.abandon(owner, intent, requester, quiescence)
 
-                else -> refused(intent, DshMaintenanceConsoleRefusal.UNAVAILABLE, "该维护操作尚未接入")
+                else -> refused(intent, DshMaintenanceConsoleRefusal.UNAVAILABLE, "The maintenance operation has not been accessed")
             }
         } catch (t: Throwable) {
             Log.w(TAG, "maintenance console ${intent.kind.name} failed: ${t.javaClass.simpleName}")
@@ -307,7 +307,7 @@ internal class DshMaintenanceConsoleAdapter(
             quiescence = quiescence
         )) {
             is DshBackupCreateResult.Created ->
-                DshMaintenanceConsoleResult.Applied(intent.kind, "备份已创建（${backupsDir.listFiles()?.size ?: 0} 个）")
+                DshMaintenanceConsoleResult.Applied(intent.kind, "Backup created (%1) ${backupsDir.listFiles()?.size?: 0} (a)")
 
             is DshBackupCreateResult.Rejected -> resultFromFailure(intent.kind, result.failure)
         }
@@ -318,7 +318,7 @@ internal class DshMaintenanceConsoleAdapter(
         intent: DshMaintenanceConsoleIntent.RunSelfCheck
     ): DshMaintenanceConsoleResult {
         val outcome = runCatching { owner.selfCheck() }.getOrNull()
-            ?: return refused(intent, DshMaintenanceConsoleRefusal.UNAVAILABLE, "本构建未接入自检探针")
+            ?: return refused(intent, DshMaintenanceConsoleRefusal.UNAVAILABLE, "This build is not connected to the self-inspection probe")
         return when (outcome) {
             is com.muyuchat.core.dsh.maintenance.DshSelfCheckOutcome.Healthy -> {
                 lastSelfCheck = com.muyuchat.core.dsh.contract.console.DshSelfCheckSummary(
@@ -326,11 +326,11 @@ internal class DshMaintenanceConsoleAdapter(
                     checkedCount = outcome.report.checks.size,
                     issueCount = 0,
                     capturedAtMillis = clock(),
-                    headline = "自检通过"
+                    headline = "Self-censorship"
                 )
                 DshMaintenanceConsoleResult.Applied(
                     intent.kind,
-                    "自检通过（" + outcome.report.checks.size + " 项）"
+                    "Self-check Passed (" + outcome.report.checks.size + " item)"
                 )
             }
 
@@ -340,16 +340,16 @@ internal class DshMaintenanceConsoleAdapter(
                     checkedCount = outcome.report.checks.size,
                     issueCount = outcome.mismatched.size.coerceAtMost(outcome.report.checks.size),
                     capturedAtMillis = clock(),
-                    headline = "受管文件需要修复"
+                    headline = "Controlled documents need repair."
                 )
                 DshMaintenanceConsoleResult.Applied(
                     intent.kind,
-                    "自检发现 " + outcome.mismatched.size + " 个受管文件需修复"
+                    "Self-inspection found " + outcome.mismatched.size + " 1 managed document to be repaired"
                 )
             }
 
             is com.muyuchat.core.dsh.maintenance.DshSelfCheckOutcome.RequiresAttention -> {
-                val headline = outcome.reasons.firstOrNull() ?: "未通过"
+                val headline = outcome.reasons.firstOrNull() ?: "Not adopted"
                 lastSelfCheck = com.muyuchat.core.dsh.contract.console.DshSelfCheckSummary(
                     degree = com.muyuchat.core.dsh.contract.console.DshSelfCheckDegree.ATTENTION,
                     checkedCount = outcome.report.checks.size,
@@ -357,10 +357,10 @@ internal class DshMaintenanceConsoleAdapter(
                     capturedAtMillis = clock(),
                     headline = headline.take(100)
                 )
-                val suffix = if (outcome.reasons.size > 1) "（共 ${outcome.reasons.size} 项）" else ""
+                val suffix = if (outcome.reasons.size > 1) "(Total) ${outcome.reasons.size} (Items)" else ""
                 DshMaintenanceConsoleResult.Applied(
                     intent.kind,
-                    ("自检发现问题：" + headline + suffix).take(180)
+                    ("Self-inspection found problems:" + headline + suffix).take(180)
                 )
             }
         }
@@ -378,9 +378,9 @@ internal class DshMaintenanceConsoleAdapter(
         quiescence: DshQuiescenceEvidence
     ): DshMaintenanceConsoleResult {
         val repairer = owner.repairer
-            ?: return refused(intent, DshMaintenanceConsoleRefusal.UNAVAILABLE, "本构建未接入官方会话解码器，无法安全修复")
+            ?: return refused(intent, DshMaintenanceConsoleRefusal.UNAVAILABLE, "This build is not connected to the official session decoder and cannot be safely repaired")
         val session = owner.sessions.find(intent.sessionId)
-            ?: return refused(intent, DshMaintenanceConsoleRefusal.NOT_FOUND, "会话不存在")
+            ?: return refused(intent, DshMaintenanceConsoleRefusal.NOT_FOUND, "Session not found")
         val plan = runCatching { repairer.plan(session) }.getOrElse { failure ->
             return DshMaintenanceConsoleResult.Failed(
                 intent.kind,
@@ -389,28 +389,28 @@ internal class DshMaintenanceConsoleAdapter(
             )
         }
         plan.refusal?.let { return resultFromFailure(intent.kind, it) }
-        if (!plan.needsRepair) return DshMaintenanceConsoleResult.Applied(intent.kind, "未发现需要修复的内容")
+        if (!plan.needsRepair) return DshMaintenanceConsoleResult.Applied(intent.kind, "No elements identified for repair")
         return when (val result = repairer.apply(session, plan, requester, quiescence)) {
             is DshSessionRepairResult.Applied -> {
-                val repaired = if (plan.actions.isEmpty()) "0 处附件引用" else "${plan.actions.size} 处附件引用"
-                val truncation = if (plan.tornTailTruncated) "，并截断不完整尾帧" else ""
-                DshMaintenanceConsoleResult.Applied(intent.kind, ("已修复 " + repaired + truncation).take(180))
+                val repaired = if (plan.actions.isEmpty()) "_Other Organiser" else "${plan.actions.size} Quote in Attachment"
+                val truncation = if (plan.tornTailTruncated) ", and cut incomplete tail frames" else ""
+                DshMaintenanceConsoleResult.Applied(intent.kind, ("Recovered " + repaired + truncation).take(180))
             }
 
             is DshSessionRepairResult.NoAction -> DshMaintenanceConsoleResult.Applied(intent.kind, result.reason)
             is DshSessionRepairResult.Rejected -> resultFromFailure(intent.kind, result.failure)
             is DshSessionRepairResult.RolledBack ->
-                DshMaintenanceConsoleResult.Failed(intent.kind, result.failure.code.name, retryable = true, message = "修复失败，已还原原始会话")
+                DshMaintenanceConsoleResult.Failed(intent.kind, result.failure.code.name, retryable = true, message = "Fix failed, original session restored")
 
             is DshSessionRepairResult.RecoveryRequired ->
                 DshMaintenanceConsoleResult.Failed(
                     intent.kind,
                     "RECOVERY_REQUIRED",
                     retryable = false,
-                    message = "修复结果需要人工处理，原始数据已保留"
+                    message = "Recovery results required manual processing, original data retained"
                 )
 
-            is DshSessionRepairResult.Planned -> DshMaintenanceConsoleResult.Applied(intent.kind, "修复计划已生成")
+            is DshSessionRepairResult.Planned -> DshMaintenanceConsoleResult.Applied(intent.kind, "Rehabilitation plan generated")
         }
     }
 
@@ -463,9 +463,9 @@ internal class DshMaintenanceConsoleAdapter(
                 DshMaintenanceConsoleResult.Applied(
                     intent.kind,
                     if (shared) {
-                        "诊断包已导出并打开系统分享面板（" + result.bytes + " 字节）"
+                        "The diagnostic package is exported and the system sharing panel is open (" + result.bytes + " bytes)"
                     } else {
-                        "诊断包已导出（" + result.bytes + " 字节），分享面板不可用"
+                        "Diagnosis package exported" + result.bytes + " bytes) sharing panel not available"
                     }
                 )
             }
@@ -482,7 +482,7 @@ internal class DshMaintenanceConsoleAdapter(
         quiescence: DshQuiescenceEvidence
     ): DshMaintenanceConsoleResult {
         val archive = File(backupsDir, intent.backupId + ".zip")
-        if (!archive.isFile) return refused(intent, DshMaintenanceConsoleRefusal.NOT_FOUND, "备份不存在")
+        if (!archive.isFile) return refused(intent, DshMaintenanceConsoleRefusal.NOT_FOUND, "Backup does not exist")
         val result = owner.backups.restore(
             DshRestoreRequest(
                 archive = archive,
@@ -496,7 +496,7 @@ internal class DshMaintenanceConsoleAdapter(
         )
         return when (result) {
             is DshBackupRestoreResult.Restored ->
-                DshMaintenanceConsoleResult.Applied(intent.kind, "已恢复 ${result.restoredEntries} 个条目")
+                DshMaintenanceConsoleResult.Applied(intent.kind, "Restored ${result.restoredEntries} Entry")
 
             is DshBackupRestoreResult.Rejected -> resultFromFailure(intent.kind, result.failure)
             is DshBackupRestoreResult.RolledBack -> resultFromFailure(intent.kind, result.failure)
@@ -511,7 +511,7 @@ internal class DshMaintenanceConsoleAdapter(
         quiescence: DshQuiescenceEvidence
     ): DshMaintenanceConsoleResult {
         val session = owner.sessions.find(intent.sessionId)
-            ?: return refused(intent, DshMaintenanceConsoleRefusal.NOT_FOUND, "会话不存在")
+            ?: return refused(intent, DshMaintenanceConsoleRefusal.NOT_FOUND, "Session not found")
         return recycleResult(intent.kind, owner.recycler.trash(session, running = false, requester = requester, quiescence = quiescence))
     }
 
@@ -522,7 +522,7 @@ internal class DshMaintenanceConsoleAdapter(
         quiescence: DshQuiescenceEvidence
     ): DshMaintenanceConsoleResult {
         val entry = findTrash(owner, intent.sessionId)
-            ?: return refused(intent, DshMaintenanceConsoleRefusal.NOT_FOUND, "回收站中不存在该会话")
+            ?: return refused(intent, DshMaintenanceConsoleRefusal.NOT_FOUND, "There is no session in the wastebin")
         return recycleResult(intent.kind, owner.recycler.restore(entry, requester = requester, quiescence = quiescence))
     }
 
@@ -533,7 +533,7 @@ internal class DshMaintenanceConsoleAdapter(
         quiescence: DshQuiescenceEvidence
     ): DshMaintenanceConsoleResult {
         val entry = findTrash(owner, intent.sessionId)
-            ?: return refused(intent, DshMaintenanceConsoleRefusal.NOT_FOUND, "回收站中不存在该会话")
+            ?: return refused(intent, DshMaintenanceConsoleRefusal.NOT_FOUND, "There is no session in the wastebin")
         return recycleResult(
             intent.kind,
             owner.recycler.purge(entry, permanentConfirmed = intent.confirmed, requester = requester, quiescence = quiescence)
@@ -549,8 +549,8 @@ internal class DshMaintenanceConsoleAdapter(
     ): DshMaintenanceConsoleResult {
         val result = if (enter) owner.safeMode.enter(requester, quiescence) else owner.safeMode.exit(requester, quiescence)
         return when (result) {
-            is DshSafeModeResult.Active -> DshMaintenanceConsoleResult.Applied(intent.kind, "安全模式已启用")
-            is DshSafeModeResult.Inactive -> DshMaintenanceConsoleResult.Applied(intent.kind, "安全模式已退出")
+            is DshSafeModeResult.Active -> DshMaintenanceConsoleResult.Applied(intent.kind, "Security mode enabled")
+            is DshSafeModeResult.Inactive -> DshMaintenanceConsoleResult.Applied(intent.kind, "Security mode exited.")
             is DshSafeModeResult.Rejected -> resultFromFailure(intent.kind, result.failure)
         }
     }
@@ -561,13 +561,13 @@ internal class DshMaintenanceConsoleAdapter(
         requester: DshMaintenanceRequester,
         quiescence: DshQuiescenceEvidence
     ): DshMaintenanceConsoleResult = when (val result = owner.patches.rollback(requester, quiescence)) {
-        is DshPatchResult.Applied -> DshMaintenanceConsoleResult.Applied(intent.kind, "控制台补丁已回滚")
-        is DshPatchResult.Cleared -> DshMaintenanceConsoleResult.Applied(intent.kind, "控制台补丁已清除")
-        is DshPatchResult.RolledBack -> DshMaintenanceConsoleResult.Applied(intent.kind, "控制台补丁已回滚")
+        is DshPatchResult.Applied -> DshMaintenanceConsoleResult.Applied(intent.kind, "Console patches rolled back")
+        is DshPatchResult.Cleared -> DshMaintenanceConsoleResult.Applied(intent.kind, "Console patch cleared")
+        is DshPatchResult.RolledBack -> DshMaintenanceConsoleResult.Applied(intent.kind, "Console patches rolled back")
         is DshPatchResult.Conflict -> DshMaintenanceConsoleResult.Refused(
             intent.kind,
             DshMaintenanceConsoleRefusal.PATCH_CONFLICT,
-            "补丁存在冲突，未回滚"
+            "Patch conflicting, not rolling back"
         )
 
         is DshPatchResult.Rejected -> resultFromFailure(intent.kind, result.failure)
@@ -579,7 +579,7 @@ internal class DshMaintenanceConsoleAdapter(
         requester: DshMaintenanceRequester,
         quiescence: DshQuiescenceEvidence
     ): DshMaintenanceConsoleResult = when (val result = owner.themes.resetToDefault(requester, quiescence)) {
-        is DshThemeSaveResult.Saved -> DshMaintenanceConsoleResult.Applied(intent.kind, "控制台主题已恢复默认")
+        is DshThemeSaveResult.Saved -> DshMaintenanceConsoleResult.Applied(intent.kind, "Console theme restored default")
         is DshThemeSaveResult.Rejected -> resultFromFailure(intent.kind, result.failure)
     }
 
@@ -728,13 +728,13 @@ internal class DshMaintenanceConsoleAdapter(
             ?: return refused(
                 intent,
                 DshMaintenanceConsoleRefusal.NOT_ELIGIBLE,
-                "当前构建没有接入 MCP 声明写入端口"
+                "Current build does not have access to MCP to write port"
             )
         val document = intent.payload?.takeIf { it.isNotBlank() }
             ?: return refused(
                 intent,
                 DshMaintenanceConsoleRefusal.NOT_ELIGIBLE,
-                "请先选择 MCP 声明文件再导入"
+                "Please select a MCP declaration file before importing"
             )
         return when (val outcome = runCatching { store.importDocument(document) }
             .getOrElse { failure ->
@@ -742,19 +742,19 @@ internal class DshMaintenanceConsoleAdapter(
                     intent.kind,
                     "MCP_DECLARATION_IO",
                     retryable = true,
-                    message = "MCP 声明导入失败：" + failure.javaClass.simpleName
+                    message = "MCP declared import failure:" + failure.javaClass.simpleName
                 )
             }) {
             is com.muyuchat.core.dsh.runtime.config.DshMcpWriteOutcome.Imported ->
                 DshMaintenanceConsoleResult.Applied(
                     intent.kind,
-                    "已导入 ${outcome.serverCount} 个 MCP 服务器；重启 DSH 运行时后生效"
+                    "Imported ${outcome.serverCount} MCP server; effective after restarting DSH"
                 )
 
             is com.muyuchat.core.dsh.runtime.config.DshMcpWriteOutcome.Written ->
                 DshMaintenanceConsoleResult.Applied(
                     intent.kind,
-                    "MCP 声明已更新；重启 DSH 运行时后生效"
+                    "MCP declaration updated; effective after restarting DSH"
                 )
 
             is com.muyuchat.core.dsh.runtime.config.DshMcpWriteOutcome.Refused -> {
@@ -763,7 +763,7 @@ internal class DshMaintenanceConsoleAdapter(
                     intent.kind,
                     "MCP_DECLARATION_INVALID",
                     retryable = false,
-                    message = "MCP 声明未通过校验：" +
+                    message = "MCP declaration failed validation: " +
                         (first?.code?.name ?: "SCHEMA") +
                         (first?.field?.let { " ($it)" } ?: "")
                 )
@@ -774,7 +774,7 @@ internal class DshMaintenanceConsoleAdapter(
                     intent.kind,
                     "MCP_DECLARATION_IO",
                     retryable = true,
-                    message = "MCP 声明写入失败：${outcome.detail.take(120)}"
+                    message = "MCP statement failed: ${outcome.detail.take(120)}"
                 )
         }
     }
@@ -785,10 +785,10 @@ internal class DshMaintenanceConsoleAdapter(
         kind: DshMaintenanceOperationKind,
         result: DshSessionRecycleResult
     ): DshMaintenanceConsoleResult = when (result) {
-        is DshSessionRecycleResult.Trashed -> DshMaintenanceConsoleResult.Applied(kind, "会话已移入回收站")
-        is DshSessionRecycleResult.Restored -> DshMaintenanceConsoleResult.Applied(kind, "会话已恢复")
-        is DshSessionRecycleResult.AlreadyRestored -> DshMaintenanceConsoleResult.Applied(kind, "会话已恢复")
-        is DshSessionRecycleResult.Purged -> DshMaintenanceConsoleResult.Applied(kind, "回收站会话已清除")
+        is DshSessionRecycleResult.Trashed -> DshMaintenanceConsoleResult.Applied(kind, "Session moved to wastebin")
+        is DshSessionRecycleResult.Restored -> DshMaintenanceConsoleResult.Applied(kind, "Session resumed")
+        is DshSessionRecycleResult.AlreadyRestored -> DshMaintenanceConsoleResult.Applied(kind, "Session resumed")
+        is DshSessionRecycleResult.Purged -> DshMaintenanceConsoleResult.Applied(kind, "Wastebin session cleared")
         is DshSessionRecycleResult.Rejected -> resultFromFailure(kind, result.failure)
         is DshSessionRecycleResult.RolledBack -> resultFromFailure(kind, result.failure)
         is DshSessionRecycleResult.RecoveryRequired -> resultFromFailure(kind, result.failure)

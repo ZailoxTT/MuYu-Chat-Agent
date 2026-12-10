@@ -176,7 +176,7 @@ class VideoWorkspaceViewModel(
         persistDraft()
         if (port == null) {
             _mediaLoaded.value = true
-            _mediaError.value = "视频媒体库尚未接入：当前没有可读取的媒体端口"
+            _mediaError.value = "The video media library is not yet accessible: there are no readable media ports at present"
         } else {
             startRunsObservation()
             startMediaObservation()
@@ -370,7 +370,7 @@ class VideoWorkspaceViewModel(
     /** Submit intent: freeze the draft as an immutable revision, then forward to the owner. */
     fun submit(onResult: (VideoSubmitResult) -> Unit) {
         val target = port ?: run {
-            onResult(VideoSubmitResult.Rejected(VideoErrorCode.BACKEND_UNAVAILABLE, "视频执行链尚未接入"))
+            onResult(VideoSubmitResult.Rejected(VideoErrorCode.BACKEND_UNAVAILABLE, "The video execution chain is not yet connected"))
             return
         }
         viewModelScope.launch {
@@ -432,7 +432,7 @@ class VideoWorkspaceViewModel(
                     onResult(
                         VideoSubmitResult.Rejected(
                             VideoErrorCode.WORKFLOW_INVALID,
-                            "草稿与既有修订 ${frozen.revisionId.value} 内容不一致，请先保存为新修订",
+                            "Drafts and existing revisions ${frozen.revisionId.value} Not consistent. Save as new",
                         ),
                     )
                 }
@@ -454,7 +454,7 @@ class VideoWorkspaceViewModel(
      */
     fun retry(runId: VideoRunId) {
         val target = port ?: run {
-            _retryNotice.value = "视频执行链尚未接入，无法重试"
+            _retryNotice.value = "The video execution chain is not yet accessible and cannot be retried"
             return
         }
         viewModelScope.launch {
@@ -462,7 +462,7 @@ class VideoWorkspaceViewModel(
             val result = runCatching { target.retry(runId) }.getOrElse {
                 VideoSubmitResult.Rejected(
                     VideoErrorCode.NATIVE_EXECUTION_FAILED,
-                    "重试请求失败：${it.message ?: it.javaClass.simpleName}",
+                    "Could not close temporary folder: %s: ${it.message ?: it.javaClass.simpleName}",
                 )
             }
             when (result) {
@@ -472,7 +472,7 @@ class VideoWorkspaceViewModel(
                 }
 
                 is VideoSubmitResult.Rejected ->
-                    _retryNotice.value = "重试被拒绝：${result.code.name} — ${result.detail}"
+                    _retryNotice.value = "Retry rejected: ${result.code.name} — ${result.detail}"
             }
         }
     }
@@ -480,11 +480,11 @@ class VideoWorkspaceViewModel(
     /** Probe an explicitly configured remote ComfyUI endpoint; never submits a task. */
     fun probeRemote(baseUrl: String, apiKey: String?, allowTargetedCancel: Boolean) {
         val remote = remotePort ?: run {
-            _remoteState.value = RemoteUiState.Failed("BACKEND_UNAVAILABLE", "远程探测端口未装配")
+            _remoteState.value = RemoteUiState.Failed("BACKEND_UNAVAILABLE", "Remotely detected port not installed")
             return
         }
         if (baseUrl.isBlank()) {
-            _remoteState.value = RemoteUiState.Failed("INPUT_INVALID", "请填写 ComfyUI endpoint")
+            _remoteState.value = RemoteUiState.Failed("INPUT_INVALID", "Please fill in ComfyUI endpoint")
             return
         }
         viewModelScope.launch {
@@ -515,11 +515,11 @@ class VideoWorkspaceViewModel(
         onResult: (VideoSubmitResult) -> Unit,
     ) {
         val target = port ?: run {
-            onResult(VideoSubmitResult.Rejected(VideoErrorCode.BACKEND_UNAVAILABLE, "视频执行链尚未接入"))
+            onResult(VideoSubmitResult.Rejected(VideoErrorCode.BACKEND_UNAVAILABLE, "The video execution chain is not yet connected"))
             return
         }
         if (baseUrl.isBlank()) {
-            onResult(VideoSubmitResult.Rejected(VideoErrorCode.INPUT_INVALID, "请填写 ComfyUI endpoint"))
+            onResult(VideoSubmitResult.Rejected(VideoErrorCode.INPUT_INVALID, "Please fill in ComfyUI endpoint"))
             return
         }
         viewModelScope.launch {
@@ -549,7 +549,7 @@ class VideoWorkspaceViewModel(
                 is VideoRevisionResult.Conflict -> onResult(
                     VideoSubmitResult.Rejected(
                         VideoErrorCode.WORKFLOW_INVALID,
-                        "草稿与既有修订 ${frozen.revisionId.value} 内容不一致，请先保存为新修订",
+                        "Drafts and existing revisions ${frozen.revisionId.value} Not consistent. Save as new",
                     ),
                 )
             }
@@ -595,7 +595,7 @@ class VideoWorkspaceViewModel(
                 VideoDeleteResult.Failed(
                     mediaId = mediaId,
                     code = VideoErrorCode.BACKEND_UNAVAILABLE,
-                    detail = "视频媒体库尚未接入",
+                    detail = "The video media library is not yet accessible",
                 ),
             )
             return
@@ -609,7 +609,7 @@ class VideoWorkspaceViewModel(
                 VideoDeleteResult.Failed(
                     mediaId = mediaId,
                     code = VideoErrorCode.PUBLISH_FAILED,
-                    detail = "删除时发生异常：${failure.message ?: failure.javaClass.simpleName}",
+                    detail = "Anomalous when deleted: ${failure.message ?: failure.javaClass.simpleName}",
                 )
             }
             onResult(result)
@@ -632,7 +632,7 @@ class VideoWorkspaceViewModel(
                 fileName = fileName,
                 code = VideoErrorCode.BACKEND_UNAVAILABLE,
                 diagnostics = emptyList(),
-                detail = "ComfyUI 导入端口尚未接入",
+                detail = "ComfyUI Import Port is not yet connected",
             )
             return
         }
@@ -641,7 +641,7 @@ class VideoWorkspaceViewModel(
                 fileName = fileName,
                 code = null,
                 diagnostics = emptyList(),
-                detail = "所选文件内容为空",
+                detail = "The selected file content is empty",
             )
             return
         }
@@ -657,7 +657,7 @@ class VideoWorkspaceViewModel(
                     fileName = fileName,
                     code = null,
                     diagnostics = emptyList(),
-                    detail = "导入预览失败：${failure.message ?: failure.javaClass.simpleName}",
+                    detail = "Import preview failed: ${failure.message ?: failure.javaClass.simpleName}",
                 )
                 return@launch
             }
@@ -688,7 +688,7 @@ class VideoWorkspaceViewModel(
                 fileName = preview.fileName,
                 code = VideoErrorCode.BACKEND_UNAVAILABLE,
                 diagnostics = emptyList(),
-                detail = "ComfyUI 导入端口尚未接入",
+                detail = "ComfyUI Import Port is not yet connected",
             )
             return
         }
@@ -710,7 +710,7 @@ class VideoWorkspaceViewModel(
                     fileName = preview.fileName,
                     code = null,
                     diagnostics = emptyList(),
-                    detail = "保存修订失败：${failure.message ?: failure.javaClass.simpleName}",
+                    detail = "Save revision failed: ${failure.message ?: failure.javaClass.simpleName}",
                 )
                 return@launch
             }
@@ -766,7 +766,7 @@ class VideoWorkspaceViewModel(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Throwable) {
-                _runsError.value = failure.message ?: "运行记录读取失败"
+                _runsError.value = failure.message ?: "Failed to read running records"
             }
         }
     }
@@ -787,7 +787,7 @@ class VideoWorkspaceViewModel(
                 throw cancelled
             } catch (failure: Throwable) {
                 _mediaLoaded.value = true
-                _mediaError.value = failure.message ?: "作品读取失败"
+                _mediaError.value = failure.message ?: "Failed to read"
             }
         }
     }

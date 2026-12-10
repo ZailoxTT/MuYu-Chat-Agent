@@ -382,7 +382,7 @@ class ChatImageRetryOperationsContractTest {
 
         deleteCloudModelRecord(port, "not-a-model")
 
-        assertEquals(listOf("未找到要删除的云端模型"), port.statusMessages)
+        assertEquals(listOf("No cloud model found to delete"), port.statusMessages)
         assertEquals(listOf(only.id), port.uiState().cloudModels.map { it.id })
         assertEquals(only.id, port.uiState().selectedCloudChatModelId)
         assertEquals(listOf(only.id), port.cloudStore.loadModels().map { it.id })

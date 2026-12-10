@@ -36,7 +36,7 @@ internal class QairtDryRunWorkerClient(context: Context) {
                 val recipient = IBinder.DeathRecipient {
                     if (!completed.isCompleted) {
                         completed.completeExceptionally(
-                            QairtDryRunWorkerException("QAIRT 隔离进程已退出；本次安全启动未完成。")
+                            QairtDryRunWorkerException("The QAIRT separation process has been withdrawn; this security launch has not been completed.")
                         )
                     }
                 }
@@ -44,7 +44,7 @@ internal class QairtDryRunWorkerClient(context: Context) {
                     service.linkToDeath(recipient, 0)
                 } catch (_: RemoteException) {
                     completed.completeExceptionally(
-                        QairtDryRunWorkerException("QAIRT 隔离进程在连接时退出。")
+                        QairtDryRunWorkerException("QAIRT separation process exits when connected.")
                     )
                     return
                 }
@@ -56,19 +56,19 @@ internal class QairtDryRunWorkerClient(context: Context) {
 
             override fun onServiceDisconnected(name: ComponentName) {
                 if (!completed.isCompleted) {
-                    completed.completeExceptionally(QairtDryRunWorkerException("QAIRT 隔离服务已断开。"))
+                    completed.completeExceptionally(QairtDryRunWorkerException("QAIRT segregation service has been disconnected."))
                 }
             }
 
             override fun onBindingDied(name: ComponentName) {
                 if (!completed.isCompleted) {
-                    completed.completeExceptionally(QairtDryRunWorkerException("QAIRT 隔离服务绑定已失效。"))
+                    completed.completeExceptionally(QairtDryRunWorkerException("QAIRT Segregation Service Tie is no longer valid."))
                 }
             }
 
             override fun onNullBinding(name: ComponentName) {
                 if (!completed.isCompleted) {
-                    completed.completeExceptionally(QairtDryRunWorkerException("QAIRT 隔离服务没有可用绑定。"))
+                    completed.completeExceptionally(QairtDryRunWorkerException("QAIRT Segregation Service is not available for binding."))
                 }
             }
         }
@@ -83,7 +83,7 @@ internal class QairtDryRunWorkerClient(context: Context) {
                     }
                     .onFailure { error ->
                         completed.completeExceptionally(
-                            QairtDryRunWorkerException("QAIRT 隔离服务返回了无效进度。", error)
+                            QairtDryRunWorkerException("The QAIRT isolation service returned invalid progress.", error)
                         )
                     }
             }
@@ -92,7 +92,7 @@ internal class QairtDryRunWorkerClient(context: Context) {
                 val result = runCatching { QairtDryRunWorkerProtocol.parseComplete(payloadJson) }
                     .getOrElse { error ->
                         completed.completeExceptionally(
-                            QairtDryRunWorkerException("QAIRT 隔离服务返回了无效结果。", error)
+                            QairtDryRunWorkerException("The QAIRT isolation service returned the invalid result.", error)
                         )
                         return
                     }
@@ -100,7 +100,7 @@ internal class QairtDryRunWorkerClient(context: Context) {
                     completed.complete(result)
                 } else {
                     completed.completeExceptionally(
-                        QairtDryRunWorkerException("QAIRT 隔离服务返回了不匹配的请求。")
+                        QairtDryRunWorkerException("The QAIRT isolation service returned a mismatch request.")
                     )
                 }
             }
@@ -109,7 +109,7 @@ internal class QairtDryRunWorkerClient(context: Context) {
                 val error = runCatching { QairtDryRunWorkerProtocol.parseError(payloadJson) }
                     .getOrElse { parseError ->
                         completed.completeExceptionally(
-                            QairtDryRunWorkerException("QAIRT 隔离服务返回了无效错误。", parseError)
+                            QairtDryRunWorkerException("The QAIRT isolation service returned an invalid error.", parseError)
                         )
                         return
                     }
@@ -125,7 +125,7 @@ internal class QairtDryRunWorkerClient(context: Context) {
                 connection,
                 qairtDryRunBindingFlags()
             )
-            check(bound) { "无法连接 QAIRT 隔离安全启动服务。" }
+            check(bound) { "Could not close temporary folder: %s" }
             val service = withTimeout(CONNECTION_TIMEOUT_MS) { connected.await() }
             val accepted = try {
                 service.start(
@@ -133,14 +133,14 @@ internal class QairtDryRunWorkerClient(context: Context) {
                     callback
                 )
             } catch (error: RemoteException) {
-                throw QairtDryRunWorkerException("QAIRT 隔离服务调用失败。", error)
+                throw QairtDryRunWorkerException("QAIRT isolation service call failed.", error)
             }
-            check(accepted) { "QAIRT 隔离安全启动服务正忙，请稍后重试。" }
+            check(accepted) { "QAIRT Segregation Security Launch Service is busy, please try again later." }
             return withTimeout(RUN_TIMEOUT_MS) { completed.await() }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: DeadObjectException) {
-            throw QairtDryRunWorkerException("QAIRT 隔离进程已退出；本次安全启动未完成。", error)
+            throw QairtDryRunWorkerException("The QAIRT separation process has been withdrawn; this security launch has not been completed.", error)
         } finally {
             runCatching { remote?.cancel(QairtDryRunWorkerProtocol.cancel(requestId)) }
             deathRecipient?.let { recipient -> runCatching { binder?.unlinkToDeath(recipient, 0) } }

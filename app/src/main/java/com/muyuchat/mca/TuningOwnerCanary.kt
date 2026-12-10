@@ -77,7 +77,7 @@ internal suspend fun TuningOwner.runIsolatedTuningCandidateCanary(
         onProgress: (TuningProbeWorkerProtocol.Progress) -> Unit
     ): CandidateCanaryResult {
         require(candidate.identityHash == committed.runtimeIdentity.identityHash) {
-            "隔离探测候选与 committed profile 身份不一致"
+            "Isolated detection candidate does not match the defined profile"
         }
         val probeStart = measurementPoint()
         val transactionId = "probe-$jobId-${UUID.randomUUID()}"
@@ -151,7 +151,7 @@ internal suspend fun TuningOwner.runIsolatedTuningCandidateCanary(
             }
         }
         check(restored) {
-            "隔离探测结束后无法恢复 committed profile；pending journal 已保留供进程恢复"
+            "Could not resume after quarantine detection; keeping journal reserved for process resumption"
         }
         failure?.let { error ->
             return failedIsolatedTuningCandidateResult(candidate, probeStart, error)

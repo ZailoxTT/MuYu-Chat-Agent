@@ -52,7 +52,7 @@ internal fun JSONArray?.toSearchDocuments(provider: String): List<WebSearchDocum
             )
             val dateSignals = item.cleanString("age", "page_age", "published", "published_at", "date")
                 .takeIf { it.isNotBlank() }
-                ?.let { listOf("时间：$it") }
+                ?.let { listOf("Time: ${it}") }
                 .orEmpty()
             val extraSnippets = item.optJSONArray("extra_snippets")
                 ?.toStringList()

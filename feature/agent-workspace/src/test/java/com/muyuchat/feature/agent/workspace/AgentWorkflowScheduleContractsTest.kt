@@ -30,7 +30,7 @@ class AgentWorkflowScheduleContractsTest {
                 .orEmpty().contains("10080")
         )
         assertEquals(
-            "间隔必须是整数分钟。",
+            "The interval must be integer minutes.",
             scheduleDraftValidationError(AgentWorkflowScheduleDraftUi(everyMinutesText = ""))
         )
     }
@@ -49,7 +49,7 @@ class AgentWorkflowScheduleContractsTest {
             weekdays = emptySet()
         )
         assertEquals(
-            "请至少选择一天。",
+            "Please choose at least one day.",
             scheduleDraftValidationError(weeklyWithoutDays)
         )
 
@@ -61,7 +61,7 @@ class AgentWorkflowScheduleContractsTest {
         assertNull(scheduleDraftValidationError(intervalIgnoresTime))
 
         val missingZone = AgentWorkflowScheduleDraftUi(zoneId = " ")
-        assertEquals("缺少时区，无法保存定时计划。", scheduleDraftValidationError(missingZone))
+        assertEquals("There is no time zone to save the schedule.", scheduleDraftValidationError(missingZone))
     }
 
     @Test
@@ -112,12 +112,12 @@ class AgentWorkflowScheduleContractsTest {
             enabled = true
         )
         val label = scheduleSummaryLabel(weekly)
-        assertEquals("每周 一、五 08:00 · Asia/Shanghai · 已启用", label)
+        assertEquals("每周 一、五 08:00 · Asia/Shanghai · Enabled", label)
         assertFalse(label.contains("下次"))
         assertFalse(label.contains("next"))
 
         val disabled = weekly.copy(enabled = false)
-        assertTrue(scheduleSummaryLabel(disabled).endsWith("已停用"))
+        assertTrue(scheduleSummaryLabel(disabled).endsWith("Disabled"))
     }
 
     @Test

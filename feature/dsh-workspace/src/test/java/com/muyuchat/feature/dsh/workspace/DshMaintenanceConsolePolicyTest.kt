@@ -442,7 +442,7 @@ class DshMaintenanceConsolePolicyTest {
     @Test
     fun resultAndRefusalMessagesAreSpecific() {
         assertEquals(
-            "维护操作正在进行，请等待完成。",
+            "Maintenance operations are in progress and please wait for completion.",
             DshMaintenanceConsolePolicy.refusalMessage(DshMaintenanceConsoleRefusal.BUSY)
         )
         assertEquals(
@@ -458,7 +458,7 @@ class DshMaintenanceConsolePolicyTest {
         assertTrue(
             DshMaintenanceConsolePolicy.resultMessage(
                 DshMaintenanceConsoleResult.Applied(DshMaintenanceOperationKind.CREATE_BACKUP)
-            ).contains("创建备份")
+            ).contains("Create Backup")
         )
         assertTrue(
             DshMaintenanceConsolePolicy.resultMessage(
@@ -467,7 +467,7 @@ class DshMaintenanceConsolePolicyTest {
                     "STORAGE_INSUFFICIENT",
                     retryable = true
                 )
-            ).contains("失败")
+            ).contains("Failed")
         )
         // A typed trial/health failure must stay diagnosable instead of collapsing into "失败".
         val typedFailure = DshMaintenanceConsolePolicy.resultMessage(
@@ -561,9 +561,9 @@ class DshMaintenanceConsolePolicyTest {
         )
         val available = DshMaintenanceConsolePolicy.availableIntents(snap, portAvailable = true)
         assertTrue(advertised in available)
-        assertEquals("导入 MCP 声明", DshMaintenanceConsolePolicy.kindLabel(intent.kind))
+        assertEquals("Import MCP Declaration", DshMaintenanceConsolePolicy.kindLabel(intent.kind))
         assertEquals(
-            "导入 MCP 声明",
+            "Import MCP Declaration",
             DshMaintenanceConsolePolicy.confirmationFor(intent)?.title?.removePrefix("确认")
         )
     }

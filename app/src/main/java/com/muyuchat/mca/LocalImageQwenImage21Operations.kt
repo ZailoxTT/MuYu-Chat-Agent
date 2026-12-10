@@ -169,7 +169,7 @@ internal suspend fun runQwenImage21Generation(
         val loadRequestId = UUID.randomUUID().toString()
         activeRequestId = loadRequestId
         activeQwenImage21RequestId.set(loadRequestId)
-        publishProgress("model_loading", "正在校验并加载 Qwen-Image-2.1（${backendLabel}）", 0)
+        publishProgress("model_loading", "Validating and loading Qwen-Image-2.1 (%2) ${backendLabel} ）", 0)
         val loaded = qwenImage21Worker.load(
             bundleRoot = bundleRoot.absolutePath,
             useGpu = useGpu,
@@ -182,7 +182,7 @@ internal suspend fun runQwenImage21Generation(
                 val percent = progress.progressPercent ?: 0
                 publishProgress(
                     "model_loading",
-                    "正在加载 Qwen-Image-2.1（${backendLabel}，${percent}%）",
+                    "Loading Qwen-Image-2.1 (${backendLabel}, Z${percent} %)",
                     0
                 )
             }
@@ -203,7 +203,7 @@ internal suspend fun runQwenImage21Generation(
         val generationRequestId = UUID.randomUUID().toString()
         activeRequestId = generationRequestId
         activeQwenImage21RequestId.set(generationRequestId)
-        publishProgress("denoising", "正在生成图片（0%）", 0)
+        publishProgress("denoising", "Generating pictures (0%)", 0)
         val generated = qwenImage21Worker.generate(
             requestId = generationRequestId,
             bundleRoot = bundleRoot.absolutePath,
@@ -221,7 +221,7 @@ internal suspend fun runQwenImage21Generation(
             onProgress = { percent ->
                 publishProgress(
                     "denoising",
-                    "正在生成图片（${percent}%）",
+                    "Generating pictures (in the form of a video) ${percent} %）",
                     (steps * percent / 100.0).toInt()
                 )
             },
@@ -295,7 +295,7 @@ internal suspend fun runQwenImage21Generation(
             ?: error("Qwen-Image-2.1 execution evidence could not be sanitized.")
         generationContext.ensureActive()
         if (cancellationRequested.get()) throw LocalImageWorkerCancelledException()
-        publishProgress("complete", "图片生成完成（${backendLabel}）", steps)
+        publishProgress("complete", "Picture generation complete ( ${backendLabel} ）", steps)
         return LocalImageResult(
             bytes = verifiedOutput.bytes,
             mimeType = verifiedOutput.mimeType,

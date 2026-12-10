@@ -115,11 +115,11 @@ internal fun ImageLibraryToolbar(
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            label = { Text("搜索图片、提示词或模型") },
+            label = { Text("Search for pictures, hints or models") },
             leadingIcon = { Icon(McaIcons.Search, contentDescription = null) },
             trailingIcon = if (query.isNotEmpty()) {
                 {
-                    McaIconButton(contentDescription = "清空搜索", onClick = { onQueryChange("") }, glyphSize = McaIconSize.L) {
+                    McaIconButton(contentDescription = "Empty Search", onClick = { onQueryChange("") }, glyphSize = McaIconSize.L) {
                         Icon(McaIcons.Close, contentDescription = null)
                     }
                 }
@@ -138,7 +138,7 @@ internal fun ImageLibraryToolbar(
             McaChip(
                 selected = favoritesOnly,
                 onClick = { onFavoritesOnlyChange(!favoritesOnly) },
-                label = { Text("收藏") },
+                label = { Text("Collection") },
                 leadingIcon = {
                     Icon(
                         if (favoritesOnly) McaIcons.Favorite else McaIcons.FavoriteBorder,
@@ -152,7 +152,7 @@ internal fun ImageLibraryToolbar(
                     McaChip(
                         selected = selectedModelId != null,
                         onClick = { showModelMenu = true },
-                        label = { Text(selectedModelLabel ?: "模型") },
+                        label = { Text(selectedModelLabel ?: "Model") },
                         leadingIcon = {
                             Icon(McaIcons.FilterList, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                         }
@@ -162,7 +162,7 @@ internal fun ImageLibraryToolbar(
                         onDismissRequest = { showModelMenu = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("全部模型") },
+                            text = { Text("All Models") },
                             onClick = {
                                 onModelChange(null)
                                 showModelMenu = false
@@ -185,14 +185,14 @@ internal fun ImageLibraryToolbar(
                     McaChip(
                         selected = selectedTaskMode != null,
                         onClick = { showTaskMenu = true },
-                        label = { Text(selectedTaskLabel ?: "模式") }
+                        label = { Text(selectedTaskLabel ?: "Mode") }
                     )
                     DropdownMenu(
                         expanded = showTaskMenu,
                         onDismissRequest = { showTaskMenu = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("全部模式") },
+                            text = { Text("All Modes") },
                             onClick = {
                                 onTaskModeChange(null)
                                 showTaskMenu = false
@@ -222,14 +222,14 @@ internal fun ImageLibraryToolbar(
                     McaChip(
                         selected = selectedOperation != null,
                         onClick = { showOperationMenu = true },
-                        label = { Text(selectedOperationLabel ?: "操作") }
+                        label = { Text(selectedOperationLabel ?: "Operation") }
                     )
                     DropdownMenu(
                         expanded = showOperationMenu,
                         onDismissRequest = { showOperationMenu = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("全部操作") },
+                            text = { Text("All Operations") },
                             onClick = {
                                 onOperationChange(null)
                                 showOperationMenu = false
@@ -251,7 +251,7 @@ internal fun ImageLibraryToolbar(
                 selected = selectedDateRange != null,
                 onClick = { showDatePicker = true },
                 label = {
-                    Text(selectedDateRange?.let(::formatImageLibraryDateRange) ?: "日期")
+                    Text(selectedDateRange?.let(::formatImageLibraryDateRange) ?: "Date")
                 }
             )
             if (dimensions.isNotEmpty() || selectedDimensionsKey != null) {
@@ -263,7 +263,7 @@ internal fun ImageLibraryToolbar(
                             Text(
                                 dimensions.firstOrNull { it.key == selectedDimensionsKey }?.label
                                     ?: selectedDimensionsKey
-                                    ?: "尺寸"
+                                    ?: "Dimensions"
                             )
                         }
                     )
@@ -272,7 +272,7 @@ internal fun ImageLibraryToolbar(
                         onDismissRequest = { showDimensionsMenu = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("全部尺寸") },
+                            text = { Text("All Sizes") },
                             onClick = {
                                 onDimensionsChange(null)
                                 showDimensionsMenu = false
@@ -302,7 +302,7 @@ internal fun ImageLibraryToolbar(
                         onDismissRequest = { showSchedulerMenu = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("全部 Scheduler") },
+                            text = { Text("All Scheduler") },
                             onClick = {
                                 onSchedulerChange(null)
                                 showSchedulerMenu = false
@@ -332,7 +332,7 @@ internal fun ImageLibraryToolbar(
                         onDismissRequest = { showRuntimeMenu = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("全部 Runtime") },
+                            text = { Text("All Runtme") },
                             onClick = {
                                 onRuntimeChange(null)
                                 showRuntimeMenu = false
@@ -355,14 +355,14 @@ internal fun ImageLibraryToolbar(
                     McaChip(
                         selected = selectedDevice != null,
                         onClick = { showDeviceMenu = true },
-                        label = { Text(selectedDevice ?: "执行设备") }
+                        label = { Text(selectedDevice ?: "Implementation equipment") }
                     )
                     DropdownMenu(
                         expanded = showDeviceMenu,
                         onDismissRequest = { showDeviceMenu = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("全部执行设备") },
+                            text = { Text("All execute equipment") },
                             onClick = {
                                 onDeviceChange(null)
                                 showDeviceMenu = false
@@ -383,13 +383,13 @@ internal fun ImageLibraryToolbar(
             McaChip(
                 selected = !newestFirst,
                 onClick = { onNewestFirstChange(!newestFirst) },
-                label = { Text(if (newestFirst) "最新优先" else "最早优先") }
+                label = { Text(if (newestFirst) "Recent priorities" else "First priority") }
             )
             if (activeFilterCount > 0) {
                 McaChip(
                     selected = false,
                     onClick = onClearFilters,
-                    label = { Text("清除筛选 ($activeFilterCount)") },
+                    label = { Text("Clear Filters ($activeFilterCount)") },
                     leadingIcon = {
                         Icon(McaIcons.Close, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                     }
@@ -398,7 +398,7 @@ internal fun ImageLibraryToolbar(
             McaChip(
                 selected = selectionMode,
                 onClick = { onSelectionModeChange(!selectionMode) },
-                label = { Text(if (selectionMode) "完成选择" else "选择") }
+                label = { Text(if (selectionMode) "Finish Selection" else "Selection") }
             )
         }
         if (selectionMode) {
@@ -408,12 +408,12 @@ internal fun ImageLibraryToolbar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "已选 $selectedCount 张",
+                        "$selectedCount selected",
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     McaButton(style = McaButtonStyle.Text,onClick = onSelectAllVisible, enabled = resultCount > 0 && !batchSaving) {
-                        Text(if (allVisibleSelected) "取消全选" else "全选结果")
+                        Text(if (allVisibleSelected) "Unselect All" else "Select All Results")
                     }
                 }
                 Row(
@@ -421,7 +421,7 @@ internal fun ImageLibraryToolbar(
                     horizontalArrangement = Arrangement.End
                 ) {
                     McaButton(style = McaButtonStyle.Text,onClick = onBatchSave, enabled = selectedCount > 0 && !batchSaving) {
-                        Text(if (batchSaving) "保存中…" else "保存")
+                        Text(if (batchSaving) "Saving…" else "Save")
                     }
                     McaButton(
                         style = McaButtonStyle.Text,
@@ -429,7 +429,7 @@ internal fun ImageLibraryToolbar(
                         enabled = selectedCount > 0 && !batchSaving,
                         contentColor = MaterialTheme.colorScheme.error
                     ) {
-                        Text("删除")
+                        Text("Delete")
                     }
                 }
             }
@@ -439,7 +439,7 @@ internal fun ImageLibraryToolbar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                if (resultCount == totalCount) "$totalCount 张图片" else "$resultCount / $totalCount 张图片",
+                if (resultCount == totalCount) "$totalCount Picture" else "$resultCount / $totalCount Picture",
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -447,7 +447,7 @@ internal fun ImageLibraryToolbar(
             McaButton(style = McaButtonStyle.Text,onClick = onOpenBackup) {
                 Icon(McaIcons.Download, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("备份与恢复")
+                Text("Backup and Restore")
             }
         }
     }

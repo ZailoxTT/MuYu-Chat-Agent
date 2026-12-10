@@ -22,7 +22,7 @@ class ModelScopeClient(
 
     private fun parseRepoId(input: String, provider: ModelRepositoryProvider): String {
         val trimmed = input.trim()
-        require(trimmed.isNotBlank()) { "请输入模型 ID 或模型页 URL。" }
+        require(trimmed.isNotBlank()) { "Enter a model ID or model page URL." }
         val rawSegments = if (trimmed.startsWith("http", ignoreCase = true)) {
             val uri = URI(trimmed)
             val pathSegments = uri.rawPath
@@ -34,7 +34,7 @@ class ModelScopeClient(
                 pathSegments
             } else {
                 val modelsIndex = pathSegments.indexOfFirst { it.equals("models", ignoreCase = true) }
-                require(modelsIndex >= 0) { "无法从 URL 解析 ModelScope 模型 ID。" }
+                require(modelsIndex >= 0) { "Could not read the ModelScope model ID from this URL." }
                 pathSegments.drop(modelsIndex + 1)
             }
         } else {
@@ -46,7 +46,7 @@ class ModelScopeClient(
                 .split('/')
                 .filter { it.isNotBlank() }
         }
-        require(rawSegments.size >= 2) { "模型 ID 应为 owner/name，例如 lmstudio-community/Qwen3.5-4B-GGUF。" }
+        require(rawSegments.size >= 2) { "Use owner/name for the model ID, for example lmstudio-community/Qwen3.5-4B-GGUF." }
         return rawSegments
             .take(2)
             .joinToString("/") { URLDecoder.decode(it, "UTF-8") }
@@ -272,12 +272,12 @@ internal fun selectRecommendedModelFile(
     // CPU/GPU/NPU .litertlm files have different runtime graphs. Falling back to
     // the first container silently installs the wrong variant under a chosen card.
     if (model.chatRuntime == RecommendedChatRuntime.LITERT_LM && selectedName.isNotBlank()) {
-        error("仓库 ${model.repoId} 缺少所选 LiteRT-LM 文件：$selectedName。未替换为其他后缀文件，请刷新仓库文件列表后选择实际文件。")
+        error("Repository ${model.repoId} is missing the selected LiteRT-LM file: $selectedName. Refresh the repository file list and select an available file.")
     }
     return files.firstOrNull {
         val matchesKind = if (model.kind == ModelScopeRecommendedKind.IMAGE) it.isImageModelCandidate() else it.isChatModelCandidate()
         matchesKind && it.name.contains(model.quant, ignoreCase = true)
     } ?: files.firstOrNull {
         if (model.kind == ModelScopeRecommendedKind.IMAGE) it.isImageModelCandidate() else it.isChatModelCandidate()
-    } ?: error("推荐仓库 ${model.repoId} 没有找到可下载的主模型文件。")
+    } ?: error("No downloadable main model file was found in the recommended repository ${model.repoId}.")
 }

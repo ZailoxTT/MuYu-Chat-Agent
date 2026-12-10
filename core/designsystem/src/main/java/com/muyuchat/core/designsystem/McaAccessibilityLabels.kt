@@ -13,26 +13,26 @@ package com.muyuchat.core.designsystem
  */
 public object McaActionLabels {
     /** Close/dismiss a layer that has no more specific subject. */
-    public const val CLOSE: String = "关闭"
+    public const val CLOSE: String = "Close"
 
     /** Cancel a transient dialog or a pending non-destructive action. */
-    public const val CANCEL: String = "取消"
+    public const val CANCEL: String = "Cancel"
 
     /** Retry a failed load or render (not "重新生成", which repeats a model turn). */
-    public const val RETRY: String = "重试"
+    public const val RETRY: String = "Retry"
 
     /** Copy the current subject to the clipboard. */
-    public const val COPY: String = "复制"
+    public const val COPY: String = "Copy"
 
     /** Ask the model for another answer to the same turn. */
-    public const val REGENERATE: String = "重新生成"
+    public const val REGENERATE: String = "Regenerate"
 
     /** Start a normal send. */
-    public const val SEND: String = "发送"
+    public const val SEND: String = "Send"
 
     /** Stop the in-flight generation. */
-    public const val STOP: String = "停止"
+    public const val STOP: String = "Stop"
 
     /** Open the overflow menu of the current surface. */
-    public const val OPEN_MORE: String = "打开更多操作"
+    public const val OPEN_MORE: String = "More actions"
 }

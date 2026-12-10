@@ -28,7 +28,7 @@ internal class AppLifecycleCoordinator(
     private val setForegroundRecoveryJob: (Job?) -> Unit
 ) {
     companion object {
-        private const val BACKGROUND_TASK_STATUS = "已转入后台运行，返回 MCA 后查看进度。"
+        private const val BACKGROUND_TASK_STATUS = "The task is running in the background. Return to MCA to see its progress."
     }
 
     private val viewModelScope: CoroutineScope = scope
@@ -78,7 +78,7 @@ internal class AppLifecycleCoordinator(
                 val imageActive = state.imageJobs.any { job -> !job.status.terminal }
                 state.copy(
                     statusMessage = if (state.isGenerating || imageActive) {
-                        "已回到前台，任务仍在运行。"
+                        "The task is still running."
                     } else {
                         null
                     }
@@ -105,7 +105,7 @@ internal class AppLifecycleCoordinator(
                 operation = apiOperation,
                 enabled = preferences.apiEnabled,
                 restEnabled = preferences.restEnabled,
-                failurePrefix = "本机 API 恢复失败"
+                failurePrefix = "Could not restart the local API"
             ) ?: return@launch
             if (recovery != foregroundRecoverySequence.get()) return@launch
 
@@ -140,7 +140,7 @@ internal class AppLifecycleCoordinator(
                     val status = when {
                         apiResult.failure != null -> state.statusMessage
                         workerSessionLost && state.loadedModelId != null ->
-                            "本地推理进程已被系统回收，将在下一次发送时自动恢复模型。"
+                            "Android stopped the local inference process. The model will reload when you send your next message."
                         else -> state.statusMessage
                     }
                     state.copy(

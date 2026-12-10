@@ -17,28 +17,28 @@ internal fun llamaCppVisionReadinessWarning(
 ): String? {
     if (runtime != ChatModelRuntime.LLAMA_CPP || configuredProjectorPath.isNullOrBlank()) return null
     val stats = runCatching { JSONObject(nativeStatsJson) }.getOrNull()
-        ?: return "已绑定 mmproj，但运行时未返回视觉能力状态。请检查模型加载日志后重试。"
+        ?: return "The mmproj is bound, but the visual capability is not returned when running. Check that the model is loaded with the log and try again."
     if (!stats.optBoolean("loaded", false)) {
-        return "主模型未能保持加载状态，因此 mmproj 没有启用。请重新加载主模型并查看加载错误。"
+        return "The main model is not loaded, so mmproj is not enabled. Please reload the main model and see the loading error."
     }
     val expectedPath = canonicalVisionPath(configuredProjectorPath)
     val actualPath = stats.optString("mmprojPath")
         .takeIf(String::isNotBlank)
         ?.let(::canonicalVisionPath)
     if (actualPath == null || actualPath != expectedPath) {
-        return "已绑定 mmproj，但当前 native runner 使用的投影器与绑定文件不一致。请重新绑定投影器并重新加载。"
+        return "Mmproj has been bound, but the projector currently in use is not consistent with the binder. Please re-lock the projector and reload."
     }
     if (!stats.optBoolean("visionReady", false)) {
         val reason = stats.optString("visionFailureReason")
             .takeIf { it.isNotBlank() && it != "null" }
         val detail = when (reason) {
-            "native_capability_reports_no_vision" -> "native runtime 拒绝了该主模型/投影器组合"
+            "native_capability_reports_no_vision" -> "Native runtime rejected the main model/ projector combination"
             "mmproj_not_bound", "mmproj_file_missing", "mmproj_file_empty", "mmproj_file_unreadable" ->
-                "native runtime 无法读取绑定的 mmproj"
-            "model_type_is_text_only" -> "主 GGUF 被识别为纯文本模型"
-            else -> "native runtime 未能创建视觉 runner"
+                "native runtime unable to read bound mmproj"
+            "model_type_is_text_only" -> "The main GGUF is a text-only model."
+            else -> "Native runtime failed to create visual runner"
         }
-        return "视觉模型加载未完成：$detail。请确认主模型和 mmproj 来自同一模型仓库、同一架构版本，然后重新绑定并加载。"
+        return "The visual model is not complete: ${detail}. Please confirm that the main model and mmproj are from the same model repository, the same version of the architecture, and then reset and load."
     }
     return null
 }

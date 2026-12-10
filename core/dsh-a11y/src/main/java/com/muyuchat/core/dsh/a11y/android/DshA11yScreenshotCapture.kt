@@ -199,7 +199,7 @@ internal object DshA11yScreenshotCapture {
                 bytes = bytes,
                 redactedRegions = redactedRegions,
                 hint = if (redactedRegions > 0) {
-                    "密码输入区域已做黑色遮罩（$redactedRegions 处）"
+                    "Password fields redacted ($redactedRegions)"
                 } else {
                     null
                 }

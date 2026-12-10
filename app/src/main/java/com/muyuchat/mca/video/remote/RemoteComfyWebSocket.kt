@@ -209,7 +209,7 @@ internal class RemoteComfyWsProjection(private val nodeClasses: Map<String, Stri
             RemoteComfySafeText.errorSummary(event.nodeId, event.errorType),
         )
 
-        is RemoteComfyWsEvent.ExecutionInterrupted -> RemoteComfyWsProjectionResult.Failed("远端任务被中断")
+        is RemoteComfyWsEvent.ExecutionInterrupted -> RemoteComfyWsProjectionResult.Failed("Remote mission aborted.")
         else -> RemoteComfyWsProjectionResult.Ignored
     }
 }

@@ -114,7 +114,7 @@ class DshAndroidCapabilityProjectionTest {
         )
         val refused = noConsent.statusOf(DshCapability.PRIVILEGED_SHELL)
         assertEquals(DshCapabilityState.DENIED, refused?.state)
-        assertTrue(refused?.detail.orEmpty().contains("审批端口"))
+        assertTrue(refused?.detail.orEmpty().contains("DshCapabilityConsentPort"))
         assertFalse(refused!!.isUsable)
     }
 

@@ -169,13 +169,13 @@ object DshDownloadPolicy {
 
     /** User-facing explanation for a refused download; never contains the URL/token. */
     fun messageFor(reason: DshDownloadRejection): String = when (reason) {
-        DshDownloadRejection.MALFORMED_URL -> "下载地址无效，已取消。"
+        DshDownloadRejection.MALFORMED_URL -> "Could not close temporary folder: %s"
         DshDownloadRejection.UNSUPPORTED_SCHEME ->
-            "该下载类型（如网页内生成的 blob 链接）暂不受支持，已取消。"
-        DshDownloadRejection.CREDENTIALS_IN_URL -> "下载地址包含凭据信息，已拒绝。"
-        DshDownloadRejection.URL_TOO_LONG -> "下载地址过长，已拒绝。"
-        DshDownloadRejection.DATA_URL_TOO_LARGE -> "内嵌下载内容超过 2 MB 限制，已取消。"
-        DshDownloadRejection.DATA_URL_MALFORMED -> "内嵌下载内容无法解析，已取消。"
+            "This download type (e.g. blob links generated on the web page) is not supported at this time and has been cancelled."
+        DshDownloadRejection.CREDENTIALS_IN_URL -> "The downloading address contains documented information and has been refused."
+        DshDownloadRejection.URL_TOO_LONG -> "Downloading address is too long and denied."
+        DshDownloadRejection.DATA_URL_TOO_LARGE -> "Embedded downloads exceeding 2 MB limit, cancelled."
+        DshDownloadRejection.DATA_URL_MALFORMED -> "Embedded download cannot be parsed, cancelled."
     }
 
     /** Truncates at the first CR/LF and bounds the value so it cannot inject a second header. */

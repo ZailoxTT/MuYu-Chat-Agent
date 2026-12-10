@@ -78,7 +78,7 @@ class ModelCompatibilityTest {
         val result = ModelCompatibility.check(file)
 
         assertTrue(result.canLoad)
-        assertTrue(result.warnings.any { it.contains("极低比特") && it.contains("指令遵循") })
+        assertTrue(result.warnings.any { it.contains("very low-bit") && it.contains("instruction-following") })
     }
 
     @Test

@@ -41,10 +41,10 @@ class DshNotificationAction(
         )
         val title = rawTitle.trim()
         if (title.isEmpty()) {
-            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "title 不能为空")
+            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "title cannot be empty")
         }
         if (title.any(::isForbiddenFailureCharacter)) {
-            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "title 必须是单行文本")
+            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "title must fit on one line")
         }
         val text = DshAndroidWire.requireString(
             body,
@@ -53,7 +53,7 @@ class DshNotificationAction(
             allowBlank = true
         )
         if (text.any { it != '\n' && it != '\t' && isForbiddenFailureCharacter(it) }) {
-            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "text 含不允许的控制字符")
+            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "text contains unsupported control characters")
         }
 
         val notificationId = DshNotificationIds.of(title, text)

@@ -164,7 +164,7 @@ class AgentWorkspaceViewModel(
                         it.copy(
                             loading = it.tasks.isEmpty(),
                             loadingMore = false,
-                            errorMessage = "任务列表暂时无法载入"
+                            errorMessage = "Could not load tasks"
                         )
                     }
                 }
@@ -195,7 +195,7 @@ class AgentWorkspaceViewModel(
                     if (error is CancellationException) throw error
                     modelFeed.value = AgentModelFeed(
                         loaded = true,
-                        errorMessage = "模型目录暂时无法载入"
+                        errorMessage = "Model directory cannot be loaded temporarily"
                     )
                 }
                 .collect { choices ->
@@ -248,7 +248,7 @@ class AgentWorkspaceViewModel(
         queries.observeRun(runId)
             .catch { error ->
                 if (error is CancellationException) throw error
-                runFeed.value = AgentRunFeed.Failed("运行状态暂时无法载入")
+                runFeed.value = AgentRunFeed.Failed("Operation status is temporarily unloaded")
             }
             .collect { snapshot -> runFeed.value = AgentRunFeed.Loaded(snapshot) }
     }
@@ -257,7 +257,7 @@ class AgentWorkspaceViewModel(
         eventsForRun(runId)
             .catch { error ->
                 if (error is CancellationException) throw error
-                eventFeed.update { it.copy(loading = false, errorMessage = "执行活动暂时无法载入") }
+                eventFeed.update { it.copy(loading = false, errorMessage = "Implementation activities are temporarily not available") }
             }
             .collect { eventFeed.value = it }
     }
@@ -524,24 +524,24 @@ class AgentWorkspaceViewModel(
         if (ephemeral.value.commandInFlight != null) return
         val goal = goalDraft.value.trim()
         if (goal.isEmpty()) {
-            setNotice("先写下要完成的目标")
+            setNotice("Write down what you're going to do")
             return
         }
         val choice = resolveSelectedModel(modelFeed.value.choices, selectedModelKey.value)
         if (choice == null) {
-            setNotice("没有可用模型；请先在模型管理中下载或导入模型")
+            setNotice("No models available; download or import models first in model management")
             return
         }
         if (choice.protocolMode == AgentProtocolMode.NONE) {
-            setNotice("当前模型不支持 Agent 工具协议")
+            setNotice("The current model does not support the Agent Tool Protocol")
             return
         }
         if (choice.loadState != AgentModelLoadState.LOADED) {
-            setNotice("当前模型尚未加载；请先去聊天页加载模型")
+            setNotice("The current model is not loaded; please go to chat page first to load the model")
             return
         }
         if (!networkEnabled.value && !choice.availableOffline) {
-            setNotice("当前为离线模式，所选模型需要联网")
+            setNotice("Currently offline mode, selected models need to be networked")
             return
         }
         val binding = choice.toBinding()
@@ -623,7 +623,7 @@ class AgentWorkspaceViewModel(
         if (ephemeral.value.commandInFlight != null) return
         val answer = questionAnswerDraft.value.trim()
         if (answer.isEmpty()) {
-            setNotice("请选择或输入回答")
+            setNotice("Select or enter an answer")
             return
         }
         val snapshot = (runFeed.value as? AgentRunFeed.Loaded)?.snapshot ?: return
@@ -683,7 +683,7 @@ class AgentWorkspaceViewModel(
                     it.copy(
                         error = AgentWorkspaceErrorUi(
                             code = "INTERNAL_UNEXPECTED",
-                            message = "操作未能完成，请稍后重试。",
+                            message = "The operation is not complete, please try again later.",
                             retryable = true
                         )
                     )
@@ -721,7 +721,7 @@ class AgentWorkspaceViewModel(
         code = AgentErrorCodes.TASK_ANCHOR_UNAVAILABLE,
         category = AgentErrorCategory.INTERNAL,
         retryability = AgentRetryability.NEVER,
-        safeMessage = "任务已创建但缺少可恢复的创建回执，请在任务列表中打开它。",
+        safeMessage = "Job created but does not have a recoverable creation reply. Please open it in the task list.",
         correlationId = "agent-workspace-create"
     )
 

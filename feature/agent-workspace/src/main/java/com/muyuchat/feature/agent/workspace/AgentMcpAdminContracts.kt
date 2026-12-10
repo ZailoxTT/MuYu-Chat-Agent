@@ -119,12 +119,12 @@ interface AgentMcpAdminPort {
 
             private fun rejected() = AgentMcpAdminOutcome.Rejected(
                 code = "MCP_ADMIN_UNAVAILABLE",
-                safeMessage = "MCP 管理尚未接入。"
+                safeMessage = "MCP management has not yet been accessed."
             )
 
             private fun rejectedList() = AgentMcpAdminListResult.Rejected(
                 code = "MCP_ADMIN_UNAVAILABLE",
-                safeMessage = "MCP 管理尚未接入。"
+                safeMessage = "MCP management has not yet been accessed."
             )
         }
     }

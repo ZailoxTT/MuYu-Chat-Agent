@@ -28,11 +28,11 @@ internal object ViggleV021LoraDownloader {
         try {
             val response = connection.responseCode
             if (response !in 200..299) {
-                throw IOException("Viggle 下载请求失败（HTTP $response）")
+                throw IOException("Viggle download request failed (HTTP) ${response} ）")
             }
             val contentLength = connection.contentLengthLong
             if (contentLength > 0L && contentLength != EXPECTED_SIZE_BYTES) {
-                throw IOException("Viggle 发布文件大小不符：$contentLength")
+                throw IOException("Viggle release file size does not match: ${contentLength}")
             }
             return connection.inputStream.use { input ->
                 store.importVerifiedDownload(

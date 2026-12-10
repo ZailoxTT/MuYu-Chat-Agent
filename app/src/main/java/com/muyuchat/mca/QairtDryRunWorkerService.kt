@@ -61,7 +61,7 @@ class QairtDryRunWorkerService : Service() {
                         callback,
                         requestId = requestIdFromMalformedPayload(requestJson),
                         code = "invalid_request",
-                        message = error.message ?: "无效的 QAIRT 隔离安全启动请求。"
+                        message = error.message ?: "Invalid QAIRT quarantine security startup request."
                     )
                     return false
                 }
@@ -73,7 +73,7 @@ class QairtDryRunWorkerService : Service() {
                 }
             }
             if (!accepted) {
-                sendError(callback, request.requestId, "worker_busy", "已有 QAIRT 隔离安全启动正在运行。")
+                sendError(callback, request.requestId, "worker_busy", "QAIRT quarantine security is already running.")
                 return false
             }
             next.deathRecipient = IBinder.DeathRecipient { cancelForDeadClient(next) }
@@ -158,22 +158,22 @@ class QairtDryRunWorkerService : Service() {
     private suspend fun execute(activeRequest: ActiveRequest, startedAt: Long): QairtDryRunWorkerProtocol.Result {
         val request = activeRequest.request
         val initialModel = modelStore.getModel(request.modelId)
-            ?: error("未找到待自动安全启动的 QAIRT 本地模型。")
+            ?: error("No local QAIRT model was found to start automatically.")
         require(initialModel.runtime == ChatModelRuntime.GENIEX_QAIRT) {
-            "隔离安全启动只适用于 QAIRT NPU 模型。"
+            "The quarantine security startup only applies to the QAIRT NPU model."
         }
         val preflight = modelStore.validateForLoad(initialModel.id)
-        require(preflight.canLoad) { "模型包校验失败：${preflight.message}" }
+        require(preflight.canLoad) { "Model package verification failed: ${preflight.message}" }
         // validateForLoad may refresh the directory fingerprint.  Re-read before
         // creating a handle so an old SHA can never inherit a newer bundle's pass.
         val model = modelStore.getModel(initialModel.id) ?: initialModel
-        require(model.sha256.isNotBlank()) { "QAIRT 模型包缺少安全启动所需的 SHA-256。" }
+        require(model.sha256.isNotBlank()) { "The QAIRT model pack lacks SHA-256 for safe start-up." }
         val engine = McaInferenceService(applicationContext)
         var loaded = false
         var imageFile: File? = null
         val visionChecked = QairtDryRunPolicy.requiresVision(model)
         try {
-            emit(activeRequest, startedAt, "load", "正在创建 QAIRT NPU handle…")
+            emit(activeRequest, startedAt, "load", "Creating QAIRT NPU handle...")
             withTimeout(LOAD_TIMEOUT_MS) {
                 engine.loadModel(
                     modelPath = model.path,
@@ -185,37 +185,37 @@ class QairtDryRunWorkerService : Service() {
             }
             loaded = true
             val loadedStats = JSONObject(engine.nativeStatsJson())
-            require(hasNpuEvidence(loadedStats)) { "QAIRT 已加载但未取得骁龙 NPU 执行证据。" }
+            require(hasNpuEvidence(loadedStats)) { "QAIRT has been loaded but no evidence of execution of the NPU has been obtained." }
             if (visionChecked) {
                 require(loadedStats.optBoolean("visionReady", false)) {
-                    "QAIRT 图文模型未报告 visionReady=true。"
+                    "The QAIRT diagram model does not report the visit Ready=true."
                 }
             }
-            emit(activeRequest, startedAt, "npu_ready", "已确认 QAIRT 骁龙 NPU 执行证据，正在生成固定检查回答…")
-            emit(activeRequest, startedAt, "smoke", "正在执行固定 QAIRT smoke 检查…")
+            emit(activeRequest, startedAt, "npu_ready", "Confirmed evidence of QAIRT NPU execution, generating fixed check answers...")
+            emit(activeRequest, startedAt, "smoke", "Fixed QAIRT smoke check...")
             val answer = withTimeout(GENERATION_TIMEOUT_MS) {
                 generateFixedAnswer(engine, model, visionChecked, request.nCtx).also { value ->
                     ensureActive()
-                    require(value.isNotBlank()) { "QAIRT 隔离安全启动没有产生可见正文。" }
+                    require(value.isNotBlank()) { "QAIRT security launch did not produce visible text." }
                     if (visionChecked) {
                         require(QairtDryRunPolicy.visionAnswerPasses(value)) {
-                            "QAIRT 图文安全检查未正确识别蓝色方块。"
+                            "QAIRT text security check does not correctly recognize blue blocks."
                         }
                     } else {
                         require(QairtDryRunPolicy.textAnswerPasses(value)) {
-                            "QAIRT 文本安全检查没有正确回答固定算术题。"
+                            "The QAIRT text security check does not correctly answer the fixed arithmetic question."
                         }
                     }
                 }
             }
-            emit(activeRequest, startedAt, "unload", "固定回答通过，正在销毁 QAIRT NPU handle…")
+            emit(activeRequest, startedAt, "unload", "Fixed answer pass, destroying QAIRT NPU handle...")
             withTimeout(UNLOAD_TIMEOUT_MS) { engine.unloadModel() }
             loaded = false
             require(engine.recordVerifiedQairtDryRun(model.sha256)) {
-                "QAIRT 安全启动未满足 NPU、可见回答和干净销毁条件。"
+                "QAIRT safe startup does not meet NPU, visible answer and clean destruction conditions."
             }
             val evidence = loadedStats.opt("backendDevices")?.toString().orEmpty()
-            emit(activeRequest, startedAt, "verified", "QAIRT 隔离安全启动已通过。")
+            emit(activeRequest, startedAt, "verified", "QAIRT Segregation Security has passed.")
             return QairtDryRunWorkerProtocol.Result(
                 requestId = request.requestId,
                 bundleSha256 = model.sha256,
@@ -295,7 +295,7 @@ class QairtDryRunWorkerService : Service() {
             val inset = VISUAL_IMAGE_SIZE / 4f
             canvas.drawRect(inset, inset, VISUAL_IMAGE_SIZE - inset, VISUAL_IMAGE_SIZE - inset, paint)
             file.outputStream().use { output ->
-                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) { "无法写入 QAIRT 图文安全检查图片。" }
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) { "Could not close temporary folder: %s" }
             }
         } finally {
             bitmap.recycle()

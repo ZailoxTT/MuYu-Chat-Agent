@@ -315,7 +315,7 @@ private fun WebSearchTraceCard(
                 Spacer(modifier = Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        if (trace.running) trace.stageLabel.ifBlank { "正在检索" } else "检索过程",
+                        if (trace.running) trace.stageLabel.ifBlank { "Searching" } else "Retrieving process",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.SemiBold
@@ -330,7 +330,7 @@ private fun WebSearchTraceCard(
                 }
                 Icon(
                     imageVector = McaIcons.KeyboardArrowDown,
-                    contentDescription = if (expanded) "收起检索过程" else "展开检索过程",
+                    contentDescription = if (expanded) "Collect the search process" else "Start the search process",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.graphicsLayer { rotationZ = chevronRotation }
                 )
@@ -373,33 +373,33 @@ private fun WebSearchTraceCard(
                                     modifier = Modifier.size(McaIconSize.Xs)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("在内置浏览器中查看搜索")
+                                Text("View search in the Inline Browser")
                             }
                         }
                     }
                     WebSearchTraceSection(
-                        title = "检索目标",
+                        title = "Retrieval target",
                         values = (trace.searchedQueries + trace.directUrls)
                             .distinct()
                             .take(6)
                     )
                     WebSearchTraceSection(
-                        title = "触发依据",
+                        title = "Trigger Basis",
                         values = trace.triggerReasons.take(4)
                     )
                     WebSearchTraceSection(
-                        title = "证据分组",
+                        title = "Evidence cluster",
                         values = trace.evidenceGroups.take(5)
                     )
                     WebSearchTraceSection(
-                        title = "不确定性",
+                        title = "Uncertainty",
                         values = (trace.conflictWarnings + trace.warnings)
                             .distinct()
                             .take(5),
                         error = true
                     )
                     WebSearchTraceSection(
-                        title = "闭环检查",
+                        title = "Closed circle check",
                         values = trace.closedLoopChecks.take(6)
                     )
                 }

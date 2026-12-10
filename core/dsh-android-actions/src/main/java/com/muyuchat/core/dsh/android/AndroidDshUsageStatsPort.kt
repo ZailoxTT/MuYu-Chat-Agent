@@ -71,7 +71,7 @@ class AndroidDshUsageStatsPort(
             ?: return@withContext DshUsageQueryOutcome.Unavailable(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.CAPABILITY_UNAVAILABLE,
-                    "当前系统不支持 UsageStatsManager"
+                    "UsageStatsManager is unavailable on this device"
                 )
             )
         val endMillis = clock()
@@ -83,14 +83,14 @@ class AndroidDshUsageStatsPort(
             return@withContext DshUsageQueryOutcome.Unavailable(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.PERMISSION_DENIED,
-                    "未授予使用情况访问权限"
+                    "Usage access has not been granted"
                 )
             )
         } catch (_: RuntimeException) {
             return@withContext DshUsageQueryOutcome.Unavailable(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.INTERNAL,
-                    "读取使用情况数据失败"
+                    "Could not read usage data"
                 )
             )
         }

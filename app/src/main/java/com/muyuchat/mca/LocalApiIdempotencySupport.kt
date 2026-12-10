@@ -50,14 +50,14 @@ internal fun decodeDurableLocalApiResult(
     "rejected" -> com.muyuchat.api.local.LocalApiControlResult.Rejected(
         httpStatus = entry.optInt("httpStatus", 409),
         code = entry.optString("code", "control_plane_rejected"),
-        message = entry.optString("message", "本地运行时控制面拒绝了该请求。"),
+        message = entry.optString("message", "The request was denied at the local run-time control face."),
         detailsJson = entry.optString("detailsJson", "{}"),
         retryAfterMs = entry.optLong("retryAfterMs", 0L).coerceAtLeast(0L)
     )
     else -> localApiTuningRejected(
         409,
         "idempotency_journal_corrupt",
-        "该 Idempotency-Key 的最终响应记录不可读；为避免重复执行，已拒绝重放。"
+        "The Idempotency-Key final response record is not readable; replaying has been refused in order to avoid duplication of execution."
     )
 }
 
@@ -72,7 +72,7 @@ internal fun runDurableLocalApiControlFor(
         return@synchronized localApiTuningRejected(
             400,
             "invalid_idempotency_context",
-            "Idempotency-Key 或请求指纹无效。"
+            "Idempotency-Key or request for fingerprints is invalid."
         )
     }
     val storageKey = "entry_${localApiIdempotencyKeyHash(idempotency.key)}"
@@ -81,13 +81,13 @@ internal fun runDurableLocalApiControlFor(
             ?: return@synchronized localApiTuningRejected(
                 409,
                 "idempotency_journal_corrupt",
-                "该 Idempotency-Key 的持久记录不可读；为避免重复执行，已拒绝重放。"
+                "The persistent Idempotency-Key record is not readable; replaying has been refused in order to avoid duplication of implementation."
             )
         if (entry.optString("requestFingerprint") != idempotency.requestFingerprint) {
             return@synchronized localApiTuningRejected(
                 409,
                 "idempotency_key_conflict",
-                "同一 Idempotency-Key 不能用于不同请求。"
+                "The same Idempotency-Key cannot be used for different requests."
             )
         }
         if (entry.optString("state") == "completed") {
@@ -96,7 +96,7 @@ internal fun runDurableLocalApiControlFor(
         return@synchronized localApiTuningRejected(
             409,
             "idempotency_recovery_required",
-            "该写操作曾开始但未持久化最终响应；请先查询任务/profile 状态，系统不会自动重复执行。"
+            "This writing operation started but did not last the final response; please query the task/profile status and the system does not automatically duplicate."
         )
     }
     val pending = JSONObject()
@@ -108,14 +108,14 @@ internal fun runDurableLocalApiControlFor(
         return@synchronized localApiTuningRejected(
             503,
             "idempotency_journal_unavailable",
-            "无法持久化幂等事务，写操作未执行。"
+            "Unable to perpetuate services such as stylium, write operation not performed."
         )
     }
     val result = runCatching(operation).getOrElse {
         com.muyuchat.api.local.LocalApiControlResult.Rejected(
             httpStatus = 500,
             code = "control_plane_failure",
-            message = "本地运行时控制面执行失败。"
+            message = "Could not close temporary folder: %s"
         )
     }
     val completed = encodeDurableLocalApiResult(idempotency.requestFingerprint, result)

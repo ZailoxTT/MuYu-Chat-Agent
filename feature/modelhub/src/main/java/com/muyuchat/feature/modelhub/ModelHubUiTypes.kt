@@ -10,19 +10,19 @@ import com.muyuchat.core.download.RemoteModelFile
 import com.muyuchat.core.modelstore.ModelManifest
 
 enum class ModelHubDownloadPhase(val label: String) {
-    QUEUED("排队中"),
-    DOWNLOADING("下载中"),
-    INSTALLING("安装中"),
-    INTEGRITY_CHECK("校验文件"),
-    EXECUTION_CHECK("检查运行"),
-    COMPLETED("已完成")
+    QUEUED("Queued"),
+    DOWNLOADING("Downloading"),
+    INSTALLING("Installing"),
+    INTEGRITY_CHECK("Verify File"),
+    EXECUTION_CHECK("Check Run"),
+    COMPLETED("Completed")
 }
 
 enum class ModelHubDownloadFailureSource(val label: String) {
-    DOWNLOAD("下载"),
-    INSTALL("导入"),
-    INTEGRITY("文件校验"),
-    EXECUTION("运行检查")
+    DOWNLOAD("Download"),
+    INSTALL("Import"),
+    INTEGRITY("Document Validation"),
+    EXECUTION("Run Check")
 }
 
 @Immutable
@@ -129,7 +129,7 @@ data class CloudApiUiState(
         "ANTHROPIC" to "Anthropic Messages"
     ),
     val providerName: String = "OpenAI-compatible",
-    val displayName: String = "自定义推理引擎",
+    val displayName: String = "Custom Logic Engine",
     val baseUrl: String = "",
     val apiKey: String = "",
     val chatModel: String = "",

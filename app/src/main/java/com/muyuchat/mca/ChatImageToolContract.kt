@@ -88,37 +88,37 @@ internal sealed interface ChatImageToolArguments {
 
 /** Reject unknown fields and malformed JSON instead of guessing what the model meant. */
 internal fun validateChatImageToolCall(call: ChatToolCall): ChatImageToolArguments {
-    if (call.id.isBlank()) return ChatImageToolArguments.Invalid("工具调用缺少唯一编号。")
+    if (call.id.isBlank()) return ChatImageToolArguments.Invalid("The tool calls without a unique number.")
     if (call.name != CHAT_IMAGE_TOOL_NAME) {
-        return ChatImageToolArguments.Invalid("当前只允许调用生图工具。")
+        return ChatImageToolArguments.Invalid("Only the biomapping tool is currently allowed.")
     }
     val arguments = runCatching { JSONObject(call.argumentsJson) }.getOrElse {
-        return ChatImageToolArguments.Invalid("生图参数不是有效 JSON。")
+        return ChatImageToolArguments.Invalid("Numerical parameters are not valid JSON.")
     }
     val keys = arguments.keys().asSequence().toSet()
     if (!keys.all { it == "prompt" || it == "negative_prompt" } || "prompt" !in keys) {
-        return ChatImageToolArguments.Invalid("生图参数只允许包含 prompt 和可选 negative_prompt。")
+        return ChatImageToolArguments.Invalid("The biograph parameter only allows the inclusion of prompt and optional negative_prompt.")
     }
     val promptValue = arguments.opt("prompt")
     if (promptValue !is String) {
-        return ChatImageToolArguments.Invalid("生图提示词必须是文本。")
+        return ChatImageToolArguments.Invalid("The graphic reminder must be text.")
     }
     val prompt = promptValue.trim()
-    if (prompt.isBlank()) return ChatImageToolArguments.Invalid("生图提示词不能为空。")
+    if (prompt.isBlank()) return ChatImageToolArguments.Invalid("The graphic hint cannot be empty.")
     if (prompt.length > LocalImagePromptExecution.MAX_ORIGINAL_PROMPT_CHARS) {
         return ChatImageToolArguments.Invalid(
-            "生图提示词超过 ${LocalImagePromptExecution.MAX_ORIGINAL_PROMPT_CHARS} 字符限制。"
+            "Live graph hints are over ${LocalImagePromptExecution.MAX_ORIGINAL_PROMPT_CHARS} character limit."
         )
     }
     val negativePrompt = when {
         !arguments.has("negative_prompt") || arguments.isNull("negative_prompt") -> null
         arguments.opt("negative_prompt") !is String ->
-            return ChatImageToolArguments.Invalid("负面提示词必须是文本。")
+            return ChatImageToolArguments.Invalid("Negative references must be text.")
         else -> arguments.optString("negative_prompt").trim().takeIf(String::isNotBlank)
     }
     if (negativePrompt != null && negativePrompt.length > LocalImagePromptExecution.MAX_ORIGINAL_PROMPT_CHARS) {
         return ChatImageToolArguments.Invalid(
-            "负面提示词超过 ${LocalImagePromptExecution.MAX_ORIGINAL_PROMPT_CHARS} 字符限制。"
+            "Negative Psych More ${LocalImagePromptExecution.MAX_ORIGINAL_PROMPT_CHARS} character limit."
         )
     }
     return ChatImageToolArguments.Valid(prompt, negativePrompt)

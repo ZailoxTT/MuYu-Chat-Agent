@@ -547,8 +547,8 @@ open class LocalChatWorkerService : Service() {
         )
         val notification = NotificationCompat.Builder(this, FOREGROUND_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_mca_api)
-            .setContentTitle("MCA 本地模型已加载")
-            .setContentText("正在保留本地推理上下文，返回应用可继续聊天。")
+            .setContentTitle("MCA Local Model Loaded")
+            .setContentText("Keeps the local reasoning context so that you can continue chatting with the back application.")
             .setContentIntent(openApp)
             .setOngoing(true)
             .setSilent(true)
@@ -599,10 +599,10 @@ open class LocalChatWorkerService : Service() {
         manager.createNotificationChannel(
             NotificationChannel(
                 FOREGROUND_CHANNEL_ID,
-                "本地模型",
+                "Local Model",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "本地模型驻留和推理状态通知"
+                description = "Notification of local model presence and reasoning status"
                 setShowBadge(false)
             }
         )

@@ -173,17 +173,17 @@ class AgentWorkflowGraphRunExecutor(
  * the runner instead of an accidental approval.
  */
 internal object WorkflowWaitText {
-    private const val APPROVE_LABEL = "批准"
-    private const val DENY_LABEL = "拒绝"
-    private const val CONTINUE_LABEL = "继续"
-    private const val ABORT_LABEL = "中止"
+    private const val APPROVE_LABEL = "Approval"
+    private const val DENY_LABEL = "Reject"
+    private const val CONTINUE_LABEL = "Continue"
+    private const val ABORT_LABEL = "Abort"
 
     fun questionFor(wait: WorkflowUserWait): String = when (wait) {
         is WorkflowUserWait.Approval ->
-            "工作流节点 ${wait.nodeId} 正在等待你的批准，是否继续执行？"
+            "Workstream Node ${wait.nodeId} Waiting for your approval to proceed?"
         is WorkflowUserWait.NodeFailure ->
-            "工作流节点 ${wait.nodeId} 失败（${wait.errorCode}）：${wait.safeMessage}" +
-                "是否继续其余分支？"
+            "Workstream Node ${wait.nodeId} Failed (%1) ${wait.errorCode} ）： ${wait.safeMessage}" +
+                "Does the rest of the branch continue?"
     }
 
     fun optionsFor(wait: WorkflowUserWait): List<String> = when (wait) {

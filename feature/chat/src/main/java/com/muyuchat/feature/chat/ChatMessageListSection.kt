@@ -307,7 +307,7 @@ internal fun ChatMessageListSection(
                                 overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.bodyMedium
                             )
-                            McaIconButton(contentDescription = "取消检索", onClick = {
+                            McaIconButton(contentDescription = "Cancel Search", onClick = {
                                 onBrowserTaskEvent(
                                     BrowserTaskEvent(
                                         task.taskId, task.navigationId, BrowserTaskAction.CANCEL
@@ -316,8 +316,8 @@ internal fun ChatMessageListSection(
                             }, glyphSize = McaIconSize.L) { Icon(McaIcons.Close, contentDescription = null) }
                         }
                         Text(
-                            if (task.phase == BrowserTaskPhase.SEARCHING) "正在检索来源"
-                            else "选择来源以在浏览器中打开",
+                            if (task.phase == BrowserTaskPhase.SEARCHING) "Searching for sources"
+                            else "Select source to open in browser",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -384,7 +384,7 @@ internal fun ChatMessageListSection(
                             onScrollToBottom()
                         }
                     )
-                    .semantics { contentDescription = "回到底部" }
+                    .semantics { contentDescription = "Back to the bottom" }
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(

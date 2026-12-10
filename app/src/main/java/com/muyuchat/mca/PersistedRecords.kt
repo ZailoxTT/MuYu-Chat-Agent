@@ -48,9 +48,9 @@ data class ImageAssetRecord(
     val projectId: String? = null
 ) {
     fun toInputAttachment(): String = buildString {
-        append("【上传图片：").append(name).append("】\n")
+        append("【Attached image: ").append(name).append("】\n")
         if (prompt.isNotBlank()) {
-            append("描述：").append(prompt.trim()).append("\n")
+            append("Description: ").append(prompt.trim()).append("\n")
         }
         append(uriString)
     }
@@ -92,9 +92,9 @@ data class FileAssetRecord(
     val projectId: String? = null
 ) {
     fun toInputAttachment(): String = buildString {
-        append("【上传文件：").append(name).append("】\n")
+        append(FILE_ATTACHMENT_MARKER).append(name).append("】\n")
         append(text.trim())
-        if (truncated) append("\n\n（文件较大，已截取前 64KB）")
+        if (truncated) append("\n\n").append(FILE_ATTACHMENT_TRUNCATION_NOTICE)
     }
 }
 
@@ -103,12 +103,12 @@ enum class ImageGenerationStatusRecord(
     val failed: Boolean = false,
     val terminal: Boolean = false
 ) {
-    QUEUED("排队"),
-    GENERATING("生成中"),
-    CANCEL_REQUESTED("停止中"),
-    DONE("完成", terminal = true),
-    CANCELLED("已取消", terminal = true),
-    FAILED("失败", failed = true, terminal = true)
+    QUEUED("Queued"),
+    GENERATING("Generating"),
+    CANCEL_REQUESTED("Stopping"),
+    DONE("Completed", terminal = true),
+    CANCELLED("Cancelled", terminal = true),
+    FAILED("Failed", failed = true, terminal = true)
 }
 
 data class ImageGenerationJobSpec(
@@ -226,12 +226,12 @@ enum class ImageUpscaleStatusRecord(
     val failed: Boolean = false,
     val terminal: Boolean = false
 ) {
-    QUEUED("排队"),
-    RUNNING("放大中"),
-    CANCEL_REQUESTED("停止中"),
-    DONE("完成", terminal = true),
-    CANCELLED("已取消", terminal = true),
-    FAILED("失败", failed = true, terminal = true)
+    QUEUED("Queued"),
+    RUNNING("Upscaling"),
+    CANCEL_REQUESTED("Stopping"),
+    DONE("Completed", terminal = true),
+    CANCELLED("Cancelled", terminal = true),
+    FAILED("Failed", failed = true, terminal = true)
 }
 
 data class ImageUpscaleJobSpec(

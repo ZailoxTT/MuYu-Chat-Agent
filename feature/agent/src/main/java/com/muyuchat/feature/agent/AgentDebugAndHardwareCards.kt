@@ -35,15 +35,15 @@ internal fun HardwareOverview(profile: DeviceProfile) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             MetricCard(
-                title = "移动平台",
+                title = "Mobile platform",
                 value = socText(profile.socFamily.name),
-                detail = "型号：${socDisplayName(profile)}",
+                detail = "Model: ${socDisplayName(profile)}",
                 modifier = Modifier.weight(1f)
             )
             MetricCard(
-                title = "核心",
+                title = "Core",
                 value = "${profile.estimatedBigCores}/${profile.cpuCores}",
-                detail = "大核 / 总核心",
+                detail = "Large nuclear / total core",
                 modifier = Modifier.weight(1f)
             )
         }
@@ -61,10 +61,10 @@ internal fun HardwareOverview(profile: DeviceProfile) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("系统可用内存", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("System Available Memory", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(formatAgentBytes(profile.availableRamBytes), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(
-                        "标称/总内存 ${formatAgentBytes(profile.displayTotalRamBytes)} · 运行预算 ${formatAgentBytes(profile.modelMemoryBudgetBytes)} · 温度 ${temperatureText(profile.batteryTemperatureC)}",
+                        "Name/total memory ${formatAgentBytes(profile.displayTotalRamBytes)} :: Operational budget ${formatAgentBytes(profile.modelMemoryBudgetBytes)} Temperature ${temperatureText(profile.batteryTemperatureC)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -111,7 +111,7 @@ internal fun DebugSummaryCard(summary: AgentDebugSummaryPresentation) {
         shape = RoundedCornerShape(8.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionTitle("本次调试")
+            SectionTitle("Debug this time")
             Text(
                 summary.completionText,
                 style = MaterialTheme.typography.bodySmall,
@@ -146,9 +146,9 @@ internal fun DebugDetailsCard(presentation: AgentDebugDetailsPresentation) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SectionTitle("调试详情")
+                SectionTitle("Debug Details")
                 McaButton(style = McaButtonStyle.Text, onClick = { expanded = !expanded }) {
-                    Text(if (expanded) "收起" else "查看")
+                    Text(if (expanded) "Collapse" else "View")
                     Icon(
                         if (expanded) McaIcons.ExpandLess else McaIcons.ExpandMore,
                         contentDescription = null,
@@ -166,7 +166,7 @@ internal fun DebugDetailsCard(presentation: AgentDebugDetailsPresentation) {
             }
 
             if (presentation.trialRows.isNotEmpty()) {
-                Text("线程扫描", fontWeight = FontWeight.SemiBold)
+                Text("Thread Scan", fontWeight = FontWeight.SemiBold)
                 presentation.trialRows.forEach { trial ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -190,7 +190,7 @@ internal fun DebugDetailsCard(presentation: AgentDebugDetailsPresentation) {
                     )
                 }
             } else {
-                Text("短基准", fontWeight = FontWeight.SemiBold)
+                Text("Short benchmarks", fontWeight = FontWeight.SemiBold)
                 Text(
                     presentation.shortBenchmarkText,
                     style = MaterialTheme.typography.bodySmall,
@@ -199,7 +199,7 @@ internal fun DebugDetailsCard(presentation: AgentDebugDetailsPresentation) {
             }
 
             presentation.explanationText?.let { explanation ->
-                Text("调参解释", fontWeight = FontWeight.SemiBold)
+                Text("Reference to interpretation", fontWeight = FontWeight.SemiBold)
                 Text(
                     explanation,
                     style = MaterialTheme.typography.bodySmall,
@@ -218,9 +218,9 @@ internal fun BenchmarkHistoryCard(history: List<BenchmarkHistoryRowPresentation>
         shape = RoundedCornerShape(8.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionTitle("历史测速")
+            SectionTitle("History Speed")
             Text(
-                "仅显示最近 ${history.size} 条 / 共 $totalCount 条，完整记录可在日志中导出。",
+                "Show only recent ${history.size} Article / Total $totalCount bar, the complete record can be exported from the log.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -247,9 +247,9 @@ internal fun AgentDecisionHistoryCard(history: List<AgentDecisionRowPresentation
         shape = RoundedCornerShape(8.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionTitle("调参记录")
+            SectionTitle("Reference records")
             Text(
-                "最近 ${history.size} 条决策记录。",
+                "Recent ${history.size} A decision-making record.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -264,12 +264,12 @@ internal fun AgentDecisionHistoryCard(history: List<AgentDecisionRowPresentation
 }
 
 private fun socText(value: String): String = when (value.lowercase()) {
-    "snapdragon" -> "骁龙"
-    "dimensity" -> "天玑"
+    "snapdragon" -> "Snapdragon"
+    "dimensity" -> "Dimensity"
     "exynos" -> "Exynos"
     "tensor" -> "Tensor"
-    "kirin" -> "麒麟"
-    else -> "未知平台"
+    "kirin" -> "Kirin"
+    else -> "Unknown Platform"
 }
 
 private fun socDisplayName(profile: DeviceProfile): String {
@@ -280,13 +280,13 @@ private fun socDisplayName(profile: DeviceProfile): String {
 }
 
 private fun thermalText(value: String): String = when (value.lowercase()) {
-    "none" -> "正常"
-    "light" -> "轻微发热"
-    "moderate" -> "偏热"
-    "severe" -> "较热"
-    "critical", "emergency", "shutdown" -> "过热"
-    else -> "未知"
+    "none" -> "Normal"
+    "light" -> "Slight fever"
+    "moderate" -> "Heat"
+    "severe" -> "Hotter"
+    "critical", "emergency", "shutdown" -> "Overheat"
+    else -> "Unknown"
 }
 
 private fun temperatureText(value: Float?): String =
-    value?.let { "%.1f°C".format(it) } ?: "未知"
+    value?.let { "%.1f°C".format(it) } ?: "Unknown"

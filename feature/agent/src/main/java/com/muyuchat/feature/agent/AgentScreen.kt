@@ -74,13 +74,13 @@ internal data class ContextLengthInputValidation(
 internal fun validateContextLengthInput(raw: String): ContextLengthInputValidation {
     val normalized = raw.trim()
     if (normalized.isEmpty()) {
-        return ContextLengthInputValidation(error = "请输入上下文长度")
+        return ContextLengthInputValidation(error = "Please enter context length")
     }
     val parsed = normalized.toLongOrNull()
-        ?: return ContextLengthInputValidation(error = "请输入完整整数")
+        ?: return ContextLengthInputValidation(error = "Please enter the full integer number")
     if (parsed !in MIN_CUSTOM_CONTEXT_LENGTH.toLong()..MAX_CUSTOM_CONTEXT_LENGTH.toLong()) {
         return ContextLengthInputValidation(
-            error = "可用范围为 $MIN_CUSTOM_CONTEXT_LENGTH–$MAX_CUSTOM_CONTEXT_LENGTH"
+            error = "The range available is $MIN_CUSTOM_CONTEXT_LENGTH–$MAX_CUSTOM_CONTEXT_LENGTH"
         )
     }
     return ContextLengthInputValidation(value = parsed.toInt())
@@ -133,41 +133,41 @@ data class AgentUiState(
 )
 
 enum class AgentProfileRecordState(val label: String) {
-    NONE("未建立"),
-    STAGED("候选已暂存"),
-    COMMITTED("已提交"),
-    REJECTED("已拒绝")
+    NONE("Not created"),
+    STAGED("Can not get folder: %s: %s"),
+    COMMITTED("Submitted"),
+    REJECTED("Denied")
 }
 
 enum class AgentProfileVerification(val label: String) {
-    UNKNOWN("未验证"),
-    SAFE("安全基线"),
-    COMPATIBLE("本机兼容"),
-    DEVICE_VERIFIED("正式双入口通过")
+    UNKNOWN("Unverified"),
+    SAFE("Security baseline"),
+    COMPATIBLE("It's compatible"),
+    DEVICE_VERIFIED("Official double access")
 }
 
 enum class AgentEngineLifecycle(val label: String) {
-    UNKNOWN("状态未知"),
-    UNLOADED("未加载"),
-    LOADING("加载中"),
-    READY("可推理"),
-    GENERATING("生成中"),
-    STOPPING("停止中"),
-    RELOADING("重新加载中"),
-    ROLLING_BACK("回滚中"),
-    ERROR("运行异常")
+    UNKNOWN("Unknown status"),
+    UNLOADED("Not loaded"),
+    LOADING("Loading"),
+    READY("But the reasoning"),
+    GENERATING("Generating"),
+    STOPPING("Stopping"),
+    RELOADING("Reloading"),
+    ROLLING_BACK("Rolling back"),
+    ERROR("Run abnormally")
 }
 
 enum class AgentTuningJobState(val label: String) {
-    IDLE("无任务"),
-    QUEUED("等待开始"),
-    RUNNING("调优中"),
-    PAUSED("已暂停"),
-    CANCELING("取消中"),
-    VALIDATING("验证候选"),
-    SUCCEEDED("调优完成"),
-    FAILED("调优失败"),
-    RECOVERING("恢复中")
+    IDLE("No task"),
+    QUEUED("♪ Waiting to start ♪"),
+    RUNNING("Zooming"),
+    PAUSED("Paused"),
+    CANCELING("Canceling"),
+    VALIDATING("Authenticate Candidates"),
+    SUCCEEDED("Modified completion"),
+    FAILED("Distortion Failed"),
+    RECOVERING("Restoring")
 }
 
 @Immutable
@@ -199,10 +199,10 @@ data class AgentCandidateProgress(
 }
 
 enum class AgentTuningMode(val label: String) {
-    QUICK("快速"),
-    STANDARD("标准"),
-    DEEP("深度"),
-    POWER_SAVE("省电")
+    QUICK("Quick"),
+    STANDARD("Standard"),
+    DEEP("Depth"),
+    POWER_SAVE("Power conservation")
 }
 
 private enum class AgentInfoDialog {
@@ -451,7 +451,7 @@ fun AgentScreen(
             }
 
             if (candidateUis.isNotEmpty()) {
-                item(key = "agent-candidates-header") { SectionTitle("候选模型") }
+                item(key = "agent-candidates-header") { SectionTitle("Candidate Model") }
                 itemsIndexed(candidateUis, key = { _, candidate -> candidate.modelId }) { index, candidate ->
                     Box(
                         modifier = Modifier
@@ -520,14 +520,14 @@ private fun AgentInfoPage(
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 McaIconButton(
                     onClick = onBack,
-                    contentDescription = "返回智能调参",
+                    contentDescription = "Return smart transfer",
                     modifier = Modifier.size(48.dp)
                 ) {
                     Icon(McaIcons.Back, contentDescription = null)
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(if (isGuide) "调参说明" else "调试解释", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text("智能调参的工作方式与本次结果说明", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (isGuide) "References" else "Debug Interpretation", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("The method of work for which smart participation is involved and the present results note", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -541,16 +541,16 @@ private fun AgentInfoPage(
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (isGuide) {
-                        Text("智能调参会根据本机 SoC、核心数、内存、温控、当前模型和实测 token/s 推荐参数。")
-                        Text("智能调试只有一个入口：规则包负责参数搜索和安全阈值，当前已加载模型负责解释调试结果。")
-                        Text("没有加载模型时，可以先查看体检和推荐；加载模型后才能运行快速、深度或省电调试。")
+                        Text("The smart call sessions recommend parameters based on the machine SoC, Nucleus, Memory, Temperature, Current Models and Measurements.")
+                        Text("There is only one entry for the smart debugging: the rule pack is responsible for the parameter search and security threshold, and the currently loaded model is responsible for explaining the debugging results.")
+                        Text("When no model is loaded, the medical examination and recommendation can be viewed first; the model can be loaded before running fast, deep or debugging.")
                     } else if (result == null) {
-                        Text("当前还没有可解释的调试结果。请先运行快速调试、深度调试或省电调试。")
+                        Text("There is no explanation for debugging. Please run quick debugging, deep debugging or save debugging.")
                     } else {
                         Text(result.speedText)
                         Text(result.planText)
                         Text(result.reasonText)
-                        Text("深度调试会做多轮验证，并采用较优稳定速度；省电调试会明显偏向低线程和低发热。")
+                        Text("Depth debugging will be multiple rounds of validation and will take a more stable speed; and the economy of the debugging will clearly favour low-line and low-heat.")
                     }
                 }
             }
@@ -564,7 +564,7 @@ private fun AgentInfoPage(
                 interactionSource = confirmInteraction,
                 shape = RoundedCornerShape(999.dp)
             ) {
-                Text("知道了")
+                Text("Okay")
             }
         }
     }
@@ -590,7 +590,7 @@ private fun AgentHeader(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 McaIconButton(
                     onClick = onBack,
-                    contentDescription = "返回聊天",
+                    contentDescription = "Back to chat",
                     modifier = Modifier.size(48.dp)
                 ) {
                     Icon(McaIcons.Close, contentDescription = null)
@@ -608,8 +608,8 @@ private fun AgentHeader(
                 }
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
-                    Text("智能调参", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text("本机体检、测速和参数优化", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Automatic tuning", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("In-house medical examinations, velocity measurements and parameter optimization", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             McaButton(style = McaButtonStyle.Text,
@@ -619,7 +619,7 @@ private fun AgentHeader(
             ) {
                 Icon(McaIcons.Refresh, contentDescription = null, modifier = Modifier.size(McaIconSize.Xs))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("体检")
+                Text("Medical examination")
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -632,7 +632,7 @@ private fun AgentHeader(
                 shape = RoundedCornerShape(14.dp)
             ) {
                 Icon(McaIcons.AutoFixHigh, contentDescription = null)
-                Text("体检", modifier = Modifier.padding(start = 6.dp))
+                Text("Medical examination", modifier = Modifier.padding(start = 6.dp))
             }
             McaButton(style = McaButtonStyle.Outlined,
                 onClick = onBenchmark,
@@ -643,7 +643,7 @@ private fun AgentHeader(
                 shape = RoundedCornerShape(14.dp)
             ) {
                 Icon(McaIcons.Speed, contentDescription = null)
-                Text("测速", modifier = Modifier.padding(start = 6.dp))
+                Text("Speed", modifier = Modifier.padding(start = 6.dp))
             }
         }
         if (isBusy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())

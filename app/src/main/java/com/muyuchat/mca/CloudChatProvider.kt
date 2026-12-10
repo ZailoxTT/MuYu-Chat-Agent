@@ -112,7 +112,7 @@ data class CloudApiConfig(
     val enabled: Boolean = false,
     val apiFormat: CloudApiFormat = CloudApiFormat.OPENAI_COMPATIBLE,
     val providerName: String = CloudApiFormat.OPENAI_COMPATIBLE.label,
-    val displayName: String = "自定义推理引擎",
+    val displayName: String = "Custom Logic Engine",
     val baseUrl: String = "",
     val apiKey: String = "",
     val chatModel: String = "",
@@ -434,7 +434,7 @@ class CloudApiStore internal constructor(private val prefs: SharedPreferences) {
     private fun CloudApiConfig.normalizedForStore(): CloudApiConfig =
         copy(
             providerName = providerName.trim().ifBlank { apiFormat.label },
-            displayName = displayName.trim().ifBlank { chatModel.trim().ifBlank { "自定义推理引擎" } },
+            displayName = displayName.trim().ifBlank { chatModel.trim().ifBlank { "Custom inference engine" } },
             baseUrl = baseUrl.trim().trimEnd('/'),
             chatModel = chatModel.trim(),
             imageEndpointPath = imageEndpointPath.trim().trim('/'),

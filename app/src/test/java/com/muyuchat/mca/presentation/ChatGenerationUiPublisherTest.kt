@@ -124,7 +124,7 @@ class ChatGenerationUiPublisherTest {
 
         publisher.publishWebSearchStartStatus("q".repeat(60))
         assertEquals("正在联网检索：${"q".repeat(42)}", uiState.value.webSearchStatusMessage)
-        assertEquals("正在联网检索...", uiState.value.statusMessage)
+        assertEquals("Networking search...", uiState.value.statusMessage)
     }
 
     @Test
@@ -341,7 +341,7 @@ class ChatGenerationUiPublisherTest {
         assertNull(state.generationPhase)
         assertNull(state.generationTokenProgress)
         assertNull(state.generationPersistProgress)
-        assertEquals("未加载云端推理模型", state.statusMessage)
+        assertEquals("Unmounted cloud-based reasoning model", state.statusMessage)
         // The refusal predates the stream entirely, so the lifecycle projection stays untouched.
         assertEquals(AgentEngineLifecycle.GENERATING, state.engineLifecycle)
     }

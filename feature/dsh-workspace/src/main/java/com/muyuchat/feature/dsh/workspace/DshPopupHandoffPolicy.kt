@@ -38,39 +38,39 @@ object DshPopupHandoffPolicy {
     ): DshPopupOutcome = when (result) {
         DshPopupHandoffResult.HandedOff -> DshPopupOutcome.Notify(
             if (kind == DshPopupKind.ACCOUNT_AUTH) {
-                "已在浏览器中打开官方账号登录。"
+                "The official account login has been opened in the browser."
             } else {
-                "已打开外部链接。"
+                "Opened external link."
             }
         )
 
         DshPopupHandoffResult.Cancelled -> DshPopupOutcome.Silent
 
-        DshPopupHandoffResult.Expired -> DshPopupOutcome.Notify("登录窗口等待超时，请重新发起登录。")
+        DshPopupHandoffResult.Expired -> DshPopupOutcome.Notify("The login window is waiting for timeout, please re-start the login.")
 
         is DshPopupHandoffResult.Rejected -> when (result.reason) {
-            DshPopupRejection.STALE_REQUEST -> DshPopupOutcome.Notify("登录尝试已结束，请重新发起登录。")
-            DshPopupRejection.URL_MISMATCH -> DshPopupOutcome.Notify("该链接不属于当前登录尝试，已阻止。")
-            DshPopupRejection.REPLAYED -> DshPopupOutcome.Notify("该登录窗口已处理，请重新发起登录。")
+            DshPopupRejection.STALE_REQUEST -> DshPopupOutcome.Notify("The login attempt is over, please re-launch the login.")
+            DshPopupRejection.URL_MISMATCH -> DshPopupOutcome.Notify("This link is not part of the current login attempt and has been stopped.")
+            DshPopupRejection.REPLAYED -> DshPopupOutcome.Notify("This login window is processed, please re-launch the login.")
         }
 
         is DshPopupHandoffResult.Unavailable -> when (result.reason) {
             DshPopupUnavailable.NO_BROWSER_HANDLER ->
                 if (kind == DshPopupKind.ACCOUNT_AUTH) {
-                    DshPopupOutcome.Notify("未找到可处理账号登录的浏览器。")
+                    DshPopupOutcome.Notify("No browser was found to process account login.")
                 } else {
                     DshPopupOutcome.FallbackExternal(url)
                 }
 
             DshPopupUnavailable.USER_PRESENCE_REQUIRED ->
-                DshPopupOutcome.Notify("请回到应用后重试打开页面。")
+                DshPopupOutcome.Notify("Please return to application and try to open the page again.")
 
             DshPopupUnavailable.ACCOUNT_ATTEMPT_UNAVAILABLE ->
-                DshPopupOutcome.Notify("当前没有进行中的官方登录，请重新发起登录。")
+                DshPopupOutcome.Notify("There is no official login currently in progress. Please re-launch the login.")
 
             DshPopupUnavailable.FEATURE_DISABLED ->
                 if (kind == DshPopupKind.ACCOUNT_AUTH) {
-                    DshPopupOutcome.Notify("账号登录浏览器未启用。")
+                    DshPopupOutcome.Notify("Account login browser is not enabled.")
                 } else {
                     DshPopupOutcome.FallbackExternal(url)
                 }

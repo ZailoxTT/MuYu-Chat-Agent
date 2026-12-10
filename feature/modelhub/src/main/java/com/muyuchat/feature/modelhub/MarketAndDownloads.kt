@@ -75,7 +75,7 @@ internal fun MarketSection(
 ) {
     LazyColumn(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Text("搜索魔塔公开模型。下载后仍保存到 MCA 的受管模型目录。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Searches for the Mortar Open Model. Downloads keep the directory of managed models to MCA.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -84,10 +84,10 @@ internal fun MarketSection(
                     onValueChange = onHubQueryChange,
                     modifier = Modifier.weight(1f),
                     singleLine = true,
-                    label = { Text("搜索模型") }
+                    label = { Text("Search Model") }
                 )
                 McaIconButton(
-                    contentDescription = "搜索",
+                    contentDescription = "Search",
                     onClick = { onSearchHubModels(true) },
                     enabled = !state.isBusy,
                     glyphSize = McaIconSize.L,
@@ -100,10 +100,10 @@ internal fun MarketSection(
         if (state.isBusy && state.hubModels.isEmpty()) {
             item { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
         } else if (!state.isBusy && state.hubModels.isEmpty() && state.hubQuery.isNotBlank()) {
-            item { EmptyCard("没有找到模型", "换个关键词或稍后重试。") }
+            item { EmptyCard("No models found", "Change the keyword or try again later.") }
         }
         if (state.hubModels.isNotEmpty()) {
-            item { Text("已显示 ${state.hubModels.size}/${state.hubTotalCount} · 第 ${state.hubPage} 页", style = MaterialTheme.typography.bodySmall) }
+            item { Text("Displayed ${state.hubModels.size}/${state.hubTotalCount} • Paragraph ${state.hubPage} Page", style = MaterialTheme.typography.bodySmall) }
             items(state.hubModels, key = { it.id }) { model ->
                 Box(
                     modifier = Modifier.animateItem(McaMotion.fade(), McaMotion.pageSlide, McaMotion.fade())
@@ -123,7 +123,7 @@ internal fun MarketSection(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(999.dp)
                 ) {
-                    Text("下一页")
+                    Text("Next Page")
                 }
             }
         }
@@ -159,11 +159,11 @@ internal fun RemoteFilesSection(
             McaButton(style = McaButtonStyle.Primary, onClick = onImportClick, enabled = !state.isBusy, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(999.dp)) {
                 Icon(McaIcons.UploadFile, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                 Spacer(Modifier.width(6.dp))
-                Text("导入本地推理引擎")
+                Text("Import local reasoning engine")
             }
         }
         item {
-            Text("支持 GGUF / LiteRT-LM 文件、MNN 完整目录或 ZIP。多选 MNN 文件时请包含配置引用的全部组件。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Supports GGUF/LiteRT-LM files, MNN complete directories or ZIPs. Select more MNN files to include all components referenced in the configuration.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -172,10 +172,10 @@ internal fun RemoteFilesSection(
                     onValueChange = onRepoInputChange,
                     modifier = Modifier.weight(1f),
                     singleLine = true,
-                    label = { Text("模型 ID 或链接") }
+                    label = { Text("Model ID or link") }
                 )
                 McaIconButton(
-                    contentDescription = "查找远程推理文件",
+                    contentDescription = "Find remote reasoning files",
                     onClick = onFetchRemoteFiles,
                     enabled = !state.isBusy,
                     glyphSize = McaIconSize.L,
@@ -191,12 +191,12 @@ internal fun RemoteFilesSection(
                     onValueChange = { fileFilter = it },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    label = { Text("筛选当前文件") },
-                    placeholder = { Text("文件名、路径、类型或来源") },
+                    label = { Text("Filter Current File") },
+                    placeholder = { Text("File name, path, type or source") },
                     trailingIcon = {
                         if (fileFilter.isNotEmpty()) {
                             McaIconButton(
-                                contentDescription = "清除筛选",
+                                contentDescription = "Clear Filter",
                                 onClick = { fileFilter = "" },
                                 glyphSize = McaIconSize.L,
                             ) {
@@ -213,16 +213,16 @@ internal fun RemoteFilesSection(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     Text(
-                        "正在读取文件列表",
+                        "Reading file list",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         } else if (state.remoteFiles.isEmpty()) {
-            item { EmptyCard("暂无文件", "可从推荐或广场读取文件列表。") }
+            item { EmptyCard("No document available", "The list of documents can be found on the recommendations or in the square.") }
         } else if (visibleFiles.isEmpty()) {
-            item { EmptyCard("没有匹配文件", "清除筛选或换一个文件名、路径、类型关键词。") }
+            item { EmptyCard("No matching file", "Clears or replaces a file name, path, type keyword.") }
         } else {
             items(visibleFiles, key = { it.path }) { file ->
                 Box(
@@ -256,18 +256,18 @@ internal fun DownloadProgressPanel(
     // recomposition caused by unrelated model-hub state (busy, selection, status text).
     val percentText = remember(state.downloadStatus, state.downloadPhase, progress, total) {
         when (state.downloadStatus) {
-            DownloadStatus.FAILED -> "失败"
-            DownloadStatus.PAUSED -> "已暂停"
-            DownloadStatus.DONE -> "完成"
+            DownloadStatus.FAILED -> "Failed"
+            DownloadStatus.PAUSED -> "Paused"
+            DownloadStatus.DONE -> "Completed"
             else -> when (state.downloadPhase) {
                 ModelHubDownloadPhase.INSTALLING,
                 ModelHubDownloadPhase.INTEGRITY_CHECK,
-                ModelHubDownloadPhase.EXECUTION_CHECK -> state.downloadPhase?.label ?: "处理中"
-                else -> if (total > 0L) "%.1f%%".format(progress * 100f) else "下载中"
+                ModelHubDownloadPhase.EXECUTION_CHECK -> state.downloadPhase?.label ?: "Processing"
+                else -> if (total > 0L) "%.1f%%".format(progress * 100f) else "Downloading"
             }
         }
     }
-    val totalText = remember(total) { if (total > 0L) formatBytes(total) else "未知大小" }
+    val totalText = remember(total) { if (total > 0L) formatBytes(total) else "Unknown size" }
     // 深色下给下载面板补与云端提示条一致的细描边，避免半透明容器与背景融为一体
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -299,18 +299,18 @@ internal fun DownloadProgressPanel(
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
                         // W9 accessibility: keep the dense look while guaranteeing a >= 44dp target.
                         modifier = Modifier.heightIn(min = 44.dp)
-                    ) { Text("暂停", style = MaterialTheme.typography.labelMedium) }
+                    ) { Text("Pause", style = MaterialTheme.typography.labelMedium) }
                 }
                 if (state.downloadStatus == DownloadStatus.PAUSED || state.downloadStatus == DownloadStatus.FAILED) {
                     McaButton(style = McaButtonStyle.Text,
                         onClick = onResumeDownloads,
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
                         modifier = Modifier.heightIn(min = 44.dp)
-                    ) { Text(if (state.downloadStatus == DownloadStatus.FAILED) "重试" else "继续",
+                    ) { Text(if (state.downloadStatus == DownloadStatus.FAILED) "Retry" else "Go on",
                         style = MaterialTheme.typography.labelMedium) }
                 }
                 McaIconButton(
-                    contentDescription = "查看下载详情",
+                    contentDescription = "View Download Details",
                     onClick = onShowDetails,
                     modifier = Modifier.size(48.dp),
                     glyphSize = McaIconSize.S,
@@ -342,7 +342,7 @@ internal fun DownloadProgressPanel(
                     }
                     state.downloadRemainingSeconds?.let { seconds ->
                         if (isNotEmpty()) append(" · ")
-                        append("剩余约 ").append(formatDuration(seconds))
+                        append("Remaining balance ").append(formatDuration(seconds))
                     }
                 }
             }
@@ -370,7 +370,7 @@ internal fun DownloadProgressPanel(
             ) {
                 val failureText = remember(state.downloadFailureSource, state.statusMessage) {
                     listOfNotNull(state.downloadFailureSource?.label, state.statusMessage)
-                        .joinToString("：").ifBlank { "下载失败，请查看详情后重试。" }
+                        .joinToString("：").ifBlank { "Could not close temporary folder: %s" }
                 }
                 Text(
                     failureText,
@@ -394,7 +394,7 @@ internal fun DownloadDetailsDialog(
     val context = LocalContext.current
     val total = state.downloadTotalBytes
     val downloaded = state.downloadedBytes
-    val totalText = remember(total) { if (total > 0L) formatBytes(total) else "未知大小" }
+    val totalText = remember(total) { if (total > 0L) formatBytes(total) else "Unknown size" }
     val stageLabel = if (state.downloadStatus == DownloadStatus.RUNNING || state.downloadStatus == DownloadStatus.QUEUED) {
         state.downloadPhase?.label ?: state.downloadStatus.downloadStatusLabel()
     } else {
@@ -414,7 +414,7 @@ internal fun DownloadDetailsDialog(
             Column(modifier = Modifier.heightIn(min = 164.dp, max = 280.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    "$stageLabel · 已下载 ${formatBytes(downloaded)} / $totalText",
+                    "$stageLabel • Downloaded ${formatBytes(downloaded)} / $totalText",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (state.downloadStatus == DownloadStatus.FAILED) {
                         MaterialTheme.colorScheme.error
@@ -425,25 +425,25 @@ internal fun DownloadDetailsDialog(
                 if (state.downloadStatus == DownloadStatus.RUNNING &&
                     (state.downloadPhase == null || state.downloadPhase == ModelHubDownloadPhase.DOWNLOADING)) {
                     Text(
-                        "当前速率：" + if (state.downloadSpeedBytesPerSecond > 0L) {
+                        "Current rate: " + if (state.downloadSpeedBytesPerSecond > 0L) {
                             formatDownloadRate(state.downloadSpeedBytesPerSecond)
-                        } else "正在估算",
+                        } else "Estimating",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "预计剩余下载时间：" + when {
-                            total <= 0L -> "总大小未知"
-                            state.downloadRemainingSeconds != null -> "约 " + formatDuration(state.downloadRemainingSeconds)
-                            downloaded >= total -> "下载完成，正在处理文件"
-                            else -> "正在估算"
+                        "Estimated remaining download time: " + when {
+                            total <= 0L -> "Unknown total size"
+                            state.downloadRemainingSeconds != null -> "About " + formatDuration(state.downloadRemainingSeconds)
+                            downloaded >= total -> "Download complete, processing files"
+                            else -> "Estimating"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                DownloadCheckLine("文件完整性", state.downloadIntegrityStatus, state.downloadIntegrityMessage)
-                DownloadCheckLine("本机执行兼容性", state.downloadExecutionStatus, state.downloadExecutionMessage)
+                DownloadCheckLine("Document integrity", state.downloadIntegrityStatus, state.downloadIntegrityMessage)
+                DownloadCheckLine("Compatibility on this machine", state.downloadExecutionStatus, state.downloadExecutionMessage)
                 if (state.downloadStatus == DownloadStatus.FAILED) {
                     state.statusMessage?.let { message ->
                         Text(message, style = MaterialTheme.typography.bodySmall,
@@ -455,39 +455,39 @@ internal fun DownloadDetailsDialog(
         confirmButton = {
             if (state.downloadStatus == DownloadStatus.FAILED || state.downloadStatus == DownloadStatus.PAUSED) {
                 McaButton(style = McaButtonStyle.Text, onClick = onResumeDownloads) {
-                    Text(if (state.downloadStatus == DownloadStatus.FAILED) "重试" else "继续")
+                    Text(if (state.downloadStatus == DownloadStatus.FAILED) "Retry" else "Go on")
                 }
             } else if (state.downloadStatus == DownloadStatus.DONE && !state.isBusy) {
-                McaButton(style = McaButtonStyle.Text, onClick = onOpenLocalModels) { Text("查看本地模型") }
+                McaButton(style = McaButtonStyle.Text, onClick = onOpenLocalModels) { Text("View local models") }
             }
         },
         dismissButton = {
             McaButton(style = McaButtonStyle.Text, onClick = {
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clipboard.setPrimaryClip(ClipData.newPlainText("模型下载诊断", downloadDiagnostics(state)))
+                clipboard.setPrimaryClip(ClipData.newPlainText("Model Download Diagnosis", downloadDiagnostics(state)))
             }) {
                 // 行内图标统一 18dp，16dp 是全模块孤例
                 Icon(McaIcons.ContentCopy, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                 Spacer(Modifier.width(4.dp))
-                Text("复制诊断")
+                Text("Copy Diagnostics")
             }
-            McaButton(style = McaButtonStyle.Text, onClick = onDismiss) { Text("关闭") }
+            McaButton(style = McaButtonStyle.Text, onClick = onDismiss) { Text("Close") }
         }
     )
 }
 
 private fun downloadDiagnostics(state: ModelHubUiState): String = buildString {
-    appendLine("任务: ${state.downloadTaskId ?: "未知"}")
-    appendLine("文件: ${state.downloadFileName ?: "未知"}")
-    appendLine("状态: ${state.downloadStatus ?: "UNKNOWN"}")
-    appendLine("阶段: ${state.downloadPhase ?: "UNKNOWN"}")
-    state.downloadFailureSource?.let { appendLine("失败来源: $it") }
-    appendLine("进度: ${state.downloadedBytes}/${state.downloadTotalBytes} bytes")
-    appendLine("当前速率: ${state.downloadSpeedBytesPerSecond} bytes/s")
-    appendLine("预计剩余下载时间: ${state.downloadRemainingSeconds?.let { "$it 秒" } ?: "未知"}")
-    appendLine("文件完整性: ${state.downloadIntegrityStatus}: ${state.downloadIntegrityMessage.orEmpty()}")
-    appendLine("本机执行: ${state.downloadExecutionStatus}: ${state.downloadExecutionMessage.orEmpty()}")
-    state.statusMessage?.let { appendLine("说明: $it") }
+    appendLine("Mission:  ${state.downloadTaskId ?: "Unknown"}")
+    appendLine("Documents:  ${state.downloadFileName ?: "Unknown"}")
+    appendLine("Status:  ${state.downloadStatus ?: "UNKNOWN"}")
+    appendLine("Phase:  ${state.downloadPhase ?: "UNKNOWN"}")
+    state.downloadFailureSource?.let { appendLine("Source of failure:  $it") }
+    appendLine("Progress:  ${state.downloadedBytes}/${state.downloadTotalBytes} bytes")
+    appendLine("Current rate:  ${state.downloadSpeedBytesPerSecond} bytes/s")
+    appendLine("Estimated remaining download time:  ${state.downloadRemainingSeconds?.let { "$it sec" } ?: "Unknown"}")
+    appendLine("Document integrity:  ${state.downloadIntegrityStatus}: ${state.downloadIntegrityMessage.orEmpty()}")
+    appendLine("This machine executes:  ${state.downloadExecutionStatus}: ${state.downloadExecutionMessage.orEmpty()}")
+    state.statusMessage?.let { appendLine("Note:  $it") }
 }
 
 @Composable
@@ -496,14 +496,14 @@ private fun DownloadCheckLine(title: String, status: String, message: String?) {
     // Missing acceptance/metadata alone is internal state, not a user warning.
     if (normalized == "EXPERIMENTAL" && message.isNullOrBlank()) return
     val label = when (normalized) {
-        "PASSED" -> "通过"
-        "PREFLIGHT_PASSED" -> "预检通过"
-        "FAILED" -> "失败"
-        "PENDING" -> "检查中"
-        "RUNNING" -> "校验中"
-        "EXPERIMENTAL" -> "运行提示"
-        "NOT_APPLICABLE" -> "不适用"
-        else -> "待检查"
+        "PASSED" -> "It's through"
+        "PREFLIGHT_PASSED" -> "Pre-screened"
+        "FAILED" -> "Failed"
+        "PENDING" -> "Checking"
+        "RUNNING" -> "Verifying"
+        "EXPERIMENTAL" -> "Runtips"
+        "NOT_APPLICABLE" -> "Not applicable"
+        else -> "Pending examination"
     }
     val color = when (normalized) {
         "FAILED" -> MaterialTheme.colorScheme.error
@@ -532,7 +532,7 @@ private fun HubModelCard(
 ) {
     CardBox {
         Text(shortName(model.displayName), fontWeight = FontWeight.Bold)
-        Text("${formatBytes(model.fileSizeBytes)} · 下载 ${model.downloads} · 收藏 ${model.likes} · ${model.license ?: "未知许可"}", style = MaterialTheme.typography.bodySmall)
+        Text("${formatBytes(model.fileSizeBytes)} • Download ${model.downloads} • Collections ${model.likes} · ${model.license ?: "Unknown licence"}", style = MaterialTheme.typography.bodySmall)
         val tags = remember(model.tags) {
             model.tags.filter {
                 it.contains("gguf", ignoreCase = true) ||
@@ -549,14 +549,14 @@ private fun HubModelCard(
             }
         }
         if (model.private || model.gated) {
-            Text("该模型可能需要登录或访问授权。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            Text("The model may require login or access authorization.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             McaButton(style = McaButtonStyle.Primary, onClick = onShowFiles, enabled = enabled, modifier = Modifier.weight(1f), shape = RoundedCornerShape(999.dp)) {
-                Text("读取文件")
+                Text("Read Files")
             }
             McaButton(style = McaButtonStyle.Outlined, onClick = onOpenPage, modifier = Modifier.weight(1f), shape = RoundedCornerShape(999.dp)) {
-                Text("打开页面")
+                Text("Open Page")
             }
         }
     }
@@ -592,23 +592,23 @@ private fun RemoteFileCard(file: RemoteModelFile, enabled: Boolean, onDownload: 
         file.isChatModelCandidate() || file.isVisionModelCandidate() || file.isImageModelCandidate() || isProjector
     CardBox {
         Text(shortName(file.name), fontWeight = FontWeight.Bold)
-        Text("${file.kindLabel()} · ${file.sizeBytes?.let(::formatBytes) ?: "未知大小"}", style = MaterialTheme.typography.bodySmall)
-        Text("来源：${file.provider.label}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("${file.kindLabel()} · ${file.sizeBytes?.let(::formatBytes) ?: "Unknown size"}", style = MaterialTheme.typography.bodySmall)
+        Text("Source: ${file.provider.label}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (!isDownloadableModel) {
-            Text("这是辅助文件，不适合作为推理引擎加载。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            Text("It's a supporting document, not suitable for loading as an engine of reasoning.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         } else if (isProjector) {
-            Text("下载后会绑定到当前已加载的本地多模态主模型。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("When downloaded, you bind to the currently loaded local polymodular master model.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else if (isLiteRtLm) {
-            Text("这是独立 LiteRT-LM 容器，不是 GGUF；下载后会按 LiteRT-LM 运行时注册。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("This is a stand-alone LiteRT-LM container, not GGUF; it is downloaded and registered at LiteRT-LM running time.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         McaButton(style = McaButtonStyle.Primary, onClick = onDownload, enabled = enabled && isDownloadableModel, shape = RoundedCornerShape(999.dp)) {
             Icon(McaIcons.Download, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
             Spacer(Modifier.width(6.dp))
             Text(
                 when {
-                    isProjector -> "下载并绑定"
-                    isDownloadableModel -> "下载到本机"
-                    else -> "辅助文件"
+                    isProjector -> "Download and bind"
+                    isDownloadableModel -> "Download to Local"
+                    else -> "Supporting documentation"
                 }
             )
         }
@@ -629,17 +629,17 @@ private fun formatDuration(seconds: Long): String {
     val hours = minutes / 60
     val remainMinutes = minutes % 60
     return when {
-        hours > 0 -> "${hours}小时${remainMinutes}分"
-        minutes > 0 -> "${minutes}分${remainSeconds}秒"
-        else -> "${remainSeconds}秒"
+        hours > 0 -> "${hours} hours ${remainMinutes} min"
+        minutes > 0 -> "${minutes} min ${remainSeconds} sec"
+        else -> "${remainSeconds} sec"
     }
 }
 
 private fun DownloadStatus?.downloadStatusLabel(): String = when (this) {
-    DownloadStatus.QUEUED -> "排队中"
-    DownloadStatus.RUNNING -> "下载中"
-    DownloadStatus.PAUSED -> "已暂停"
-    DownloadStatus.FAILED -> "失败，请查看原因并重试"
-    DownloadStatus.DONE -> "已导入本地模型"
-    null -> "准备中"
+    DownloadStatus.QUEUED -> "Queued"
+    DownloadStatus.RUNNING -> "Downloading"
+    DownloadStatus.PAUSED -> "Paused"
+    DownloadStatus.FAILED -> "Failed, please see the reason and try again"
+    DownloadStatus.DONE -> "Imported local model"
+    null -> "Preparing"
 }

@@ -54,11 +54,11 @@ internal class ChatImageWorkflowCoordinator(
         val sourceJob = store.current.imageJobs.firstOrNull { it.id == jobId }
         val originalSnapshot = sourceJob?.spec
         if (sourceJob == null || originalSnapshot == null) {
-            showStatus("原图片任务参数已不可用，无法按原任务重试。")
+            showStatus("The original picture job parameter is no longer available and cannot be retryed according to the original task.")
             return
         }
         if (!sourceJob.status.terminal) {
-            showStatus("当前图片任务仍在运行，无需重复提交。")
+            showStatus("The current picture job is still in operation and does not need to be repeated.")
             return
         }
         // A retry is a new admission. Re-resolve the current model record and discard prompt

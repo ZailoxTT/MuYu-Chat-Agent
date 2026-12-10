@@ -21,9 +21,9 @@ internal data class RemoteComfyCancelPlan(
                 // Empty-body /interrupt is a global interrupt on old servers and is never sent.
                 targetedInterrupt = hasPrompt && allowTargetedCancel,
                 localStopDetail = when {
-                    !hasPrompt -> "本机已停止等待；提交结果未知，远端可能仍在运行"
-                    allowTargetedCancel -> "本机已停止等待；已请求 targeted cancel，但远端停止未确认"
-                    else -> "本机已停止等待；服务器未启用 targeted cancel，远端可能仍在运行"
+                    !hasPrompt -> "The aircraft has stopped waiting; submission results are unknown and may still be in operation at a remote end"
+                    allowTargetedCancel -> "This aircraft has stopped waiting; requested cancel, but is not confirmed at remote end"
+                    else -> "This machine has stopped waiting; server is not enabled, remote may still be in operation"
                 },
             )
         }
@@ -72,7 +72,7 @@ internal class RemoteComfyCancellation(private val http: RemoteComfyHttp) {
                 plan = RemoteComfyCancelPlan.plan(promptId, endpoint.allowTargetedCancel),
             )
         }
-        return failed(VideoErrorCode.REMOTE_TIMEOUT, "本机停止等待，远端状态未知")
+        return failed(VideoErrorCode.REMOTE_TIMEOUT, "We've stopped waiting. We're in an unknown state.")
     }
 
     private suspend fun performCancelRequests(

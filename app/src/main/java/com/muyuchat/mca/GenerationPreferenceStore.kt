@@ -212,9 +212,9 @@ internal data class CloudProviderPreset(
  * the user supplies the endpoint.
  */
 internal val builtInCloudProviderPresets = listOf(
-    CloudProviderPreset("openai", "OpenAI-compatible", "自定义推理引擎", CloudApiFormat.OPENAI_COMPATIBLE, "", ""),
-    CloudProviderPreset("responses", "OpenAI Responses", "自定义推理引擎", CloudApiFormat.OPENAI_RESPONSES, "", ""),
-    CloudProviderPreset("anthropic", "Anthropic Messages", "自定义推理引擎", CloudApiFormat.ANTHROPIC, "", "")
+    CloudProviderPreset("openai", "OpenAI-compatible", "Custom Logic Engine", CloudApiFormat.OPENAI_COMPATIBLE, "", ""),
+    CloudProviderPreset("responses", "OpenAI Responses", "Custom Logic Engine", CloudApiFormat.OPENAI_RESPONSES, "", ""),
+    CloudProviderPreset("anthropic", "Anthropic Messages", "Custom Logic Engine", CloudApiFormat.ANTHROPIC, "", "")
 )
 
 /**
@@ -238,9 +238,9 @@ internal fun credentialWriteFailureMessage(result: CredentialSaveResult): String
     CredentialSaveResult.Stored, CredentialSaveResult.Cleared -> null
 
     CredentialSaveResult.EncryptionUnavailable ->
-        "连接成功，但 API Key 未能安全保存：系统密钥库当前不可用，本次未写入明文。" +
-            "恢复系统密钥库后请重新保存。"
+        "Connection succeeded, but API Key failed to safely save: The system key library is not currently available and is not written this time." +
+            "Restart the system key library once restored."
 
     CredentialSaveResult.VerificationFailed ->
-        "连接成功，但 API Key 写入后校验失败，已保留原有配置且未写入明文。请重试保存。"
+        "The connection was successful, but API Key failed to write, and the configuration was retained and not written. Please try saving again."
 }

@@ -80,15 +80,15 @@ internal fun fetchRemoteFilesFor(
     repoInput: String
 ) {
     scope.launch(Dispatchers.IO) {
-        busy("正在查询 ModelScope 本地推理文件...")
+        busy("Querying ModelScope local reasoning file...")
         runCatching {
             client.listEngineFiles(repoInput)
         }.onSuccess { files ->
             store.update {
-                it.copy(remoteFiles = files, busy = false, statusMessage = "找到 ${files.size} 个本地推理文件")
+                it.copy(remoteFiles = files, busy = false, statusMessage = "Found it. ${files.size} A local reasoning file")
             }
         }.onFailure { error ->
-            fail("查询失败：${error.message}")
+            fail("_Other Organiser ${error.message}")
         }
     }
 }
@@ -108,7 +108,7 @@ internal fun fetchRecommendedFilesFor(
         return
     }
     scope.launch(Dispatchers.IO) {
-        busy("正在读取推荐模型：${model.title}...")
+        busy("Reading recommended models: ${model.title}...")
         runCatching {
             client.listRecommendedFiles(
                 model = model,
@@ -120,11 +120,11 @@ internal fun fetchRecommendedFilesFor(
                     repoInput = model.repoId,
                     remoteFiles = files,
                     busy = false,
-                    statusMessage = "已列出 ${model.title} 的 ${files.size} 个模型组件"
+                    statusMessage = "Listed ${model.title} It's... ${files.size} Model component"
                 )
             }
         }.onFailure { error ->
-            fail("推荐模型读取失败：${error.message}")
+            fail("Suggested model reading failure: ${error.message}")
         }
     }
 }
@@ -145,7 +145,7 @@ internal fun downloadRecommendedFor(
 }
 
 internal fun recommendedDownloadBlockReason(model: ModelScopeRecommendedModel): String? {
-    return if (model.downloadable) null else model.downloadBlockReason ?: "该模型暂不提供下载。"
+    return if (model.downloadable) null else model.downloadBlockReason ?: "The model is not available for download."
 }
 
 internal fun searchHubModelsFor(
@@ -162,7 +162,7 @@ internal fun searchHubModelsFor(
     val query = hubQuery.ifBlank { "MNN Qwen3.5" }
     val nextPage = if (reset) 1 else hubPage + 1
     scope.launch(Dispatchers.IO) {
-        busy("正在从魔塔 API 拉取模型列表...")
+        busy("Pulling the model list from Marta API...")
         runCatching {
             client.searchModels(query = query, pageNumber = nextPage)
         }.onSuccess { result ->
@@ -172,11 +172,11 @@ internal fun searchHubModelsFor(
                     hubPage = result.pageNumber,
                     hubTotalCount = result.totalCount,
                     busy = false,
-                    statusMessage = "魔塔模型：第 ${result.pageNumber} 页，已显示 ${if (reset) result.models.size else currentHubModels.size + result.models.size}/${result.totalCount}"
+                    statusMessage = "Mortar model: No. ${result.pageNumber} Pages shown ${if (reset) result.models.size else currentHubModels.size + result.models.size} / ${result.totalCount}"
                 )
             }
         }.onFailure { error ->
-            fail("魔塔模型搜索失败：${error.message}")
+            fail("The mortuary model failed: ${error.message}")
         }
     }
 }
@@ -191,7 +191,7 @@ internal fun fetchHubModelFilesFor(
 ) {
     store.update { it.copy(repoInput = model.id) }
     scope.launch(Dispatchers.IO) {
-        busy("正在读取 ${model.displayName} 的本地推理文件...")
+        busy("Reading ${model.displayName} Local reasoning file...")
         runCatching {
             client.listEngineFiles(model.id)
         }.onSuccess { files ->
@@ -200,11 +200,11 @@ internal fun fetchHubModelFilesFor(
                     repoInput = model.id,
                     remoteFiles = files,
                     busy = false,
-                    statusMessage = "已列出 ${model.displayName} 的 ${files.size} 个本地推理文件"
+                    statusMessage = "Listed ${model.displayName} It's... ${files.size} A local reasoning file"
                 )
             }
         }.onFailure { error ->
-            fail("读取模型文件失败：${error.message}")
+            fail("Failed to read model file: ${error.message}")
         }
     }
 }
@@ -220,6 +220,6 @@ internal fun openModelScopePageFor(
         }
         application.startActivity(intent)
     }.onFailure { error ->
-        fail("无法打开浏览器：${error.message}")
+        fail("Could not close temporary folder: %s ${error.message}")
     }
 }

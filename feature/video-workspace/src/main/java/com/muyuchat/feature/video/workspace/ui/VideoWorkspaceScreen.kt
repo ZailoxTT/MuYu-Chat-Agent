@@ -107,7 +107,7 @@ internal fun VideoWorkspaceScreen(
                 withContext(Dispatchers.IO) {
                     fileName = queryDocumentDisplayName(context.contentResolver, uri)
                     val input = context.contentResolver.openInputStream(uri)
-                        ?: error("无法打开所选文件")
+                        ?: error("Could not open selected file")
                     input.use { stream -> readComfyApiJson(stream) }
                 }
             }
@@ -117,7 +117,7 @@ internal fun VideoWorkspaceScreen(
                 if (failure is CancellationException) throw failure
                 viewModel.failImportedFile(
                     fileName,
-                    "读取导入文件失败：${failure.message ?: failure.javaClass.simpleName}",
+                    "Could not close temporary folder: %s: ${failure.message ?: failure.javaClass.simpleName}",
                 )
             }
         }
@@ -137,10 +137,10 @@ internal fun VideoWorkspaceScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("视频", style = MaterialTheme.typography.titleMedium) },
+                title = { Text("Video", style = MaterialTheme.typography.titleMedium) },
                 navigationIcon = {
                     McaIconButton(
-                        contentDescription = "返回聊天",
+                        contentDescription = "Back to chat",
                         onClick = onExit,
                         glyphSize = McaIconSize.M,
                     ) {
@@ -149,11 +149,11 @@ internal fun VideoWorkspaceScreen(
                 },
                 actions = {
                     McaIconButton(
-                        contentDescription = "作品库",
+                        contentDescription = "Library of Works",
                         onClick = { showLibrary = true },
                         glyphSize = McaIconSize.M,
                         modifier = Modifier.testTag("video.library_open"),
-                        onClickLabel = "打开已发布的视频列表",
+                        onClickLabel = "Open published video list",
                     ) {
                         Icon(McaIcons.PlayArrow, contentDescription = null)
                     }
@@ -168,8 +168,8 @@ internal fun VideoWorkspaceScreen(
                         )
                     }
                     A11yLabeledControl(
-                        contentDescription = if (simplifiedView) "切换到高级视图" else "切换到简化视图",
-                        stateDescription = if (simplifiedView) "当前为简化视图" else "当前为高级视图",
+                        contentDescription = if (simplifiedView) "Switch to Advanced View" else "Switch to Simplified View",
+                        stateDescription = if (simplifiedView) "Current as Simplified View" else "Current as Advanced View",
                         onClick = toggleView,
                     ) {
                         McaButton(
@@ -178,7 +178,7 @@ internal fun VideoWorkspaceScreen(
                             shape = ButtonDefaults.textShape,
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
-                            Text(if (simplifiedView) "高级" else "简化")
+                            Text(if (simplifiedView) "Advanced" else "Simplified")
                         }
                     }
                 },
@@ -200,14 +200,14 @@ internal fun VideoWorkspaceScreen(
                 ) {
                     if (viewMode == VideoWorkspaceViewModel.ViewMode.ADVANCED) {
                         McaIconButton(
-                            contentDescription = "撤销",
+                            contentDescription = "Revoke",
                             onClick = viewModel::undo,
                             glyphSize = McaIconSize.M,
                         ) {
                             Icon(McaIcons.Undo, contentDescription = null)
                         }
                         McaIconButton(
-                            contentDescription = "重做",
+                            contentDescription = "Redo",
                             onClick = viewModel::redo,
                             glyphSize = McaIconSize.M,
                         ) {
@@ -218,17 +218,17 @@ internal fun VideoWorkspaceScreen(
                     val generate: () -> Unit = {
                         viewModel.submit { result ->
                             submitNotice = when (result) {
-                                is VideoSubmitResult.Admitted -> "已提交任务"
+                                is VideoSubmitResult.Admitted -> "Mandate submitted"
                                 is VideoSubmitResult.Rejected ->
-                                    "无法提交：${result.code.name} — ${result.detail}"
+                                    "Could not close temporary folder: %s: ${result.code.name} — ${result.detail}"
                             }
                         }
                     }
                     A11yLabeledControl(
                         contentDescription =
-                            if (viewModel.executionWired) "生成视频" else "生成视频（执行尚未接入）",
+                            if (viewModel.executionWired) "Generate Video" else "Generate video (execution not yet accessed)",
                         stateDescription =
-                            if (viewModel.executionWired) null else "执行尚未接入，提交会被明确拒绝",
+                            if (viewModel.executionWired) null else "The execution has not yet been accessed and the submission will be expressly rejected",
                         onClick = generate,
                     ) {
                         McaButton(
@@ -236,7 +236,7 @@ internal fun VideoWorkspaceScreen(
                             style = McaButtonStyle.Primary,
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
-                            Text(if (viewModel.executionWired) "生成" else "生成（未接入）")
+                            Text(if (viewModel.executionWired) "Generate" else "Generate (not connected)")
                         }
                     }
                 }
@@ -253,7 +253,7 @@ internal fun VideoWorkspaceScreen(
         ) {
             TemplateModeRow(mode, viewModel)
             Text(
-                "默认走高性能引擎（sdcpp_external）；内置 MCA 回退路径已实测 64×64×9×1（约 4–6 分钟），480×832 超过 20 分钟。",
+                "The default high-performance engine (sdcpp_external); the built-in MCA regression path has been measured 64x64x9x1 (approximately 4-6 minutes), 480x832 exceeding 20 minutes.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
@@ -291,7 +291,7 @@ internal fun VideoWorkspaceScreen(
             }
             connectRejection?.let { rejection ->
                 Text(
-                    "连线被拒绝：$rejection",
+                    "The connection was denied: $rejection",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = 4.dp),
@@ -312,8 +312,8 @@ internal fun VideoWorkspaceScreen(
                 onSubmit = { baseUrl, apiKey, targetedCancel ->
                     viewModel.submitRemote(baseUrl, apiKey, targetedCancel) { result ->
                         submitNotice = when (result) {
-                            is VideoSubmitResult.Admitted -> "已提交远端任务"
-                            is VideoSubmitResult.Rejected -> "无法提交远端：${result.code.name} ${result.detail}"
+                            is VideoSubmitResult.Admitted -> "A remote task has been submitted"
+                            is VideoSubmitResult.Rejected -> "Could not close temporary folder: %s: ${result.code.name} ${result.detail}"
                         }
                     }
                 },
@@ -351,8 +351,8 @@ internal fun VideoWorkspaceScreen(
 private fun ComfyImportRow(importWired: Boolean, onImport: () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         A11yLabeledControl(
-            contentDescription = "导入 ComfyUI（API 格式）",
-            stateDescription = if (!importWired) "导入端口尚未接入" else null,
+            contentDescription = "Import ComfyUI (API format)",
+            stateDescription = if (!importWired) "Import port is not connected" else null,
             enabled = importWired,
             onClick = onImport,
             modifier = Modifier.fillMaxWidth(),
@@ -373,12 +373,12 @@ private fun ComfyImportRow(importWired: Boolean, onImport: () -> Unit) {
                     )
                 },
             ) {
-                Text("导入 ComfyUI（API 格式）")
+                Text("Import ComfyUI (API format)")
             }
         }
         if (!importWired) {
             Text(
-                "ComfyUI 导入尚未接入：预览与保存需要注入导入端口。",
+                "ComfyUI import is not yet accessible: preview and save require injection into the import port.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
@@ -399,12 +399,12 @@ private fun TemplateModeRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         ModeChip(
-            label = "文生视频",
+            label = "Vincent's video",
             selected = mode == VideoWorkspaceViewModel.TemplateMode.TEXT_TO_VIDEO,
             onClick = { viewModel.switchTemplate(VideoWorkspaceViewModel.TemplateMode.TEXT_TO_VIDEO) },
         )
         ModeChip(
-            label = "图生视频",
+            label = "Thumbnail Video",
             selected = mode == VideoWorkspaceViewModel.TemplateMode.IMAGE_TO_VIDEO,
             onClick = { viewModel.switchTemplate(VideoWorkspaceViewModel.TemplateMode.IMAGE_TO_VIDEO) },
         )
@@ -424,7 +424,7 @@ private fun InputImageRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             A11yLabeledControl(
-                contentDescription = if (uri == null) "选择输入图片" else "更换输入图片",
+                contentDescription = if (uri == null) "Select Input Picture" else "Replace Input Pictures",
                 onClick = onPick,
                 modifier = Modifier.weight(1f),
             ) {
@@ -436,12 +436,12 @@ private fun InputImageRow(
                         .heightIn(min = 48.dp)
                         .testTag("video.input_image_pick"),
                 ) {
-                    Text(if (uri == null) "选择输入图片" else "更换输入图片")
+                    Text(if (uri == null) "Select Input Picture" else "Replace Input Pictures")
                 }
             }
             if (uri != null) {
                 A11yLabeledControl(
-                    contentDescription = "移除已选输入图片",
+                    contentDescription = "Remove Selected Input Pictures",
                     onClick = onClear,
                 ) {
                     McaButton(
@@ -449,16 +449,16 @@ private fun InputImageRow(
                         style = McaButtonStyle.Text,
                         modifier = Modifier.heightIn(min = 48.dp).testTag("video.input_image_clear"),
                     ) {
-                        Text("移除")
+                        Text("Remove")
                     }
                 }
             }
         }
         Text(
             if (uri == null) {
-                "图生视频需要一张本地图片；未选择时提交会被明确拒绝。"
+                "The graphic video requires a local picture; submitting it when not selected will be explicitly rejected."
             } else {
-                "已选择输入图片（图片会在提交时复制到本任务私有暂存区）。"
+                "Select to enter a picture (the image will be copied to the private hold of the task at the time of submission)."
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -487,7 +487,7 @@ internal fun ModeChip(label: String, selected: Boolean, onClick: () -> Unit) {
             modifier = Modifier
                 .clickable(onClick = onClick)
                 .semantics {
-                    contentDescription = if (selected) "$label（已选）" else label
+                    contentDescription = if (selected) "$label(selected)" else label
                     role = Role.Button
                     this.selected = selected
                 }
@@ -509,22 +509,22 @@ private fun FullVaeRow(enabled: Boolean, onCheckedChange: (Boolean) -> Unit) {
             .padding(top = 4.dp, bottom = 4.dp)
             .testTag("video.full_vae_toggle")
             .semantics {
-                contentDescription = "完整 Wan VAE 解码（空间分块）"
-                stateDescription = if (enabled) "已启用（默认）" else "已关闭"
+                contentDescription = "Full Wan VAE Decoding (space segment)"
+                stateDescription = if (enabled) "Enabled (default)" else "Off"
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                "完整 Wan VAE 解码",
+                "Full Wan VAE Decoding",
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
             )
             Text(
                 if (enabled) {
-                    "已启用（默认）：完整 VAE + 空间分块，画质更好；480p 一段约 30–40 分钟"
+                    "Enabled (default): complete VAE + space segment with better quality; 480p for approximately 30-40 minutes"
                 } else {
-                    "关闭：TAE 解码，约 6 分钟；切换只影响之后的提交"
+                    "Close: TAE decoded for approximately 6 minutes; toggle only after impact"
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -549,22 +549,22 @@ private fun ExternalEngineRow(enabled: Boolean, onCheckedChange: (Boolean) -> Un
             .padding(top = 8.dp, bottom = 4.dp)
             .testTag("video.external_engine_toggle")
             .semantics {
-                contentDescription = "高性能视频引擎（sdcpp_external）"
-                stateDescription = if (enabled) "已启用（默认）" else "已关闭"
+                contentDescription = "High Performance Video Engine (sdcpp_external)"
+                stateDescription = if (enabled) "Enabled (default)" else "Off"
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                "高性能视频引擎",
+                "High Performance Video Engine",
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
             )
             Text(
                 if (enabled) {
-                    "已启用（默认）：之后的提交使用 sdcpp_external（stable-diffusion.cpp 内核）"
+                    "Enabled (default): Later submissions are made using sdcpp_external(stable-diffusion.cpp kernel)"
                 } else {
-                    "关闭：使用内置 MCA 引擎；切换只影响之后的提交"
+                    "Close: use the built-in MCA engine; toggle only post-impact submissions"
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -616,7 +616,7 @@ private fun NodeChainRow(
                     append(VideoNodePresentations.labelOf(node.typeId))
                     append("，")
                     append(VideoNodePresentations.summaryOf(node))
-                    if (hasIssues) append("，有 ${issues.size} 个问题")
+                    if (hasIssues) append("Yes ${issues.size} A question")
                 }
             },
         verticalAlignment = Alignment.CenterVertically,

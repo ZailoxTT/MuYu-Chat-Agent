@@ -94,11 +94,11 @@ internal object KnowledgeLibraryOperations {
                 onSuccess = { remaining ->
                     KnowledgeLibraryChange(
                         worldBooks = remaining,
-                        statusMessage = "已删除世界书：${removed.name}"
+                        statusMessage = "Deleted World Book: ${removed.name}"
                     )
                 },
                 onFailure = { error ->
-                    KnowledgeLibraryChange(statusMessage = "世界书删除失败：${error.message ?: "请重试"}")
+                    KnowledgeLibraryChange(statusMessage = "The world's book has failed to be deleted: ${error.message?: "Please try again."}")
                 }
             )
     }
@@ -119,7 +119,7 @@ internal object KnowledgeLibraryOperations {
         val book = snapshot.worldBooks.firstOrNull { it.id == worldBookId } ?: return null
         if (book.enabled == enabled) {
             return KnowledgeLibraryChange(
-                statusMessage = "世界书「${book.name}」已是${if (enabled) "启用" else "停用"}状态"
+                statusMessage = "World Book ${book.name} * Already * ${if (enabled) "Enable" else "Disable"} Status"
             )
         }
         return runCatching {
@@ -128,11 +128,11 @@ internal object KnowledgeLibraryOperations {
             onSuccess = { updated ->
                 KnowledgeLibraryChange(
                     worldBooks = updated,
-                    statusMessage = if (enabled) "已启用世界书：${book.name}" else "已停用世界书：${book.name}"
+                    statusMessage = if (enabled) "World Books Enabled: ${book.name}" else "Disabled World Book: ${book.name}"
                 )
             },
             onFailure = { error ->
-                KnowledgeLibraryChange(statusMessage = "世界书状态更新失败：${error.message ?: "请重试"}")
+                KnowledgeLibraryChange(statusMessage = "The world has failed to update: ${error.message?: "Please try again."}")
             }
         )
     }
@@ -150,14 +150,14 @@ internal object KnowledgeLibraryOperations {
         description: String
     ): KnowledgeLibraryChange {
         val created = runCatching { port.createKnowledgeBase(name, description) }.getOrElse { error ->
-            return KnowledgeLibraryChange(statusMessage = "知识库创建失败：${error.message ?: "名称无效"}")
+            return KnowledgeLibraryChange(statusMessage = "Knowledge base creation failed: ${error.message?: "Invalid name"}")
         }
         val merged = (snapshot.knowledgeBases.filterNot { it.id == created.id } + created)
             .sortedBy { it.name.lowercase() }
         return KnowledgeLibraryChange(
             knowledgeBases = merged,
             knowledgeDocumentCounts = snapshot.knowledgeDocumentCounts + (created.id to 0),
-            statusMessage = "已创建知识库：${created.name}"
+            statusMessage = "Knowledge base created: ${created.name}"
         )
     }
 
@@ -181,11 +181,11 @@ internal object KnowledgeLibraryOperations {
                         knowledgeDocumentCounts = snapshot.knowledgeDocumentCounts - knowledgeBaseId,
                         knowledgeBaseImportingIds = snapshot.knowledgeBaseImportingIds - knowledgeBaseId,
                         selectedKnowledgeBaseIds = snapshot.selectedKnowledgeBaseIds - knowledgeBaseId,
-                        statusMessage = "已删除知识库：${removed.name}"
+                        statusMessage = "Deleted knowledge base: ${removed.name}"
                     )
                 },
                 onFailure = { error ->
-                    KnowledgeLibraryChange(statusMessage = "知识库删除失败：${error.message ?: "请重试"}")
+                    KnowledgeLibraryChange(statusMessage = "Delete knowledge base failed: ${error.message?: "Please try again."}")
                 }
             )
     }
@@ -244,7 +244,7 @@ internal sealed interface WorldBookImportOutcome {
  */
 internal suspend fun KnowledgeLibraryPort.importWorldBook(request: WorldBookImportRequest): WorldBookImportOutcome {
     if (request.scope == WorldBookScope.CHAT && !request.hasActiveSession) {
-        return WorldBookImportOutcome.Rejected("当前没有活动对话，无法导入当前对话作用域的世界书")
+        return WorldBookImportOutcome.Rejected("There is currently no active dialogue to import the world book of the current dialogue domain")
     }
     val result = withContext(Dispatchers.Default) {
         WorldBookCodec.parse(
@@ -256,7 +256,7 @@ internal suspend fun KnowledgeLibraryPort.importWorldBook(request: WorldBookImpo
         )
     }
     val imported = result.book
-        ?: return WorldBookImportOutcome.Rejected("世界书导入失败：${result.error ?: "格式不正确"}")
+        ?: return WorldBookImportOutcome.Rejected("The world book import failed: ${result.error?: "Invalid format"}")
     if (request.commitId == null) {
         return WorldBookImportOutcome.NeedsPreview(
             worldBookPreview(request.rawJson, result, request.owner, request.scope, request.fallbackName)
@@ -266,14 +266,14 @@ internal suspend fun KnowledgeLibraryPort.importWorldBook(request: WorldBookImpo
     val updated = runCatching { withContext(Dispatchers.IO) { upsertWorldBook(frozenBook) } }.getOrElse { error ->
         if (error is CancellationException) throw error
         return WorldBookImportOutcome.Rejected(
-            "世界书保存失败：${error.message ?: "请检查本机存储空间后重试"}"
+            "The world's book preservation failed: ${error.message?: "Please check your storage space and try again."}"
         )
     }
     val ownerIsCurrent = request.ownerIsCurrent()
     val statusMessage = buildString {
-        append("已导入世界书：${imported.name}（${imported.entries.size} 条）")
-        if (!ownerIsCurrent) append("；已保存，当前对话未切换绑定")
-        if (!request.ownerStillExists) append("；原所属对象已删除，资料已保留但未启用")
+        append("Imported world books: ${imported.name} （ ${imported.entries.size} (Articles)")
+        if (!ownerIsCurrent) append(";saved, current dialogue does not switch binding")
+        if (!request.ownerStillExists) append(";the object to which the object belongs has been deleted and the information has been kept but not enabled")
         result.warnings.takeIf { it.isNotEmpty() }?.let { warnings ->
             append("；").append(warnings.joinToString(" "))
         }

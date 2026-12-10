@@ -286,7 +286,7 @@ internal fun ChatHistoryDrawer(
                                         .testTag("history.search.field"),
                                     placeholder = {
                                         Text(
-                                            "搜索历史",
+                                            "Search history",
                                             style = MaterialTheme.typography.bodyMedium
                                         )
                                     },
@@ -299,7 +299,7 @@ internal fun ChatHistoryDrawer(
                                     },
                                     trailingIcon = if (query.isNotEmpty()) {
                                         {
-                                            McaIconButton(contentDescription = "清空搜索", onClick = { query = "" }, glyphSize = McaIconSize.M) {
+                                            McaIconButton(contentDescription = "Empty Search", onClick = { query = "" }, glyphSize = McaIconSize.M) {
                                                 Icon(
                                                     McaIcons.Clear,
                                                     contentDescription = null
@@ -319,7 +319,7 @@ internal fun ChatHistoryDrawer(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 McaIconButton(
-                                    contentDescription = "关闭搜索",
+                                    contentDescription = "Close Search",
                                     onClick = { closeSearch() },
                                     modifier = Modifier.testTag("history.search.close"),
                                     glyphSize = McaIconSize.M
@@ -352,7 +352,7 @@ internal fun ChatHistoryDrawer(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         McaIconButton(
-                                            contentDescription = "搜索历史",
+                                            contentDescription = "Search history",
                                             onClick = { searchActive = true },
                                             modifier = Modifier
                                                 .size(48.dp)
@@ -366,7 +366,7 @@ internal fun ChatHistoryDrawer(
                                             )
                                         }
                                         McaIconButton(
-                                            contentDescription = "打开应用菜单",
+                                            contentDescription = "Open app menu",
                                             onClick = onOpenAppMenu,
                                             modifier = Modifier.size(48.dp),
                                             glyphSize = 25.dp
@@ -383,10 +383,10 @@ internal fun ChatHistoryDrawer(
                 Spacer(modifier = Modifier.height(28.dp))
                 AppFeatureButton(
                     icon = { Icon(McaIcons.Image, null) },
-                    text = "图片",
+                    text = "Images",
                     onClick = onOpenImages,
                     testTag = "drawer.images",
-                    accessibilityLabel = "打开图片工作区"
+                    accessibilityLabel = "Open Image workspace"
                 )
                 // Agent workspace sits directly below the image entry. The existing "recent" area,
                 // smart-tuning entry and image overlay behavior are unchanged.
@@ -395,7 +395,7 @@ internal fun ChatHistoryDrawer(
                     text = "Agent",
                     onClick = onOpenAgentWorkspace,
                     testTag = "drawer.agent_workspace",
-                    accessibilityLabel = "打开 Agent 工作区"
+                    accessibilityLabel = "Open Agent Workspace"
                 )
                 // Independent official-DSH mode sits directly below Agent. It is a separate
                 // kernel/frontend/data mode and never opens the Kotlin Agent workspace.
@@ -410,21 +410,21 @@ internal fun ChatHistoryDrawer(
                     text = "DSH",
                     onClick = onOpenDshWorkspace,
                     testTag = "drawer.dsh_workspace",
-                    accessibilityLabel = "打开 DSH 工作区"
+                    accessibilityLabel = "Open DSH Workspace"
                 )
                 // Native video workflow sits directly below DSH. It is a separate workspace with
                 // its own node editor and run views; leaving it never cancels a video run.
                 AppFeatureButton(
                     icon = { Icon(McaIcons.PlayArrow, null) },
-                    text = "视频",
+                    text = "Video",
                     onClick = onOpenVideoWorkspace,
                     testTag = "drawer.video_workflow",
-                    accessibilityLabel = "打开视频工作区"
+                    accessibilityLabel = "Open Video Workspace"
                 )
                 Spacer(modifier = Modifier.height(34.dp))
 
                 Text(
-                    "最近",
+                    "Recent",
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
                     fontWeight = FontWeight.Bold
                 )
@@ -437,9 +437,9 @@ internal fun ChatHistoryDrawer(
                     contentPadding = PaddingValues(bottom = 92.dp)
                 ) {
                     if (state.history.isEmpty()) {
-                        item { HistoryEmptyState("暂无历史记录。发送第一条消息后会自动保存在这里。") }
+                        item { HistoryEmptyState("There is no history. The first message will be kept here automatically.") }
                     } else if (filteredHistory.isEmpty()) {
-                        item { HistoryEmptyState("没有找到匹配的对话。") }
+                        item { HistoryEmptyState("No matching conversation found.") }
                     } else {
                         groupedHistory.forEach { section ->
                             val sectionRevealIndex = nextRevealIndex
@@ -529,7 +529,7 @@ internal fun ChatHistoryDrawer(
                     Icon(McaIcons.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.background, modifier = Modifier.size(McaIconSize.M))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        "聊天",
+                        "Chat",
                         color = MaterialTheme.colorScheme.background,
                         style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
                         fontWeight = FontWeight.Bold
@@ -542,8 +542,8 @@ internal fun ChatHistoryDrawer(
     deleteTarget?.let { item ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text("删除对话") },
-            text = { Text("确定删除“${item.displayName}”吗？此操作不会删除模型文件。") },
+            title = { Text("Delete Dialogue") },
+            text = { Text("Confirm Delete ${item.displayName}. This operation does not delete the model file.") },
             confirmButton = {
                 McaButton(style = McaButtonStyle.Text,
                     onClick = {
@@ -551,12 +551,12 @@ internal fun ChatHistoryDrawer(
                         deleteTarget = null
                     }
                 ) {
-                    Text("删除", color = MaterialTheme.colorScheme.error)
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 McaButton(style = McaButtonStyle.Text,onClick = { deleteTarget = null }) {
-                    Text("取消")
+                    Text("Cancel")
                 }
             }
         )
@@ -565,13 +565,13 @@ internal fun ChatHistoryDrawer(
     branchTarget?.let { item ->
         AlertDialog(
             onDismissRequest = { branchTarget = null },
-            title = { Text("选择分支角色") },
+            title = { Text("Select a branch role") },
             text = {
                 Column(
                     modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text("原始记录保持只读，新分支从空对话开始。")
+                    Text("Original records are kept read-only, and new branches start with empty conversations.")
                     state.assistants.forEach { assistant ->
                         McaButton(style = McaButtonStyle.Text,
                             onClick = {
@@ -586,19 +586,19 @@ internal fun ChatHistoryDrawer(
                 }
             },
             confirmButton = {},
-            dismissButton = { McaButton(style = McaButtonStyle.Text,onClick = { branchTarget = null }) { Text("取消") } }
+            dismissButton = { McaButton(style = McaButtonStyle.Text,onClick = { branchTarget = null }) { Text("Cancel") } }
         )
     }
 
     renameTarget?.let { item ->
         AlertDialog(
             onDismissRequest = { renameTarget = null },
-            title = { Text("重命名对话") },
+            title = { Text("Rename Dialogue") },
             text = {
                 OutlinedTextField(
                     value = renameText,
                     onValueChange = { renameText = it },
-                    label = { Text("对话标题") },
+                    label = { Text("Dialogue title") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -611,12 +611,12 @@ internal fun ChatHistoryDrawer(
                     },
                     enabled = renameText.trim().isNotEmpty()
                 ) {
-                    Text("保存")
+                    Text("Save")
                 }
             },
             dismissButton = {
                 McaButton(style = McaButtonStyle.Text,onClick = { renameTarget = null }) {
-                    Text("取消")
+                    Text("Cancel")
                 }
             }
         )
@@ -625,8 +625,8 @@ internal fun ChatHistoryDrawer(
     if (clearAllRequested) {
         AlertDialog(
             onDismissRequest = { clearAllRequested = false },
-            title = { Text("清空全部历史") },
-            text = { Text("确定清空所有聊天记录吗？当前模型和模型文件不会被删除。") },
+            title = { Text("Clear all history") },
+            text = { Text("Determines that all chat records are emptied? The current model and model file will not be deleted.") },
             confirmButton = {
                 McaButton(style = McaButtonStyle.Text,
                     onClick = {
@@ -634,12 +634,12 @@ internal fun ChatHistoryDrawer(
                         clearAllRequested = false
                     }
                 ) {
-                    Text("清空", color = MaterialTheme.colorScheme.error)
+                    Text("Clear", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 McaButton(style = McaButtonStyle.Text,onClick = { clearAllRequested = false }) {
-                    Text("取消")
+                    Text("Cancel")
                 }
             }
         )

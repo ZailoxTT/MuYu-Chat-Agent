@@ -38,10 +38,10 @@ class VideoMp4Verifier {
         fps: Int,
     ): Result {
         if (!file.isFile || file.length() <= 0) {
-            return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "暂存视频文件不存在或为空")
+            return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "Suspended video file does not exist or is empty")
         }
         if (expectedWidth <= 0 || expectedHeight <= 0 || expectedFrames <= 0 || fps <= 0) {
-            return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "验证参数无效")
+            return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "Validation parameter invalid")
         }
         var extractor: MediaExtractor? = null
         var retriever: MediaMetadataRetriever? = null
@@ -69,13 +69,13 @@ class VideoMp4Verifier {
                 }
             }
             if (videoTrack < 0) {
-                return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "MP4 没有视频轨道")
+                return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "MP4 No video track")
             }
             if (mime != MediaFormat.MIMETYPE_VIDEO_AVC) {
-                return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "V1 只发布 H.264/AVC，实际为 $mime")
+                return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "V1 Only H. 264/AVC, actually ${mime}")
             }
             if (hasAudio) {
-                return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "V1 视频不应包含音轨")
+                return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "V1 Video should not contain tracks")
             }
             extractor.selectTrack(videoTrack)
             val format = extractor.getTrackFormat(videoTrack)
@@ -84,7 +84,7 @@ class VideoMp4Verifier {
             if (width != expectedWidth || height != expectedHeight) {
                 return Result.Failed(
                     VideoErrorCode.MEDIA_VERIFY_FAILED,
-                    "视频尺寸 ${width}x$height 与请求 ${expectedWidth}x$expectedHeight 不一致",
+                    "Video Dimensions ${width} x ${height} and request ${expectedWidth} x ${expectedHeight} Inconsistencies",
                 )
             }
             var sampleCount = 0
@@ -98,7 +98,7 @@ class VideoMp4Verifier {
             if (sampleCount != expectedFrames) {
                 return Result.Failed(
                     VideoErrorCode.MEDIA_VERIFY_FAILED,
-                    "视频采样数 $sampleCount 与生成帧数 $expectedFrames 不一致",
+                    "Video sample ${sampleCount} Number of frames generated ${expectedFrames} Inconsistencies",
                 )
             }
             val expectedDuration = expectedFrames.toLong() * 1_000_000L / fps
@@ -112,13 +112,13 @@ class VideoMp4Verifier {
             } else if (sampleCount == expectedFrames && expectedFrames > 0) {
                 expectedDuration
             } else {
-                return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "容器未报告有效时长")
+                return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "The vessel did not report a valid period")
             }
             val tolerance = maxOf(100_000L, expectedDuration / 5)
             if (kotlin.math.abs(durationUs - expectedDuration) > tolerance) {
                 return Result.Failed(
                     VideoErrorCode.MEDIA_VERIFY_FAILED,
-                    "视频时长 $durationUs us 与帧数/帧率推导的 $expectedDuration us 不符",
+                    "Video duration ${durationUs} We are extrapolated from frame/frame ratio ${expectedDuration} We don't match",
                 )
             }
 
@@ -130,10 +130,10 @@ class VideoMp4Verifier {
                 val frame = retriever.getFrameAtTime(atUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
                     ?: return Result.Failed(
                         VideoErrorCode.MEDIA_VERIFY_FAILED,
-                        "解码 smoke 失败：无法取到第 $position 个检查帧",
+                        "Decoding smoke failed: cannot be retrieved ${position} A frame check.",
                     )
                 if (frame.width <= 0 || frame.height <= 0) {
-                    return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "解码帧尺寸无效")
+                    return Result.Failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "Decode frame size invalid")
                 }
                 frame.recycle()
             }
@@ -151,7 +151,7 @@ class VideoMp4Verifier {
         } catch (error: Exception) {
             return Result.Failed(
                 VideoErrorCode.MEDIA_VERIFY_FAILED,
-                "媒体校验失败：${error.javaClass.simpleName}",
+                "Media verification failed: ${error.javaClass.simpleName}",
             )
         } finally {
             runCatching { extractor?.release() }

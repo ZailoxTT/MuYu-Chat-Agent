@@ -56,7 +56,7 @@ internal class DiagnosticsOperations(
                 nativeStatsJson = nativeStatsJson,
                 benchmarkHistory = benchmarkHistory,
                 diagnosticReport = diagnosticReport,
-                statusMessage = "诊断报告已刷新"
+                statusMessage = "Diagnostic report updated."
             )
         }
     }
@@ -110,17 +110,17 @@ internal class DiagnosticsOperations(
                 val report = buildDiagnosticReport()
                 application.contentResolver.openOutputStream(uri)?.use { stream ->
                     stream.write(report.toByteArray(Charsets.UTF_8))
-                } ?: error("无法写入所选位置。")
+                } ?: error("Could not close temporary folder: %s")
                 report
             }.onSuccess { report ->
                 updateUiState {
                     it.copy(
                         diagnosticReport = report,
-                        statusMessage = "诊断报告已导出"
+                        statusMessage = "Diagnosis report exported"
                     )
                 }
             }.onFailure { error ->
-                fail("诊断报告导出失败：${error.message}")
+                fail("Diagnostic report export failed: ${error.message}")
             }
         }
     }

@@ -14,15 +14,15 @@ internal val QNN_PLATFORM_RUNTIME_DIRECTORY_PREFIXES = listOf(
 )
 
 enum class SnapdragonAccelerationTier(val label: String) {
-    NONE("非骁龙 NPU 平台"),
-    SNAPDRAGON_888("骁龙 888"),
-    SNAPDRAGON_8_GEN1("骁龙 8 Gen 1"),
-    SNAPDRAGON_8_GEN2("骁龙 8 Gen 2"),
-    SNAPDRAGON_8_GEN3("骁龙 8 Gen 3"),
-    SNAPDRAGON_8S_GEN4("骁龙 8s Gen 4"),
-    SNAPDRAGON_8_ELITE("骁龙 8 Elite"),
-    SNAPDRAGON_8_ELITE_GEN5("骁龙 8 Elite Gen 5"),
-    SNAPDRAGON_OTHER("骁龙平台")
+    NONE("Non-Snapdragon NPU platform"),
+    SNAPDRAGON_888("Snapdragon 888"),
+    SNAPDRAGON_8_GEN1("Snapdragon 8 Gen 1"),
+    SNAPDRAGON_8_GEN2("Snapdragon 8 Gen 2"),
+    SNAPDRAGON_8_GEN3("Snapdragon 8 Gen 3"),
+    SNAPDRAGON_8S_GEN4("Snapdragon 8s Gen 4"),
+    SNAPDRAGON_8_ELITE("Snapdragon 8 Elite"),
+    SNAPDRAGON_8_ELITE_GEN5("Snapdragon 8 Elite Gen 5"),
+    SNAPDRAGON_OTHER("Snapdragon platform")
 }
 
 enum class AccelerationCapabilityStatus {
@@ -145,19 +145,19 @@ data class DeviceAccelerationProfile(
                 label = "MNN / GGUF CPU",
                 backend = "mnn_cpu,llama.cpp",
                 status = AccelerationCapabilityStatus.READY,
-                reason = "本地聊天使用 CPU 稳定路径。"
+                reason = "Local chat uses the stable CPU backend."
             ),
             localVision = AccelerationCapability(
                 label = "GGUF mmproj / MNN vision",
                 backend = "llama.cpp,mnn_cpu",
                 status = AccelerationCapabilityStatus.READY,
-                reason = "本地识图可使用 CPU 兼容路径；NPU 需要 Qualcomm 设备和对应 runtime。"
+                reason = "Local vision supports the CPU compatibility backend. NPU acceleration requires a Qualcomm device and matching runtime."
             ),
             localImage = AccelerationCapability(
                 label = "stable-diffusion.cpp CPU",
                 backend = "stable-diffusion.cpp",
                 status = AccelerationCapabilityStatus.READY,
-                reason = "本地生图默认走 CPU 兼容路径，NPU 生图需要认证 QNN 生图包。"
+                reason = "Local image generation uses the CPU compatibility backend by default. NPU acceleration requires a verified QNN image generation bundle."
             ),
             stableDiffusion15NpuCandidate = false,
             sdxlNpuCandidate = false

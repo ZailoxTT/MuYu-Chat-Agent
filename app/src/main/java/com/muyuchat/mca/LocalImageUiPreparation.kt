@@ -14,5 +14,5 @@ internal fun prepareLocalImageUi(model: LocalImageModelRecord, verified: Boolean
             model.localImageReadinessForUi(verified, capabilities),
             model.localImageReadinessLabelForUi(verified, capabilities))
     } catch (error: Exception) {
-        PreparedLocalImageUi(null, "无法读取模型配置：${error.message}。请在模型页刷新或重新导入。", "读取失败")
+        PreparedLocalImageUi(null, "Could not close temporary folder: %s ${error.message}. Please refresh or re-import on the model page.", "Reading Failed")
     }

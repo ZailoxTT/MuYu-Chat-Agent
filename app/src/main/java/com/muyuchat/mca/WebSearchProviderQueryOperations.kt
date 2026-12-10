@@ -41,7 +41,7 @@ internal fun searchSearxng(port: WebSearchHttpPort, query: String, config: WebSe
         ?.addQueryParameter("language", "zh-CN")
         ?.addQueryParameter("safesearch", "1")
         ?.build()
-        ?: error("SearxNG 地址无效")
+        ?: error("Invalid SearxNG address")
     val body = port.client.newCall(baseRequest(url.toString()).build()).executeBodyOrThrow()
     val root = JSONObject(body)
     return root.optJSONArray("results").toSearchDocuments(config.providerLabel)
@@ -69,7 +69,7 @@ internal fun searchBrave(port: WebSearchHttpPort, query: String, config: WebSear
             }
         }
         ?.build()
-        ?: error("Brave Search 地址无效")
+        ?: error("Invalid Brave Search URL")
     val request = baseRequest(url.toString())
         .header("X-Subscription-Token", config.apiKey.trim())
         .build()
@@ -105,7 +105,7 @@ internal fun searchJina(port: WebSearchHttpPort, query: String, config: WebSearc
         ?.newBuilder()
         ?.addQueryParameter("q", query)
         ?.build()
-        ?: error("Jina Search 地址无效")
+        ?: error("Jina Search address is invalid")
     val request = baseRequest(url.toString())
         .header("Accept", "application/json")
         .header("Authorization", "Bearer ${config.apiKey.trim()}")
@@ -141,5 +141,5 @@ internal fun searchCustomJson(port: WebSearchHttpPort, query: String, config: We
         )
     }
     if (sawEmptySuccess) return emptyList()
-    error("自定义搜索全部失败：${errors.distinct().joinToString("；").limitForPrompt(280)}")
+    error("Custom search for all failed: ${errors.distinct().joinToString("；").limitForPrompt(280)}")
 }

@@ -70,7 +70,7 @@ class ChatSearchCancellationContractTest {
 
         assertFalse(outcome.success)
         assertTrue("the turn still records that it tried to search", outcome.searched)
-        assertEquals("联网检索失败，本轮将直接回答", outcome.statusMessage)
+        assertEquals("The network search failed. This round will answer directly.", outcome.statusMessage)
         assertTrue(outcome.webSearchStatusMessage.orEmpty().startsWith("联网检索失败"))
     }
 

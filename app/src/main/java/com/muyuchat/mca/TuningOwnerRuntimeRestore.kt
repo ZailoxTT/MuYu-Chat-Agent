@@ -60,10 +60,10 @@ import org.json.JSONObject
 internal suspend fun TuningOwner.awaitTuningBoundary(jobId: String) {
         while (adaptiveTuningPauseRequested.get() && !adaptiveTuningCancelRequested.get()) {
             runCatching { runtimeProfileStore.pauseTuningJob(jobId) }
-            store.update { it.copy(tuningJobState = AgentTuningJobState.PAUSED, tuningPhase = "等待续跑") }
+            store.update { it.copy(tuningJobState = AgentTuningJobState.PAUSED, tuningPhase = "Waiting for a run.") }
             delay(250L)
         }
-        if (adaptiveTuningCancelRequested.get()) error("用户取消调优")
+        if (adaptiveTuningCancelRequested.get()) error("User Unmodified")
         runCatching { runtimeProfileStore.resumeTuningJob(jobId) }
     }
 

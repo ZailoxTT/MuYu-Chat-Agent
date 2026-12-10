@@ -23,18 +23,18 @@ internal fun blockedReadableWebSearchUrlReason(
     dnsResolver: ((String) -> List<InetAddress>)? = null
 ): String? {
     val httpUrl = url.toHttpUrlOrNull()
-        ?: return "MCA 已阻止联网检索读取无效网页地址。"
+        ?: return "MCA has prevented online search for invalid web addresses."
     if (httpUrl.scheme != "http" && httpUrl.scheme != "https") {
-        return "MCA 只允许联网检索读取 http/https 网页。"
+        return "The MCA allows only online access to the http/https page."
     }
     val host = httpUrl.host.trim().trimEnd('.')
     if (host.isBlank()) {
-        return "MCA 已阻止联网检索读取空主机地址。"
+        return "The MCA has prevented online search for an empty host address."
     }
     val asciiHost = runCatching { IDN.toASCII(host).lowercase(Locale.ROOT) }
         .getOrDefault(host.lowercase(Locale.ROOT))
     if (asciiHost == "localhost" || asciiHost.endsWith(".localhost") || asciiHost.endsWith(".local")) {
-        return "MCA 已阻止联网检索读取本机或局域网主机。"
+        return "MCA has prevented the network search for a home or local area network host."
     }
     val isLiteral = isIpLiteral(asciiHost)
     val addresses = runCatching {
@@ -47,11 +47,11 @@ internal fun blockedReadableWebSearchUrlReason(
         if (error is UnknownHostException) {
             return null
         }
-        return "MCA 无法确认该地址是否安全，已阻止读取。"
+        return "MCA is unable to confirm that the address is safe and has prevented access."
     }
     val blocked = addresses.firstOrNull { it.isRestrictedWebSearchAddress(isIpLiteral = isLiteral) }
     return if (blocked != null) {
-        "MCA 已阻止联网检索读取本机、内网、链路本地或保留地址：${blocked.hostAddress}"
+        "The MCA has prevented the Internet search of home, Intranet, links to local or reserved addresses: ${blocked.hostAddress}"
     } else {
         null
     }

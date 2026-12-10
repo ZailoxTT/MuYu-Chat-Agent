@@ -11,7 +11,7 @@ class GenerationPerformanceUiTest {
     @Test
     fun `shows prefill and output rates in a stable order`() {
         assertEquals(
-            "预填充 8.4 token/s · 输出 2.0 token/s",
+            "Prefill 8.4 token/s · 输出 2.0 token/s",
             generationPerformanceSummary(
                 RuntimeStats(
                     prefillTps = 8.38162,
@@ -24,7 +24,7 @@ class GenerationPerformanceUiTest {
     @Test
     fun `omits unavailable and nonfinite rates`() {
         assertEquals(
-            "输出 12.5 token/s",
+            "Output 12.5 token/s",
             generationPerformanceSummary(RuntimeStats(prefillTps = Double.NaN, decodeTps = 12.5))
         )
         assertNull(generationPerformanceSummary(RuntimeStats(prefillTps = 0.0, decodeTps = 0.0)))
@@ -34,7 +34,7 @@ class GenerationPerformanceUiTest {
     @Test
     fun `shows effective throughput separately after a cache hit`() {
         assertEquals(
-            "预填充 8.0 token/s · 缓存有效 40.0 token/s · 输出 12.0 token/s",
+            "Prefill 8.0 token/s · 缓存有效 40.0 token/s · 输出 12.0 token/s",
             generationPerformanceSummary(
                 RuntimeStats(
                     prefillTps = 8.0,

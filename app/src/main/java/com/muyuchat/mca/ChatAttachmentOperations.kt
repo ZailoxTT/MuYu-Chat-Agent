@@ -26,7 +26,7 @@ internal fun displayNameForUri(contentResolver: ContentResolver, uri: Uri): Stri
     } else {
         null
     }
-    return queriedName ?: uri.lastPathSegment?.substringAfterLast('/') ?: "上传文件"
+    return queriedName ?: uri.lastPathSegment?.substringAfterLast('/') ?: "Upload File"
 }
 
 internal fun isImageAttachment(contentResolver: ContentResolver, uri: Uri, name: String): Boolean {
@@ -63,7 +63,7 @@ internal fun readAttachmentText(contentResolver: ContentResolver, uri: Uri, maxB
                 break
             }
         }
-    } ?: error("无法读取文件")
+    } ?: error("Could not read file")
     return decodeImportedText(output.toByteArray()) to truncated
 }
 
@@ -78,7 +78,7 @@ internal fun createFileAsset(
 ): FileAssetRecord =
     FileAssetRecord(
         id = UUID.randomUUID().toString(),
-        name = displayName.ifBlank { "文件" },
+        name = displayName.ifBlank { "Documentation" },
         mimeType = mimeTypeForTextAttachment(contentResolver, uri, displayName),
         text = text.trim(),
         preview = text.toFilePreview(),
@@ -104,7 +104,7 @@ internal suspend fun importImageAsset(
             uri.path?.let { File(it).inputStream() }
         } else {
             contentResolver.openInputStream(uri)
-        } ?: error("无法读取图片")
+        } ?: error("Could not read the image")
         input.use { sourceStream ->
             copyImageAssetStreamAtomically(
                 directory = imageAssetDirectory,
@@ -115,7 +115,7 @@ internal suspend fun importImageAsset(
     }
     return ImageAssetRecord(
         id = UUID.randomUUID().toString(),
-        name = displayName.ifBlank { "图片" },
+        name = displayName.ifBlank { "Pictures" },
         uriString = Uri.fromFile(imported.file).toString(),
         source = source,
         prompt = prompt,
@@ -141,7 +141,7 @@ internal fun attachFileFor(
     uriString: String
 ) {
     if (store.state.value.isGenerating) {
-        showStatus("请先停止当前生成，再上传文件")
+        showStatus("Please stop the current generation and upload the file")
         return
     }
     scope.launch(Dispatchers.IO) {
@@ -162,10 +162,10 @@ internal fun attachFileFor(
                 return@runCatching AttachmentImportResult(name, image.toInputAttachment(), false, image)
             }
             if (!isSupportedTextAttachment(contentResolver, uri, name)) {
-                error("当前上传入口暂支持文本、Markdown、JSON、XML 等文本类文件")
+                error("Current upload portal temporarily supports text-type files such as text, Markdown, JSON, XML")
             }
             val (text, truncated) = readAttachmentText(contentResolver, uri)
-            if (text.isBlank()) error("文件内容为空或无法作为文本读取")
+            if (text.isBlank()) error("File content is empty or cannot be read as text")
             val file = createFileAsset(
                 contentResolver = contentResolver,
                 uri = uri,
@@ -198,9 +198,9 @@ internal fun attachFileFor(
                             } else if (imported.fileAsset != null) {
                                 append(imported.fileAsset.toInputAttachment())
                             } else {
-                                append("【上传文件：").append(imported.name).append("】\n")
+                                append(FILE_ATTACHMENT_MARKER).append(imported.name).append("】\n")
                                 append(imported.text.trim())
-                                if (imported.truncated) append("\n\n（文件较大，已截取前 64KB）")
+                                if (imported.truncated) append("\n\n").append(FILE_ATTACHMENT_TRUNCATION_NOTICE)
                             }
                         }
                     }
@@ -217,11 +217,11 @@ internal fun attachFileFor(
                         images = updatedImages ?: state.images,
                         files = updatedFiles ?: state.files,
                         statusMessage = if (imported.imageAsset != null && alreadyAttached) {
-                            "这张图片已在当前消息中，未重复添加：${imported.name}"
+                            "This picture has not been added in the current message: ${imported.name}"
                         } else if (imported.imageAsset != null) {
-                            "已添加图片：${imported.name}"
+                            "Added picture: ${imported.name}"
                         } else {
-                            "已添加文件：${imported.name}"
+                            "Added file: ${imported.name}"
                         }
                     ) to updatedFiles
                 }
@@ -237,14 +237,14 @@ internal fun attachFileFor(
                 if (error != null) {
                     image.deleteLocalCopy(imageAssetDirectory)
                     if (error is CancellationException) throw error
-                    fail("图片库保存失败：${error.message ?: "数据库提交失败"}")
+                    fail("Gallery Save failed: ${error.message?: "Database submission failed"}")
                     return@onSuccess
                 }
                 commit.getOrThrow()
             } ?: publishImportedAttachment()
             filesToPersist?.let { persistFiles(it) }
         }.onFailure { error ->
-            showStatus(error.message ?: "文件上传失败")
+            showStatus(error.message ?: "File upload failed")
         }
     }
 }
@@ -257,7 +257,7 @@ internal fun deleteFileAssetFor(
     val committed = store.updateAndGet { state ->
         val removed = state.files.firstOrNull { it.id == fileId }
         val files = state.files.filterNot { it.id == fileId }
-        state.copy(files = files, statusMessage = "已从文件库移除：${removed?.name ?: "文件"}")
+        state.copy(files = files, statusMessage = "Removed from file library: ${removed?.name?: "Documentation"}")
     }
     persistFiles(committed.files)
 }
@@ -270,7 +270,7 @@ internal fun clearFileLibraryFor(
 ): Job? {
     val filesToRemove = store.state.value.files
     if (filesToRemove.isEmpty()) {
-        showStatus("文件库已经为空")
+        showStatus("File library is empty")
         return null
     }
     return scope.launch {
@@ -284,13 +284,13 @@ internal fun clearFileLibraryFor(
         val currentFiles = store.state.value.files
         if (currentFiles != filesToRemove) {
             persistFiles(currentFiles)
-            showStatus("文件库保存失败：清空期间文件库发生变化")
+            showStatus("File library saved failed: Change in library during empty")
             return@launch
         }
         store.update {
             it.copy(
                 files = emptyList(),
-                statusMessage = "已清空文件库：${filesToRemove.size} 个文件"
+                statusMessage = "& Cleared file library: ${filesToRemove.size} A file"
             )
         }
     }

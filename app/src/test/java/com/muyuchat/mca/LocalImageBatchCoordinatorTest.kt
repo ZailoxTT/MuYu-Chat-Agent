@@ -206,7 +206,7 @@ class LocalImageBatchCoordinatorTest {
             )
         )
 
-        assertEquals("第 2/3 张 · sampling", mapped.message)
+        assertEquals("Image 2/3 · sampling", mapped.message)
         assertEquals(6, mapped.step)
         assertEquals(12, mapped.steps)
         assertEquals((1L shl 32) or 3L, mapped.previewRevision)

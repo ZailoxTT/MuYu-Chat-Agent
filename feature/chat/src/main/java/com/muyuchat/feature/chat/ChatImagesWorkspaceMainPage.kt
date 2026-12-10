@@ -219,7 +219,7 @@ internal fun ImagesWorkspaceMainPageSection(bindings: ImagesWorkspaceOverlayBind
                         val current = imageLoraDraftsFromJson(imageLoraDraftJson)
                         val alreadySelected = current.any { it.id == id }
                         if (!alreadySelected && current.size >= 8) {
-                            notify("单次最多选择 8 个 LoRA")
+                            notify("Maximum 8 LoRA single selections")
                         } else {
                             val next = if (alreadySelected) {
                                 current.filterNot { it.id == id }
@@ -243,7 +243,7 @@ internal fun ImagesWorkspaceMainPageSection(bindings: ImagesWorkspaceOverlayBind
                     onToggleTextualInversion = onToggleTextualInversion@ { id ->
                         val artifact = state.imageTextualInversions.firstOrNull { it.id == id }
                         if (artifact == null) {
-                            notify("该 Textual Inversion 已不存在")
+                            notify("The Textual Inversion does not exist")
                             return@onToggleTextualInversion
                         }
                         val current = imageTextualInversionIdsFromJson(
@@ -252,7 +252,7 @@ internal fun ImagesWorkspaceMainPageSection(bindings: ImagesWorkspaceOverlayBind
                         if (id !in current &&
                             !artifact.isSupportedBy(supportedImageTextualInversionFormats)
                         ) {
-                            notify("当前模型不支持 ${artifact.format} 格式的 Textual Inversion")
+                            notify("Current model not supported ${artifact.format} Formatted Textual Inversion")
                             return@onToggleTextualInversion
                         }
                         val next = if (id in current) {
@@ -274,7 +274,7 @@ internal fun ImagesWorkspaceMainPageSection(bindings: ImagesWorkspaceOverlayBind
                             imageTextualInversionTriggerById[id] = artifact.trigger
                             current + id
                         } else {
-                            notify("单次最多选择 8 个 Textual Inversion")
+                            notify("Single-time maximum 8")
                             current
                         }
                         imageTextualInversionIdsJson = imageTextualInversionIdsToJson(next)
@@ -318,11 +318,11 @@ internal fun ImagesWorkspaceMainPageSection(bindings: ImagesWorkspaceOverlayBind
                         val model = selectedImageModelChoice
                             ?.takeIf(ChatModelChoice::supportsImageUltraFix)
                         if (imageInputUri == null) {
-                            notify("请先选择 UltraFix 源图")
+                            notify("Select UltraFix source first")
                             return@onUltraFixEnabledChange false
                         }
                         if (imageInputDimensionsProbing) {
-                            notify("正在检查源图尺寸，请稍后重试")
+                            notify("Checking source size, please try again later")
                             return@onUltraFixEnabledChange false
                         }
                         if (imageInputDimensionsUri != imageInputUri ||
@@ -330,9 +330,9 @@ internal fun ImagesWorkspaceMainPageSection(bindings: ImagesWorkspaceOverlayBind
                         ) {
                             notify(
                                 if (imageInputDimensionsProbeFailed) {
-                                    "无法安全读取源图尺寸，请重新选择或先裁剪图片"
+                                    "Cannot read source size safely. Select or crop pictures first"
                                 } else {
-                                    "请等待源图尺寸检查完成"
+                                    "Please wait for the source chart size check to be completed"
                                 },
                             )
                             return@onUltraFixEnabledChange false
@@ -342,7 +342,7 @@ internal fun ImagesWorkspaceMainPageSection(bindings: ImagesWorkspaceOverlayBind
                             imageInputSourceHeight
                         )
                         if (model == null || sourceTarget == null) {
-                            notify("源图尺寸超出当前模型的 UltraFix 目标范围，请先裁剪图片")
+                            notify("Source size beyond the current model 's UltraFix target, please crop pictures first")
                             return@onUltraFixEnabledChange false
                         }
                         if (!imageUltraFixEnabled) {

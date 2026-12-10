@@ -81,7 +81,7 @@ internal fun VideoPlayerDialog(
     var dragValueMs by remember { mutableFloatStateOf(0f) }
     var error by remember(attempt) {
         mutableStateOf(
-            if (validReference) null else "视频引用无效：播放需要 app 提供的 content URI",
+            if (validReference) null else "Video citation invalid: request for app to play",
         )
     }
 
@@ -152,12 +152,12 @@ internal fun VideoPlayerDialog(
             Column(Modifier.padding(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "播放视频",
+                        "Play Video",
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f),
                     )
                     McaIconButton(
-                        contentDescription = "关闭播放器",
+                        contentDescription = "Close Player",
                         onClick = onDismiss,
                         glyphSize = McaIconSize.M,
                         modifier = Modifier.testTag("video.player_close"),
@@ -196,7 +196,7 @@ internal fun VideoPlayerDialog(
                                             dragValueMs = durationMs.toFloat()
                                         }
                                         setOnErrorListener { _, what, extra ->
-                                            error = "视频无法播放（播放器错误 $what/$extra）"
+                                            error = "Video cannot be played (player error) $what/$extra)"
                                             prepared = false
                                             playing = false
                                             true
@@ -239,11 +239,11 @@ internal fun VideoPlayerDialog(
                             .fillMaxWidth()
                             .padding(top = 8.dp)
                             .testTag("video.player_error")
-                            .semantics { contentDescription = "播放错误：${error.orEmpty()}" },
+                            .semantics { contentDescription = "Play error: ${error.orEmpty()}" },
                     )
                 } else if (!prepared) {
                     Text(
-                        "正在准备播放…",
+                        "Preparing to play…",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp),
@@ -267,7 +267,7 @@ internal fun VideoPlayerDialog(
                         .fillMaxWidth()
                         .testTag("video.player_seek")
                         .semantics {
-                            contentDescription = "播放进度"
+                            contentDescription = "Play progress"
                             stateDescription = formatVideoClock(positionMs, durationMs)
                         },
                     enabled = prepared && error == null && durationMs > 0L,
@@ -280,8 +280,8 @@ internal fun VideoPlayerDialog(
                 ) {
                     val canPlay = prepared && error == null
                     A11yLabeledControl(
-                        contentDescription = if (playing) "暂停播放" else "开始播放",
-                        stateDescription = if (playing) "正在播放" else "已暂停",
+                        contentDescription = if (playing) "Pause Play" else "Start Play",
+                        stateDescription = if (playing) "Playing" else "Paused",
                         enabled = canPlay,
                         onClick = { togglePlayback() },
                     ) {
@@ -293,7 +293,7 @@ internal fun VideoPlayerDialog(
                                 .heightIn(min = 48.dp)
                                 .testTag("video.player_play_pause"),
                         ) {
-                            Text(if (playing) "暂停" else "播放")
+                            Text(if (playing) "Pause" else "Play")
                         }
                     }
                     Text(
@@ -302,7 +302,7 @@ internal fun VideoPlayerDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .testTag("video.player_progress")
-                            .semantics { contentDescription = "播放进度 ${formatVideoClock(positionMs, durationMs)}" },
+                            .semantics { contentDescription = "Play progress ${formatVideoClock(positionMs, durationMs)}" },
                     )
                     Spacer(Modifier.weight(1f))
                     if (error != null) {
@@ -312,8 +312,8 @@ internal fun VideoPlayerDialog(
                             dragValueMs = 0f
                         }
                         A11yLabeledControl(
-                            contentDescription = "重新准备视频播放",
-                            stateDescription = "当前播放失败",
+                            contentDescription = "Re-preparation for video play",
+                            stateDescription = "Current Play Failed",
                             enabled = validReference,
                             onClick = retryPrepare,
                         ) {
@@ -323,13 +323,13 @@ internal fun VideoPlayerDialog(
                                 enabled = validReference,
                                 modifier = Modifier.heightIn(min = 48.dp),
                             ) {
-                                Text("重试")
+                                Text("Retry")
                             }
                         }
                     }
                 }
                 Text(
-                    "时长 ${formatVideoDuration(media.durationUs)} · ${formatVideoResolution(media.width, media.height)} · ${media.fps} fps",
+                    "Length ${formatVideoDuration(media.durationUs)} · ${formatVideoResolution(media.width, media.height)} · ${media.fps} fps",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

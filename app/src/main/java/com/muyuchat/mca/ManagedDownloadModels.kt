@@ -32,7 +32,7 @@ internal data class ManagedDownloadProgress(
     val phase: com.muyuchat.feature.modelhub.ModelHubDownloadPhase =
         com.muyuchat.feature.modelhub.ModelHubDownloadPhase.QUEUED,
     val failureSource: com.muyuchat.feature.modelhub.ModelHubDownloadFailureSource? = null,
-    val statusMessage: String = "正在准备下载…",
+    val statusMessage: String = "Preparing downloads...",
     val integrityStatus: String = "UNKNOWN",
     val integrityMessage: String? = null,
     val executionStatus: String = "UNKNOWN",

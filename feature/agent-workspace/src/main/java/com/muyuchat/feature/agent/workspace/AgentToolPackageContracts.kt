@@ -31,7 +31,7 @@ object AgentToolPackagePolicy {
 
     /** User-facing copy scoping the v1 read-only preview against the v2 per-package enable path. */
     const val PACKAGE_CATALOG_EXPOSURE_REQUIRED_COPY: String =
-        "只读预览不会加入运行目录；可执行包需逐包启用"
+        "Read-only previews do not add running directories; execution packages need to be packaged"
 }
 
 object AgentToolPackageLimits {
@@ -215,14 +215,14 @@ interface AgentToolPackageAdminPort {
             override suspend fun list(): AgentToolPackageListResult =
                 AgentToolPackageListResult.Rejected(
                     code = "TOOL_PACKAGE_ADMIN_UNAVAILABLE",
-                    safeMessage = "工具包管理尚未接入。"
+                    safeMessage = "Toolkit management is not yet accessible."
                 )
 
             override suspend fun preview(
                 source: AgentDocumentRef
             ): AgentToolPackagePreviewResult = AgentToolPackagePreviewResult.Rejected(
                 code = "TOOL_PACKAGE_ADMIN_UNAVAILABLE",
-                safeMessage = "工具包管理尚未接入。"
+                safeMessage = "Toolkit management is not yet accessible."
             )
         }
 

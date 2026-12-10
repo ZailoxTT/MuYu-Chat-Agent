@@ -26,8 +26,8 @@ data class ImageLibraryBackupState(
 
 internal fun Throwable.imageLibraryBackupFailureMessage(): String = when (this) {
     is ImageLibraryBackupFormatException ->
-        "备份文件格式无效：${message ?: "清单或文件校验失败"}"
-    else -> "图片库备份失败：${message ?: "未知错误"}"
+        "Backup file format invalid: ${message?: "Failed to verify list or file"}"
+    else -> "Synchronising \"%s\" ${message?: "Unknown error"}"
 }
 
 internal fun deleteIncompleteImageLibraryBackup(
@@ -100,7 +100,7 @@ internal fun exportImageLibraryBackupFor(
         store.update {
             it.copy(
                 imageLibraryBackup = ImageLibraryBackupState(
-                    message = "备份目标无效",
+                    message = "Backup Target Invalid",
                     failed = true
                 )
             )
@@ -149,13 +149,13 @@ internal fun exportImageLibraryBackupFor(
                 }
             }
             val message = buildString {
-                append("已导出 ")
+                append("Exported ")
                 append(result.exported)
-                append(" 张图片")
+                append(" Picture")
                 if (result.skipped > 0) {
-                    append("；跳过 ")
+                    append("; Skipping ")
                     append(result.skipped)
-                    append(" 个缺失或无效文件")
+                    append(" Missing or invalid file")
                 }
             }
             store.update {
@@ -172,9 +172,9 @@ internal fun exportImageLibraryBackupFor(
                 it.copy(
                     imageLibraryBackup = ImageLibraryBackupState(
                         message = if (deleted) {
-                            "已取消导出"
+                            "Cancelled Export"
                         } else {
-                            "已取消导出；未能删除不完整的备份文件"
+                            "canceled export; incomplete backup file could not be deleted"
                         },
                         failed = !deleted
                     )
@@ -187,7 +187,7 @@ internal fun exportImageLibraryBackupFor(
             }
             val message = buildString {
                 append(error.imageLibraryBackupFailureMessage())
-                if (!deleted) append("；未能删除不完整的备份文件")
+                if (!deleted) append(";failed to remove incomplete backup files")
             }
             store.update {
                 it.copy(
@@ -198,7 +198,7 @@ internal fun exportImageLibraryBackupFor(
         }
     }
     if (!started) {
-        showStatus("图片库备份任务正在进行")
+        showStatus("Backup to Gallery is in progress")
     }
 }
 
@@ -225,7 +225,7 @@ internal fun importImageLibraryBackupFor(
         store.update {
             it.copy(
                 imageLibraryBackup = ImageLibraryBackupState(
-                    message = "备份文件无效",
+                    message = "Backup file invalid",
                     failed = true
                 )
             )
@@ -276,23 +276,23 @@ internal fun importImageLibraryBackupFor(
                 }
             }
             val message = buildString {
-                append("已恢复 ")
+                append("Restored ")
                 append(result.imported)
-                append(" 张图片")
+                append(" Picture")
                 if (result.duplicates > 0) {
-                    append("；跳过重复 ")
+                    append(";jumping repetitions ")
                     append(result.duplicates)
-                    append(" 张")
+                    append(" Chang!")
                 }
                 if (result.failed > 0) {
-                    append("；失败 ")
+                    append(";failures ")
                     append(result.failed)
-                    append(" 张")
+                    append(" Chang!")
                 }
                 if (result.missingModelIds.isNotEmpty()) {
                     append("；")
                     append(result.missingModelIds.size)
-                    append(" 个原模型当前未安装，历史仍已保留")
+                    append(" The original model is not currently installed and history is still maintained")
                 }
             }
             store.update {
@@ -308,7 +308,7 @@ internal fun importImageLibraryBackupFor(
                     it.copy(
                         images = restoredImages,
                         imageLibraryBackup = ImageLibraryBackupState(
-                            message = "已取消恢复；已完成提交的图片仍会保留"
+                            message = "Resumed; completed images will remain"
                         )
                     )
                 }
@@ -325,7 +325,7 @@ internal fun importImageLibraryBackupFor(
         }
     }
     if (!started) {
-        showStatus("图片库备份任务正在进行")
+        showStatus("Backup to Gallery is in progress")
     }
 }
 

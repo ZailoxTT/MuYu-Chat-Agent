@@ -135,8 +135,8 @@ internal fun requireLocalImagePromptLanguageAdmission(
     if (requiresLocalImagePromptTranslation(profile, prompt, executedNegativePrompt)) {
         throw LocalImageProductContractException(
             code = "image_prompt_requires_canonical_english_tags",
-            message = "当前模型只接受英文提示词。请将正向和负向提示词改写为英文后重试；" +
-                "本次尚未启动图片生成。"
+            message = "This model only accepts English prompts. Rewrite the positive and negative prompts in English and try again. " +
+                "Image generation has not started."
         )
     }
     if (profile.textEncoderLanguageCapability() ==

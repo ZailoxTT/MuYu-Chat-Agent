@@ -168,7 +168,7 @@ class AgentMcpCoordinatorTest {
 
         assertTrue(harness.port.addCalls.isEmpty())
         assertEquals(
-            "请输入服务器名称。",
+            "Please enter the name of the server.",
             harness.coordinator.state.value.addDraft?.validationMessage
         )
         assertNull(harness.coordinator.state.value.busy)
@@ -183,7 +183,7 @@ class AgentMcpCoordinatorTest {
         harness.coordinator.submitAdd()
         assertTrue(harness.port.addCalls.isEmpty())
         assertEquals(
-            "远程服务器必须使用 HTTPS 地址。",
+            "A remote server must use an HTTPS address.",
             harness.coordinator.state.value.addDraft?.validationMessage
         )
 
@@ -256,7 +256,7 @@ class AgentMcpCoordinatorTest {
 
         assertEquals(listOf("docs" to true), harness.port.toggleCalls)
         assertTrue(harness.coordinator.state.value.servers.single().enabled)
-        assertTrue(harness.coordinator.state.value.notice.orEmpty().contains("已启用"))
+        assertTrue(harness.coordinator.state.value.notice.orEmpty().contains("Enabled"))
     }
 
     @Test
@@ -298,7 +298,7 @@ class AgentMcpCoordinatorTest {
 
         assertEquals("MCP_ADMIN_FAILED", harness.coordinator.state.value.error?.code)
         assertEquals(
-            "MCP 服务器未能添加，请检查配置后重试。",
+            "The MCP server could not be added. Please check the configuration and try again.",
             harness.coordinator.state.value.error?.message
         )
     }
@@ -347,7 +347,7 @@ class AgentMcpCoordinatorTest {
 
         assertEquals(listOf("docs" to true), harness.port.networkCalls)
         assertTrue(harness.coordinator.state.value.servers.single().allowAgentNetwork)
-        assertTrue(harness.coordinator.state.value.notice.orEmpty().contains("已允许"))
+        assertTrue(harness.coordinator.state.value.notice.orEmpty().contains("Allowed"))
     }
 
     @Test
@@ -365,7 +365,7 @@ class AgentMcpCoordinatorTest {
 
         assertEquals(listOf("docs" to false), harness.port.networkCalls)
         assertFalse(harness.coordinator.state.value.servers.single().allowAgentNetwork)
-        assertTrue(harness.coordinator.state.value.notice.orEmpty().contains("已关闭"))
+        assertTrue(harness.coordinator.state.value.notice.orEmpty().contains("Off"))
     }
 
     @Test

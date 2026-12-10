@@ -132,7 +132,7 @@ internal fun ImageInputAdapterOptionsPanel(
                 McaChip(
                     selected = disableModelNegativePrompt,
                     onClick = { onDisableModelNegativePromptChange(!disableModelNegativePrompt) },
-                    label = { Text("关闭模型默认负面词") }
+                    label = { Text("Close Model Default Negative Words") }
                 )
             }
             if (supportsLora) {
@@ -147,7 +147,7 @@ internal fun ImageInputAdapterOptionsPanel(
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            "图像页与聊天生图共用选择；最多 8 个，倍率不能为 0。",
+                            "Image pages are selected with chats; maximum of 8 is not multiplied by 0.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -155,7 +155,7 @@ internal fun ImageInputAdapterOptionsPanel(
                     McaButton(style = McaButtonStyle.Text,onClick = onImportLora, enabled = !loraImporting) {
                         Icon(McaIcons.Add, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (loraImporting) "导入中…" else "导入")
+                        Text(if (loraImporting) "Organisation…" else "Import")
                     }
                     if (executionModel?.isQwenImage21Gguf == true) {
                         McaButton(style = McaButtonStyle.Text,
@@ -164,12 +164,12 @@ internal fun ImageInputAdapterOptionsPanel(
                         ) {
                             Icon(McaIcons.Download, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("下载 Viggle v0.2.1")
+                            Text("Download Viggle v. 0.2.1")
                         }
                     }
                 }
                 if (loraMessage.isNotBlank()) {
-                    val isError = loraMessage.contains("失败") || loraMessage.contains("无效")
+                    val isError = (loraMessage.contains("失败") || loraMessage.contains("failed", ignoreCase = true)) || (loraMessage.contains("无效") || loraMessage.contains("invalid", ignoreCase = true))
                     Text(
                         loraMessage,
                         color = if (isError) {
@@ -182,7 +182,7 @@ internal fun ImageInputAdapterOptionsPanel(
                 }
                 if (loras.isEmpty()) {
                     Text(
-                        "尚未导入 LoRA。支持 .safetensors 与 .ckpt 文件。",
+                        "No LoRA adapters imported. Supported formats: .safetensors and .ckpt.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -205,9 +205,9 @@ internal fun ImageInputAdapterOptionsPanel(
                                     label = {
                                         Text(
                                             when {
-                                                selection != null -> "已启用"
-                                                loraSelectionLimitReached -> "已达上限"
-                                                else -> "启用"
+                                                selection != null -> "Enabled"
+                                                loraSelectionLimitReached -> "Reached ceiling"
+                                                else -> "Enable"
                                             }
                                         )
                                     }
@@ -224,7 +224,7 @@ internal fun ImageInputAdapterOptionsPanel(
                                         adapter.isQwenImage21ViggleV021
                                     ) {
                                         Text(
-                                            "Viggle v0.2.1 · 推荐六步 / CFG 1",
+                                            "Viggle v. 0.2.1. Recommended 6 Steps / CFG 1",
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             style = MaterialTheme.typography.bodySmall
                                         )
@@ -239,9 +239,9 @@ internal fun ImageInputAdapterOptionsPanel(
                                 }
                                 McaIconButton(
                                     contentDescription = if (adapter.inUse) {
-                                        "当前任务使用中，无法删除 ${adapter.name}"
+                                        "The current task is in use and cannot be deleted ${adapter.name}"
                                     } else {
-                                        "删除 ${adapter.name}"
+                                        "Delete ${adapter.name}"
                                     },
                                     onClick = { pendingLoraDeleteId = adapter.id },
                                     enabled = !adapter.inUse && !loraImporting,
@@ -261,9 +261,9 @@ internal fun ImageInputAdapterOptionsPanel(
                                 OutlinedTextField(
                                     value = selection.multiplierText,
                                     onValueChange = { onLoraMultiplierChange(adapter.id, it) },
-                                    label = { Text("倍率") },
+                                    label = { Text("Multiplier") },
                                     supportingText = {
-                                        Text(if (multiplierValid) "范围 -4 到 4" else "请输入 [-4, -0.01] 或 [0.01, 4]")
+                                        Text(if (multiplierValid) "Scope - 4 to 4" else "Please enter [-4, -0.01] or [0.01, 4]")
                                     },
                                     isError = !multiplierValid,
                                     singleLine = true,
@@ -272,7 +272,7 @@ internal fun ImageInputAdapterOptionsPanel(
                             }
                             if (adapter.inUse) {
                                 Text(
-                                    "当前图片任务正在使用此 LoRA，任务结束后可删除。",
+                                    "This LoRA is being used for the current picture job, which can be deleted after the job has ended.",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.bodySmall
                                 )
@@ -305,13 +305,13 @@ internal fun ImageInputAdapterOptionsPanel(
                     ) {
                         Icon(McaIcons.Add, contentDescription = null, modifier = Modifier.size(McaIconSize.S))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (textualInversionImporting) "导入中" else "导入")
+                        Text(if (textualInversionImporting) "Importing" else "Import")
                     }
                 }
                 if (textualInversionMessage.isNotBlank()) {
-                    val isError = textualInversionMessage.contains("失败") ||
-                        textualInversionMessage.contains("无效") ||
-                        textualInversionMessage.contains("已删除")
+                    val isError = (textualInversionMessage.contains("失败") || textualInversionMessage.contains("failed", ignoreCase = true)) ||
+                        (textualInversionMessage.contains("无效") || textualInversionMessage.contains("invalid", ignoreCase = true)) ||
+                        (textualInversionMessage.contains("已删除") || textualInversionMessage.contains("deleted", ignoreCase = true))
                     Text(
                         textualInversionMessage,
                         color = if (isError) {
@@ -324,7 +324,7 @@ internal fun ImageInputAdapterOptionsPanel(
                 }
                 if (textualInversions.isEmpty()) {
                     Text(
-                        "尚未导入 Textual Inversion",
+                        "Not yet imported Textual Inversion",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -345,9 +345,9 @@ internal fun ImageInputAdapterOptionsPanel(
                                 label = {
                                     Text(
                                         when {
-                                            selected -> "已启用"
-                                            compatible -> "启用"
-                                            else -> "格式不兼容"
+                                            selected -> "Enabled"
+                                            compatible -> "Enable"
+                                            else -> "Format Incompatibility"
                                         }
                                     )
                                 }
@@ -370,9 +370,9 @@ internal fun ImageInputAdapterOptionsPanel(
                             }
                             McaIconButton(
                                 contentDescription = if (artifact.inUse) {
-                                    "当前任务使用中，无法删除 ${artifact.name}"
+                                    "The current task is in use and cannot be deleted ${artifact.name}"
                                 } else {
-                                    "删除 ${artifact.name}"
+                                    "Delete ${artifact.name}"
                                 },
                                 onClick = { pendingTextualInversionDeleteId = artifact.id },
                                 enabled = !artifact.inUse && !textualInversionImporting,
@@ -418,15 +418,15 @@ internal fun ImageInputLivePreviewBatchPanel(
                         selected = livePreviewEnabled,
                         onClick = { onLivePreviewEnabledChange(!livePreviewEnabled) },
                         enabled = !ultraFixEnabled,
-                        label = { Text("实时预览") }
+                        label = { Text("Real-time preview") }
                     )
                     Text(
-                        "仅影响生成过程中的预览帧，不影响最终图片。",
+                        "Only the preview frame during the generation is affected, without prejudice to the final picture.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
                     if (livePreviewEnabled) {
-                        Text("预览间隔（步）", style = MaterialTheme.typography.labelMedium)
+                        Text("Preview interval (steps)", style = MaterialTheme.typography.labelMedium)
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items((1..10).toList()) { interval ->
                                 McaChip(
@@ -444,7 +444,7 @@ internal fun ImageInputLivePreviewBatchPanel(
                             )
                         if (showVaePreviewCostWarning) {
                             val vaePreviewPerformanceWarning =
-                                "每一步预览都会额外执行一次完整 VAE 解码，生成会明显变慢。"
+                                "The full VAE decoding will be performed extra for each step of the preview, and the generation will be significantly slower."
                             Text(
                                 vaePreviewPerformanceWarning,
                                 modifier = Modifier
@@ -460,7 +460,7 @@ internal fun ImageInputLivePreviewBatchPanel(
                 }
             }
             if (maxBatchCount > 1) {
-                Text("输出张数", style = MaterialTheme.typography.labelMedium)
+                Text("Number of output sheets", style = MaterialTheme.typography.labelMedium)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     // Batch is a product-level sequential coordinator feature for QNN/MNN, so
                     // expose every valid count instead of skipping 3/5/6/7.
@@ -476,19 +476,19 @@ internal fun ImageInputLivePreviewBatchPanel(
             }
             Text(
                 buildString {
-                    append("单次输出 ")
+                    append("Single Output ")
                     append(batchCount.coerceIn(1, maxBatchCount))
-                    append(" 张")
+                    append(" images")
                     if (supportsVaeTiling && vaeTilingEnabled) {
-                        append(" · VAE 分块 ")
+                        append(" • VAE segment ")
                         append(executionModel?.imageDefaultVaeTileSize ?: 512)
-                        append(" / 重叠 ")
+                        append(" / Overlap ")
                         append(executionModel?.imageDefaultVaeTileOverlap ?: 0.5)
                     }
                     if (supportsLivePreview && livePreviewEnabled) {
-                        append(" · 每 ")
+                        append(" • Each ")
                         append(livePreviewInterval.coerceIn(1, 10))
-                        append(" 步预览")
+                        append(" Step Preview")
                     }
                     if (supportsLora && selectedLoras.isNotEmpty()) {
                         append(" · LoRA ")
@@ -516,18 +516,18 @@ internal fun ImageInputDeleteDialogsPanel(
             if (adapter != null && !adapter.inUse) {
                 AlertDialog(
                     onDismissRequest = { pendingLoraDeleteId = null },
-                    title = { Text("删除 LoRA") },
-                    text = { Text("确定删除“${adapter.name}”吗？文件会从本机移除，此操作无法撤销。") },
+                    title = { Text("Delete LoRA") },
+                    text = { Text("Confirm Delete ${adapter.name}. The file will be removed from this machine and this operation cannot be revoked.") },
                     confirmButton = {
                         McaButton(style = McaButtonStyle.Text,
                             onClick = {
                                 pendingLoraDeleteId = null
                                 onDeleteLora(adapter.id)
                             }
-                        ) { Text("删除", color = MaterialTheme.colorScheme.error) }
+                        ) { Text("Delete", color = MaterialTheme.colorScheme.error) }
                     },
                     dismissButton = {
-                        McaButton(style = McaButtonStyle.Text,onClick = { pendingLoraDeleteId = null }) { Text("取消") }
+                        McaButton(style = McaButtonStyle.Text,onClick = { pendingLoraDeleteId = null }) { Text("Cancel") }
                     }
                 )
             }
@@ -537,19 +537,19 @@ internal fun ImageInputDeleteDialogsPanel(
             if (artifact != null && !artifact.inUse) {
                 AlertDialog(
                     onDismissRequest = { pendingTextualInversionDeleteId = null },
-                    title = { Text("删除 Textual Inversion") },
-                    text = { Text("确定删除“${artifact.name}”吗？文件会从本机移除，此操作无法撤销。") },
+                    title = { Text("Delete Textual Inversion") },
+                    text = { Text("Confirm Delete ${artifact.name}. The file will be removed from this machine and this operation cannot be revoked.") },
                     confirmButton = {
                         McaButton(style = McaButtonStyle.Text,
                             onClick = {
                                 pendingTextualInversionDeleteId = null
                                 onDeleteTextualInversion(artifact.id)
                             }
-                        ) { Text("删除", color = MaterialTheme.colorScheme.error) }
+                        ) { Text("Delete", color = MaterialTheme.colorScheme.error) }
                     },
                     dismissButton = {
                         McaButton(style = McaButtonStyle.Text,onClick = { pendingTextualInversionDeleteId = null }) {
-                            Text("取消")
+                            Text("Cancel")
                         }
                     }
                 )

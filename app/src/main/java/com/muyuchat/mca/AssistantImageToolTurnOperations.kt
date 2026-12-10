@@ -149,7 +149,7 @@ internal suspend fun handleAssistantImageToolTurn(
 ): Boolean {
     if (calls.isEmpty()) return false
     if (calls.size != 1) {
-        port.setPendingAssistantToolFailure("一次助手回复最多只能请求生成一张图片。")
+        port.setPendingAssistantToolFailure("An assistant can only ask for one picture at a time.")
         return true
     }
     val call = calls.single()
@@ -162,11 +162,11 @@ internal suspend fun handleAssistantImageToolTurn(
     }
     val sessionId = chatSessionId ?: port.activeChatSessionId()
     if (sessionId.isNullOrBlank() || cloudModelId.isNullOrBlank()) {
-        port.setPendingAssistantToolFailure("无法确定本次生图请求所属的对话或云端模型。")
+        port.setPendingAssistantToolFailure("It is not possible to determine the dialogue or cloud-based model to which this living chart is requested.")
         return true
     }
     if (imageModelBinding == null) {
-        port.setPendingAssistantToolFailure("请先在模型管理中选择一个可用的生图模型，再发送本轮消息。")
+        port.setPendingAssistantToolFailure("Please select an available biographic model in the model management before sending this round of messages.")
         return true
     }
     val effectivePromptResult = when (val promptResult = port.prepareAssistantImagePrompt(
@@ -178,7 +178,7 @@ internal suspend fun handleAssistantImageToolTurn(
         is ChatImagePromptBridge.Result.Prepared -> promptResult
         is ChatImagePromptBridge.Result.Failed -> {
             port.setPendingAssistantToolFailure(
-                "聊天模型未能把角色的图片描述整理成可执行提示词，未启动生图。请重试角色回复。原因：${promptResult.message}"
+                "The chat model failed to organize the character's picture description into an enforceable hint, without starting a raw map. Please try again to respond. Reason: ${promptResult.message}"
             )
             return true
         }
@@ -200,13 +200,13 @@ internal suspend fun handleAssistantImageToolTurn(
                 negativeResult.effectiveNegativePrompt?.trim()?.takeIf(String::isNotBlank)
                     ?: run {
                         port.setPendingAssistantToolFailure(
-                            "聊天模型未返回可用的英文负面提示词，未启动生图。请重试角色回复。"
+                            "The chat model does not return the available negative English hint, and no raw maps are started. Please try again to respond."
                         )
                         return true
                     }
             is ChatImagePromptBridge.Result.Failed -> {
                 port.setPendingAssistantToolFailure(
-                    "聊天模型未能把角色请求中的负面提示词整理成英文，未启动生图。请重试角色回复。原因：${negativeResult.message}"
+                    "The chat model failed to make the negative hints in the role request available in English, without starting the raw map. Please try again to respond. Reason: Z${negativeResult.message}"
                 )
                 return true
             }
@@ -238,7 +238,7 @@ internal suspend fun handleAssistantImageToolTurn(
                     // the image backend's built-in default (or no negative conditioning).
             is ChatImagePromptBridge.Result.Failed -> {
                 port.setPendingAssistantToolFailure(
-                    "聊天模型未能整理生图模型的默认负面提示词，未启动生图。请重试角色回复。原因：${modelNegativeResult.message}"
+                    "The chat model failed to organize the default negative hint for the raw image model, and the raw image was not activated. Please try again to respond. Reason: Z${modelNegativeResult.message}"
                 )
                 return true
             }
@@ -260,7 +260,7 @@ internal suspend fun handleAssistantImageToolTurn(
         id = requestId,
         prompt = effectivePromptResult.effectivePrompt,
         status = ChatGeneratedImageStatus.AWAITING_APPROVAL,
-        message = "角色请求生成一张图片。",
+        message = "Role requests to generate a picture.",
         origin = ChatGeneratedImageOrigin.ASSISTANT_TOOL,
         backendId = imageModelBinding.backend.name,
         modelId = imageModelBinding.modelId,
@@ -276,7 +276,7 @@ internal suspend fun handleAssistantImageToolTurn(
     )
     val imageSnapshot = port.buildChatImageRetrySnapshot(request, sessionId)
     if (imageSnapshot == null) {
-        port.setPendingAssistantToolFailure("所选生图模型已不可用，请先恢复模型后重新发送本轮消息。")
+        port.setPendingAssistantToolFailure("The selected biograph model is no longer available. Please restore the model and retransmit this round.")
         return true
     }
     val snapshottedRequest = request.copy(

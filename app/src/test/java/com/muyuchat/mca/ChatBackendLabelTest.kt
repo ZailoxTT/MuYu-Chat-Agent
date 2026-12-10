@@ -40,18 +40,18 @@ class ChatBackendLabelTest {
 
     @Test
     fun `llama cpp names its fixed transports`() {
-        assertEquals("GPU（全量）", backendLabel(ChatBackendFamily.LLAMA_CPP, "gpu"))
-        assertEquals("自动调配", backendLabel(ChatBackendFamily.LLAMA_CPP, "auto"))
-        assertEquals("自定义 GPU 层数", backendLabel(ChatBackendFamily.LLAMA_CPP, "custom"))
+        assertEquals("Full GPU", backendLabel(ChatBackendFamily.LLAMA_CPP, "gpu"))
+        assertEquals("Automatic", backendLabel(ChatBackendFamily.LLAMA_CPP, "auto"))
+        assertEquals("Custom GPU layers", backendLabel(ChatBackendFamily.LLAMA_CPP, "custom"))
         assertEquals("CPU", backendLabel(ChatBackendFamily.LLAMA_CPP, "cpu"))
         assertEquals("CPU", backendLabel(ChatBackendFamily.LLAMA_CPP, ""))
     }
 
     @Test
     fun `llama cpp reports a custom layer count when the id carries one`() {
-        assertEquals("自定义 GPU 层数（32）", backendLabel(ChatBackendFamily.LLAMA_CPP, "custom:32"))
-        assertEquals("自定义 GPU 层数（0）", backendLabel(ChatBackendFamily.LLAMA_CPP, "custom:0"))
-        assertEquals("自定义 GPU 层数（4096）", backendLabel(ChatBackendFamily.LLAMA_CPP, "custom:4096"))
+        assertEquals("Custom GPU layers (32)", backendLabel(ChatBackendFamily.LLAMA_CPP, "custom:32"))
+        assertEquals("Custom GPU layers (0)", backendLabel(ChatBackendFamily.LLAMA_CPP, "custom:0"))
+        assertEquals("Custom GPU layers (4096)", backendLabel(ChatBackendFamily.LLAMA_CPP, "custom:4096"))
     }
 
     @Test
@@ -75,8 +75,8 @@ class ChatBackendLabelTest {
     @Test
     fun `an unknown family echoes the runtime id and never returns an empty label`() {
         assertEquals("some-transport", backendLabel(ChatBackendFamily.UNKNOWN, "some-transport"))
-        assertEquals("默认", backendLabel(ChatBackendFamily.UNKNOWN, ""))
-        assertEquals("默认", backendLabel(ChatBackendFamily.UNKNOWN, "   "))
+        assertEquals("Default", backendLabel(ChatBackendFamily.UNKNOWN, ""))
+        assertEquals("Default", backendLabel(ChatBackendFamily.UNKNOWN, "   "))
     }
 
     @Test
@@ -127,7 +127,7 @@ class ChatBackendLabelTest {
                 "auto" -> "自动调配"
                 "custom" -> "自定义 GPU 层数"
                 else -> com.muyuchat.feature.chat.customGpuLayerCountFromBackendId(backendId)
-                    ?.let { "自定义 GPU 层数（$it）" }
+                    ?.let { "Custom GPU layers ($it）" }
                     ?: "CPU"
             }
             ChatBackendFamily.GENIEX_LLAMA_CPP -> when (backendId) {

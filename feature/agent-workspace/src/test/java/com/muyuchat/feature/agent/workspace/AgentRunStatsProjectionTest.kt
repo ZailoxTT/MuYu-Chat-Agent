@@ -96,7 +96,7 @@ class AgentRunStatsProjectionTest {
         assertEquals("0%", formatRunContextPercent(0))
         assertEquals("1%", formatRunContextPercent(1))
         assertNull(formatRunContextPercent(null))
-        assertEquals("缓存命中 37%", formatRunCacheHitPercent(37))
+        assertEquals("Cache Killed 37%", formatRunCacheHitPercent(37))
         assertNull(formatRunCacheHitPercent(null))
     }
 

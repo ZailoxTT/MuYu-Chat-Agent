@@ -2,13 +2,11 @@ package com.muyuchat.api.local
 
 /**
  * The built-in Local API chat page served at GET / and GET /index.html.
- *
- * Moved verbatim out of [McaLoopbackServer]. The HTML is one raw string literal, so it is
- * byte-for-byte what the server always served; only the declaration moved.
+
  */
 internal fun mcaLocalApiChatPageHtml(): String = """
         <!doctype html>
-        <html lang="zh-CN">
+        <html lang="en">
         <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -235,30 +233,30 @@ internal fun mcaLocalApiChatPageHtml(): String = """
                     <div>
                         <h1>MCA Web Chat</h1>
                         <div class="sub">
-                            <span class="status"><span class="dot"></span><span id="modelText">连接中...</span></span>
-                            <span id="apiText"> 请填写 MCA 页面显示的 API Key</span>
+                            <span class="status"><span class="dot"></span><span id="modelText">Connecting…</span></span>
+                            <span id="apiText"> Enter the API key shown in MCA.</span>
                         </div>
                     </div>
                     <div class="keybar">
                         <input id="apiKey" type="password" placeholder="API Key">
-                        <button class="secondary" id="saveKey">保存 Key</button>
-                        <button class="secondary" id="clearChat">清空</button>
+                        <button class="secondary" id="saveKey">Save key</button>
+                        <button class="secondary" id="clearChat">Clear chat</button>
                     </div>
                 </header>
                 <main id="messages" class="messages">
                     <div class="empty">
-                        在手机 MCA 中开启“开放端口”后，这个页面就可以从电脑访问手机端本地模型。<br>
-                        这里不会调用云端推理，消息会发送到当前手机上的 MCA 服务。
+                        Enable Open port in MCA on your phone to use its local model from this page.<br>
+                        MCA runs these requests locally on your phone.
                     </div>
                 </main>
                 <div class="composer">
                     <div class="compose-main">
                         <div id="attachments" class="attachments"></div>
-                        <textarea id="input" placeholder="输入消息，Enter 发送，Shift + Enter 换行"></textarea>
+                        <textarea id="input" placeholder="Type a message. Enter to send, Shift+Enter for a new line."></textarea>
                     </div>
-                    <button class="secondary" id="pickImage">图片</button>
-                    <button id="send">发送</button>
-                    <button id="stop" class="danger" disabled>停止</button>
+                    <button class="secondary" id="pickImage">Image</button>
+                    <button id="send">Send</button>
+                    <button id="stop" class="danger" disabled>Stop</button>
                     <input id="imageInput" type="file" accept="image/*" multiple hidden>
                 </div>
             </div>
@@ -289,7 +287,7 @@ internal fun mcaLocalApiChatPageHtml(): String = """
                     chatMessages = [];
                     pendingImages = [];
                     renderAttachments();
-                    messagesEl.innerHTML = '<div class="empty">对话已清空。</div>';
+                    messagesEl.innerHTML = '<div class="empty">Chat cleared.</div>';
                 };
                 stopBtn.onclick = async function () {
                     if (controller) controller.abort();
@@ -326,7 +324,7 @@ internal fun mcaLocalApiChatPageHtml(): String = """
 
                 async function loadModels() {
                     if (!apiKeyInput.value.trim()) {
-                        modelText.textContent = '未填写 Key';
+                        modelText.textContent = 'API key missing';
                         return;
                     }
                     try {
@@ -334,12 +332,12 @@ internal fun mcaLocalApiChatPageHtml(): String = """
                         if (!res.ok) throw new Error('HTTP ' + res.status);
                         var json = await res.json();
                         var first = json.data && json.data.length ? json.data[0] : null;
-                        modelText.textContent = first ? (first.display_name || first.id) : '未发现模型';
+                        modelText.textContent = first ? (first.display_name || first.id) : 'No model found';
                         var visionReady = first && first.vision_ready;
-                        apiText.textContent = visionReady ? ' 已连接本机 MCA API · 识图就绪' : ' 已连接本机 MCA API';
+                        apiText.textContent = visionReady ? ' Connected to MCA API · Image input ready' : ' Connected to MCA API';
                     } catch (error) {
-                        modelText.textContent = '连接失败';
-                        apiText.textContent = ' 请检查 Key、手机端开放端口和同网段网络';
+                        modelText.textContent = 'Connection failed';
+                        apiText.textContent = ' Check your API key, the phone’s open port, and your network connection.';
                     }
                 }
 
@@ -360,7 +358,7 @@ internal fun mcaLocalApiChatPageHtml(): String = """
                     var details = document.createElement('details');
                     details.className = 'reasoning';
                     var summary = document.createElement('summary');
-                    summary.textContent = '思考过程';
+                    summary.textContent = 'Reasoning';
                     var body = document.createElement('div');
                     details.appendChild(summary);
                     details.appendChild(body);
@@ -400,22 +398,22 @@ internal fun mcaLocalApiChatPageHtml(): String = """
                     return new Promise(function (resolve, reject) {
                         var reader = new FileReader();
                         reader.onload = function () { resolve(String(reader.result || '')); };
-                        reader.onerror = function () { reject(reader.error || new Error('图片读取失败')); };
+                        reader.onerror = function () { reject(reader.error || new Error('Could not read the image')); };
                         reader.readAsDataURL(file);
                     });
                 }
 
                 async function addImageFile(file) {
                     if (!file || !file.type || !file.type.startsWith('image/')) {
-                        alert('请选择图片文件');
+                        alert('Select an image file');
                         return;
                     }
                     if (file.size > maxImageBytes) {
-                        alert('单张图片不能超过 8 MB');
+                        alert('Each image must be 8 MB or smaller');
                         return;
                     }
                     if (pendingImages.length >= maxImagesPerTurn) {
-                        alert('每轮最多发送 4 张图片');
+                        alert('Attach up to four images per message');
                         return;
                     }
                     pendingImages.push({
@@ -438,10 +436,10 @@ internal fun mcaLocalApiChatPageHtml(): String = """
                     var imagesToSend = pendingImages.slice();
                     if ((!text && imagesToSend.length === 0) || sendBtn.disabled) return;
                     if (!apiKeyInput.value.trim()) {
-                        alert('请先填写 MCA 页面里的 API Key');
+                        alert('Enter the API key shown in MCA first');
                         return;
                     }
-                    var effectiveText = text || '请描述这张图片。';
+                    var effectiveText = text || 'Describe this image.';
                     var contentParts = [];
                     if (effectiveText) contentParts.push({ type: 'text', text: effectiveText });
                     imagesToSend.forEach(function (image) {
@@ -456,7 +454,7 @@ internal fun mcaLocalApiChatPageHtml(): String = """
                     inputEl.value = '';
                     pendingImages = [];
                     renderAttachments();
-                    addBubble('user', effectiveText + (imagesToSend.length ? '\n[已附加 ' + imagesToSend.length + ' 张图片]' : ''));
+                    addBubble('user', effectiveText + (imagesToSend.length ? '\n[Images attached: ' + imagesToSend.length + ']' : ''));
                     chatMessages.push(userMessage);
                     var reasoningBody = null;
                     var reasoningText = '';
@@ -492,7 +490,7 @@ internal fun mcaLocalApiChatPageHtml(): String = """
                                 try {
                                     var json = JSON.parse(data);
                                     if (json.error) {
-                                        assistantText += '\n[错误] ' + json.error;
+                                        assistantText += '\n[Error] ' + json.error;
                                     } else {
                                         var delta = (((json.choices || [])[0] || {}).delta || {});
                                         var reasoning = delta.reasoning_content || '';
@@ -511,7 +509,7 @@ internal fun mcaLocalApiChatPageHtml(): String = """
                         chatMessages.push({ role: 'assistant', content: assistantText });
                     } catch (error) {
                         if (error.name !== 'AbortError') {
-                            assistantBubble.textContent = assistantText || ('请求失败：' + error.message);
+                            assistantBubble.textContent = assistantText || ('Request failed: ' + error.message);
                         }
                     } finally {
                         setBusy(false);

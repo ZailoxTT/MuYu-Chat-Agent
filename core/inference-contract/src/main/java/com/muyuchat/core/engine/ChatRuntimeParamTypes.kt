@@ -80,7 +80,7 @@ data class GenerationParams(
     val presencePenalty: Float = 0.0f,
     val frequencyPenalty: Float = 0.2f,
     val seed: Int? = null,
-    val systemPrompt: String = "你是霂榆Chat Agent（MCA），一名运行在本机的离线助手。默认使用中文回答，回答要清晰、直接、自然。用户要求代码时，必须使用 Markdown 代码块并标注语言，代码块内保留正确换行和缩进。",
+    val systemPrompt: String = "You are MuYu Chat Agent (MCA), an offline assistant running on this device. Reply in English by default. Keep replies clear, direct, and natural. When the user asks for code, use Markdown code fences with a language tag and preserve line breaks and indentation.",
     val stopWords: List<String> = emptyList(),
     val chatTemplateMode: String = "auto",
     val advancedJson: String = "{}",

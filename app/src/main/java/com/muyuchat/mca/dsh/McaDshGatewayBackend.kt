@@ -881,7 +881,7 @@ internal class McaDshGatewayBackend(
 
     private fun mapCloudError(message: String): DshModelEvent.Failed {
         val text = message.trim().ifBlank { "The cloud model request failed." }
-        if (text.contains("未配置")) {
+        if (text.contains("not configured", ignoreCase = true) || text.contains("未配置")) {
             return failure(DshAdapterErrorCodes.CLOUD_NOT_CONFIGURED, text, retryable = false)
         }
         val status = HTTP_STATUS_REGEX.find(text)?.groupValues?.get(1)?.toIntOrNull()
@@ -975,6 +975,6 @@ internal class McaDshGatewayBackend(
             "CNC_ALREADY_CANCELLED"
         )
 
-        val HTTP_STATUS_REGEX = Regex("接口错误\\s+(\\d{3})")
+        val HTTP_STATUS_REGEX = Regex("(?:HTTP error|接口错误)\\s+(\\d{3})", RegexOption.IGNORE_CASE)
     }
 }

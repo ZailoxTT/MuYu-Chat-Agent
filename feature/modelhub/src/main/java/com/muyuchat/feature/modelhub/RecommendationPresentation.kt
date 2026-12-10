@@ -11,7 +11,7 @@ import java.util.Locale
 
 private const val QWEN_IMAGE_21_RECOMMENDATION_ID = "qwen_image_21_mnn_opencl"
 private const val QWEN_IMAGE_21_SIZE_LINE =
-    "尺寸：MNN 已验证 21 个组合。Standard（7 种比例）：512×512、576×448、448×576、640×416、416×640、672×384、384×672；Fast：384×384、448×320、320×448、480×320、320×480、512×288、288×512；Tiny：320×320、384×288、288×384、384×256、256×384、416×256、256×416。默认 512×512；官方原始模型的 2K 示例需要另一套高分辨率运行包。"
+    "Dimensions: MNN 21 combinations verified. Standard (7 ratios): 512 x 512, 576 x 448, 448 x 576, 640 x 416, 416 x 640, 672 x 384, 384 x 672; Fast: 384 x 384, 448 x 320, 320 x 448, 480 x 320, 320 x 480, 512 x 288, 288 x 512; Tiny: 320 x 320, 384 x 288, 288, 288 x 288, 288 x 384, 384 x 256, 256 x 384, 416 x 256, 256 x 416. Default 512 x 512; another high resolution operational package is required for the official original model 2K."
 
 internal fun recommendationSpecificationLine(model: ModelScopeRecommendedModel): String {
     val format = when {
@@ -26,7 +26,7 @@ internal fun recommendationSpecificationLine(model: ModelScopeRecommendedModel):
         model.recommendedFileName.endsWith(".safetensors", ignoreCase = true) -> "Safetensors"
         else -> "GGUF"
     }
-    return "格式：" + listOf(format, model.parameterScale, model.quant)
+    return "Format: " + listOf(format, model.parameterScale, model.quant)
         .filter { it.isNotBlank() }.distinct().joinToString(" · ")
 }
 
@@ -34,10 +34,10 @@ internal fun recommendationCapabilityLine(model: ModelScopeRecommendedModel): St
     if (model.status == RecommendedModelStatus.IN_DEVELOPMENT ||
         model.plannedImageAccelerator == ImageEngineAccelerator.MEDIATEK_NPU
     ) {
-        return "Anima 文生图"
+        return "Anima & Vincent"
     }
     if (model.status == RecommendedModelStatus.PENDING_INTEGRATION) {
-        return "MCA 暂不支持此模型"
+        return "MCA does not support this model for the time being"
     }
     model.imageEngineBundle?.let { bundle ->
         val profile = bundle.executionProfile
@@ -53,13 +53,13 @@ internal fun recommendationCapabilityLine(model: ModelScopeRecommendedModel): St
             model.mnnModelBundle?.components?.any {
                 it.required && it.fileName.substringAfterLast('/') == "visual.mnn"
             } == true ||
-            "图文聊天" in model.tags
+            "Image and text chat" in model.tags
         )
     return when {
         hasVision && model.visionModelBundle?.downloadProjectorByDefault == false ->
-            "文本聊天 · 图片理解需另下视觉组件"
-        hasVision -> "文本聊天 · 图片理解"
-        else -> "文本聊天"
+            "Text chat. Picture understanding requires a visual component"
+        hasVision -> "Text chats. Picture understanding"
+        else -> "Text Chat"
     }
 }
 
@@ -76,11 +76,11 @@ internal fun recommendationDownloadSizeLine(
     model: ModelScopeRecommendedModel,
     sizeBytes: Long?
 ): String = when {
-    model.status == RecommendedModelStatus.IN_DEVELOPMENT -> "下载大小：模型包发布后提供"
-    model.remoteImageBundle != null -> "下载大小：固定约 1.8 GB / 动态约 3.3 GB（默认动态包）"
-    model.manualImportRequired -> "下载大小：手动导入约 1.8–3.3 GB"
-    sizeBytes != null -> "下载大小：约 ${formatBytes(sizeBytes)}"
-    else -> "下载大小：见文件列表"
+    model.status == RecommendedModelStatus.IN_DEVELOPMENT -> "Download size: provided after model package release"
+    model.remoteImageBundle != null -> "Download size: Fixed around 1.8 GB/ Dynamic about 3.3 GB (default dynamic package)"
+    model.manualImportRequired -> "Download size: Manual import about 1.8–3.3 GB"
+    sizeBytes != null -> "Download size: about ${formatBytes(sizeBytes)}"
+    else -> "Download size: see list of files"
 }
 
 /**
@@ -105,24 +105,26 @@ internal fun recommendationRuntimeCompatibilityLine(
     if (device.isEmpty() || required.intersect(device).isNotEmpty()) return null
     val requiredLabel = required.joinToString(" / ")
     val deviceLabel = device.joinToString(" / ")
-    return "运行库仅支持 $requiredLabel；此设备支持 $deviceLabel，无法在此设备运行。"
+    return "Run library only supported $requiredLabel;this device supports $deviceLabel, cannot run on this device."
 }
 
 /** Plain-language copy for an unavailable backend variant. */
 internal fun recommendationDownloadBlockLine(reason: String?): String {
     val value = reason?.trim().orEmpty()
-    if (value.isBlank()) return "当前没有可下载的模型文件。"
+    if (value.isBlank()) return "No downloadable model file is available at this time."
     return when {
-        value.contains("没有可确认的 E4B LiteRT-LM Qualcomm") ->
-            "当前没有此型号的 Qualcomm NPU 版本，可选择 CPU 或 GPU 版本。"
-        value.contains("没有可确认的 Qualcomm LiteRT-LM") ->
-            "当前没有此型号的 Qualcomm NPU 版本，可选择 CPU 或 GPU 版本。"
+        value.contains("没有可确认的 E4B LiteRT-LM Qualcomm") ||
+            value.contains("E4B LiteRT-LM Qualcomm", ignoreCase = true) ->
+            "There is no Qualcomm NPU version of this model. Choose a CPU or GPU version."
+        value.contains("没有可确认的 Qualcomm LiteRT-LM") ||
+            value.contains("Qualcomm LiteRT-LM", ignoreCase = true) ->
+            "There is no Qualcomm NPU version of this model. Choose a CPU or GPU version."
         else -> value
     }
 }
 
 internal fun recommendationNpuImageSectionDescription(): String =
-    "已接入的骁龙 QNN / HTP 生图模型与待开发的天玑 Anima 模型包。"
+    "Snapdragon QNN/HTP image generation models and upcoming Dimensity Anima model packages."
 
 /** Only files in the default download plan count; optional add-ons must not inflate the card. */
 internal fun recommendationDownloadSizeBytes(model: ModelScopeRecommendedModel): Long? {

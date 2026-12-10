@@ -184,7 +184,7 @@ class ResumableDownloaderTest {
                         .download(remote, temp, final)
                 }.exceptionOrNull()
 
-                assertTrue(error?.message.orEmpty().contains("校验失败"))
+                assertTrue(error?.message.orEmpty().contains("verification failed"))
                 assertFalse(temp.exists())
                 assertFalse(final.exists())
             } finally {
@@ -215,7 +215,7 @@ class ResumableDownloaderTest {
                         .download(remote, temp, final)
                 }.exceptionOrNull()
 
-                assertTrue(error?.message.orEmpty().contains("内容为空"))
+                assertTrue(error?.message.orEmpty().contains("empty file"))
                 assertFalse("An empty response must never become a completed model", final.exists())
             } finally {
                 tempDir.deleteRecursively()

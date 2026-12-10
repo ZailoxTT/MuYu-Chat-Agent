@@ -33,7 +33,7 @@ class DshFailureProjectionTest {
         )
         assertTrue(projection.runtimeExited)
         assertTrue(projection.retryable)
-        assertEquals("重新启动", projection.primaryActionLabel)
+        assertEquals("Restart", projection.primaryActionLabel)
         assertTrue(projection.title.contains("退出"))
     }
 

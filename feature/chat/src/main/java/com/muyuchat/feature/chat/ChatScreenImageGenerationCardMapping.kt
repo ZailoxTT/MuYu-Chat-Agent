@@ -337,7 +337,7 @@ internal fun chatGeneratedImageUiState(
     imageCount > 0 -> ChatGeneratedImageUiState.RESULT
     job?.failed == true -> ChatGeneratedImageUiState.FAILED
     job != null && !job.terminal -> ChatGeneratedImageUiState.RUNNING
-    job?.terminal == true && job.statusLabel == "已取消" -> ChatGeneratedImageUiState.CANCELLED
+    job?.terminal == true && job.statusLabel in setOf("Cancelled", "已取消") -> ChatGeneratedImageUiState.CANCELLED
     job?.terminal == true && job.failed -> ChatGeneratedImageUiState.FAILED
     job?.terminal == true -> ChatGeneratedImageUiState.MISSING_RESULT
     request.status == ChatGeneratedImageStatus.FAILED -> ChatGeneratedImageUiState.FAILED
@@ -352,8 +352,8 @@ internal fun chatGeneratedImageUiState(
 internal fun chatGeneratedImageModelLabel(request: ChatGeneratedImageRequest): String? {
     val model = request.modelName?.trim()?.takeIf(String::isNotBlank)
     val backend = when (request.backendId?.trim()?.uppercase()) {
-        "LOCAL" -> "本地"
-        "CLOUD" -> "云端"
+        "LOCAL" -> "Local"
+        "CLOUD" -> "Cloud"
         else -> null
     }
     return listOfNotNull(model, backend).joinToString(" · ").takeIf(String::isNotBlank)

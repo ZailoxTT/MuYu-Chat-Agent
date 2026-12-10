@@ -32,26 +32,27 @@ import com.muyuchat.core.engine.Role
  */
 internal fun List<ChatMessage>.chatTitle(): String {
     val userText = firstOrNull { it.role == Role.USER }?.content.orEmpty()
-    val fileName = ATTACHMENT_FILE_PATTERN.find(userText)?.groupValues?.getOrNull(1)
-    val imageName = ATTACHMENT_IMAGE_PATTERN.find(userText)?.groupValues?.getOrNull(1)
+    val fileName = attachmentFileHeader.find(userText)?.groupValues?.getOrNull(1)
+    val imageName = attachmentImageHeader.find(userText)?.groupValues?.getOrNull(1)
     val raw = userText
         .lineSequence()
         .map { it.trim() }
         .firstOrNull { line ->
             line.isNotBlank() &&
                 !isUnsafeChatTitleLine(line) &&
-                !line.startsWith("【上传文件：") &&
-                !line.startsWith("【上传图片：") &&
+                !attachmentFileHeader.containsMatchIn(line) &&
+                !attachmentImageHeader.containsMatchIn(line) &&
+                line != FILE_ATTACHMENT_TRUNCATION_NOTICE &&
                 !line.startsWith("（文件较大")
         }
-        ?: fileName?.let { "文件问答：$it" }
-        ?: imageName?.let { "图片：$it" }
-        ?: "新对话"
+        ?: fileName?.let { "File Q&A: $it" }
+        ?: imageName?.let { "Image: $it" }
+        ?: "New chat"
     val compact = raw
         .replace(CHAT_TITLE_MARKDOWN_PATTERN, "")
         .replace(WHITESPACE_PATTERN, " ")
         .trim()
-    return compact.ifBlank { "新对话" }.let { if (it.length > 28) it.take(28) + "..." else it }
+    return compact.ifBlank { "New chat" }.let { if (it.length > 28) it.take(28) + "..." else it }
 }
 
 internal fun safeChatExportTitle(raw: String?): String {
@@ -104,8 +105,6 @@ internal fun isUnsafeChatTitleLine(value: String): Boolean {
 
 // P02a: Regex compilation is independent of user text. Keep these immutable Regex objects
 // reusable while retaining the original matching order and rule bodies in the functions above.
-private val ATTACHMENT_FILE_PATTERN = Regex("""【上传文件：([^】]+)】""")
-private val ATTACHMENT_IMAGE_PATTERN = Regex("""【上传图片：([^】]+)】""")
 private val CHAT_TITLE_MARKDOWN_PATTERN = Regex("""[#>*`_\[\]()]""")
 private val WHITESPACE_PATTERN = Regex("""\s+""")
 private val EXPORT_TITLE_CONTROL_PATTERN = Regex("[\\u0000-\\u001F\\u007F]")

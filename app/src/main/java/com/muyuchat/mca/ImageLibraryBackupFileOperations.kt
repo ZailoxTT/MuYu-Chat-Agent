@@ -35,15 +35,15 @@ internal fun validateImageLibraryBackupCompressionBudget(
     uncompressedBytes: Long
 ) {
     if (compressedBytes < 0L || uncompressedBytes < 0L) {
-        throw ImageLibraryBackupFormatException("备份压缩大小无效")
+        throw ImageLibraryBackupFormatException("Backup compression size invalid")
     }
     if (compressedBytes > ImageLibraryBackupLimits.MAX_COMPRESSED_ARCHIVE_BYTES) {
-        throw ImageLibraryBackupFormatException("备份压缩文件超过大小限制")
+        throw ImageLibraryBackupFormatException("Backup compression file exceeding size limit")
     }
     if (uncompressedBytes >= ImageLibraryBackupLimits.MIN_RATIO_CHECK_BYTES) {
         val ratioLimit = compressedBytes * ImageLibraryBackupLimits.MAX_COMPRESSION_RATIO
         if (compressedBytes == 0L || uncompressedBytes > ratioLimit) {
-            throw ImageLibraryBackupFormatException("备份压缩比超过安全限制")
+            throw ImageLibraryBackupFormatException("Backup compressions exceed security limits")
         }
     }
 }
@@ -62,7 +62,7 @@ internal fun requiredImageLibraryImportSpaceBytes(expectedImageBytes: Long): Lon
 internal fun validateImageLibraryImportSpaceBudget(expectedImageBytes: Long, usableBytes: Long) {
     val requiredBytes = requiredImageLibraryImportSpaceBytes(expectedImageBytes)
     if (usableBytes < requiredBytes) {
-        throw IOException("设备可用存储空间不足，无法安全恢复图片备份")
+        throw IOException("The equipment has insufficient storage space to safely restore photo backups")
     }
 }
 

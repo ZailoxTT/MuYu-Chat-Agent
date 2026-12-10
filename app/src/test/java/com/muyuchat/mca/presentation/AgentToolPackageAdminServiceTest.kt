@@ -70,7 +70,7 @@ class AgentToolPackageAdminServiceTest {
     @Test
     fun `the failure copy matches the coordinator fallback`() {
         assertEquals("TOOL_PACKAGE_ADMIN_FAILED", AgentToolPackageAdminService.FAILURE_CODE)
-        assertEquals("工具包列表暂时无法载入，请稍后重试。", AgentToolPackageAdminService.FAILURE_MESSAGE)
-        assertEquals("只读宿主操作", AgentToolPackageAdminService.READ_ONLY_SIDE_EFFECT_SUMMARY)
+        assertEquals("The Toolkit list cannot be loaded for the time being, please try again later.", AgentToolPackageAdminService.FAILURE_MESSAGE)
+        assertEquals("Read-only host operations", AgentToolPackageAdminService.READ_ONLY_SIDE_EFFECT_SUMMARY)
     }
 }

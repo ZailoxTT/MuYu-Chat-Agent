@@ -119,7 +119,7 @@ internal fun parseContextAssemblyTrace(raw: String?): ContextTraceDetail? {
 internal fun ContextAssemblyTraceDialog(trace: ContextTraceDetail, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("本轮上下文来源") },
+        title = { Text("Source of the context of the current round") },
         text = {
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
@@ -128,27 +128,27 @@ internal fun ContextAssemblyTraceDialog(trace: ContextTraceDetail, onDismiss: ()
             ) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("检索方式：${if (trace.retrievalType == "lexical") "词法匹配 (lexical)" else trace.retrievalType}",
+                        Text("Retrieving method: ${if (trace.retrievalType == "lexical") "Hyphenation Match (lexical)" else trace.retrievalType}",
                             style = MaterialTheme.typography.bodySmall)
-                        Text("动态上下文预算：${trace.tokenBudget} tokens", style = MaterialTheme.typography.bodySmall)
+                        Text("Dynamic context budget: ${trace.tokenBudget} tokens", style = MaterialTheme.typography.bodySmall)
                         if (trace.omittedSourceCount > 0) {
-                            Text("另有 ${trace.omittedSourceCount} 条来源未保存详情", style = MaterialTheme.typography.bodySmall)
+                            Text("There's something else ${trace.omittedSourceCount} The source is not saved in detail", style = MaterialTheme.typography.bodySmall)
                         }
                         SelectionContainer {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("角色提示词 SHA-256：${trace.rolePromptHash}", style = MaterialTheme.typography.labelSmall)
-                                Text("组装上下文 SHA-256：${trace.assembledHash}", style = MaterialTheme.typography.labelSmall)
+                                Text("Role phrase SHA-256: ${trace.rolePromptHash}", style = MaterialTheme.typography.labelSmall)
+                                Text("Context of assembly SHA-256: ${trace.assembledHash}", style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
                 }
-                contextTraceSection("世界书 · 已选", trace.selectedWorldBooks, isKnowledge = false)
-                contextTraceSection("世界书 · 已跳过", trace.skippedWorldBooks, isKnowledge = false)
-                contextTraceSection("知识库 · 已选", trace.selectedKnowledge, isKnowledge = true)
-                contextTraceSection("知识库 · 已跳过", trace.skippedKnowledge, isKnowledge = true)
+                contextTraceSection("World Books Selected", trace.selectedWorldBooks, isKnowledge = false)
+                contextTraceSection("World Books .. Skipped", trace.skippedWorldBooks, isKnowledge = false)
+                contextTraceSection("Knowledge base selected", trace.selectedKnowledge, isKnowledge = true)
+                contextTraceSection("Knowledge base: Skipped", trace.skippedKnowledge, isKnowledge = true)
             }
         },
-        confirmButton = { McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("关闭") } }
+        confirmButton = { McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("Close") } }
     )
 }
 
@@ -164,29 +164,29 @@ private fun androidx.compose.foundation.lazy.LazyListScope.contextTraceSection(
     }
     if (sources.isEmpty()) {
         item {
-            Text("无", style = MaterialTheme.typography.bodySmall,
+            Text("None", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     } else {
         items(sources) { source ->
             Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(if (isKnowledge) "知识块 ${source.sourceId}" else "条目 ${source.sourceId}",
+                Text(if (isKnowledge) "Knowledge Block ${source.sourceId}" else "Entry ${source.sourceId}",
                     style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                 SelectionContainer {
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(if (isKnowledge) "知识库：${source.ownerId} · 文档：${source.scope}" else
-                            "世界书：${source.ownerId} · 范围：${source.scope}",
+                        Text(if (isKnowledge) "Knowledge base: ${source.ownerId} • Documents: ${source.scope}" else
+                            "World Book: ${source.ownerId} Scope: ${source.scope}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("原因：${contextTraceReasonLabel(source.reason)} (${source.reason}) · " +
-                            "估算 ${source.estimatedTokens} tokens" +
-                            (source.lexicalScore?.let { " · 词法分数 $it" } ?: ""),
+                        Text("Reason: ${contextTraceReasonLabel(source.reason)} (${source.reason}) · " +
+                            "Estimate ${source.estimatedTokens} tokens" +
+                            (source.lexicalScore?.let { " · • Phrase fractions $it" } ?: ""),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(source.excerpt, style = MaterialTheme.typography.bodySmall)
                         if (source.excerptTruncated) {
-                            Text("节选已截断 · 完整内容 SHA-256：${source.excerptSha256.orEmpty()}",
+                            Text("Excerpt interrupted. Full SHA-256: ${source.excerptSha256.orEmpty()}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -198,10 +198,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.contextTraceSection(
 }
 
 private fun contextTraceReasonLabel(reason: String): String = when (reason) {
-    "constant" -> "常驻条目"
-    "keyword" -> "关键词命中"
-    "budget" -> "预算不足"
-    "lexical_match" -> "词法匹配"
-    "budget_or_limit" -> "预算或条数限制"
-    else -> "来源判定"
+    "constant" -> "Resident Entry"
+    "keyword" -> "Keyword hit"
+    "budget" -> "Insufficient budget"
+    "lexical_match" -> "Phrase Matching"
+    "budget_or_limit" -> "Budget or article limitation"
+    else -> "Source determination"
 }

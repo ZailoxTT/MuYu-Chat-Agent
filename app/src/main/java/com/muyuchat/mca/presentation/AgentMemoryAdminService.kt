@@ -205,14 +205,14 @@ class AgentMemoryAdminService(
                         persistence.findSpace(spaceId)
                             ?: return@withContext AgentMemoryExportResult.Rejected(
                                 EXPORT_EMPTY_CODE,
-                                "要导出的记忆空间不存在。"
+                                "The memory space to export does not exist."
                             )
                     }
                 }
                 if (spaces.isEmpty()) {
                     return@withContext AgentMemoryExportResult.Rejected(
                         EXPORT_EMPTY_CODE,
-                        "没有可导出的记忆空间。"
+                        "There is no room to export memory."
                     )
                 }
                 var totalItems = 0
@@ -222,7 +222,7 @@ class AgentMemoryAdminService(
                     if (totalItems + count > MAX_EXPORT_ITEMS) {
                         return@withContext AgentMemoryExportResult.Rejected(
                             EXPORT_LIMIT_CODE,
-                            "一次最多导出 $MAX_EXPORT_ITEMS 条记忆。"
+                            "${MAX_EXPORT_ITEMS} at a time to export memory at most."
                         )
                     }
                     val items = ArrayList<com.muyuchat.mca.agent.memory.AgentMemoryItemRecord>()
@@ -262,7 +262,7 @@ class AgentMemoryAdminService(
                 if (json.toByteArray(Charsets.UTF_8).size > MAX_PACKAGE_BYTES) {
                     return@withContext AgentMemoryExportResult.Rejected(
                         EXPORT_LIMIT_CODE,
-                        "导出的记忆包超过 ${MAX_PACKAGE_BYTES / 1024} KiB 上限。"
+                        "The exported memory package exceeds the limit of ${MAX_PACKAGE_BYTES / 1024} KiB."
                     )
                 }
                 AgentMemoryExportResult.Exported(
@@ -275,7 +275,7 @@ class AgentMemoryAdminService(
             } catch (_: Throwable) {
                 AgentMemoryExportResult.Rejected(
                     EXPORT_FAILED_CODE,
-                    "记忆导出失败，请稍后重试。"
+                    "Memory export failed. Please try again later."
                 )
             }
         }
@@ -285,13 +285,13 @@ class AgentMemoryAdminService(
             if (packageJson.toByteArray(Charsets.UTF_8).size > MAX_PACKAGE_BYTES) {
                 return@withContext AgentMemoryImportResult.Rejected(
                     IMPORT_LIMIT_CODE,
-                    "记忆包超过 ${MAX_PACKAGE_BYTES / 1024} KiB 上限。"
+                    "The memory pack exceeded the ${MAX_PACKAGE_BYTES / 1024} KiB ceiling."
                 )
             }
             val parsed = parseImportPackage(packageJson)
                 ?: return@withContext AgentMemoryImportResult.Rejected(
                     IMPORT_INVALID_CODE,
-                    "记忆包格式不正确或超出限制。"
+                    "The memory package format is incorrect or beyond the limit."
                 )
             var spacesCreated = 0
             var itemsStored = 0
@@ -358,7 +358,7 @@ class AgentMemoryAdminService(
                     itemsStored,
                     deduplicated,
                     IMPORT_FAILED_CODE,
-                    "记忆导入中断，已写入的空间和条目已保留。"
+                    "Memory import aborted, and the spaces and entries that were written were preserved."
                 )
             }
             AgentMemoryImportResult.Imported(
@@ -617,12 +617,12 @@ class AgentMemoryAdminService(
         val batch = pendingMutex.withLock { pendingBatches[spaceId] }
             ?: return@withContext AgentMemoryCandidateDecisionResult.Rejected(
                 code = AgentMemoryErrorCodes.CANDIDATE_INVALID,
-                safeMessage = "没有待审核的提取候选。"
+                safeMessage = "There are no pending nominations."
             )
         val selected = selectFromBatch(batch, candidateIds)
             ?: return@withContext AgentMemoryCandidateDecisionResult.Rejected(
                 code = AgentMemoryErrorCodes.CANDIDATE_INVALID,
-                safeMessage = "所选候选不属于本次提取结果。"
+                safeMessage = "The candidate selected is not a result of this exercise."
             )
         val approval = itemsApproval(spaceId, AgentMemoryWriteReason.USER_EXTRACT_ACCEPT)
         val commit = extractor.commit(spaceId, selected, approval)
@@ -672,12 +672,12 @@ class AgentMemoryAdminService(
         val batch = pendingMutex.withLock { pendingBatches[spaceId] }
             ?: return@withContext AgentMemoryCandidateDecisionResult.Rejected(
                 code = AgentMemoryErrorCodes.CANDIDATE_INVALID,
-                safeMessage = "没有待审核的提取候选。"
+                safeMessage = "There are no pending nominations."
             )
         val selected = selectFromBatch(batch, candidateIds)
             ?: return@withContext AgentMemoryCandidateDecisionResult.Rejected(
                 code = AgentMemoryErrorCodes.CANDIDATE_INVALID,
-                safeMessage = "所选候选不属于本次提取结果。"
+                safeMessage = "The candidate selected is not a result of this exercise."
             )
         removeFromBatch(spaceId, selected.map { it.candidateId }.toSet())
         AgentMemoryCandidateDecisionResult.Applied(
@@ -732,7 +732,7 @@ class AgentMemoryAdminService(
                 if (item == null || item.spaceId != spaceId) {
                     MemoryItemReadResult.Rejected(
                         code = AgentMemoryErrorCodes.ITEM_NOT_FOUND,
-                        safeMessage = "该记忆条目不属于当前记忆空间。"
+                        safeMessage = "This memory entry does not belong to the current memory space."
                     )
                 } else {
                     MemoryItemReadResult.Loaded(
@@ -863,9 +863,9 @@ class AgentMemoryAdminService(
     companion object {
         /** Same safe copy the feature coordinator uses for a thrown list failure. */
         internal const val FAILURE_CODE: String = "MEMORY_ADMIN_FAILED"
-        internal const val FAILURE_MESSAGE: String = "记忆空间列表暂时无法载入，请稍后重试。"
-        internal const val CREATE_FAILURE_MESSAGE: String = "记忆空间创建失败，请稍后重试。"
-        internal const val INGEST_FAILURE_MESSAGE: String = "记忆文本导入失败，请稍后重试。"
+        internal const val FAILURE_MESSAGE: String = "The list of memory spaces cannot be loaded for the time being. Please try again later."
+        internal const val CREATE_FAILURE_MESSAGE: String = "Memory space creation failed, please try again later."
+        internal const val INGEST_FAILURE_MESSAGE: String = "Could not close temporary folder: %s"
         internal const val EXPORT_EMPTY_CODE: String = "MEMORY_EXPORT_EMPTY"
         internal const val EXPORT_LIMIT_CODE: String = "MEMORY_EXPORT_LIMIT"
         internal const val EXPORT_FAILED_CODE: String = "MEMORY_EXPORT_FAILED"
@@ -878,11 +878,11 @@ class AgentMemoryAdminService(
         internal const val MAX_IMPORT_SPACES: Int = 32
         internal const val MAX_IMPORT_ITEMS_PER_SPACE: Int = 200
         internal const val EXPORT_PAGE_SIZE: Int = 100
-        internal const val UPDATE_FAILURE_MESSAGE: String = "记忆条目保存失败，请稍后重试。"
-        internal const val ITEMS_FAILURE_MESSAGE: String = "记忆条目列表暂时无法载入，请稍后重试。"
-        internal const val ACTION_FAILURE_MESSAGE: String = "记忆条目操作失败，请稍后重试。"
-        internal const val EXTRACTION_FAILURE_MESSAGE: String = "记忆提取失败，请稍后重试。"
-        internal const val READ_FAILURE_MESSAGE: String = "记忆全文读取失败，请稍后重试。"
+        internal const val UPDATE_FAILURE_MESSAGE: String = "Could not close temporary folder: %s"
+        internal const val ITEMS_FAILURE_MESSAGE: String = "The list of memory entries cannot be loaded for the time being. Please try again later."
+        internal const val ACTION_FAILURE_MESSAGE: String = "Could not close temporary folder: %s"
+        internal const val EXTRACTION_FAILURE_MESSAGE: String = "Memory extraction failed. Please try again later."
+        internal const val READ_FAILURE_MESSAGE: String = "Full memory reading failed. Please try again later."
 
         /** At most one pending batch per addressable space; older unreviewed batches are dropped. */
         internal const val MAX_PENDING_BATCHES: Int = 16

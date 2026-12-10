@@ -19,10 +19,10 @@ private const val KIB = 1_024.0
 
 internal fun formatRelativeTime(nowMillis: Long, thenMillis: Long): String {
     val delta = nowMillis - thenMillis
-    if (delta < MINUTE_MILLIS) return "刚刚"
-    if (delta < HOUR_MILLIS) return "${delta / MINUTE_MILLIS} 分钟前"
-    if (delta < DAY_MILLIS) return "${delta / HOUR_MILLIS} 小时前"
-    return "${delta / DAY_MILLIS} 天前"
+    if (delta < MINUTE_MILLIS) return "Just now"
+    if (delta < HOUR_MILLIS) return "${delta / MINUTE_MILLIS} A minute ago"
+    if (delta < DAY_MILLIS) return "${delta / HOUR_MILLIS} Hours ago"
+    return "${delta / DAY_MILLIS} Days ago"
 }
 
 internal fun formatClockTime(millis: Long): String =
@@ -46,31 +46,31 @@ internal fun formatShortHash(hash: String?): String {
 
 internal fun formatDurationShort(millis: Long): String {
     val totalSeconds = (millis.coerceAtLeast(0L) / 1_000L)
-    if (totalSeconds < 60L) return "$totalSeconds 秒"
+    if (totalSeconds < 60L) return "$totalSeconds sec"
     val minutes = totalSeconds / 60L
     val seconds = totalSeconds % 60L
-    if (minutes < 60L) return "$minutes 分 $seconds 秒"
-    return "${minutes / 60L} 时 ${minutes % 60L} 分"
+    if (minutes < 60L) return "$minutes min $seconds sec"
+    return "${minutes / 60L} h ${minutes % 60L} min"
 }
 
 internal fun protocolLabel(mode: AgentProtocolMode): String = when (mode) {
-    AgentProtocolMode.NATIVE -> "原生协议"
-    AgentProtocolMode.PROMPTED_V1 -> "提示词协议 V1"
-    AgentProtocolMode.NONE -> "不支持 Agent 协议"
+    AgentProtocolMode.NATIVE -> "Native protocol"
+    AgentProtocolMode.PROMPTED_V1 -> "Phrasing Protocol V1"
+    AgentProtocolMode.NONE -> "Unsupported Agent protocol"
 }
 
 internal fun offlineLabel(availableOffline: Boolean): String =
-    if (availableOffline) "离线可用" else "需要联网"
+    if (availableOffline) "Offline Available" else "Need for networking"
 
-internal const val LOCAL_MODEL_SECTION_TITLE = "本地模型"
-internal const val CLOUD_MODEL_SECTION_TITLE = "云端模型"
-internal const val MODEL_LOADED_BADGE = "已加载"
-internal const val MODEL_UNLOADED_BADGE = "未加载"
-internal const val MODEL_UNLOADED_ACTION = "去聊天页加载"
-internal const val MODEL_DIRECT_LOAD_ACTION = "直接加载"
-internal const val MODEL_UNLOADED_SELECTION_REASON = "该模型已安装但未加载，不能开始任务。"
-internal const val MODEL_OFFLINE_SELECTION_REASON = "当前离线，所选模型需要联网。"
-internal const val CLOUD_PROTOCOL_UNSUPPORTED_REASON = "该协议暂不支持 Agent"
+internal const val LOCAL_MODEL_SECTION_TITLE = "Local models"
+internal const val CLOUD_MODEL_SECTION_TITLE = "Cloud models"
+internal const val MODEL_LOADED_BADGE = "Loaded"
+internal const val MODEL_UNLOADED_BADGE = "Not loaded"
+internal const val MODEL_UNLOADED_ACTION = "Go load the chat page"
+internal const val MODEL_DIRECT_LOAD_ACTION = "Direct Load"
+internal const val MODEL_UNLOADED_SELECTION_REASON = "The model has been installed but is not loaded and cannot start the task."
+internal const val MODEL_OFFLINE_SELECTION_REASON = "Currently offline, selected models need to be networked."
+internal const val CLOUD_PROTOCOL_UNSUPPORTED_REASON = "This agreement is not supported, Agent"
 
 /**
  * Badge text for a local catalog entry. A loaded local model gets an explicit check badge instead of
@@ -83,11 +83,11 @@ internal fun modelLoadBadge(loadState: AgentModelLoadState): String = when (load
 }
 
 internal fun modelUnloadedHint(modelDisplayName: String): String =
-    "“$modelDisplayName”已安装但未加载，不能开始任务。请先去聊天页加载。"
+    "\"$modelDisplayName. Please go to the chat page to load."
 
 /** Picker-specific wording: this surface offers both the direct load and the leave-tab path. */
 internal fun modelUnloadedPickerHint(modelDisplayName: String): String =
-    "“$modelDisplayName”已下载但未加载，不能开始任务。可直接加载，或去聊天页加载。"
+    "\"$modelDisplayName. You can load the task directly, or you can load the chat page."
 
 /**
  * One-line explanation for an effective selection that cannot start. Pure, ordered by the concrete
@@ -106,33 +106,33 @@ internal fun modelSelectionReason(
 }
 
 internal fun statusLabel(status: AgentWorkspaceStatus): String = when (status) {
-    AgentWorkspaceStatus.EMPTY -> "还没有任务"
-    AgentWorkspaceStatus.LOADING -> "载入中"
-    AgentWorkspaceStatus.IDLE -> "待开始"
-    AgentWorkspaceStatus.QUEUED -> "排队中"
-    AgentWorkspaceStatus.GENERATING -> "生成中"
-    AgentWorkspaceStatus.WAITING_RESOURCE -> "等待模型资源"
-    AgentWorkspaceStatus.WAITING_APPROVAL -> "等待授权"
-    AgentWorkspaceStatus.WAITING_USER -> "等待回答"
-    AgentWorkspaceStatus.PAUSING -> "正在暂停"
-    AgentWorkspaceStatus.STOPPING -> "正在停止"
-    AgentWorkspaceStatus.PAUSED -> "已暂停"
-    AgentWorkspaceStatus.DENIED -> "已拒绝"
-    AgentWorkspaceStatus.BUDGET_LIMIT -> "已到运行上限"
-    AgentWorkspaceStatus.PROTOCOL_UNSUPPORTED -> "协议不支持"
-    AgentWorkspaceStatus.MODEL_UNLOADED -> "模型未加载"
-    AgentWorkspaceStatus.NO_MODEL -> "没有可用模型"
-    AgentWorkspaceStatus.MCP_OFFLINE -> "MCP 已断线"
-    AgentWorkspaceStatus.SKILL_MISSING_TOOL -> "Skill 缺少工具"
-    AgentWorkspaceStatus.RESTORED -> "中断已恢复"
-    AgentWorkspaceStatus.NEEDS_REVIEW -> "需要人工确认"
-    AgentWorkspaceStatus.CANCELLED -> "已取消"
-    AgentWorkspaceStatus.FAILED -> "失败"
-    AgentWorkspaceStatus.SUCCEEDED -> "已完成"
-    AgentWorkspaceStatus.PACKAGE_EXPORTING -> "正在导出任务包"
-    AgentWorkspaceStatus.PACKAGE_IMPORTING -> "正在导入任务包"
-    AgentWorkspaceStatus.PACKAGE_DELETING -> "正在删除任务"
-    AgentWorkspaceStatus.PACKAGE_FAILED -> "任务包操作失败"
+    AgentWorkspaceStatus.EMPTY -> "Not yet"
+    AgentWorkspaceStatus.LOADING -> "Loading"
+    AgentWorkspaceStatus.IDLE -> "To be started"
+    AgentWorkspaceStatus.QUEUED -> "Queued"
+    AgentWorkspaceStatus.GENERATING -> "Generating"
+    AgentWorkspaceStatus.WAITING_RESOURCE -> "Waiting for model resources"
+    AgentWorkspaceStatus.WAITING_APPROVAL -> "Awaiting approval"
+    AgentWorkspaceStatus.WAITING_USER -> "Wait for an answer"
+    AgentWorkspaceStatus.PAUSING -> "Pauseing"
+    AgentWorkspaceStatus.STOPPING -> "Stopping"
+    AgentWorkspaceStatus.PAUSED -> "Paused"
+    AgentWorkspaceStatus.DENIED -> "Denied"
+    AgentWorkspaceStatus.BUDGET_LIMIT -> "Reached run-out limit"
+    AgentWorkspaceStatus.PROTOCOL_UNSUPPORTED -> "Protocol not supported"
+    AgentWorkspaceStatus.MODEL_UNLOADED -> "Model not loaded"
+    AgentWorkspaceStatus.NO_MODEL -> "No model available"
+    AgentWorkspaceStatus.MCP_OFFLINE -> "MCP Disconnected"
+    AgentWorkspaceStatus.SKILL_MISSING_TOOL -> "Skill missing tools"
+    AgentWorkspaceStatus.RESTORED -> "Interrupt has been restored"
+    AgentWorkspaceStatus.NEEDS_REVIEW -> "Need manual confirmation"
+    AgentWorkspaceStatus.CANCELLED -> "Cancelled"
+    AgentWorkspaceStatus.FAILED -> "Failed"
+    AgentWorkspaceStatus.SUCCEEDED -> "Completed"
+    AgentWorkspaceStatus.PACKAGE_EXPORTING -> "Exporting task package"
+    AgentWorkspaceStatus.PACKAGE_IMPORTING -> "Importing task packages"
+    AgentWorkspaceStatus.PACKAGE_DELETING -> "Deleting task"
+    AgentWorkspaceStatus.PACKAGE_FAILED -> "Task package operation failed"
 }
 
 internal fun statusTone(status: AgentWorkspaceStatus): AgentStatusTone = when (status) {
@@ -169,14 +169,14 @@ internal fun statusTone(status: AgentWorkspaceStatus): AgentStatusTone = when (s
 }
 
 internal fun retryabilityLabel(retryability: AgentRetryability): String = when (retryability) {
-    AgentRetryability.NEVER -> "不可重试"
-    AgentRetryability.AFTER_USER_ACTION -> "处理后可重试"
-    AgentRetryability.SAFE_RETRY -> "可安全重试"
+    AgentRetryability.NEVER -> "Not Again"
+    AgentRetryability.AFTER_USER_ACTION -> "Handled and retryable"
+    AgentRetryability.SAFE_RETRY -> "Safely retry"
 }
 
 /** Truncation helper shared by approval arguments and event details. */
 internal fun boundedText(text: String?, maxChars: Int): String? {
     val value = text?.trim().orEmpty()
     if (value.isEmpty()) return null
-    return if (value.length <= maxChars) value else value.take(maxChars).trimEnd() + "\n…（内容已截断）"
+    return if (value.length <= maxChars) value else value.take(maxChars).trimEnd() + "\n... (content cut off)"
 }

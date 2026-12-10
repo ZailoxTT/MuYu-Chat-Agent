@@ -83,15 +83,15 @@ import androidx.compose.runtime.setValue
 // 原样逐字迁移，未做行为改动；入口原即 internal，双向扫描按协议处理。
 internal fun ChatUiState.imageTaskSummary(): String {
     val running = imageJobs.firstOrNull { job ->
-        !job.failed && job.imageAssetId == null && (job.statusLabel == "排队" || job.statusLabel == "生成中")
+        !job.failed && job.imageAssetId == null && (job.statusLabel in setOf("Queued", "排队") || job.statusLabel in setOf("Generating", "生成中"))
     }
     if (running != null) {
         return "${running.statusLabel} · ${running.prompt.take(18)}"
     }
     val failedJob = imageJobs.firstOrNull { it.failed }
     if (failedJob != null) {
-        return "失败，可进入图片页重试"
+        return "Failed to retry on the image page"
     }
-    val completed = imageJobs.firstOrNull { it.imageAssetId != null || it.statusLabel == "完成" }
-    return if (completed != null) "最近完成 · 可查看图片库" else "空闲 · 可进入图片页"
+    val completed = imageJobs.firstOrNull { it.imageAssetId != null || it.statusLabel in setOf("Completed", "完成") }
+    return if (completed != null) "Recently completed. Available Gallery" else "Free. Accessible Photo Pages"
 }

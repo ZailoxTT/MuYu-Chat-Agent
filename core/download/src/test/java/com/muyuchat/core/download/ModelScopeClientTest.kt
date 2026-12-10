@@ -29,7 +29,7 @@ class ModelScopeClientTest {
         val error = runCatching { selectRecommendedModelFile(gpuModel, listOf(cpu)) }.exceptionOrNull()
         assertNotNull(error)
         assertTrue(error!!.message.orEmpty().contains(gpuModel.recommendedFileName))
-        assertTrue(error.message.orEmpty().contains("未替换"))
+        assertTrue(error.message.orEmpty().contains("Refresh the repository file list"))
     }
 
     @Test
@@ -185,8 +185,8 @@ class ModelScopeClientTest {
         assertEquals(RecommendedModelStatus.EXPERIMENTAL, gemmaE2bGpu.status)
         assertEquals("gemma-4-E2B-it-gpu.litertlm", gemmaE2bGpu.recommendedFileName)
         val gemmaE2bCpu = recommendations.first { it.id == "gemma4_e2b_litertlm_cpu" }
-        assertTrue(gemmaE2bCpu.description.contains("不能识别图片"))
-        assertTrue(gemmaE2bCpu.tags.contains("纯文本"))
+        assertTrue(gemmaE2bCpu.description.contains("Text-only"))
+        assertTrue(gemmaE2bCpu.tags.contains("Text only"))
         assertEquals(
             "https://www.modelscope.cn/models/litert-community/gemma-4-E2B-it-litert-lm/summary",
             gemmaE2bGpu.modelPageUrl
@@ -209,7 +209,7 @@ class ModelScopeClientTest {
         assertEquals(RecommendedComputeBackend.NPU, gemma12bNpu.computeBackend)
         assertEquals("", gemma12bNpu.recommendedFileName)
         assertFalse(gemma12bNpu.downloadable)
-        assertTrue(gemma12bNpu.downloadBlockReason.orEmpty().contains("没有可确认"))
+        assertTrue(gemma12bNpu.downloadBlockReason.orEmpty().contains("no verified"))
         listOf("gemma4_12b_litertlm_cpu", "gemma4_12b_litertlm_gpu", "gemma4_12b_litertlm_npu")
             .forEach { id -> assertEquals("master", recommendations.first { it.id == id }.revision) }
         val gemma12bGpu = recommendations.first { it.id == "gemma4_12b_litertlm_gpu" }
@@ -221,7 +221,7 @@ class ModelScopeClientTest {
         assertEquals("https://hf-mirror.com/qualcomm/Gemma-4-E4B-it", gemmaE4bNpu.modelPageUrl)
         assertEquals("", gemmaE4bNpu.recommendedFileName)
         assertFalse(gemmaE4bNpu.downloadable)
-        assertTrue(gemmaE4bNpu.downloadBlockReason.orEmpty().contains("没有可确认"))
+        assertTrue(gemmaE4bNpu.downloadBlockReason.orEmpty().contains("no verified"))
         val qairtVisionChat = recommendations.first { it.id == "qwen3_vl_4b_qairt_w4a16" }
         assertEquals(RecommendedChatRuntime.GENIEX_QAIRT, qairtVisionChat.chatRuntime)
         assertEquals(ModelRepositoryProvider.HUGGING_FACE, qairtVisionChat.provider)
@@ -386,7 +386,7 @@ class ModelScopeClientTest {
         assertTrue(imageRecommendations.all { it.visibleInRecommendations })
         assertTrue(executableImageRecommendations.all { it.downloadable })
         assertTrue(executableImageRecommendations.none { it.status == RecommendedModelStatus.PENDING_INTEGRATION })
-        assertTrue(executableImageRecommendations.none { "待接入" in it.description })
+        assertTrue(executableImageRecommendations.none { "Integration pending" in it.description })
         assertTrue(executableImageRecommendations.all { it.imageEngineBundle!!.requiredComponents.isNotEmpty() })
         assertTrue(executableImageRecommendations.all { it.localImageEngineTier != null })
         assertTrue(executableImageRecommendations.all { it.imageEngineBundle!!.requiresSmokeTest })
@@ -410,8 +410,8 @@ class ModelScopeClientTest {
         assertEquals(LocalImageEngineTier.QUICK, cyberRealisticQnn.localImageEngineTier)
         assertEquals(ImageEngineBundleRuntime.QNN_HTP, cyberRealisticQnn.imageEngineBundle!!.runtime)
         assertEquals(ImageEngineAccelerator.QNN_HTP, cyberRealisticQnn.imageEngineBundle!!.accelerator)
-        assertEquals("骁龙 NPU", ImageEngineBundleRuntime.QNN_HTP.label)
-        assertEquals("骁龙 NPU", ImageEngineAccelerator.QNN_HTP.label)
+        assertEquals("Snapdragon NPU", ImageEngineBundleRuntime.QNN_HTP.label)
+        assertEquals("Snapdragon NPU", ImageEngineAccelerator.QNN_HTP.label)
         assertEquals(ImageEngineMinDeviceTier.SNAPDRAGON_8_GEN1, cyberRealisticQnn.imageEngineBundle!!.minDeviceTier)
         assertTrue(cyberRealisticQnn.imageEngineBundle!!.requiresQnnRuntime)
         val qnn228Sd15Profiles = listOf(
@@ -593,7 +593,7 @@ class ModelScopeClientTest {
         assertEquals(128, sdTurboProfile.capabilities.ultraFixMinWidth)
         assertEquals(8_192, sdTurboProfile.capabilities.ultraFixMaxWidth)
         assertEquals(64, sdTurboProfile.capabilities.ultraFixWidthMultiple)
-        assertTrue(sdTurbo.description.contains("4 步"))
+        assertTrue(sdTurbo.description.contains("4 steps"))
         assertTrue(sdTurbo.description.contains("CFG 1.0"))
         assertEquals(1, sdTurboBundle.requiredComponents.size)
         val sdTurboCheckpoint = sdTurboBundle.requiredComponents.single()
@@ -612,7 +612,7 @@ class ModelScopeClientTest {
         assertTrue(recommendations.first { it.id == "sd15_mnn_512_quality" }.downloadable)
         assertEquals(20, recommendations.first { it.id == "sd15_mnn_512_quality" }.imageEngineBundle!!.smokeSpec.steps)
         assertTrue(recommendations.first { it.id == "sd15_mnn_512_quality" }.description.contains("CPU/OpenCL GPU"))
-        assertTrue(recommendations.first { it.id == "sd15_mnn_512_quality" }.description.contains("不支持图生图和局部重绘"))
+        assertTrue(recommendations.first { it.id == "sd15_mnn_512_quality" }.description.contains("Image-to-image generation and inpainting are unavailable"))
         assertNull(recommendations.first { it.id == "sd15_mnn_512_quality" }.downloadBlockReason)
         assertEquals(LocalImageEngineTier.COMPACT_QUALITY, recommendations.first { it.id == "flux2_klein_4b_q4" }.localImageEngineTier)
         assertEquals(LocalImageEngineTier.LARGE_QUALITY, recommendations.first { it.id == "z_image_turbo_q4" }.localImageEngineTier)
@@ -834,7 +834,7 @@ class ModelScopeClientTest {
         }
         npuModels.filterNot { it.downloadable }.forEach { model ->
             assertTrue(model.id in setOf("gemma4_e4b_litertlm_npu", "gemma4_12b_litertlm_npu"))
-            assertTrue(model.downloadBlockReason.orEmpty().contains("没有可确认"))
+            assertTrue(model.downloadBlockReason.orEmpty().contains("no verified"))
         }
     }
 
@@ -1582,8 +1582,8 @@ class ModelScopeClientTest {
             bundle.components.map { it.relativePath }
         )
         assertTrue(recommendation.description.contains("Qwen Research License"))
-        assertTrue(recommendation.description.contains("非商业"))
-        assertTrue(recommendation.description.contains("下载大小不代表运行内存需求"))
+        assertTrue(recommendation.description.contains("noncommercial"))
+        assertTrue(recommendation.description.contains("Download size does not indicate required RAM"))
         assertTrue(recommendation.description.contains("https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE"))
         listOf("", "UNKNOWN", "MT6989", "SM8550").forEach { chipset ->
             val eligibility = recommendation.downloadEligibilityFor(chipset, deviceIsSnapdragon = false)
@@ -1708,8 +1708,8 @@ class ModelScopeClientTest {
             }
         )
         assertTrue(recommendation.description.contains("Qwen Research License"))
-        assertTrue(recommendation.description.contains("非商业"))
-        assertTrue(recommendation.description.contains("骁龙 8 Gen 2 实机约需 10 分钟"))
+        assertTrue(recommendation.description.contains("noncommercial"))
+        assertTrue(recommendation.description.contains("A Snapdragon 8 Gen 2 device took about 10 minutes"))
         assertTrue(recommendation.description.contains("https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE"))
         assertTrue(components.all { it.repoId == recommendation.repoId })
         assertTrue(components.all { it.revision == recommendation.revision })
@@ -2238,7 +2238,7 @@ class ModelScopeClientTest {
         assertEquals(RemoteModelFileKind.LITERT_LM_MODEL, liteRtLm.fileKind())
         assertTrue(liteRtLm.isChatModelCandidate())
         assertTrue(liteRtLm.isLiteRtLmModelCandidate())
-        assertEquals("LiteRT-LM 聊天模型", liteRtLm.kindLabel())
+        assertEquals("LiteRT-LM chat model", liteRtLm.kindLabel())
         assertEquals(RemoteModelFileKind.IMAGE_MODEL, remote("z_image_turbo-Q4_K.gguf").fileKind())
         assertEquals(RemoteModelFileKind.IMAGE_MODEL, remote("qwen-image-Q4_K_M.gguf").fileKind())
         assertEquals(RemoteModelFileKind.IMAGE_MODEL, remote("LongCat-Image-Q4_0.gguf").fileKind())

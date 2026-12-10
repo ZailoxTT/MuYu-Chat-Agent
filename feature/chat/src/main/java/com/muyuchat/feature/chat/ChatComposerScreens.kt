@@ -206,13 +206,13 @@ internal fun ChatInputBar(
     if (showAutoImageApprovalConfirmation) {
         AlertDialog(
             onDismissRequest = { showAutoImageApprovalConfirmation = false },
-            title = { Text("允许本对话自动生图？") },
+            title = { Text("Allow this conversation to come up with a map?") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("之后角色发起的图片请求会直接执行，不再逐次询问。你可以随时切回“每次询问”。")
-                    Text("当前生图模型：${selectedImageModelName.orEmpty().ifBlank { "尚未选择" }}")
+                    Text("The role-initiated photo request is then executed directly, without further inquiry.")
+                    Text("Current image generation model: ${selectedImageModelName.orEmpty().ifBlank { "Not Selected" }}")
                     if (selectedImageModelIsCloud) {
-                        Text("提示词会发送给云端生图服务；服务商可能按其规则计费。")
+                        Text("The hints are sent to cloud mapping services; the service provider may charge them according to its rules.")
                     }
                 }
             },
@@ -220,10 +220,10 @@ internal fun ChatInputBar(
                 McaButton(style = McaButtonStyle.Text,onClick = {
                     showAutoImageApprovalConfirmation = false
                     onSetAssistantImageToolAutoApproval(true)
-                }) { Text("允许本对话自动生成") }
+                }) { Text("Allow this dialogue to be automatically generated") }
             },
             dismissButton = {
-                McaButton(style = McaButtonStyle.Text,onClick = { showAutoImageApprovalConfirmation = false }) { Text("取消") }
+                McaButton(style = McaButtonStyle.Text,onClick = { showAutoImageApprovalConfirmation = false }) { Text("Cancel") }
             }
         )
     }
@@ -340,7 +340,7 @@ internal fun ChatInputBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "聊天内生图",
+                        "Chat Internal Chart",
                         color = McaPrimaryBlue,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold
@@ -348,9 +348,9 @@ internal fun ChatInputBar(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         when {
-                            imageGenerationBusy -> "图片任务进行中，完成后可继续 · ${selectedImageModelName.orEmpty()}"
-                            selectedImageModelName.isNullOrBlank() -> "尚未选择生图模型，点击查看模型"
-                            else -> "当前：${if (selectedImageModelIsCloud) "云端" else "本地"} · $selectedImageModelName"
+                            imageGenerationBusy -> "Photo missions are in progress and can continue after completion ${selectedImageModelName.orEmpty()}"
+                            selectedImageModelName.isNullOrBlank() -> "Select an image generation model"
+                            else -> "Currently: ${if (selectedImageModelIsCloud) "Cloud" else "Local"} · $selectedImageModelName"
                         },
                         color = inputPlaceholderColor,
                         style = MaterialTheme.typography.labelSmall,
@@ -363,7 +363,7 @@ internal fun ChatInputBar(
                         overflow = TextOverflow.Ellipsis
                     )
                     McaIconButton(
-                        contentDescription = "退出聊天生图模式",
+                        contentDescription = "Exit image generation mode",
                         onClick = { imagePromptMode = false },
                         modifier = Modifier.size(48.dp)
                     ) {
@@ -512,7 +512,7 @@ internal fun ChatInputBar(
                 ) {
                       Icon(
                           McaIcons.Add,
-                          contentDescription = "更多操作",
+                          contentDescription = "More Operations",
                           modifier = Modifier
                               .size(ComposerMenuMetrics.COMPOSER_MORE_GLYPH_DP.dp)
                               .graphicsLayer { rotationZ = moreRotation.value },
@@ -542,7 +542,7 @@ internal fun ChatInputBar(
                     ) {
                         if (visibleInput.isBlank()) {
                             Text(
-                                if (imagePromptMode) "描述要生成的图片" else "问问 MCA",
+                                if (imagePromptMode) "Describe the picture to generate" else "Ask MCA",
                                 color = inputPlaceholderColor,
                                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 20.sp)
                             )
@@ -564,7 +564,7 @@ internal fun ChatInputBar(
                                 .fillMaxWidth()
                                 // The placeholder is a separate Text; give the field itself a
                                 // name so TalkBack (and the a11y probe) can announce it.
-                                .semantics { contentDescription = "消息输入框" }
+                                .semantics { contentDescription = "Message input" }
                                 .testTag("chat.editor")
                         )
                     }
@@ -617,7 +617,7 @@ internal fun ChatInputBar(
                             // the disabled FAB does not become an unnamed clickable in that state.
                             modifier = Modifier
                                 .size(McaIconSize.Optical.Compact)
-                                .semantics { contentDescription = "正在检查附件" },
+                                .semantics { contentDescription = "Checking attachments" },
                             strokeWidth = 2.dp,
                             color = Color.White
                         )
@@ -643,7 +643,7 @@ internal fun ChatInputBar(
                                 },
                                 contentDescription = when (action) {
                                     ComposerPrimaryAction.Stop -> McaActionLabels.STOP
-                                    ComposerPrimaryAction.GenerateImage -> "生成图片"
+                                    ComposerPrimaryAction.GenerateImage -> "Generate image"
                                     else -> McaActionLabels.SEND
                                 },
                                 // The send glyph's ink sits left of its 24dp box; a 2dp shift puts

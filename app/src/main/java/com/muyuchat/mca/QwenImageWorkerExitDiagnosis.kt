@@ -22,16 +22,16 @@ internal fun currentQwenWorkerExit(
 
 internal fun qwenWorkerExitMessage(exit: QwenWorkerExitEvidence?): String = when (exit?.reason) {
     ApplicationExitInfo.REASON_LOW_MEMORY ->
-        "系统因内存压力终止了 Qwen 生图进程。请减小分辨率或释放已加载的聊天模型后重试；手机总内存不等于本次可用内存。"
+        "The system has terminated the Qwen biograph process due to memory pressure. Please try again after reducing the resolution or releasing the loaded chat model; the total memory of the mobile phone is not equal to the current available memory."
     ApplicationExitInfo.REASON_CRASH_NATIVE ->
-        "Qwen 原生生图进程崩溃（系统退出码 "+exit.status+"）。可重新生成；请保留诊断日志以定位运行库或模型问题。"
+        "Qwen Brush Process (system exit code) "+exit.status+") can be regenerated; please keep a diagnostic log to locate running libraries or model problems."
     ApplicationExitInfo.REASON_CRASH ->
-        "Qwen 生图进程发生异常。可重新生成；请查看诊断日志中的异常原因。"
+        "An anomaly occurs in the Qwen biograph process. You can regenerate it; see the cause of the anomaly in the diagnostic log."
     ApplicationExitInfo.REASON_ANR ->
-        "Qwen 生图进程无响应并被系统终止。可重试或降低分辨率。"
+        "The Qwen map process is not responsive and has been systematically terminated. It can be retried or reduced."
     ApplicationExitInfo.REASON_USER_REQUESTED ->
-        "Qwen 生图进程被系统或用户停止。请保持应用前台后重试。"
-    else -> "Qwen 生图进程连接中断，系统尚未提供本次退出原因。可以重试；此状态不能直接判定为内存不足。"
+        "The Qwen graphic process is stopped by the system or user. Please keep applying the front desk and try again."
+    else -> "The Qwen biomapping process has been disconnected and the system has not yet provided the reason for this withdrawal. It can be retried; this state cannot be directly judged to be insufficient memory."
 }
 
 internal fun readQwenWorkerExitMessage(context: Context, requestStartedAtMs: Long): String {

@@ -29,13 +29,13 @@ internal interface ImagePromptTranslationPreviewPort {
 internal suspend fun translateImagePromptPreview(
     port: ImagePromptTranslationPreviewPort,
     prompt: String
-): String = translateImagePromptTextPreview(port, prompt, "正向提示词")
+): String = translateImagePromptTextPreview(port, prompt, "Inverted")
 
 /** Negative-prompt preview. */
 internal suspend fun translateImageNegativePromptPreview(
     port: ImagePromptTranslationPreviewPort,
     prompt: String
-): String = translateImagePromptTextPreview(port, prompt, "负面提示词")
+): String = translateImagePromptTextPreview(port, prompt, "Negative hints")
 
 /**
  * Translates one prompt field through the offline Hy-MT2 bundle and publishes the draft.
@@ -52,18 +52,18 @@ internal suspend fun translateImagePromptTextPreview(
     fieldLabel: String
 ): String = withContext(Dispatchers.IO) {
         val source = prompt.trim()
-        require(source.isNotBlank()) { "请先输入图片提示词。" }
-        require(source.containsHanScript()) { "当前提示词没有中文内容。" }
+        require(source.isNotBlank()) { "Please enter a graphic reminder first." }
+        require(source.containsHanScript()) { "The current hint does not contain Chinese." }
         require(source.length <= OfflinePromptTranslationContract.MAX_SOURCE_TEXT_CHARS) {
-            "提示词超过离线翻译长度限制，请精简后重试。"
+            "Please try again with a streamlining when the hint exceeds the length limit for offline translation."
         }
         val request = try {
             offlineImagePromptTranslationRequest(prompt = source, finalNegativePrompt = "")
         } catch (error: IllegalArgumentException) {
-            throw IllegalArgumentException("提示词格式不受支持，请检查内容后重试。", error)
+            throw IllegalArgumentException("The hint format is not supported. Please check the contents and try again.", error)
         }
         port.updateUiState {
-            it.copy(offlineTranslationStatus = "Hy-MT2 正在翻译$fieldLabel")
+            it.copy(offlineTranslationStatus = "Hy-MT2 is being translated ${fieldLabel}")
         }
         val translationResolution = try {
             port.offlinePromptTranslationService.translate(
@@ -93,14 +93,14 @@ internal suspend fun translateImagePromptTextPreview(
                 val preview = translated.replace('\n', ' ').replace('\r', ' ').trim().take(96)
                 port.updateUiState {
                     it.copy(
-                        offlineTranslationStatus = "$fieldLabel 英文译文：$preview${if (translated.length > 96) "..." else ""}",
-                        statusMessage = "Hy-MT2 已完成$fieldLabel 离线翻译；英文草稿已生成，可编辑并确认使用。"
+                        offlineTranslationStatus = "${fieldLabel} English translation: ${preview} ${if (translated.length > 96) "..." else ""}",
+                        statusMessage = "Hy-MT2 finished ${fieldLabel} Offline translation; English drafts have been generated, can be edited and confirmed for use."
                     )
                 }
                 translated
             }
             is OfflinePromptTranslationResolution.Fallback -> {
-                val failureMessage = "Hy-MT2 翻译失败：${resolution.message}；原始提示词已保留。"
+                val failureMessage = "Could not close temporary folder: %s ${resolution.message} ;the original hint was retained."
                 port.updateUiState {
                     it.copy(
                         offlineTranslationStatus = failureMessage,

@@ -125,7 +125,7 @@ class VideoModelAssetOwner(
             if (available < requiredBytes + MIN_FREE_MARGIN_BYTES) {
                 state.value = failedState(
                     IllegalStateException(
-                        "存储空间不足：还差约 ${formatBytes(requiredBytes + MIN_FREE_MARGIN_BYTES - available)}。",
+                        "Insufficient storage space: still close ${formatBytes(requiredBytes + MIN_FREE_MARGIN_BYTES - available)} 。",
                     ),
                     code = "DISK_FULL",
                     phase = VideoModelAssetPhase.FAILED,
@@ -143,7 +143,7 @@ class VideoModelAssetOwner(
             components = componentStates(initial.components, verifiedPaths),
             downloadedBytes = completedBytes,
             totalBytes = totalBytes,
-            message = "正在下载 ${needed.size} 个缺失组件；已完成的组件不会重复下载。",
+            message = "Downloading ${needed.size} missing components; completed components will not be downloaded again.",
         )
         for (component in needed) {
             currentCoroutineContext().ensureActive()
@@ -154,7 +154,7 @@ class VideoModelAssetOwner(
             state.update {
                 it.copy(
                     phase = VideoModelAssetPhase.DOWNLOADING,
-                    message = "正在下载 ${component.relativePath}…",
+                    message = "Downloading ${component.relativePath} …",
                 )
             }
             downloader.download(remote, tempFile, finalFile) { snapshot ->
@@ -162,14 +162,14 @@ class VideoModelAssetOwner(
                 state.update {
                     it.copy(
                         downloadedBytes = downloaded,
-                        message = "正在下载 ${component.relativePath}…",
+                        message = "Downloading ${component.relativePath} …",
                     )
                 }
             }
             currentCoroutineContext().ensureActive()
             if (!verifyFile(finalFile, component)) {
                 state.value = failedState(
-                    IllegalStateException("${component.relativePath} 下载后 SHA-256 或大小与 pin 不一致。"),
+                    IllegalStateException("${component.relativePath} downloads SHA-256 or sizes do not match pin."),
                     code = "MODEL_CHECKSUM_MISMATCH",
                     phase = VideoModelAssetPhase.FAILED,
                 )
@@ -181,7 +181,7 @@ class VideoModelAssetOwner(
                     downloadedBytes = completedBytes.coerceAtMost(totalBytes),
                     components = it.components.map { componentState ->
                         if (componentState.relativePath == component.relativePath) {
-                            componentState.copy(present = true, verified = true, detail = "SHA-256 已确认")
+                            componentState.copy(present = true, verified = true, detail = "SHA-256 confirmed")
                         } else {
                             componentState
                         }
@@ -193,13 +193,13 @@ class VideoModelAssetOwner(
             it.copy(
                 phase = VideoModelAssetPhase.VERIFYING,
                 downloadedBytes = totalBytes,
-                message = "下载完成，正在对全部组件重新计算 SHA-256…",
+                message = "Download complete, recalculating all components SHA-256...",
             )
         }
         val verified = inspect(useCache = false)
         state.value = verified
         if (!verified.ready) {
-            throw IllegalStateException(verified.message ?: "组件校验未通过")
+            throw IllegalStateException(verified.message ?: "Component validation not passed")
         }
     }
 
@@ -213,7 +213,7 @@ class VideoModelAssetOwner(
             components = initialState().components,
             downloadedBytes = 0L,
             totalBytes = totalBytes,
-            message = "正在检查本地组件的大小和 SHA-256…",
+            message = "Checking local components size and SHA-256...",
         )
         // No disk-space argument here: readiness is about bytes on disk; download checks the
         // remaining components against free space before touching the network.
@@ -223,7 +223,7 @@ class VideoModelAssetOwner(
             is VideoModelAssetVerification.Problems -> {
                 val states = outcome.components.map(::componentState)
                 val errorCode = when {
-                    states.any { it.detail?.contains("SHA-256 不匹配") == true } -> "MODEL_CHECKSUM_MISMATCH"
+                    states.any { it.detail?.contains("SHA-256 mismatch") == true } -> "MODEL_CHECKSUM_MISMATCH"
                     states.any { !it.present } -> "MODEL_MISSING"
                     states.any { !it.verified } -> "MODEL_CHECKSUM_MISMATCH"
                     else -> "MODEL_MISSING"
@@ -234,9 +234,9 @@ class VideoModelAssetOwner(
                     downloadedBytes = states.filter { it.present }.sumOf { sizeOf(it.relativePath) },
                     totalBytes = totalBytes,
                     message = if (outcome.isIncomplete) {
-                        "本地组件不完整或校验未通过；可下载缺失/损坏的组件。"
+                        "Local components are incomplete or not verified; missing/damaged components can be downloaded."
                     } else {
-                        "组件存在但尚未完成 SHA-256 校验。"
+                        "Component exists but has not yet been verified SHA-256."
                     },
                     errorCode = errorCode,
                 )
@@ -255,24 +255,24 @@ class VideoModelAssetOwner(
             phase = VideoModelAssetPhase.READY,
             components = manifest.components.map { component ->
                 if (component.required) {
-                    componentState(component).copy(present = true, verified = true, detail = "SHA-256 已确认")
+                    componentState(component).copy(present = true, verified = true, detail = "SHA-256 confirmed")
                 } else {
                     val outcome = byPath[component.relativePath] ?: return@map componentState(component)
                     componentState(outcome).copy(
                         detail = when (outcome) {
-                            is ComponentVerification.Ok -> "SHA-256 已确认（可选）"
-                            is ComponentVerification.SizeOnlyOk -> "仅有大小 pin（可选）"
-                            is ComponentVerification.Missing -> "可选组件，未下载"
+                            is ComponentVerification.Ok -> "SHA-256 confirmed (optional)"
+                            is ComponentVerification.SizeOnlyOk -> "Size-only pin (optional)"
+                            is ComponentVerification.Missing -> "Optional component, not downloaded"
                             is ComponentVerification.SizeMismatch ->
-                                "大小 ${outcome.actualBytes} / ${component.sizeBytes}（可选）"
-                            is ComponentVerification.ChecksumMismatch -> "SHA-256 不匹配（可选）"
+                                "Size ${outcome.actualBytes} / ${component.sizeBytes} (optional)"
+                            is ComponentVerification.ChecksumMismatch -> "SHA-256 mismatch (optional)"
                         },
                     )
                 }
             },
             downloadedBytes = totalBytes,
             totalBytes = totalBytes,
-            message = "Wan2.2 TI2V-5B 模型组件已通过大小与 SHA-256 校验。",
+            message = "Wan2.2 TI2V-5B model component has been verified with size and SHA-256.",
         )
     }
 
@@ -280,7 +280,7 @@ class VideoModelAssetOwner(
         phase = VideoModelAssetPhase.UNKNOWN,
         components = manifest.components.map { componentState(it) },
         totalBytes = totalBytes,
-        message = "尚未检查本地模型组件。",
+        message = "Local model components have not yet been checked.",
     )
 
     private fun componentStates(
@@ -311,9 +311,9 @@ class VideoModelAssetOwner(
             present = file.isFile,
             verified = false,
             detail = if (file.isFile) {
-                if (file.length() == component.sizeBytes) "大小符合，等待 SHA-256" else "大小不符"
+                if (file.length() == component.sizeBytes) "Size matching, waiting SHA-256" else "The size doesn't match"
             } else {
-                "缺失"
+                "Missing"
             },
         )
     }
@@ -330,21 +330,21 @@ class VideoModelAssetOwner(
             present = outcome !is ComponentVerification.Missing,
             verified = outcome is ComponentVerification.Ok,
             detail = when (outcome) {
-                is ComponentVerification.Ok -> "SHA-256 已确认"
-                is ComponentVerification.SizeOnlyOk -> "仅有大小 pin，SHA-256 未校验"
-                is ComponentVerification.Missing -> "缺失"
-                is ComponentVerification.SizeMismatch -> "大小 ${outcome.actualBytes} / ${component.sizeBytes}"
-                is ComponentVerification.ChecksumMismatch -> "SHA-256 不匹配"
+                is ComponentVerification.Ok -> "SHA-256 confirmed"
+                is ComponentVerification.SizeOnlyOk -> "Size only pin, SHA-256 unverified"
+                is ComponentVerification.Missing -> "Missing"
+                is ComponentVerification.SizeMismatch -> "Size ${outcome.actualBytes} / ${component.sizeBytes}"
+                is ComponentVerification.ChecksumMismatch -> "SHA-256 mismatch"
             },
         )
     }
 
     private fun labelOf(component: VideoModelComponentFile): String = when (component.role) {
         VideoModelComponentRole.DIT -> "DiT · ${component.quantization}"
-        VideoModelComponentRole.TEXT_ENCODER_UMT5_XXL -> "文本编码器 · ${component.quantization}"
+        VideoModelComponentRole.TEXT_ENCODER_UMT5_XXL -> "Text encoder. ${component.quantization}"
         VideoModelComponentRole.VAE_WAN22_5B -> "VAE · ${component.quantization}"
         VideoModelComponentRole.LORA_TURBO -> "Turbo LoRA · ${component.quantization}"
-        VideoModelComponentRole.TAE_HEAD -> "TAE 解码器 · ${component.quantization}（可选）"
+        VideoModelComponentRole.TAE_HEAD -> "TAE decoding device ${component.quantization} (optional)"
     }
 
     /**
@@ -380,7 +380,7 @@ class VideoModelAssetOwner(
 
     private fun cancelledState(): VideoModelAssetState = state.value.copy(
         phase = VideoModelAssetPhase.CANCELLED,
-        message = "已暂停下载；已完成组件与 .part 已保留，再次点击会从断点继续。",
+        message = "paused to download; completed components with.part have been kept and re-click continues from breakpoint.",
         errorCode = "CANCELLED",
     )
 

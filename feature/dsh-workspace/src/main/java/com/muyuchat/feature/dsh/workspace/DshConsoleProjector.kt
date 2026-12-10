@@ -99,29 +99,29 @@ object DshConsoleProjector {
     private fun runtimeSection(snapshot: DshConsoleSnapshot): DshConsoleSection {
         val runtime = snapshot.runtime
         val rows = mutableListOf(
-            DshConsoleRow("运行阶段", phaseLabel(runtime.phase), phaseTone(runtime.phase)),
-            DshConsoleRow("运行代次", runtime.generation.toString()),
-            DshConsoleRow("页面来源", runtime.origin ?: "—"),
+            DshConsoleRow("Operational phase", phaseLabel(runtime.phase), phaseTone(runtime.phase)),
+            DshConsoleRow("Run Generations", runtime.generation.toString()),
+            DshConsoleRow("Page Source", runtime.origin ?: "—"),
             DshConsoleRow(
-                "首帧渲染",
-                if (runtime.firstFrameRendered) "已渲染" else "未渲染",
+                "A chrysanthemum",
+                if (runtime.firstFrameRendered) "Rendered" else "Unrendered",
                 if (runtime.firstFrameRendered) DshConsoleTone.POSITIVE else DshConsoleTone.NEUTRAL
             ),
             DshConsoleRow(
-                "模型绑定",
-                if (runtime.modelBound) "已绑定" else "未绑定",
+                "Model binding",
+                if (runtime.modelBound) "Bound" else "Unbound",
                 if (runtime.modelBound) DshConsoleTone.POSITIVE else DshConsoleTone.WARNING
             ),
             DshConsoleRow(
-                "停止状态",
-                if (runtime.stopRequested) "已请求停止" else "未请求停止",
+                "Organisation",
+                if (runtime.stopRequested) "Requested to stop" else "No request to stop",
                 if (runtime.stopRequested) DshConsoleTone.WARNING else DshConsoleTone.NEUTRAL
             )
         )
         runtime.failureCode?.let { code ->
-            rows += DshConsoleRow("失败代码", code, DshConsoleTone.NEGATIVE)
+            rows += DshConsoleRow("Failed code", code, DshConsoleTone.NEGATIVE)
         }
-        return DshConsoleSection("运行状态", rows)
+        return DshConsoleSection("Run Status", rows)
     }
 
     /**
@@ -136,34 +136,34 @@ object DshConsoleProjector {
         val tone: DshConsoleTone
         when {
             !fact.known -> {
-                value = "未探测"
-                detail = "尚未探测内核写限制；不能视为工作区隔离"
+                value = "Not detected"
+                detail = "kernel writing restrictions not yet detected; not considered work area segregation"
                 tone = DshConsoleTone.WARNING
             }
 
             fact.enforced && fact.partial -> {
-                value = "内核限制（Landlock ABI ${fact.landlockAbi}，部分）"
-                detail = "写限制已启用；truncate 未受该 ABI 控制"
+                value = "kernel limit (Landlock ABI) ${fact.landlockAbi}(parts)"
+                detail = "writing limit enabled;truncate is not controlled by the ABI"
                 tone = DshConsoleTone.WARNING
             }
 
             fact.enforced -> {
-                value = "内核限制（Landlock ABI ${fact.landlockAbi}）"
-                detail = "工作区外写入由内核拒绝"
+                value = "kernel limit (Landlock ABI) ${fact.landlockAbi})"
+                detail = "Write rejected by kernel outside the workspace"
                 tone = DshConsoleTone.POSITIVE
             }
 
             else -> {
-                value = "高信任执行（未隔离）"
-                detail = "内核未提供 Landlock；命令可写到工作区之外，仅由审批与信任约束"
+                value = "High-trust execution (not isolated)"
+                detail = "kernels not provided Landlock; orders are written outside the workspace, subject only to approval and trust"
                 tone = DshConsoleTone.WARNING
             }
         }
         return DshConsoleSection(
-            "命令执行",
+            "Command Execute",
             listOf(
-                DshConsoleRow("工作区写边界", value, tone),
-                DshConsoleRow("说明", detail, tone)
+                DshConsoleRow("Workspace to write boundaries", value, tone),
+                DshConsoleRow("Annotations", detail, tone)
             )
         )
     }
@@ -177,22 +177,22 @@ object DshConsoleProjector {
         val account = snapshot.account
         val tone = accountStateTone(account.state)
         val rows = mutableListOf(
-            DshConsoleRow("账号登录", accountStateLabel(account.state), tone),
-            DshConsoleRow("尝试时长", attemptAgeLabel(account.attemptAgeMillis), tone)
+            DshConsoleRow("Account Login", accountStateLabel(account.state), tone),
+            DshConsoleRow("Length of the attempt", attemptAgeLabel(account.attemptAgeMillis), tone)
         )
         if (account.reason != DshConsoleAccountReason.NONE) {
-            rows += DshConsoleRow("原因", accountReasonLabel(account.reason), tone)
+            rows += DshConsoleRow("Reason", accountReasonLabel(account.reason), tone)
         }
         rows += DshConsoleRow(accountNoteLabel, accountNote, DshConsoleTone.NEUTRAL)
-        return DshConsoleSection("账号", rows)
+        return DshConsoleSection("Account number", rows)
     }
 
     private fun capabilitiesSection(snapshot: DshConsoleSnapshot): DshConsoleSection {
         val rows = if (snapshot.capabilities.isEmpty()) {
-            mutableListOf(DshConsoleRow("能力", "尚未上报", DshConsoleTone.NEUTRAL))
+            mutableListOf(DshConsoleRow("Capacity", "Not reported yet", DshConsoleTone.NEUTRAL))
         } else {
             snapshot.capabilities.map { capability ->
-                val tool = if (capability.toolRegistered) "工具已注册" else "工具未注册"
+                val tool = if (capability.toolRegistered) "Tools registered" else "Tools not registered"
                 val detail = capability.detail?.let { "：$it" }.orEmpty()
                 DshConsoleRow(
                     capabilityLabel(capability.capability),
@@ -212,7 +212,7 @@ object DshConsoleProjector {
                 screenCaptureTone(snapshot.screenCapture.phase)
             )
         }
-        return DshConsoleSection("手机能力", rows)
+        return DshConsoleSection("Cellular Capability", rows)
     }
 
     private fun maintenanceSection(snapshot: DshConsoleSnapshot): DshConsoleSection {
@@ -220,54 +220,54 @@ object DshConsoleProjector {
         val admission = maintenance.admission
         val rows = mutableListOf(
             DshConsoleRow(
-                "维护屏障",
-                if (admission.barrierActive) "持有中" else "空闲",
+                "Maintenance of the barrier",
+                if (admission.barrierActive) "Holding" else "Free",
                 if (admission.barrierActive) DshConsoleTone.WARNING else DshConsoleTone.NEUTRAL
             ),
             DshConsoleRow(
-                "写租赁",
+                "Write Lease",
                 admission.mutationLeaseCount.toString(),
                 if (admission.mutationLeaseCount > 0) DshConsoleTone.WARNING else DshConsoleTone.NEUTRAL
             ),
-            DshConsoleRow("读租赁", admission.readLeaseCount.toString()),
+            DshConsoleRow("Read lease", admission.readLeaseCount.toString()),
             DshConsoleRow(
-                "可获取屏障",
-                if (admission.barrierAcquirable) "是" else "否",
+                "Accessible Barrier",
+                if (admission.barrierAcquirable) "Yes" else "Yes",
                 if (admission.barrierAcquirable) DshConsoleTone.POSITIVE else DshConsoleTone.WARNING
             )
         )
         maintenance.journalHeadline?.let { headline ->
-            rows += DshConsoleRow("维护日志", headline)
+            rows += DshConsoleRow("Maintain Log", headline)
         }
-        rows += DshConsoleRow("日志条目", maintenance.journalEntries.toString())
-        return DshConsoleSection("维护准入", rows)
+        rows += DshConsoleRow("Log Entry", maintenance.journalEntries.toString())
+        return DshConsoleSection("Maintenance of access", rows)
     }
 
     private fun diagnosticsSection(snapshot: DshConsoleSnapshot): DshConsoleSection {
         val diagnostics = snapshot.diagnostics
         val rows = mutableListOf(
-            DshConsoleRow("WebView 代次", diagnostics.webViewGeneration.toString()),
+            DshConsoleRow("WebView Generation", diagnostics.webViewGeneration.toString()),
             DshConsoleRow(
-                "渲染进程重启",
+                "Relaying process",
                 diagnostics.rendererRestarts.toString(),
                 if (diagnostics.rendererRestarts > 0) DshConsoleTone.WARNING else DshConsoleTone.NEUTRAL
             )
         )
         diagnostics.lastErrorCode?.let { code ->
-            rows += DshConsoleRow("最近错误", code, DshConsoleTone.NEGATIVE)
+            rows += DshConsoleRow("Recent Errors", code, DshConsoleTone.NEGATIVE)
         }
         diagnostics.redactedLines.forEachIndexed { index, line ->
-            rows += DshConsoleRow(if (index == 0) "诊断日志" else "", line)
+            rows += DshConsoleRow(if (index == 0) "Diagnosis Log" else "", line)
         }
-        return DshConsoleSection("诊断摘要", rows)
+        return DshConsoleSection("Diagnosis", rows)
     }
 
     fun phaseLabel(phase: DshRuntimePhase): String = when (phase) {
-        DshRuntimePhase.STOPPED -> "已停止"
-        DshRuntimePhase.STARTING -> "启动中"
-        DshRuntimePhase.READY -> "就绪"
-        DshRuntimePhase.STOPPING -> "停止中"
-        DshRuntimePhase.FAILED -> "失败"
+        DshRuntimePhase.STOPPED -> "Stopped"
+        DshRuntimePhase.STARTING -> "Starting"
+        DshRuntimePhase.READY -> "Ready"
+        DshRuntimePhase.STOPPING -> "Stopping"
+        DshRuntimePhase.FAILED -> "Failed"
     }
 
     fun phaseTone(phase: DshRuntimePhase): DshConsoleTone = when (phase) {
@@ -279,25 +279,25 @@ object DshConsoleProjector {
 
     fun capabilityLabel(capability: DshCapability): String = when (capability) {
         // One-shot families: a chooser pick or a create-document save never grants a directory.
-        DshCapability.FILE_PICK -> "文件选择（单次）"
-        DshCapability.FILE_SAVE -> "文件保存（单次）"
-        DshCapability.NOTIFICATION -> "通知"
-        DshCapability.DEVICE_ACTION -> "设备操作"
-        DshCapability.ANDROID_SYSTEM -> "Android 系统"
-        DshCapability.PRIVILEGED_SHELL -> "特权 Shell"
-        DshCapability.ACCESSIBILITY -> "无障碍"
-        DshCapability.VIRTUAL_SCREEN -> "虚拟屏"
-        DshCapability.BROWSER -> "浏览器"
-        DshCapability.WORKSPACE_TERMINAL -> "工作区终端"
-        DshCapability.WORKSPACE_TREE -> "工作区目录（持久授权）"
+        DshCapability.FILE_PICK -> "File Selection (Single)"
+        DshCapability.FILE_SAVE -> "File saving (unilateral)"
+        DshCapability.NOTIFICATION -> "Announcements"
+        DshCapability.DEVICE_ACTION -> "Device Operations"
+        DshCapability.ANDROID_SYSTEM -> "Android System"
+        DshCapability.PRIVILEGED_SHELL -> "Privileges Shell"
+        DshCapability.ACCESSIBILITY -> "Accessibility"
+        DshCapability.VIRTUAL_SCREEN -> "Virtual Screen"
+        DshCapability.BROWSER -> "Browser"
+        DshCapability.WORKSPACE_TERMINAL -> "Workspace Terminal"
+        DshCapability.WORKSPACE_TREE -> "Workspace catalogue (persistent authorization)"
     }
 
     fun stateLabel(state: DshCapabilityState): String = when (state) {
-        DshCapabilityState.GRANTED -> "可用"
-        DshCapabilityState.DENIED -> "已拒绝"
-        DshCapabilityState.NOT_DECLARED -> "未声明"
-        DshCapabilityState.NOT_ENABLED -> "未启用"
-        DshCapabilityState.UNSUPPORTED -> "不支持"
+        DshCapabilityState.GRANTED -> "Available"
+        DshCapabilityState.DENIED -> "Denied"
+        DshCapabilityState.NOT_DECLARED -> "Undeclared"
+        DshCapabilityState.NOT_ENABLED -> "Disabled"
+        DshCapabilityState.UNSUPPORTED -> "Not supported"
     }
 
     fun stateTone(state: DshCapabilityState): DshConsoleTone = when (state) {
@@ -307,17 +307,17 @@ object DshConsoleProjector {
     }
 
     /** Fixed label of the screen-capture consent row; no owner content is copied here. */
-    const val screenCaptureLabel: String = "屏幕捕获"
+    const val screenCaptureLabel: String = "Screen Capture"
 
     fun screenCaptureValue(consent: DshScreenCaptureConsentState): String {
         val label = when (consent.phase) {
-            DshScreenCaptureConsentPhase.IDLE -> "未申请"
-            DshScreenCaptureConsentPhase.REQUESTED -> "已请求"
-            DshScreenCaptureConsentPhase.AWAITING_USER -> "等待系统授权"
-            DshScreenCaptureConsentPhase.GRANTED -> "已授权"
-            DshScreenCaptureConsentPhase.CANCELLED -> "已取消"
-            DshScreenCaptureConsentPhase.REJECTED -> "被拒绝"
-            DshScreenCaptureConsentPhase.RELEASED -> "已释放"
+            DshScreenCaptureConsentPhase.IDLE -> "Not requested"
+            DshScreenCaptureConsentPhase.REQUESTED -> "Requested"
+            DshScreenCaptureConsentPhase.AWAITING_USER -> "Waiting for system authorization"
+            DshScreenCaptureConsentPhase.GRANTED -> "Approved"
+            DshScreenCaptureConsentPhase.CANCELLED -> "Cancelled"
+            DshScreenCaptureConsentPhase.REJECTED -> "Rejected"
+            DshScreenCaptureConsentPhase.RELEASED -> "Released"
         }
         return consent.code?.let { "$label（$it）" } ?: label
     }
@@ -334,19 +334,19 @@ object DshConsoleProjector {
     }
 
     /** Fixed label/note of the account row. The note never claims an account identity. */
-    const val accountNoteLabel: String = "说明"
+    const val accountNoteLabel: String = "Annotations"
     const val accountNote: String =
-        "宿主只在官方凭据存储写入后显示已登录；不读取凭据内容，账号身份以官方页面为准"
+        "The host will only show login after the official certificate has been stored and written; the account number will be the official page instead of reading the certificate"
 
     fun accountStateLabel(state: DshConsoleAccountState): String = when (state) {
-        DshConsoleAccountState.NOT_STARTED -> "未开始"
-        DshConsoleAccountState.WAITING_BROWSER -> "等待浏览器"
-        DshConsoleAccountState.WAITING_CALLBACK -> "等待回调"
-        DshConsoleAccountState.TIMED_OUT -> "超时"
-        DshConsoleAccountState.CANCELLED -> "已取消"
-        DshConsoleAccountState.UNKNOWN -> "未知"
-        DshConsoleAccountState.FAILED -> "失败"
-        DshConsoleAccountState.SIGNED_IN -> "已登录（凭据存在）"
+        DshConsoleAccountState.NOT_STARTED -> "Not started"
+        DshConsoleAccountState.WAITING_BROWSER -> "Waiting for Browser"
+        DshConsoleAccountState.WAITING_CALLBACK -> "Waiting for callback"
+        DshConsoleAccountState.TIMED_OUT -> "Timeout"
+        DshConsoleAccountState.CANCELLED -> "Cancelled"
+        DshConsoleAccountState.UNKNOWN -> "Unknown"
+        DshConsoleAccountState.FAILED -> "Failed"
+        DshConsoleAccountState.SIGNED_IN -> "Login (substantiation)"
     }
 
     fun accountStateTone(state: DshConsoleAccountState): DshConsoleTone = when (state) {
@@ -364,26 +364,26 @@ object DshConsoleProjector {
 
     fun accountReasonLabel(reason: DshConsoleAccountReason): String = when (reason) {
         DshConsoleAccountReason.NONE -> ""
-        DshConsoleAccountReason.AUTHORIZE_URL_PENDING -> "正在等待官方授权地址"
-        DshConsoleAccountReason.CALLBACK_PENDING -> "已交由浏览器授权，等待官方回调"
-        DshConsoleAccountReason.OFFICIAL_EXCHANGE_PENDING -> "官方正在交换授权结果"
-        DshConsoleAccountReason.ATTEMPT_TIMEOUT -> "尝试超过期限"
-        DshConsoleAccountReason.ATTEMPT_CANCELLED -> "登录尝试已取消"
-        DshConsoleAccountReason.ATTEMPT_BUSY -> "已有进行中的登录尝试"
-        DshConsoleAccountReason.BROWSER_HANDLER_MISSING -> "设备没有可用的浏览器"
-        DshConsoleAccountReason.CALLBACK_ORIGIN_INVALID -> "回调地址不符合官方环回要求"
-        DshConsoleAccountReason.AUTHORIZE_URL_INVALID -> "授权地址不符合官方格式"
-        DshConsoleAccountReason.POPUP_ORIGIN_UNTRUSTED -> "弹窗来源不可信"
-        DshConsoleAccountReason.OFFICIAL_MODULE_MISSING -> "载荷不含官方账号模块"
-        DshConsoleAccountReason.CALLBACK_STATE_MISMATCH -> "回调状态不匹配"
-        DshConsoleAccountReason.CREDENTIAL_STORE_FAILED -> "官方凭据存储失败"
-        DshConsoleAccountReason.PROTOCOL_ERROR -> "官方协议数据异常"
-        DshConsoleAccountReason.RUNTIME_GENERATION_LOST -> "DSH 运行时已停止或重启"
-        DshConsoleAccountReason.OFFICIAL_OUTCOME_UNOBSERVED -> "官方结果无法在应用侧确认"
-        DshConsoleAccountReason.OUTCOME_UNVERIFIED -> "外部步骤结果无法确认"
-        DshConsoleAccountReason.SOURCE_UNAVAILABLE -> "账号宿主状态未接入"
-        DshConsoleAccountReason.OTHER_FAILURE -> "其他失败"
-        DshConsoleAccountReason.CREDENTIAL_STORE_PRESENT -> "官方凭据已写入（仅表示凭据存在）"
+        DshConsoleAccountReason.AUTHORIZE_URL_PENDING -> "Waiting for official authorized address"
+        DshConsoleAccountReason.CALLBACK_PENDING -> "The browser has been authorized to await official callback"
+        DshConsoleAccountReason.OFFICIAL_EXCHANGE_PENDING -> "The authorities are exchanging the results of the authorization"
+        DshConsoleAccountReason.ATTEMPT_TIMEOUT -> "Try to exceed the deadline"
+        DshConsoleAccountReason.ATTEMPT_CANCELLED -> "Login attempt cancelled"
+        DshConsoleAccountReason.ATTEMPT_BUSY -> "An ongoing login attempt has been made"
+        DshConsoleAccountReason.BROWSER_HANDLER_MISSING -> "No browser available for devices"
+        DshConsoleAccountReason.CALLBACK_ORIGIN_INVALID -> "The return address does not meet the official ring return requirement"
+        DshConsoleAccountReason.AUTHORIZE_URL_INVALID -> "Authorized address does not match the official format"
+        DshConsoleAccountReason.POPUP_ORIGIN_UNTRUSTED -> "It's not a reliable source"
+        DshConsoleAccountReason.OFFICIAL_MODULE_MISSING -> "The payload does not contain the official account module"
+        DshConsoleAccountReason.CALLBACK_STATE_MISMATCH -> "Reaction status does not match"
+        DshConsoleAccountReason.CREDENTIAL_STORE_FAILED -> "Official document storage failed"
+        DshConsoleAccountReason.PROTOCOL_ERROR -> "Official protocol data anomaly"
+        DshConsoleAccountReason.RUNTIME_GENERATION_LOST -> "DSH stopped or restarted while running"
+        DshConsoleAccountReason.OFFICIAL_OUTCOME_UNOBSERVED -> "The official results cannot be confirmed on the side of the application"
+        DshConsoleAccountReason.OUTCOME_UNVERIFIED -> "External step results cannot be confirmed"
+        DshConsoleAccountReason.SOURCE_UNAVAILABLE -> "Account number host state not connected"
+        DshConsoleAccountReason.OTHER_FAILURE -> "Other Failures"
+        DshConsoleAccountReason.CREDENTIAL_STORE_PRESENT -> "Official documents have been written (only indicating that they exist)"
     }
 
     /**
@@ -395,20 +395,20 @@ object DshConsoleProjector {
         val bounded = ageMillis.coerceIn(0L, DshConsoleAccountProjection.MAX_ATTEMPT_AGE_MILLIS)
         if (bounded <= 0L) return "—"
         val totalSeconds = bounded / 1_000L
-        if (totalSeconds < 60L) return "$totalSeconds 秒"
+        if (totalSeconds < 60L) return "$totalSeconds sec"
         val minutes = totalSeconds / 60L
         val seconds = totalSeconds % 60L
-        return if (seconds == 0L) "$minutes 分" else "$minutes 分 $seconds 秒"
+        return if (seconds == 0L) "$minutes min" else "$minutes min $seconds sec"
     }
 
     fun surfaceLabel(surface: DshConsoleOfficialSurface): String = when (surface) {
-        DshConsoleOfficialSurface.SETTINGS -> "官方设置"
-        DshConsoleOfficialSurface.ACCOUNT -> "官方账号"
-        DshConsoleOfficialSurface.PLUGINS -> "官方插件"
-        DshConsoleOfficialSurface.SESSIONS -> "官方会话"
-        DshConsoleOfficialSurface.BROWSER -> "AI 浏览器"
-        DshConsoleOfficialSurface.VIRTUAL_SCREEN -> "虚拟屏"
-        DshConsoleOfficialSurface.MAINTENANCE -> "数据维护"
-        DshConsoleOfficialSurface.DIAGNOSTICS -> "诊断"
+        DshConsoleOfficialSurface.SETTINGS -> "Official Settings"
+        DshConsoleOfficialSurface.ACCOUNT -> "Official account number"
+        DshConsoleOfficialSurface.PLUGINS -> "Official plugin"
+        DshConsoleOfficialSurface.SESSIONS -> "Official Session"
+        DshConsoleOfficialSurface.BROWSER -> "AI Browser"
+        DshConsoleOfficialSurface.VIRTUAL_SCREEN -> "Virtual Screen"
+        DshConsoleOfficialSurface.MAINTENANCE -> "Data maintenance"
+        DshConsoleOfficialSurface.DIAGNOSTICS -> "Diagnostics"
     }
 }

@@ -284,7 +284,7 @@ class SendChatImageRequestOperationsTest {
 
         operate(port)
 
-        assertEquals(listOf("此会话仅供查看，请先创建角色分支。"), port.statuses)
+        assertEquals(listOf("This session is available for viewing only. Please create a role branch first."), port.statuses)
         assertNothingWasPublished(port)
     }
 
@@ -294,7 +294,7 @@ class SendChatImageRequestOperationsTest {
 
         operate(port)
 
-        assertEquals(listOf("当前聊天仍在生成，请等本轮结束后再发送图片请求。"), port.statuses)
+        assertEquals(listOf("The chat is still being generated and please wait for the photo request to be sent after the end of this round."), port.statuses)
         assertNothingWasPublished(port)
     }
 
@@ -369,7 +369,7 @@ class SendChatImageRequestOperationsTest {
         )
 
         assertEquals(1, port.publishedStates.size)
-        assertEquals("图片描述整理结果已过期，未启动生图。请重试。", port.state.statusMessage)
+        assertEquals("The image description is out of date and no living drawing has been started. Please try again.", port.state.statusMessage)
         assertEquals("画一只猫", port.state.input)
         assertTrue(port.enqueueCalls.isEmpty())
         assertTrue(port.persistCalls.isEmpty())
@@ -385,7 +385,7 @@ class SendChatImageRequestOperationsTest {
             promptEnvelope = PromptEnvelope(original = "a cat", positive = "a cat", negative = "blurry")
         )
 
-        assertEquals("图片描述整理结果已过期，未启动生图。请重试。", port.state.statusMessage)
+        assertEquals("The image description is out of date and no living drawing has been started. Please try again.", port.state.statusMessage)
         assertTrue(port.enqueueCalls.isEmpty())
     }
 
@@ -428,7 +428,7 @@ class SendChatImageRequestOperationsTest {
         assertEquals("a cat", request.prompt)
         assertEquals("LOCAL", request.backendId)
         assertEquals("local-1", request.modelId)
-        assertEquals("本地模型", request.modelName)
+        assertEquals("Local Model", request.modelName)
         assertEquals(localModel().chatImageRetryFingerprint(), request.modelFingerprint)
         assertEquals(28, JSONObject(requireNotNull(request.generationOptionsJson)).getInt("steps"))
         assertNull("no envelope was supplied", request.promptEnvelopeJson)
@@ -672,7 +672,7 @@ class SendChatImageRequestOperationsTest {
         val failed = port.requestUpdates.single()
         assertEquals(request.id, failed.id)
         assertEquals(ChatGeneratedImageStatus.FAILED, failed.status)
-        assertEquals("无法开始图片生成，请检查已选模型。", failed.message)
+        assertEquals("Could not start image generation. Check the selected model.", failed.message)
         assertEquals(request.currentJobId, failed.currentJobId)
         assertEquals("local-1", failed.modelId)
         assertTrue("a rejected admission must not write the job back", port.jobBackfills.isEmpty())

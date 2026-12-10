@@ -73,7 +73,7 @@ internal object AgentInferenceErrors {
     fun staleAttempt(attempt: AgentModelAttemptRef): AgentError = of(
         code = AgentErrorCodes.RESOURCE_LEASE_LOST,
         category = AgentErrorCategory.RESOURCE,
-        safeMessage = "本次模型尝试已不再属于当前运行，结果未提交。",
+        safeMessage = "This model attempt is no longer current and the results have not been submitted.",
         attempt = attempt,
         retryability = AgentRetryability.AFTER_USER_ACTION
     )
@@ -231,21 +231,21 @@ internal fun agentEngineFailure(
         "CONTEXT_LENGTH_EXCEEDED" -> AgentInferenceErrors.failure(
             code = AgentErrorCodes.MODEL_CONTEXT_LIMIT,
             category = AgentErrorCategory.MODEL,
-            safeMessage = "请求超出本地模型上下文，请缩小资料或更换模型。",
+            safeMessage = "Requests go beyond the context of the local model and please reduce information or replace the model.",
             attempt = attempt
         )
 
         "MODEL_NOT_LOADED" -> AgentInferenceErrors.failure(
             code = AgentErrorCodes.MODEL_NOT_LOADED,
             category = AgentErrorCategory.MODEL,
-            safeMessage = "本地模型尚未加载。",
+            safeMessage = "Local models have not yet been loaded.",
             attempt = attempt
         )
 
         else -> AgentInferenceErrors.failure(
             code = AgentInferenceErrorCodes.MODEL_GENERATION_FAILED,
             category = AgentErrorCategory.MODEL,
-            safeMessage = "本地模型生成失败：" + (message ?: "未知错误").take(160),
+            safeMessage = "Local model generation failed:" + (message ?: "Unknown error").take(160),
             attempt = attempt,
             causeRef = code?.take(64)
         )

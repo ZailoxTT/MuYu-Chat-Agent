@@ -75,7 +75,7 @@ object ComfyApiWorkflowParser {
                 VideoErrorCode.INPUT_INVALID,
                 null,
                 "$",
-                "API format 顶层必须是对象（nodeId → {class_type, inputs}）；若这是 UI format，请导出 API format",
+                "API format must contain a top-level object mapping node IDs to {class_type, inputs}. Export API format if you used the UI format.",
             )
         }
         if (root["nodes"] is ComfyJsonValue.ArrayValue || root["links"] is ComfyJsonValue.ArrayValue) {
@@ -83,18 +83,18 @@ object ComfyApiWorkflowParser {
                 VideoErrorCode.INPUT_INVALID,
                 null,
                 "$",
-                "检测到 ComfyUI UI format（nodes/links）；请导出 API format 后再导入",
+                "ComfyUI UI format (nodes/links); please export API format before import",
             )
         }
         if (root.entries.isEmpty()) {
-            return rejected(VideoErrorCode.INPUT_INVALID, null, "$", "API format 对象为空，没有节点")
+            return rejected(VideoErrorCode.INPUT_INVALID, null, "$", "API object is empty, no nodes")
         }
         if (root.entries.size > MAX_NODES) {
             return rejected(
                 VideoErrorCode.INPUT_TOO_LARGE,
                 null,
                 "$",
-                "节点数 ${root.entries.size} 超过上限 $MAX_NODES",
+                "Node ${root.entries.size} Overceeding the ceiling ${MAX_NODES}",
             )
         }
 
@@ -110,7 +110,7 @@ object ComfyApiWorkflowParser {
                     VideoErrorCode.INPUT_INVALID,
                     nodeId,
                     nodeId,
-                    "节点 id 必须非空、不超过 128 字符且不含控制字符",
+                    "Node id shall be non-empty, not exceeding 128 characters and not containing control characters",
                 )
                 continue
             }
@@ -120,7 +120,7 @@ object ComfyApiWorkflowParser {
                     VideoErrorCode.WORKFLOW_INVALID,
                     nodeId,
                     nodeId,
-                    "节点 '${preview(nodeId)}' 必须是对象",
+                    "Node '${preview(nodeId)} ' must be an object",
                 )
                 continue
             }
@@ -131,7 +131,7 @@ object ComfyApiWorkflowParser {
                     VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                     nodeId,
                     "$nodeId.class_type",
-                    "节点 '${preview(nodeId)}' 缺少字符串 class_type",
+                    "Missing string of node '${preview(nodeId)} 'class_type",
                 )
                 continue
             }
@@ -141,7 +141,7 @@ object ComfyApiWorkflowParser {
                     VideoErrorCode.INPUT_INVALID,
                     nodeId,
                     "$nodeId.class_type",
-                    "class_type 必须不超过 128 字符且不含控制字符",
+                    "Class_type shall not exceed 128 characters without control characters",
                 )
                 continue
             }
@@ -152,7 +152,7 @@ object ComfyApiWorkflowParser {
                     VideoErrorCode.WORKFLOW_UNSUPPORTED_NODE,
                     nodeId,
                     nodeId,
-                    "class_type '$classType' 不在固定支持集合内",
+                    "kass_type '${classType} ' is not in a fixed support pool",
                 )
                 continue
             }
@@ -164,7 +164,7 @@ object ComfyApiWorkflowParser {
                         VideoErrorCode.WORKFLOW_INVALID,
                         nodeId,
                         "$nodeId.$field",
-                        "class_type '$classType' 不支持节点字段 '$field'",
+                        "class_type ' ${classType} 'Does not support nodes fields ' ${field} '",
                     )
                 }
             }
@@ -176,7 +176,7 @@ object ComfyApiWorkflowParser {
                     VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                     nodeId,
                     "$nodeId._meta",
-                    "_meta 必须是对象",
+                    "_Meta must be an object",
                 )
             }
             val title = ((meta as? ComfyJsonValue.ObjectValue)?.get("title") as? ComfyJsonValue.StringValue)?.value
@@ -188,7 +188,7 @@ object ComfyApiWorkflowParser {
                     VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                     nodeId,
                     "$nodeId.inputs",
-                    "class_type '$classType' 缺少对象 inputs",
+                    "class_type ' ${classType} 'Deficit Object Inputs",
                 )
                 continue
             }
@@ -202,7 +202,7 @@ object ComfyApiWorkflowParser {
                         VideoErrorCode.WORKFLOW_UNSUPPORTED_NODE,
                         nodeId,
                         "$nodeId.inputs.$inputName",
-                        "class_type '$classType' 不支持输入 '$inputName'",
+                        "class_type ' ${classType} 'Does not support input ' ${inputName} '",
                     )
                     continue
                 }
@@ -219,7 +219,7 @@ object ComfyApiWorkflowParser {
                                 VideoErrorCode.INPUT_TOO_LARGE,
                                 nodeId,
                                 "$nodeId.inputs.$inputName",
-                                "引用数量超过上限 $MAX_LINKS",
+                                "${MAX_LINKS} ZQuoted Numbers In excess of Maximum ZZZZZZ",
                             )
                         }
                     }
@@ -276,7 +276,7 @@ object ComfyApiWorkflowParser {
                         VideoErrorCode.WORKFLOW_INVALID,
                         nodeId,
                         "$nodeId.inputs.${required.name}",
-                        "class_type '$classType' 缺少必需输入 '${required.name}'",
+                        "class_type ' ${classType} 'Learn required input ' ${required.name} '",
                     )
                 }
             }
@@ -324,7 +324,7 @@ object ComfyApiWorkflowParser {
                 VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                 nodeId,
                 path,
-                "input '$inputName' 期望 [nodeId, outputIndex] 引用，收到 ${describe(value)}",
+                "input ' ${inputName} ' Expectation [nodeId, outputIndex] Quote, roger ${describe(value)}",
             )
             return null
         }
@@ -334,7 +334,7 @@ object ComfyApiWorkflowParser {
                 VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                 nodeId,
                 path,
-                "input '$inputName' 的引用必须是二元数组 [nodeId, outputIndex]",
+                "Input ' ${inputName} ' must be quoted in binary arrays [nodeId, outputIndex]",
             )
             return null
         }
@@ -345,7 +345,7 @@ object ComfyApiWorkflowParser {
                 VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                 nodeId,
                 path,
-                "input '$inputName' 的引用第一个元素必须是节点 id 字符串",
+                "The first element to quote input '${inputName} ' must be the node id string",
             )
             return null
         }
@@ -356,7 +356,7 @@ object ComfyApiWorkflowParser {
                 VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                 nodeId,
                 path,
-                "input '$inputName' 的引用第二个元素必须是非负整数 outputIndex",
+                "The second element quoted input '${inputName} ' must be a non-negative integer outputIndex",
             )
             return null
         }
@@ -380,7 +380,7 @@ object ComfyApiWorkflowParser {
                         VideoErrorCode.WORKFLOW_INVALID,
                         node.id,
                         path,
-                        "input '$inputName' 引用了不存在的节点 '${link.nodeId}'",
+                        "input ' ${inputName} ' Quoted non-existent nodes ' ${link.nodeId} '",
                     )
                     continue
                 }
@@ -390,7 +390,7 @@ object ComfyApiWorkflowParser {
                         VideoErrorCode.WORKFLOW_CYCLE,
                         node.id,
                         path,
-                        "节点 '${node.id}' 的输入 '$inputName' 自引用",
+                        "Input 'Z${inputName} ' for Node '${node.id} ' Quote",
                     )
                 }
                 val sourceSpec = ComfyCompatibilityMatrix.nodeSpec(source.classType)
@@ -401,7 +401,7 @@ object ComfyApiWorkflowParser {
                         VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                         node.id,
                         path,
-                        "节点 '${source.id}' 只有 ${sourceSpec.outputCount} 个输出，outputIndex=${link.outputIndex} 越界",
+                        "Node ' ${source.id} 'Only ${sourceSpec.outputCount} Output, unputIndex= ${link.outputIndex} Crossing the border",
                     )
                 }
                 val inputSpec = nodeSpec.input(inputName)
@@ -414,7 +414,7 @@ object ComfyApiWorkflowParser {
                         VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                         node.id,
                         path,
-                        "input '$inputName' 不能连接 '${source.classType}'；允许 ${inputSpec.sourceClassTypes.sorted()}",
+                        "input ' ${inputName} 'Can't connect ' ${source.classType} '; allowed ${inputSpec.sourceClassTypes.sorted()}",
                     )
                 }
                 val allowedIndexes = inputSpec?.sourceOutputIndexes?.get(source.classType)
@@ -424,8 +424,8 @@ object ComfyApiWorkflowParser {
                         VideoErrorCode.WORKFLOW_TYPE_MISMATCH,
                         node.id,
                         path,
-                        "input '$inputName' 只能使用 '${source.classType}' 的输出 ${allowedIndexes.sorted()}，" +
-                            "收到 outputIndex=${link.outputIndex}",
+                        "input ' ${inputName} 'Only can be used ' ${source.classType} 's output ${allowedIndexes.sorted()} ，" +
+                            "Roger that. ${link.outputIndex}",
                     )
                 }
             }
@@ -464,7 +464,7 @@ object ComfyApiWorkflowParser {
                 VideoErrorCode.WORKFLOW_CYCLE,
                 members.firstOrNull(),
                 members.joinToString(","),
-                "图包含环：${members.joinToString(", ")}",
+                "The figure contains the ring: ${members.joinToString(", ")}",
             )
         }
     }
@@ -477,7 +477,7 @@ object ComfyApiWorkflowParser {
                 VideoErrorCode.WORKFLOW_INVALID,
                 nodes.firstOrNull()?.id,
                 "$",
-                "图缺少唯一的 SaveVideo 输出根",
+                "Figure lacks the only SaveVideo output root",
             )
         } else {
             for (duplicate in roots.drop(1)) {
@@ -486,7 +486,7 @@ object ComfyApiWorkflowParser {
                     VideoErrorCode.WORKFLOW_INVALID,
                     duplicate.id,
                     duplicate.id,
-                    "图包含多个 SaveVideo 输出根",
+                    "Figure contains multiple SaveVideo output roots",
                 )
             }
         }
@@ -494,11 +494,11 @@ object ComfyApiWorkflowParser {
 
     private fun mismatchMessage(inputName: String, expected: String, actual: ComfyJsonValue): String {
         val suffix = if (actual is ComfyJsonValue.ArrayValue && actual.values.size == 2) {
-            "；二元素数组只在 schema 明确声明为引用的字段上被视为 [nodeId, outputIndex]"
+            "; arrays of two elements are considered [nodeId, outputIndex] only on fields explicitly declared as quoted in schema"
         } else {
             ""
         }
-        return "input '$inputName' 期望 $expected，收到 ${describe(actual)}$suffix"
+        return "input ' ${inputName} \" Expectations ${expected} Roger that. ${describe(actual)} ${suffix}"
     }
 
     private fun describe(value: ComfyJsonValue): String = when (value) {

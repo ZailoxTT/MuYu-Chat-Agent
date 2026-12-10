@@ -57,7 +57,7 @@ internal fun AgentWorkflowLaunchSection(
         val recipeId = launch.selectedRecipeId
         if (recipeId == null) {
             Text(
-                text = "选择上方任务模板以预览并手动创建任务。",
+                text = "Select the task template above to preview and create the task manually.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 12.dp)
@@ -66,12 +66,12 @@ internal fun AgentWorkflowLaunchSection(
         }
 
         AgentSectionHeader(
-            title = "手动创建任务",
+            title = "Create Task Manually",
             trailing = launch.preview?.let { "v${it.versionLabel.removePrefix("v")}" }
         )
 
         if (launch.loadingPreview) {
-            AgentStaticLoading("正在校验任务模板…")
+            AgentStaticLoading("Verifying task template…")
             return@Column
         }
 
@@ -79,7 +79,7 @@ internal fun AgentWorkflowLaunchSection(
         if (preview == null) {
             if (error == null) {
                 Text(
-                    text = "任务模板预览不可用。",
+                    text = "The task template preview is not available.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 8.dp)
@@ -98,7 +98,7 @@ internal fun AgentWorkflowLaunchSection(
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "模型 · ${preview.modelLabel} · 仅本地",
+            text = "Model ${preview.modelLabel} • Locally only",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -114,7 +114,7 @@ internal fun AgentWorkflowLaunchSection(
 
         if (preview.inputs.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
-            AgentSectionHeader(title = "输入")
+            AgentSectionHeader(title = "Input")
             preview.inputs.forEach { input ->
                 WorkflowInputField(
                     input = input,
@@ -129,7 +129,7 @@ internal fun AgentWorkflowLaunchSection(
 
         if (preview.checks.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
-            AgentSectionHeader(title = "创建前检查")
+            AgentSectionHeader(title = "Check before creating")
             preview.checks.forEachIndexed { index, check ->
                 WorkflowCheckRow(index = index, check = check)
             }
@@ -143,7 +143,7 @@ internal fun AgentWorkflowLaunchSection(
 
         Spacer(Modifier.height(12.dp))
         AgentPrimaryButton(
-            text = if (launch.busy) "正在创建…" else "创建任务",
+            text = if (launch.busy) "Creating…" else "Create Task",
             onClick = actions.settings.onWorkflowCreateTask,
             enabled = launch.canCreate,
             busy = launch.busy,
@@ -153,8 +153,8 @@ internal fun AgentWorkflowLaunchSection(
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "仅手动：点击后创建一次任务并启动一次运行；不包含定时、后台计划或外部触发，" +
-                "正常审批与预算不变。",
+            text = "Manually only: create a task once after clicking and start a run; do not include timing, backstage plans or external triggers" +
+                "Regular approval and budget remain unchanged.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -173,7 +173,7 @@ private fun WorkflowInputField(
             value = value,
             onValueChange = onValueChange,
             label = {
-                Text(if (input.required) "${input.label}（必填）" else input.label)
+                Text(if (input.required) "${input.label}(Performance)" else input.label)
             },
             singleLine = false,
             maxLines = 4,
@@ -229,7 +229,7 @@ private fun WorkflowCheckRow(index: Int, check: AgentWorkflowLaunchCheckUi) {
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            text = if (check.passed) "通过" else "未通过",
+            text = if (check.passed) "It's through" else "Did not pass",
             style = MaterialTheme.typography.labelSmall,
             color = if (check.passed) {
                 MaterialTheme.colorScheme.onSurfaceVariant

@@ -53,7 +53,7 @@ interface MemoryItemReader {
             override suspend fun readItem(spaceId: String, itemId: String): MemoryItemReadResult =
                 MemoryItemReadResult.Rejected(
                     code = "MEMORY_READ_UNAVAILABLE",
-                    safeMessage = "记忆全文读取尚未接入，暂时无法编辑条目。"
+                    safeMessage = "Full memory reading is not yet accessible and cannot be edited for the time being."
                 )
         }
     }

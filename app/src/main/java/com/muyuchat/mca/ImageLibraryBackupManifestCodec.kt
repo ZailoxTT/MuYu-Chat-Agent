@@ -32,16 +32,16 @@ import org.json.JSONObject
 
 internal fun parseImageLibraryBackupManifest(json: JSONObject): ParsedImageLibraryBackupManifest {
     if (json.optString("format") != FORMAT) {
-        throw ImageLibraryBackupFormatException("无法识别的图片库备份格式")
+        throw ImageLibraryBackupFormatException("Unrecognized Gallery Backup Format")
     }
     val version = json.requiredBackupLong("version")
     if (version !in 1..VERSION.toLong()) {
-        throw ImageLibraryBackupFormatException("备份版本不受支持")
+        throw ImageLibraryBackupFormatException("Backup version not supported")
     }
     val itemsJson = json.optJSONArray("items")
-        ?: throw ImageLibraryBackupFormatException("备份清单缺少 items")
+        ?: throw ImageLibraryBackupFormatException("Backup list missing items")
     if (itemsJson.length() > MAX_BACKUP_ITEMS) {
-        throw ImageLibraryBackupFormatException("备份条目数量超过限制")
+        throw ImageLibraryBackupFormatException("Number of backup entries exceeded limit")
     }
     val items = mutableListOf<ImageLibraryBackupManifestItem>()
     val declaredEntryPaths = linkedSetOf<String>()
@@ -143,7 +143,7 @@ private fun JSONObject.requiredBackupBoolean(name: String): Boolean {
 
 internal fun safeAddBackupBytes(current: Long, next: Long): Long {
     if (next < 0L || current > Long.MAX_VALUE - next) {
-        throw ImageLibraryBackupFormatException("备份大小字段无效")
+        throw ImageLibraryBackupFormatException("Backup size field invalid")
     }
     return current + next
 }

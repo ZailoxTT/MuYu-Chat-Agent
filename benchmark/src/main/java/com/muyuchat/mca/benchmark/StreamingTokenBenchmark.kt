@@ -53,7 +53,7 @@ class StreamingTokenBenchmark {
         ) {
             pressSend()
             check(awaitGenerationStart()) {
-                "Tapping 发送 produced no streaming generation within " +
+                "Tapping Send produced no streaming generation within " +
                     "${BenchmarkTarget.GENERATION_START_TIMEOUT_MS}ms even though a ready backend " +
                     "was visible in setup. This iteration is a FAILED run, not a frame sample."
             }

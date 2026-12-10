@@ -38,8 +38,8 @@ object RoleplayStylePresets {
     val all = listOf(
         RoleplayStylePreset(
             id = "immersive",
-            name = "沉浸角色演绎",
-            instruction = "以当前角色的视角和语气进行虚构互动。结合前文保持人物一致，用自然对白与适量动作推进场景；不要替用户决定其行动或台词。",
+            name = "Insinuation role performance",
+            instruction = "Fictate interaction with the perspective and tone of the current role. Keep the profile consistent and move the scene with natural white-to-white and appropriate action. Do not decide for the user what to do or what to say.",
             temperature = 0.8f,
             topP = 0.95f,
             topK = 40,
@@ -48,8 +48,8 @@ object RoleplayStylePresets {
         ),
         RoleplayStylePreset(
             id = "story",
-            name = "剧情共创",
-            instruction = "把对话写成连贯的互动故事，先承接用户刚提供的信息，再推进一个清楚的场景。保持角色一致、细节适量，不替用户控制的角色做决定。",
+            name = "It's a plot",
+            instruction = "Write the conversation into a coherent interactive story, taking the information just provided by the user, then moving on to a clear scene. Keep the roles consistent, the details appropriate, and do not make decisions about the role of the user.",
             temperature = 0.85f,
             topP = 0.94f,
             topK = 40,
@@ -58,8 +58,8 @@ object RoleplayStylePresets {
         ),
         RoleplayStylePreset(
             id = "concise",
-            name = "简洁对话",
-            instruction = "保持角色口吻，优先直接回应当前话题。通常用一至三段短文，不重复背景设定，也不扩写未被要求的细节。",
+            name = "Brief dialogue",
+            instruction = "Maintain a role tone and give priority to responding directly to the current topic. Usually, one to three short paragraphs are used, without repeating background settings or expanding unrequested details.",
             temperature = 0.7f,
             topP = 0.9f,
             topK = 30,
@@ -68,7 +68,7 @@ object RoleplayStylePresets {
         )
     )
 
-    private const val PROMPT_SECTION = "【MCA 角色演绎风格："
+    private const val PROMPT_SECTION = "[MCA Role Style: "
 
     fun withPresetPrompt(currentPrompt: String, preset: RoleplayStylePreset?): String {
         val base = currentPrompt.substringBefore(PROMPT_SECTION).trimEnd()
@@ -109,9 +109,9 @@ object SillyTavernPresetCodec {
     private val CRLF_PATTERN = Regex("\\r\\n?")
     private val PROMPT_MACRO_PATTERN = Regex("\\{\\{[^}]{1,160}\\}\\}")
 
-    fun parse(rawJson: String, fallbackName: String = "Tavern 预设"): SillyTavernGenerationPreset {
+    fun parse(rawJson: String, fallbackName: String = "Tavern preset"): SillyTavernGenerationPreset {
         require(rawJson.toByteArray(Charsets.UTF_8).size <= MAX_JSON_BYTES) {
-            "预设文件超过 8 MiB。"
+            "Presets more than 8 MiB."
         }
         val root = JSONObject(rawJson)
         val source = root.optJSONObject("settings")
@@ -120,16 +120,16 @@ object SillyTavernPresetCodec {
             ?: root
 
         val temperature = readDouble(source, "temperature", "temp")?.also {
-            require(it in 0.0..2.0) { "temperature 必须在 0 到 2 之间。" }
+            require(it in 0.0..2.0) { "The temperature must be between 0 and 2." }
         }?.toFloat()
         val topP = readDouble(source, "top_p", "topP")?.also {
-            require(it in 0.0..1.0) { "top_p 必须在 0 到 1 之间。" }
+            require(it in 0.0..1.0) { "Top_p must be between 0 and 1." }
         }?.toFloat()
         val topK = readDouble(source, "top_k", "topK")?.also {
-            require(it in 0.0..1000.0 && it % 1.0 == 0.0) { "top_k 必须是 0 到 1000 的整数。" }
+            require(it in 0.0..1000.0 && it % 1.0 == 0.0) { "Top_k must be 0 to 1000 integers." }
         }?.toInt()
         val minP = readDouble(source, "min_p", "minP")?.also {
-            require(it in 0.0..1.0) { "min_p 必须在 0 到 1 之间。" }
+            require(it in 0.0..1.0) { "Min_p must be between 0 and 1." }
         }?.toFloat()
         val repeatPenalty = readDouble(
             source,
@@ -137,17 +137,17 @@ object SillyTavernPresetCodec {
             "repeat_penalty",
             "repetition_penalty"
         )?.also {
-            require(it in 0.5..2.0) { "重复惩罚必须在 0.5 到 2 之间。" }
+            require(it in 0.5..2.0) { "Repeated punishment must be between 0.5 and 2." }
         }?.toFloat()
         val presencePenalty = readDouble(source, "presence_penalty")?.also {
-            require(it in -2.0..2.0) { "presence_penalty 必须在 -2 到 2 之间。" }
+            require(it in -2.0..2.0) { "Presence_penalty must be between -2 and 2." }
         }?.toFloat()
         val frequencyPenalty = readDouble(source, "frequency_penalty")?.also {
-            require(it in -2.0..2.0) { "frequency_penalty 必须在 -2 到 2 之间。" }
+            require(it in -2.0..2.0) { "Freezing_penalty must be between -2 and 2." }
         }?.toFloat()
         val maxTokens = readDouble(source, "max_length", "max_tokens", "n_predict")?.also {
             require(it in 1.0..65_536.0 && it % 1.0 == 0.0) {
-                "max_length/max_tokens 必须是 1 到 65536 的整数。"
+                "max_legth/ max_tokes must be the integer number of 1 to 65536."
             }
         }?.toInt()
         val stopWords = readStopWords(source)
@@ -158,7 +158,7 @@ object SillyTavernPresetCodec {
                 repeatPenalty != null || presencePenalty != null || frequencyPenalty != null ||
                 maxTokens != null || stopWords != null || promptMaterial.text != null
         ) {
-            "没有找到可应用的采样参数或纯文本提示内容。"
+            "No applicable sampling parameters or plain text hints were found."
         }
 
         val ignored = promptFields.filter { root.has(it) || source.has(it) }
@@ -187,7 +187,7 @@ object SillyTavernPresetCodec {
 
     /** Merges imported plain text once, without replacing the user's character card. */
     fun mergePromptAppendix(currentPrompt: String, appendix: String): String {
-        val marker = "【MCA 酒馆预设提示内容】"
+        val marker = "【MCA Tavern preset instructions】"
         val base = currentPrompt.substringBefore(marker).trimEnd()
         val clean = appendix.trim().takeIf(String::isNotBlank) ?: return base
         return listOf(base, marker, clean)
@@ -322,7 +322,7 @@ object SillyTavernPresetCodec {
             is String -> raw.trim().toDoubleOrNull()
             else -> null
         }
-        require(parsed != null && parsed.isFinite()) { "$key 不是有效数值。" }
+        require(parsed != null && parsed.isFinite()) { "$key is not a valid value." }
         return parsed
     }
 
@@ -337,10 +337,10 @@ object SillyTavernPresetCodec {
                 }
             }
             is String -> listOf(raw).filter(String::isNotBlank)
-            else -> error("$key 必须是字符串或字符串数组。")
+            else -> error("$key must be a string or a string array.")
         }
         require(values.size <= 32 && values.all { it.length <= 128 }) {
-            "$key 最多允许 32 个停止词，每个不超过 128 个字符。"
+            "$key Allows a maximum of 32 stop words, each of which does not exceed 128 characters."
         }
         return values.distinct()
     }
@@ -354,7 +354,7 @@ fun readSillyTavernPresetJson(input: InputStream, maxBytes: Int = 8_388_608): St
     while (true) {
         val read = input.read(buffer)
         if (read < 0) break
-        require(read <= maxBytes - total) { "酒馆预设文件超过 8 MiB。" }
+        require(read <= maxBytes - total) { "The Tavern preset file exceeds 8 MiB." }
         output.write(buffer, 0, read)
         total += read
     }

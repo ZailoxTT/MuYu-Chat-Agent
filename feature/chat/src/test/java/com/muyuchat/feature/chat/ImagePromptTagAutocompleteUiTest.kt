@@ -22,7 +22,7 @@ class ImagePromptTagAutocompleteUiTest {
 
     @Test
     fun `status and metadata formatting are concise deterministic and path free`() {
-        assertEquals("未导入", imagePromptTagDictionaryStateText(ImagePromptTagDictionaryState.NotConfigured))
+        assertEquals("Not Imported", imagePromptTagDictionaryStateText(ImagePromptTagDictionaryState.NotConfigured))
         assertEquals(
             "120000 条 · 2.0 MB",
             imagePromptTagDictionaryStateText(
@@ -31,10 +31,10 @@ class ImagePromptTagAutocompleteUiTest {
         )
         assertEquals("1.5 KB", formatImagePromptTagByteCount(1_536))
         assertEquals("1.2 万", formatImagePromptTagPopularity(12_345))
-        assertEquals("别名", imagePromptTagMatchKindLabel(ImagePromptTagMatchKind.ALIAS_PREFIX))
-        assertEquals("模糊标签", imagePromptTagMatchKindLabel(ImagePromptTagMatchKind.FUZZY_TAG))
-        assertEquals("模糊别名", imagePromptTagMatchKindLabel(ImagePromptTagMatchKind.FUZZY_ALIAS))
-        assertEquals("模糊翻译", imagePromptTagMatchKindLabel(ImagePromptTagMatchKind.FUZZY_TRANSLATION))
+        assertEquals("Alias", imagePromptTagMatchKindLabel(ImagePromptTagMatchKind.ALIAS_PREFIX))
+        assertEquals("Fuzzy Tabs", imagePromptTagMatchKindLabel(ImagePromptTagMatchKind.FUZZY_TAG))
+        assertEquals("Fuzzy aliases", imagePromptTagMatchKindLabel(ImagePromptTagMatchKind.FUZZY_ALIAS))
+        assertEquals("Fuzzy translation", imagePromptTagMatchKindLabel(ImagePromptTagMatchKind.FUZZY_TRANSLATION))
 
         ImagePromptTagStoreIssue.entries.forEach { issue ->
             val message = imagePromptTagStoreIssueMessage(issue)

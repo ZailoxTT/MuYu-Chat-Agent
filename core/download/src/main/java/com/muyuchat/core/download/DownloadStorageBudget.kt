@@ -19,7 +19,7 @@ class DownloadStorageBudget(
 }
 
 class InsufficientDownloadSpaceException : IOException(
-    "存储空间不足，已暂停并保留下载进度。请释放空间后继续下载（需额外保留 128 MB 运行空间）。"
+    "Download paused because storage is low. Free up space to continue. Download progress is saved and at least 128 MB of additional free space is required."
 )
 
 fun Throwable.isDownloadStorageFailure(): Boolean = generateSequence(this) { it.cause }

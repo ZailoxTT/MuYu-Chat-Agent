@@ -37,20 +37,20 @@ object DeviceAccelerationAnalyzer {
             qnnHtpGeneration = htp,
             qnnRuntime = qnnRuntime,
             localChat = AccelerationCapability(
-                label = "MNN CPU + GGUF 兼容",
+                label = "MNN CPU + GGUF compatibility",
                 backend = "mnn_cpu,llama.cpp",
                 status = AccelerationCapabilityStatus.READY,
-                reason = "本地聊天继续以 MNN CPU 为主线，GGUF 作为兼容补充。"
+                reason = "MNN CPU is the primary backend for local chat, with GGUF available for compatibility."
             ),
             localVision = AccelerationCapability(
-                label = if (isSnapdragon) "LiteRT-LM / QNN 视觉实验" else "QNN/NPU 视觉实验",
+                label = if (isSnapdragon) "Experimental LiteRT-LM / QNN vision" else "Experimental QNN / NPU vision",
                 backend = "litert_qualcomm_npu,qnn_htp",
                 status = runtimeStatus,
                 reason = when {
                     !qnnRuntime.ready ->
-                        "QNN 视觉入口已开放；加载完整 runtime 与模型包后由真实执行确认。"
+                        "QNN vision is enabled. Compatibility is determined by running the model with the complete runtime and model bundle."
                     !qnnRuntime.exactArchMatch ->
-                        "已发现 QNN HTP V${qnnRuntime.htpArchVersion}，但设备需要 HTP V${qnnRuntime.preferredHtpArchVersion}；不会把该 runtime 标记为可用。"
+                        "Found QNN HTP V${qnnRuntime.htpArchVersion}, but this device requires V${qnnRuntime.preferredHtpArchVersion}. The runtime is unavailable."
                     qnnRuntime.probeState == QnnRuntimeProbeState.LOAD_FAILED ->
                         "QNN runtime files were found, but native load probe failed: ${qnnRuntime.probeMessage}"
                     !qnnRuntime.loadable ->
@@ -58,16 +58,16 @@ object DeviceAccelerationAnalyzer {
                     qnnRuntime.transportDependencyBlocked ->
                         "The NPU runtime loads, but its device transport is blocked: ${qnnRuntime.cdspRpcMessage}"
                     else ->
-                        "QNN 视觉入口已开放；以模型包真实 graph smoke 结果为准。"
+                        "QNN vision is enabled. Compatibility depends on the model bundle's graph smoke test."
                 },
                 minRamGb = 8
             ),
             localImage = when {
                 !qnnRuntime.ready -> AccelerationCapability(
-                    label = if (sdxlCandidate) "SD1.5 / SDXL QNN 生图" else "SD1.5 QNN 生图",
+                    label = if (sdxlCandidate) "SD 1.5 / SDXL image generation with QNN" else "SD 1.5 image generation with QNN",
                     backend = "qnn_htp",
                     status = AccelerationCapabilityStatus.DEVICE_CAPABLE_RUNTIME_MISSING,
-                    reason = "设备满足 QNN 生图候选条件；需认证完整生图包并打包 QNN runtime 后启用。",
+                    reason = "This device is a candidate for QNN image generation. Enable it by verifying a complete image generation bundle and packaging the QNN runtime.",
                     minRamGb = if (sdxlCandidate) 12 else 8
                 )
                 qnnRuntime.probeState == QnnRuntimeProbeState.LOAD_FAILED -> AccelerationCapability(
@@ -81,7 +81,7 @@ object DeviceAccelerationAnalyzer {
                     label = if (sdxlCandidate) "SD1.5 / SDXL QNN image" else "SD1.5 QNN image",
                     backend = "qnn_htp",
                     status = AccelerationCapabilityStatus.DEVICE_CAPABLE_RUNTIME_UNVERIFIED,
-                    reason = "已发现 HTP V${qnnRuntime.htpArchVersion} runtime，但设备需要 HTP V${qnnRuntime.preferredHtpArchVersion}；请安装匹配的 QNN/HTP 包后重试。",
+                    reason = "Found the HTP V${qnnRuntime.htpArchVersion} runtime, but this device requires V${qnnRuntime.preferredHtpArchVersion}. Install the matching QNN/HTP bundle and retry.",
                     minRamGb = if (sdxlCandidate) 12 else 8
                 )
                 !qnnRuntime.loadable -> AccelerationCapability(
@@ -99,10 +99,10 @@ object DeviceAccelerationAnalyzer {
                     minRamGb = if (sdxlCandidate) 12 else 8
                 )
                 else -> AccelerationCapability(
-                    label = if (sdxlCandidate) "SD1.5 / SDXL QNN 生图" else "SD1.5 QNN 生图",
+                    label = if (sdxlCandidate) "SD 1.5 / SDXL image generation with QNN" else "SD 1.5 image generation with QNN",
                     backend = "qnn_htp",
                     status = AccelerationCapabilityStatus.EXPERIMENTAL_READY,
-                    reason = "QNN 生图入口已开放；以当前模型包真实 1-step graph smoke 结果为准。",
+                    reason = "QNN image generation is enabled. Compatibility depends on the current model bundle's one-step graph smoke test.",
                     minRamGb = if (sdxlCandidate) 12 else 8
                 )
             },
@@ -111,7 +111,7 @@ object DeviceAccelerationAnalyzer {
             notes = buildList {
                 if (code.isNotBlank()) add("SoC: ${publicChipsetDisplayName(code, SocFamily.Snapdragon)}")
                 if (htp.isNotBlank()) add("NPU：${publicChipsetDisplayName(code, SocFamily.Snapdragon)}")
-                if (!isSnapdragon) add("设备族仅用于推荐；若存在完整 coherent QNN runtime，仍交由真实 native graph smoke 判定。")
+                if (!isSnapdragon) add("The device family informs recommendations. With a complete QNN runtime, the native graph smoke test determines compatibility.")
                 if (!qnnRuntime.ready) add("QNN runtime is not packaged yet; do not claim active NPU execution.")
                 if (qnnRuntime.ready && !qnnRuntime.loadable) add("QNN runtime is not load-verified yet; do not enter NPU smoke.")
                 if (qnnRuntime.transportDependencyBlocked) add("Snapdragon NPU device transport is blocked; keep the entry visible and report the real graph smoke result.")
@@ -139,34 +139,34 @@ object DeviceAccelerationAnalyzer {
         val upper = chipsetCode.trim().uppercase(Locale.US)
         val normalized = normalizeChipsetCode(upper).ifBlank { upper }
         return when (normalized) {
-            "SM6115" -> "骁龙 662"
-            "SM6125" -> "骁龙 665"
-            "SM6225" -> "骁龙 680"
-            "SM6375" -> "骁龙 695"
-            "SM6450" -> "骁龙 6 Gen 1"
-            "SM6475" -> "骁龙 6 Gen 3"
-            "SM7325" -> "骁龙 778G"
-            "SM7350" -> "骁龙 780G"
-            "SM7435" -> "骁龙 7s Gen 2"
-            "SM7450" -> "骁龙 7 Gen 1"
-            "SM7475" -> "骁龙 7+ Gen 2"
-            "SM7550" -> "骁龙 7 Gen 3"
-            "SM7635" -> "骁龙 7s Gen 3"
-            "SM7675" -> "骁龙 7+ Gen 3"
-            "SM7750" -> "骁龙 7 Gen 4"
-            "SM8150" -> "骁龙 855"
-            "SM8250" -> "骁龙 865"
-            "SM8350" -> "骁龙 888"
-            "SM8450" -> "骁龙 8 Gen 1"
-            "SM8475" -> "骁龙 8+ Gen 1"
-            "SM8550", "SM8550P", "QCS8550", "QCM8550" -> "骁龙 8 Gen 2"
-            "SM8635" -> "骁龙 8s Gen 3"
-            "SM8650", "SM8650P" -> "骁龙 8 Gen 3"
-            "SM8735" -> "骁龙 8s Gen 4"
-            "SM8750", "SM8750P" -> "骁龙 8 Elite"
-            "SM8850", "SM8850P" -> "骁龙 8 Elite Gen 5"
+            "SM6115" -> "Snapdragon 662"
+            "SM6125" -> "Snapdragon 665"
+            "SM6225" -> "Snapdragon 680"
+            "SM6375" -> "Snapdragon 695"
+            "SM6450" -> "Snapdragon 6 Gen 1"
+            "SM6475" -> "Snapdragon 6 Gen 3"
+            "SM7325" -> "Snapdragon 778G"
+            "SM7350" -> "Snapdragon 780G"
+            "SM7435" -> "Snapdragon 7s Gen 2"
+            "SM7450" -> "Snapdragon 7 Gen 1"
+            "SM7475" -> "Snapdragon 7+ Gen 2"
+            "SM7550" -> "Snapdragon 7 Gen 3"
+            "SM7635" -> "Snapdragon 7s Gen 3"
+            "SM7675" -> "Snapdragon 7+ Gen 3"
+            "SM7750" -> "Snapdragon 7 Gen 4"
+            "SM8150" -> "Snapdragon 855"
+            "SM8250" -> "Snapdragon 865"
+            "SM8350" -> "Snapdragon 888"
+            "SM8450" -> "Snapdragon 8 Gen 1"
+            "SM8475" -> "Snapdragon 8+ Gen 1"
+            "SM8550", "SM8550P", "QCS8550", "QCM8550" -> "Snapdragon 8 Gen 2"
+            "SM8635" -> "Snapdragon 8s Gen 3"
+            "SM8650", "SM8650P" -> "Snapdragon 8 Gen 3"
+            "SM8735" -> "Snapdragon 8s Gen 4"
+            "SM8750", "SM8750P" -> "Snapdragon 8 Elite"
+            "SM8850", "SM8850P" -> "Snapdragon 8 Elite Gen 5"
             else -> if (normalized.matches(Regex("""(SM|QCS|QCM|SDM|MSM)\d{3,4}P?"""))) {
-                "骁龙芯片"
+                "Snapdragon chip"
             } else {
                 null
             }
@@ -191,40 +191,41 @@ object DeviceAccelerationAnalyzer {
             ?.take(6)
             .orEmpty()
         val mediatekName = when (mediatekCode) {
-            "MT6878" -> "天玑 7300 系列"
-            "MT6879" -> "天玑 7400 系列"
-            "MT6893" -> "天玑 1100 / 1200 系列"
-            "MT6895" -> "天玑 8000 系列"
-            "MT6896" -> "天玑 8200"
-            "MT6897" -> "天玑 8300 系列"
-            "MT6899" -> "天玑 8400 系列"
-            "MT6983" -> "天玑 9000 系列"
-            "MT6985" -> "天玑 9200 系列"
-            "MT6989" -> "天玑 9300 系列"
-            "MT6991" -> "天玑 9400 系列"
-            "MT6993" -> "天玑 9500 系列"
+            "MT6878" -> "Dimensity 7300 series"
+            "MT6879" -> "Dimensity 7400 series"
+            "MT6893" -> "Dimensity 1100 / 1200 series"
+            "MT6895" -> "Dimensity 8000 series"
+            "MT6896" -> "Dimensity 8200"
+            "MT6897" -> "Dimensity 8300 series"
+            "MT6899" -> "Dimensity 8400 series"
+            "MT6983" -> "Dimensity 9000 series"
+            "MT6985" -> "Dimensity 9200 series"
+            "MT6989" -> "Dimensity 9300 series"
+            "MT6991" -> "Dimensity 9400 series"
+            "MT6993" -> "Dimensity 9500 series"
             else -> null
         }
         if (mediatekName != null) return mediatekName
-        if (mediatekCode.isNotBlank()) return "未识别芯片"
+        if (mediatekCode.isNotBlank()) return "Unknown chip"
 
         val raw = chipsetIdentity.trim()
         if (raw.isBlank() || raw.equals("unknown", ignoreCase = true)) {
-            return if (family == SocFamily.Snapdragon) "骁龙芯片" else "未识别芯片"
+            return if (family == SocFamily.Snapdragon) "Snapdragon chip" else "Unknown chip"
         }
         val localizedPublicName = raw
             .replace(Regex("(?i)qualcomm\\s*"), "")
-            .replace(Regex("(?i)snapdragon"), "骁龙")
+            .replace(Regex("(?i)snapdragon|骁龙"), "Snapdragon")
             .replace(Regex("(?i)mediatek\\s*"), "")
-            .replace(Regex("(?i)dimensity"), "天玑")
+            .replace(Regex("(?i)dimensity|天玑"), "Dimensity")
+            .replace(Regex("(?i)kirin|麒麟"), "Kirin")
             .replace(Regex("\\s+"), " ")
             .trim()
-        val containsKnownPublicBrand = listOf("骁龙", "天玑", "Exynos", "Tensor", "麒麟")
+        val containsKnownPublicBrand = listOf("Snapdragon", "Dimensity", "Exynos", "Tensor", "Kirin")
             .any { localizedPublicName.contains(it, ignoreCase = true) }
         return when {
             containsKnownPublicBrand -> localizedPublicName
-            family == SocFamily.Snapdragon -> "骁龙芯片"
-            else -> "未识别芯片"
+            family == SocFamily.Snapdragon -> "Snapdragon chip"
+            else -> "Unknown chip"
         }
     }
 

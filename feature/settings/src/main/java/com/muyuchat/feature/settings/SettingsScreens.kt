@@ -104,9 +104,9 @@ data class WebSearchSettingsUiState(
     val maxResults: Int = 5,
     val fetchPageContent: Boolean = true,
     val triggerMode: String = "SMART",
-    val triggerModeLabel: String = "智能",
+    val triggerModeLabel: String = "Smart",
     val researchMode: String = "AUTO",
-    val researchModeLabel: String = "自动",
+    val researchModeLabel: String = "Auto",
     val configured: Boolean = false,
     val realSearchConfigured: Boolean = false,
     val realSearchProviderLabel: String = "",
@@ -186,12 +186,12 @@ data class WebSearchBackupProviderDraft(
 )
 
 private enum class SettingsSection(val title: String) {
-    RUNTIME("运行"),
-    LOGS("日志/诊断"),
-    PRIVACY("隐私与数据"),
-    SEARCH("联网检索"),
-    EXPERIMENTS("实验功能"),
-    ABOUT("关于")
+    RUNTIME("Run"),
+    LOGS("Log/diagnosis"),
+    PRIVACY("Privacy and data"),
+    SEARCH("Web search"),
+    EXPERIMENTS("Experimental features"),
+    ABOUT("About")
 }
 
 @Composable
@@ -205,7 +205,7 @@ fun SettingsHubScreen(
     onClearFileLibrary: () -> Unit,
     onPersistentPrefixCacheEnabledChanged: (Boolean) -> Unit,
     onClearPersistentPrefixCache: () -> Unit,
-    offlineTranslationStatus: String = "未安装",
+    offlineTranslationStatus: String = "Not installed",
     offlineTranslationInstalled: Boolean = false,
     offlineTranslationInstalling: Boolean = false,
     offlineTranslationDownloading: Boolean = false,
@@ -254,7 +254,7 @@ fun SettingsHubScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     McaIconButton(
-                        contentDescription = "返回聊天",
+                        contentDescription = "Back to chat",
                         onClick = onBack,
                         glyphSize = McaIconSize.L,
                         tint = LocalContentColor.current
@@ -262,8 +262,8 @@ fun SettingsHubScreen(
                         Icon(McaIcons.Close, contentDescription = null)
                     }
                     Column {
-                        Text("系统设置", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("运行、日志、隐私、检索与关于", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("System Settings", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("Operation, logs, privacy, retrieval and related", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Spacer(Modifier.width(8.dp))

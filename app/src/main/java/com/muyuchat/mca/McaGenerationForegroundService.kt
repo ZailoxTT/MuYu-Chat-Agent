@@ -96,16 +96,16 @@ class McaGenerationForegroundService : Service() {
     private fun buildNotification(task: GenerationForegroundLeaseRegistry.Snapshot): android.app.Notification {
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_mca_api)
-            .setContentTitle("MCA 正在生成")
+            .setContentTitle("MCA is generating")
             .setContentText(
                 if (task.ownerCount > 1) {
-                    "${task.ownerCount} 个生成任务在后台继续运行"
+                    "${task.ownerCount} generation tasks are running in the background"
                 } else {
                     when (task.kind) {
-                        KIND_IMAGE -> "图像任务在后台继续运行"
-                        KIND_API -> "本地 API 请求在后台继续运行"
-                        KIND_AGENT -> "Agent 任务在后台继续运行"
-                        else -> "聊天生成在后台继续运行"
+                        KIND_IMAGE -> "Image generation is running in the background"
+                        KIND_API -> "A local API request is running in the background"
+                        KIND_AGENT -> "An Agent task is running in the background"
+                        else -> "Chat generation is running in the background"
                     }
                 }
             )
@@ -126,7 +126,7 @@ class McaGenerationForegroundService : Service() {
                 stopIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            builder.addAction(R.drawable.ic_stat_mca_api, "停止", stopPendingIntent)
+            builder.addAction(R.drawable.ic_stat_mca_api, "Stop", stopPendingIntent)
         }
         return builder.build()
     }
@@ -134,8 +134,8 @@ class McaGenerationForegroundService : Service() {
     private fun buildBootstrapNotification() =
         NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_mca_api)
-            .setContentTitle("MCA 正在准备任务")
-            .setContentText("本地生成任务正在后台运行")
+            .setContentTitle("MCA is preparing the task")
+            .setContentText("Local generation is running in the background")
             .setContentIntent(openAppIntent())
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -157,10 +157,10 @@ class McaGenerationForegroundService : Service() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "MCA 生成任务",
+                "MCA generation tasks",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "聊天和图像生成任务的后台运行状态"
+                description = "Background status for chat and image generation"
                 setShowBadge(false)
             }
         )

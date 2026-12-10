@@ -56,7 +56,7 @@ data class DshAndroidEnvironment(
     private fun notificationStatus(): DshCapabilityStatus = DshCapabilityStatus(
         capability = DshCapability.NOTIFICATION,
         state = notificationPost,
-        detail = describe("通知权限", notificationPost)
+        detail = describe("Notification permission", notificationPost)
     )
 
     private fun androidSystemStatus(): DshCapabilityStatus {
@@ -80,7 +80,7 @@ data class DshAndroidEnvironment(
                 .joinToString(" ") { (name, componentState) -> "$name=$componentState" }
                 .ifEmpty { null }
         } else {
-            describe("Android 系统能力", state)
+            describe("Android system capability", state)
         }
         return DshCapabilityStatus(
             capability = DshCapability.ANDROID_SYSTEM,
@@ -113,9 +113,9 @@ data class DshAndroidEnvironment(
         }
         val detail = when {
             channel != null && consentAvailable -> channel.displayName
-            channel != null -> "特权通道可用但审批端口（DshCapabilityConsentPort）未接入"
-            bothUnsupported -> "当前构建不支持 root/Shizuku 特权通道"
-            else -> "未授予 root 或 Shizuku 特权通道"
+            channel != null -> "The privileged channel is available, but DshCapabilityConsentPort is not connected"
+            bothUnsupported -> "This build does not support root or Shizuku"
+            else -> "Root or Shizuku access has not been granted"
         }
         return DshCapabilityStatus(
             capability = DshCapability.PRIVILEGED_SHELL,
@@ -126,9 +126,9 @@ data class DshAndroidEnvironment(
 
     private fun describe(label: String, state: DshCapabilityState): String? = when (state) {
         DshCapabilityState.GRANTED -> null
-        DshCapabilityState.DENIED -> "$label 未授权"
-        DshCapabilityState.NOT_DECLARED -> "$label 未在清单中声明"
-        DshCapabilityState.NOT_ENABLED -> "$label 服务未启用"
-        DshCapabilityState.UNSUPPORTED -> "$label 不受当前系统支持"
+        DshCapabilityState.DENIED -> "$label permission has not been granted"
+        DshCapabilityState.NOT_DECLARED -> "$label is missing from the manifest"
+        DshCapabilityState.NOT_ENABLED -> "$label is disabled"
+        DshCapabilityState.UNSUPPORTED -> "$label is unavailable on this device"
     }
 }

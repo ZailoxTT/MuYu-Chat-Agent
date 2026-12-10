@@ -142,9 +142,9 @@ fun MemoryManagementScreen(
     modifier: Modifier = Modifier
 ) {
     AgentSettingsScaffold(
-        title = "记忆管理",
+        title = "Memory management",
         listTestTag = TEST_TAG_SCREEN,
-        backDescription = "返回任务列表",
+        backDescription = "Back to tasks",
         onBack = actions.onBack,
         onRefresh = actions.onRefresh,
         refreshEnabled = !state.loadingSpaces,
@@ -170,14 +170,14 @@ fun MemoryManagementScreen(
 
         item("memory.management.spaces.header") {
             AgentSectionHeader(
-                title = "记忆空间",
-                trailing = "${state.spaces.size} 个空间"
+                title = "Memory space",
+                trailing = "${state.spaces.size} Space"
             )
         }
         when {
             state.loadingSpaces && state.spaces.isEmpty() -> item("memory.management.spaces.loading") {
                 AgentStaticLoading(
-                    message = "正在载入记忆空间…",
+                    message = "Loading memory space…",
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
@@ -192,8 +192,8 @@ fun MemoryManagementScreen(
 
             state.spacesEmpty -> item("memory.management.spaces.empty") {
                 AgentSettingsEmptyState(
-                    title = "尚无记忆空间",
-                    body = "这里只显示本机真实存在的记忆空间；不会创建或补造空间。"
+                    title = "There's no memory space",
+                    body = "It shows only the memory space that exists on the machine; it does not create or repair space."
                 )
             }
 
@@ -207,15 +207,15 @@ fun MemoryManagementScreen(
         val selectedSpace = state.selectedSpace
         if (selectedSpace == null) {
             item("memory.management.selectHint") {
-                AgentSettingsNote("选择上方任一空间后，可查看、搜索、编辑、删除或恢复它的条目。")
+                AgentSettingsNote("Select any space above to view, search, edit, delete or restore its entries.")
             }
             return@AgentSettingsScaffold
         }
 
         item("memory.management.items.header") {
             AgentSectionHeader(
-                title = "条目",
-                trailing = "共 ${state.itemsTotal} 条 · ${selectedSpace.displayName}"
+                title = "Entry",
+                trailing = "${state.itemsTotal} items · ${selectedSpace.displayName}"
             )
         }
         item("memory.management.search") {
@@ -232,7 +232,7 @@ fun MemoryManagementScreen(
         when {
             state.loadingItems && state.items.isEmpty() -> item("memory.management.items.loading") {
                 AgentStaticLoading(
-                    message = "正在载入记忆条目…",
+                    message = "Loading memory entries…",
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
@@ -247,11 +247,11 @@ fun MemoryManagementScreen(
 
             state.itemsEmpty -> item("memory.management.items.empty") {
                 AgentSettingsEmptyState(
-                    title = if (state.query.isBlank()) "该空间还没有条目" else "没有匹配的条目",
+                    title = if (state.query.isBlank()) "There are no entries in the space yet" else "No matching entries",
                     body = if (state.query.isBlank()) {
-                        "可以手动记录、导入文件，或在下方从文本提取候选记忆。"
+                        "You can manually record, import or extract candidate memories from text below."
                     } else {
-                        "换一个关键词，或清空搜索后查看全部条目。"
+                        "Change a keyword or empty the search and look at all entries."
                     }
                 )
             }
@@ -279,7 +279,7 @@ fun MemoryManagementScreen(
                         .heightIn(min = 48.dp)
                         .testTag("memory.management.loadMore")
                 ) {
-                    Text(if (state.loadingMore) "正在载入更多…" else "加载更多")
+                    Text(if (state.loadingMore) "Loading more…" else "Load More")
                 }
             }
         }
@@ -296,13 +296,13 @@ fun MemoryManagementScreen(
         when {
             state.loadingCandidates -> item("memory.management.candidates.loading") {
                 AgentStaticLoading(
-                    message = "正在载入待审核候选…",
+                    message = "Loading pending candidate…",
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
 
             state.candidatesEmpty -> item("memory.management.candidates.empty") {
-                AgentSettingsNote("尚无待审核候选。提取结果只会在你接受后写入记忆条目。")
+                AgentSettingsNote("There is no candidate yet to be cleared. The results will only be written after you have accepted them.")
             }
 
             else -> state.candidates.forEach { candidate ->
@@ -317,10 +317,10 @@ fun MemoryManagementScreen(
         }
 
         item("memory.management.semantic") {
-            AgentSettingsNote("检索能力：${state.semanticLabel ?: "未知"}。语义检索能力由本机实际配置决定，界面不会伪造向量结果。")
+            AgentSettingsNote("Retrievability: ${state.semanticLabel ?: "Unknown"}. Semantic search capabilities are determined by the actual configuration of the machine, and the interface does not forge vector results.")
             AgentSettingsNote(
-                "删除是可恢复的墓碑：条目会立即从检索中消失，但仍保留在该空间内；开启「显示已删除」后可以恢复。" +
-                    "恢复只恢复本机记录，不承诺收回已经外发或已进入任务副本的内容。"
+                "Deletes are retrievable tombstones: entries will disappear immediately from the search but remain in the space; they can be restored when they are opened \"to show that they have been deleted\"." +
+                    "Restore only the current record and do not undertake to recover the contents of the outgoing or incoming copy of the mission."
             )
         }
     }
@@ -344,8 +344,8 @@ private fun SpaceRow(
                 .heightIn(min = 56.dp)
                 .testTag("memory.management.space.row.${space.spaceId}")
                 .semantics {
-                    contentDescription = "记忆空间 ${space.displayName}，${space.itemsLabel}" +
-                        if (selected) "，已选择" else ""
+                    contentDescription = "Memory Space ${space.displayName}, ${space.itemsLabel}" +
+                        if (selected) ", Selected" else ""
                 }
                 .padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -362,7 +362,7 @@ private fun SpaceRow(
                     )
                     if (selected) {
                         Spacer(Modifier.width(8.dp))
-                        AgentTag(text = "已选择")
+                        AgentTag(text = "Selected")
                     }
                 }
                 Spacer(Modifier.height(2.dp))
@@ -400,7 +400,7 @@ private fun SearchRow(state: MemoryManagementState, actions: MemoryManagementAct
             modifier = Modifier
                 .weight(1f)
                 .testTag("memory.management.search.field"),
-            label = { Text("搜索标题或内容") },
+            label = { Text("Search for title or content") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             enabled = !state.busy
@@ -412,7 +412,7 @@ private fun SearchRow(state: MemoryManagementState, actions: MemoryManagementAct
             enabled = !state.busy,
             modifier = Modifier.heightIn(min = 48.dp).testTag("memory.management.search.submit")
         ) {
-            Text("搜索")
+            Text("Search")
         }
     }
 }
@@ -438,11 +438,11 @@ private fun IncludeRevokedRow(
             )
             .heightIn(min = 48.dp)
             .testTag("memory.management.includeRevoked")
-            .semantics { contentDescription = "显示已删除条目" },
+            .semantics { contentDescription = "Show deleted entries" },
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "显示已删除",
+            text = "Display deleted",
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -466,8 +466,8 @@ private fun ItemRow(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.semantics {
-                contentDescription = "记忆条目 ${item.title}，版本 ${item.revision}" +
-                    if (item.revoked) "，已删除" else ""
+                contentDescription = "Memory Entry ${item.title} version ${item.revision}" +
+                    if (item.revoked) ",Done" else ""
             }
         )
         Spacer(Modifier.height(2.dp))
@@ -484,10 +484,10 @@ private fun ItemRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             AgentTag(text = item.sourceLabel)
-            AgentTag(text = "版本 ${item.revision}")
+            AgentTag(text = "Version ${item.revision}")
             AgentTag(text = item.updatedLabel)
-            if (item.revoked) AgentTag(text = "已删除")
-            if (!item.hasSourceRef) AgentTag(text = "无来源引用")
+            if (item.revoked) AgentTag(text = "Deleted")
+            if (!item.hasSourceRef) AgentTag(text = "No Source Reference")
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (item.revoked) {
@@ -500,7 +500,7 @@ private fun ItemRow(
                         .heightIn(min = 48.dp)
                         .testTag("memory.management.item.restore.${item.itemId}")
                 ) {
-                    Text(if (busy) "正在恢复…" else "恢复")
+                    Text(if (busy) "Restored…" else "Restore")
                 }
             } else {
                 McaButton(
@@ -512,7 +512,7 @@ private fun ItemRow(
                         .heightIn(min = 48.dp)
                         .testTag("memory.management.item.edit.${item.itemId}")
                 ) {
-                    Text("编辑")
+                    Text("Edit")
                 }
                 McaButton(
                     style = McaButtonStyle.Text,
@@ -523,7 +523,7 @@ private fun ItemRow(
                         .heightIn(min = 48.dp)
                         .testTag("memory.management.item.delete.${item.itemId}")
                 ) {
-                    Text(if (busy) "正在删除…" else "删除")
+                    Text(if (busy) "Deleting…" else "Delete")
                 }
             }
         }
@@ -534,10 +534,10 @@ private fun ItemRow(
 @Composable
 private fun EditorSection(editor: MemoryEditorUi, actions: MemoryManagementActions) {
     Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        AgentSectionHeader(title = "编辑条目", trailing = "版本 ${editor.expectedRevision}")
+        AgentSectionHeader(title = "Edit Entry", trailing = "Version ${editor.expectedRevision}")
         if (editor.loading) {
             AgentStaticLoading(
-                message = "正在读取完整内容…",
+                message = "Reading full content…",
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )
             return@Column
@@ -546,7 +546,7 @@ private fun EditorSection(editor: MemoryEditorUi, actions: MemoryManagementActio
             value = editor.title,
             onValueChange = actions.onEditorTitleChange,
             modifier = Modifier.fillMaxWidth().testTag("memory.management.editor.title"),
-            label = { Text("标题") },
+            label = { Text("Title") },
             singleLine = true,
             enabled = !editor.saving
         )
@@ -555,7 +555,7 @@ private fun EditorSection(editor: MemoryEditorUi, actions: MemoryManagementActio
             value = editor.text,
             onValueChange = actions.onEditorTextChange,
             modifier = Modifier.fillMaxWidth().heightIn(min = 140.dp).testTag("memory.management.editor.text"),
-            label = { Text("内容") },
+            label = { Text("Contents") },
             minLines = 4,
             enabled = !editor.saving
         )
@@ -567,7 +567,7 @@ private fun EditorSection(editor: MemoryEditorUi, actions: MemoryManagementActio
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AgentPrimaryButton(
-                text = "保存",
+                text = "Save",
                 onClick = actions.onSaveEditor,
                 enabled = editor.text.isNotBlank() && !editor.saving,
                 busy = editor.saving,
@@ -580,28 +580,28 @@ private fun EditorSection(editor: MemoryEditorUi, actions: MemoryManagementActio
                 enabled = !editor.saving,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("memory.management.editor.cancel")
             ) {
-                Text("取消")
+                Text("Cancel")
             }
         }
-        AgentSettingsNote("保存以打开编辑器时读到的版本为准；若条目已被修改，会提示版本冲突，需要重新打开后再保存。")
+        AgentSettingsNote("Saves the version that you read when opening the editor; if the entry has been modified, the text conflict will be prompted and will need to be reopened and saved.")
     }
 }
 
 @Composable
 private fun ExtractionSection(state: MemoryManagementState, actions: MemoryManagementActions) {
     Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        AgentSectionHeader(title = "从文本提取记忆", trailing = "候选需人工接受")
+        AgentSectionHeader(title = "Extracting memory from text", trailing = "Candidates need to be accepted manually")
         OutlinedTextField(
             value = state.extractionInput,
             onValueChange = actions.onExtractionInputChange,
             modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp).testTag("memory.management.extraction.input"),
-            label = { Text("粘贴会话或任务文本") },
+            label = { Text("Paste Session or Task Text") },
             minLines = 3,
             enabled = !state.busy
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AgentPrimaryButton(
-                text = "提取候选",
+                text = "Candidatures",
                 onClick = actions.onSubmitExtraction,
                 enabled = state.extractionInput.isNotBlank() && !state.busy,
                 busy = state.submittingExtraction,
@@ -609,7 +609,7 @@ private fun ExtractionSection(state: MemoryManagementState, actions: MemoryManag
             )
             state.candidatesSubmittedLabel?.let { label ->
                 Text(
-                    text = "候选提交于 $label",
+                    text = "Can not open message $label",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(Alignment.CenterVertically)
@@ -640,7 +640,7 @@ private fun CandidateRow(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.semantics {
-                contentDescription = "待审核候选 ${candidate.title}"
+                contentDescription = "Candidates pending review ${candidate.title}"
             }
         )
         Spacer(Modifier.height(2.dp))
@@ -653,10 +653,10 @@ private fun CandidateRow(
         )
         Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            AgentTag(text = "置信 ${candidate.confidenceLabel}")
+            AgentTag(text = "Believe it ${candidate.confidenceLabel}")
             AgentTag(text = candidate.originLabel)
             candidate.duplicateLabel?.let { AgentTag(text = it) }
-            candidate.errorLabel?.let { AgentTag(text = "未接受：$it") }
+            candidate.errorLabel?.let { AgentTag(text = "Not accepted: $it") }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             McaButton(
@@ -668,7 +668,7 @@ private fun CandidateRow(
                     .heightIn(min = 48.dp)
                     .testTag("memory.management.candidate.accept.${candidate.candidateId}")
             ) {
-                Text("接受")
+                Text("Accept")
             }
             McaButton(
                 style = McaButtonStyle.Text,
@@ -679,7 +679,7 @@ private fun CandidateRow(
                     .heightIn(min = 48.dp)
                     .testTag("memory.management.candidate.reject.${candidate.candidateId}")
             ) {
-                Text("忽略")
+                Text("Ignore")
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -710,7 +710,7 @@ private fun ErrorBanner(
 private fun buildSpaceMeta(space: MemorySpaceRowUi): String = buildString {
     append(space.itemsLabel)
     space.egressLabel?.let { append(" · ").append(it) }
-    space.updatedLabel?.let { append(" · 更新 ").append(it) }
+    space.updatedLabel?.let { append(" :: Update ").append(it) }
 }
 
 internal const val TEST_TAG_SCREEN: String = "memory.management"

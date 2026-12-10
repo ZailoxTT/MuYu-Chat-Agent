@@ -77,7 +77,7 @@ internal fun PagedPlainMessageText(
                         .coerceAtMost(content.length)
                 }
             ) {
-                Text("显示更多（${visibleContent.length}/${content.length}）")
+                Text("Show More (${visibleContent.length}/${content.length})")
             }
         }
     }
@@ -128,11 +128,11 @@ private fun CharacterHtmlDetails(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
                     .semantics(mergeDescendants = true) {
-                        stateDescription = if (expanded) "已展开" else "已收起"
+                        stateDescription = if (expanded) "Expanded" else "Collapsed"
                     }
                     .clickable(
                         role = SemanticsRole.Button,
-                        onClickLabel = if (expanded) "收起状态栏" else "展开状态栏"
+                        onClickLabel = if (expanded) "Close Status Bar" else "Expand Status Bar"
                     ) {
                         haptics.tick()
                         expanded = !expanded
@@ -149,7 +149,7 @@ private fun CharacterHtmlDetails(
                 )
                 Icon(
                     imageVector = McaIcons.KeyboardArrowDown,
-                    contentDescription = if (expanded) "收起状态栏" else "展开状态栏",
+                    contentDescription = if (expanded) "Close Status Bar" else "Expand Status Bar",
                     tint = colors.onSurfaceVariant,
                     modifier = Modifier
                         .size(McaIconSize.M)

@@ -108,18 +108,18 @@ internal fun inspectQnnBundleCompatibility(
         // A device-wide probe can inspect a different SDK from the runtime
         // packaged with this model. The bundle tuple is checked at staging.
         if (!packagedRuntimeAvailable) {
-            if (!runtimeStatus.qnnSystemLibraryPresent) add("缺少 libQnnSystem.so")
-            if (!runtimeStatus.qnnHtpLibraryPresent) add("缺少 libQnnHtp.so")
+            if (!runtimeStatus.qnnSystemLibraryPresent) add("Missing libQnnSystem.so")
+            if (!runtimeStatus.qnnHtpLibraryPresent) add("Missing libQnnHtp.so")
             if (!runtimeStatus.htpSkelLibraryPresent) {
                 val arch = deviceArch?.toString()?.let { "V${it}" } ?: "V*"
-                add("缺少 libQnnHtp${arch}Skel.so")
+                add("Missing libQnnHtp ${arch} Skel.so")
             }
             if (!runtimeStatus.htpStubLibraryPresent) {
-                add("缺少 QNN HTP stub transport（libQnnHtpV*Stub.so）")
+                add("Missing QNN HTP stub transport (libQnnHtpV*Stub.so)")
             }
             if (runtimeStatus.probeState.name == "LOAD_FAILED") {
                 runtimeStatus.probeMessage.takeIf { it.isNotBlank() }
-                    ?.let { add("设备全局 QNN runtime 探测失败：$it") }
+                    ?.let { add("Device global QNN runtime detection failed: ${it}") }
             }
         }
     }
@@ -128,9 +128,9 @@ internal fun inspectQnnBundleCompatibility(
         return QnnBundlePreflight(
             "EXPERIMENTAL",
             buildString {
-                append("包未声明可检查的 QNN context/目标 SoC/HTP 信息；安装不会被设备型号拦截，首次真实加载决定结果。")
-                expectedProfile?.let { append(" 声明 SDK=${it.qnnSdk ?: "未知"}、HTP V${it.htpArch ?: "未知"}。") }
-                if (runtimeIssues.isNotEmpty()) append(" 本机运行时：${runtimeIssues.joinToString("；")}。")
+                append("The package does not state QNN contact/target SoC/HTP information that can be checked; the installation will not be intercepted by the equipment model and the decision will be physically loaded for the first time.")
+                expectedProfile?.let { append(" Statement SDK = ${it.qnnSdk?: "Unknown"} 、HTP V ${it.htpArch?: "Unknown"} 。") }
+                if (runtimeIssues.isNotEmpty()) append(" On this machine: ${runtimeIssues.joinToString("；")} 。")
             }
         )
     }
@@ -147,11 +147,11 @@ internal fun inspectQnnBundleCompatibility(
         val file = direct?.takeIf(File::isFile) ?: bundleDir.walkTopDown()
             .firstOrNull { it.isFile && it.name.equals(spec.contextBinary.substringAfterLast('/'), ignoreCase = true) }
             ?: return@map QnnContextDiagnostic(
-                text = "${spec.contextBinary}: context 文件缺失",
+                text = "${spec.contextBinary}: context file missing",
                 metadataParsed = false
             )
         if (file.length() <= 0L) return@map QnnContextDiagnostic(
-            text = "${spec.contextBinary}: context 文件为空",
+            text = "${spec.contextBinary}: context file empty",
             metadataParsed = false
         )
         val json = runCatching {
@@ -160,7 +160,7 @@ internal fun inspectQnnBundleCompatibility(
                 qnnRuntimeDirectoriesJson(bundleDir)
             )
         }.getOrElse { error -> return@map QnnContextDiagnostic(
-            text = "${spec.contextBinary}: 预检不可用（${error.message ?: "native bridge unavailable"}）",
+            text = "${spec.contextBinary}: preflight unavailable (${error.message ?: "native bridge unavailable"})",
             metadataParsed = false
         ) }
         val root = JSONObject(json)
@@ -189,19 +189,19 @@ internal fun inspectQnnBundleCompatibility(
             text = buildString {
             append(spec.contextBinary).append(": ")
             if (!parsed) {
-                append("context 元数据无法读取：").append(metadata?.optString("message").orEmpty())
+                append("Context metadata could not be read: ").append(metadata?.optString("message").orEmpty())
             } else {
-                append("目标 SoC=").append(socModel ?: "未知")
+                append("Target SoC=").append(socModel ?: "Unknown")
                 arch?.let { append("/HTP V").append(it) }
                 sdk?.let { append("，context SDK=").append(it) }
                 metadata.optString("coreApiVersion").takeIf { it.isNotBlank() }?.let { append("，QNN core API=").append(it) }
                 metadata.optString("backendApiVersion").takeIf { it.isNotBlank() }?.let { append("，backend API=").append(it) }
                 runtime?.optJSONObject("compile")?.let { compile ->
-                    append("，APK SDK headers=").append(if (compile.optBoolean("sdkHeadersPresent", false)) "有" else "无")
+                    append("，APK SDK headers=").append(if (compile.optBoolean("sdkHeadersPresent", false)) "Yeah." else "None")
                 }
-                runtimeArch?.let { append("，本次探测所选 runtime HTP V").append(it) }
+                runtimeArch?.let { append("Runtime HTP V selected for this survey").append(it) }
                 if (deviceArch != null && arch != null && deviceArch != arch) {
-                    append("；当前设备 HTP V").append(deviceArch).append(" 与 context 不同")
+                    append(";current device HTP V").append(deviceArch).append(" Unlike context")
                 }
                 if (build.isNotBlank()) append("，buildId=").append(build)
             }
@@ -217,8 +217,8 @@ internal fun inspectQnnBundleCompatibility(
         observedContextArchs.isNotEmpty() -> observedContextArchs.any { it != deviceArch }
         else -> expectedProfile?.htpArch?.let { it != deviceArch } == true
     }
-    val currentSocLabel = currentSocModel?.toString() ?: "未知"
-    val deviceArchLabel = deviceArch?.toString() ?: "未知"
+    val currentSocLabel = currentSocModel?.toString() ?: "Unknown"
+    val deviceArchLabel = deviceArch?.toString() ?: "Unknown"
     val declaredSdkMismatch = expectedProfile?.qnnSdk?.let { declared ->
         observedContextSdkVersions.any { observed ->
             qnnContextSdkMatchesDeclared(observed, declared) == false
@@ -230,60 +230,60 @@ internal fun inspectQnnBundleCompatibility(
             diagnostic.target?.sdkVersion == null
     }
     val missingContextFiles = diagnostics.any { diagnostic ->
-        diagnostic.text.contains("文件缺失") || diagnostic.text.contains("文件为空")
+        diagnostic.text.contains("context file missing") || diagnostic.text.contains("context file empty")
     }
     val preflightUnavailable = diagnostics.any { diagnostic ->
-        diagnostic.text.contains("预检不可用") || diagnostic.text.contains("元数据无法读取")
+        diagnostic.text.contains("preflight unavailable") || diagnostic.text.contains("metadata could not be read")
     }
     val mismatchReasons = buildList {
         if (targetSocMismatch) {
-            add("目标 SoC ${observedContextSocModels.joinToString()} 与当前 SoC $currentSocLabel 不同")
+            add("Target SoC ${observedContextSocModels.joinToString()} With the current SoC ${currentSocLabel} Different.")
         }
         if (targetArchMismatch) {
             val target = observedContextArchs.takeIf { it.isNotEmpty() }
-                ?.joinToString("/V") ?: expectedProfile?.htpArch?.toString() ?: "未知"
-            add("包/context 目标 HTP V$target 与当前设备探测 HTP V$deviceArchLabel 不同")
+                ?.joinToString("/V") ?: expectedProfile?.htpArch?.toString() ?: "Unknown"
+            add("Package/content target HTP V ${target} With current device detection HTP V ${deviceArchLabel} Different.")
         }
         if (declaredSdkMismatch) {
-            add("context SDK ${observedContextSdkVersions.joinToString()} 与声明 SDK ${expectedProfile.qnnSdk} 不同")
+            add("context SDK ${observedContextSdkVersions.joinToString()} With Statement SDK ${expectedProfile.qnnSdk} Different.")
         }
     }
     val reasons = mismatchReasons + listOfNotNull(
-        "QNN context 的 SoC/HTP/SDK 元数据不完整".takeIf { metadataUnavailable }
+        "SoC/HTP/SDK metadata incomplete for QNN context".takeIf { metadataUnavailable }
     )
     return if (missingContextFiles || preflightUnavailable || reasons.isNotEmpty() || runtimeIssues.isNotEmpty()) {
-        val profileText = expectedProfile?.let { "包声明 QNN ${it.qnnSdk} / HTP V${it.htpArch}" } ?: "包未声明 QNN SDK/HTP"
-        val reasonText = reasons.joinToString("；").ifBlank { "无法完整读取 context 元数据" }
+        val profileText = expectedProfile?.let { "Package Statement ${it.qnnSdk} / HTP V ${it.htpArch}" } ?: "Package Undeclared QNN SDK/HTP"
+        val reasonText = reasons.joinToString("；").ifBlank { "Unable to read complete context metadata" }
         val runtimeText = runtimeIssues.takeIf { it.isNotEmpty() }?.joinToString("；")
         android.util.Log.i("McaModelDownload", "QNN preflight ${installedBundle.id}: $profileText; $reasonText; runtime=${runtimeText ?: "ok"}; $text")
         val userMessage = buildString {
             packageMetadata?.let { declared ->
-                append("包元数据 ${declared.source}：SoC=${declared.socModel ?: "未知"}、HTP V${declared.htpArch ?: "未知"}、SDK=${declared.qnnSdk ?: "未知"}。")
+                append("Package metadata ${declared.source} ：SoC= ${declared.socModel?: "Unknown"} 、HTP V ${declared.htpArch?: "Unknown"} 、SDK= ${declared.qnnSdk?: "Unknown"} 。")
                 append(" ")
             }
             when {
-                missingContextFiles -> append("QNN context 文件缺失或为空（文件完整性与运行包兼容性分开报告），请重新校验或重新下载。")
+                missingContextFiles -> append("QNN context file is missing or empty (file integrity is reported separately from operational package compatibility). Please revalidate or redownload.")
                 mismatchReasons.isNotEmpty() -> append(mismatchReasons.joinToString("；")).append("。")
-                preflightUnavailable -> append("本机暂时无法读取 QNN context 元数据；这不是文件损坏，首次真实加载仍会给出最终结果。")
-                metadataUnavailable -> append("QNN context 的目标 SoC/HTP/SDK 元数据不完整，暂不能确认精确兼容性。")
+                preflightUnavailable -> append("This machine is temporarily unable to read QNN metadata; this is not file damage and the first real loading will still give the final result.")
+                metadataUnavailable -> append("QNN target SoC/HTP/SDK metadata are incomplete and precise compatibility cannot be confirmed at this time.")
             }
             runtimeText?.let {
                 if (isNotEmpty()) append(" ")
-                append("本机 QNN 运行时：").append(it).append("。")
+                append("QNN run time:").append(it).append("。")
             }
-            if (isNotEmpty() && text.isNotBlank()) append(" 诊断：").append(text)
-            if (isEmpty()) append("安装后由真实 QNN graph smoke 决定能否执行；未知设备仍保留通用加载路径。")
+            if (isNotEmpty() && text.isNotBlank()) append(" Diagnostics:").append(text)
+            if (isEmpty()) append("When installed, the real QNN graph smoke determines whether or not to execute it; the unknown device retains a general loading path.")
         }
         QnnBundlePreflight(
             if (missingContextFiles) "FAILED" else "EXPERIMENTAL",
             userMessage
         )
     } else {
-        val deviceText = deviceArch?.let { "当前设备 HTP V$it" } ?: "当前设备 HTP 未知"
+        val deviceText = deviceArch?.let { "Current Device HTP V ${it}" } ?: "Current Device HTP Unknown"
         android.util.Log.i("McaModelDownload", "QNN preflight ${installedBundle.id}: $deviceText; $text")
         QnnBundlePreflight(
             "PREFLIGHT_PASSED",
-            "包声明、context 元数据与运行库预检信息已分别记录；实际兼容性由隔离进程加载和 graph 执行决定。可在本地页选择模型。"
+            "The package statement, the context metadata, and the pre-checking information of the running library are recorded separately; the actual compatibility is loaded by the isolation process and the graph execution decision. Models can be selected on the local page."
         )
     }
 }

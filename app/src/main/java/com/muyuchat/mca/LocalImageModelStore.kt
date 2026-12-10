@@ -60,7 +60,7 @@ class LocalImageModelStore(context: Context) {
     internal fun restoreCatalogSnapshot(snapshot: LocalImageCatalogSnapshot) = synchronized(imageModelCatalogLock) {
         check(prefs.edit().putString(KEY_MODELS, snapshot.models).putString(KEY_SELECTED_MODEL_ID, snapshot.selectedModelId)
             .putString(KEY_SELECTED_BACKEND, snapshot.selectedBackend).putStringSet(KEY_SUPPRESSED_PATHS, snapshot.suppressedPaths)
-            .commit()) { "无法恢复模型目录登记状态，请释放存储空间后刷新。" }
+            .commit()) { "Cannot restore the model directory registration status. Please release storage space and refresh." }
     }
 
     fun loadModels(discover: Boolean = true): List<LocalImageModelRecord> = synchronized(imageModelCatalogLock) {

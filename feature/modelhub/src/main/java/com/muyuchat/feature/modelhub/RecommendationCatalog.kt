@@ -150,11 +150,11 @@ internal data class RecommendationDownloadAccess(
  * Native model loading remains the authority on whether a package runs.
  */
 internal enum class RecommendationDeviceFit(val label: String) {
-    UNIVERSAL("通用设备"),
-    EXACT("芯片匹配"),
-    VENDOR_GENERIC("骁龙设备"),
-    CROSS_VENDOR("其他芯片平台"),
-    UNKNOWN("设备信息未识别")
+    UNIVERSAL("General purpose equipment"),
+    EXACT("Chip Match"),
+    VENDOR_GENERIC("Snapdragon device"),
+    CROSS_VENDOR("Other chip platforms"),
+    UNKNOWN("Device information not recognized")
 }
 
 /**
@@ -215,15 +215,15 @@ internal fun recommendationQnnCompatibilityLine(
         return if (deviceArch != null && deviceArch >= 79) {
             null
         } else {
-            "GenieX HTP 建议 HTP V79+（骁龙 8 Elite 级）。未匹配设备仍可下载；QNN 加载失败时请使用 CPU/GGUF。"
+            "GenieX HTP recommends HTP V79+ (8 Elite level). Unmatched devices can still be downloaded; use CPU/ GGUUF when loading failed."
         }
     }
     val profile = model.imageEngineBundle?.requiredRuntimeProfile ?: return null
     val deviceArch = DeviceAccelerationAnalyzer.expectedQnnHtpArchVersionForChipsetCode(deviceChipsetCode)
         ?: return null
     if (deviceArch == profile.htpArch) return null
-    return "模型包使用 QNN ${profile.qnnSdk} / HTP V${profile.htpArch}，当前设备为 HTP V$deviceArch。" +
-        "若加载失败，可选择其他运行包或 CPU/GPU 模型。"
+    return "Model packages using QNN ${profile.qnnSdk} / HTP V${profile.htpArch} current device is HTP V $deviceArch." +
+        "If loading failed, you can select another running package or CPU/ GPU model."
 }
 
 /**
@@ -235,17 +235,17 @@ internal fun recommendationHardwareLine(
     model: ModelScopeRecommendedModel,
     fitLabel: String
 ): String = if (model.status == RecommendedModelStatus.IN_DEVELOPMENT) {
-    "适配状态：待开发"
+    "Adaptive status: To be developed"
 } else {
-    "建议内存：${model.minRamGb} GB 及以上 · $fitLabel"
+    "Recommended RAM: ${model.minRamGb} GB or more · $fitLabel"
 }
 
 /** Download access is independent of internal engineering acceptance. */
 internal fun recommendationDownloadCtaLabel(
     canDownload: Boolean
 ): String = when {
-    !canDownload -> "暂不可下载"
-    else -> "下载"
+    !canDownload -> "Can not download for now"
+    else -> "Download"
 }
 
 internal enum class RecommendedLocalBundleStatus {

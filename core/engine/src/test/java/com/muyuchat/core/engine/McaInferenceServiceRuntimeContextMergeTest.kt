@@ -67,12 +67,12 @@ class McaInferenceServiceRuntimeContextMergeTest {
 
         assertTrue(systemContent.contains("[World book]"))
         assertTrue(systemContent.contains("[Knowledge]"))
-        assertTrue(systemContent.contains("当前本地日期为 2026-08-04"))
-        assertTrue(systemContent.contains("时区为 Asia/Shanghai"))
-        assertTrue(systemContent.contains("设备本地时间为 10:03:04"))
-        assertTrue(systemContent.contains("UTC 偏移为 +08:00"))
+        assertTrue(systemContent.contains("Local date: 2026-08-04"))
+        assertTrue(systemContent.contains("time zone: Asia/Shanghai"))
+        assertTrue(systemContent.contains("Local time: 10:03:04"))
+        assertTrue(systemContent.contains("UTC offset: +08:00"))
         assertTrue(systemContent.indexOf("[World book]") < systemContent.indexOf("[Knowledge]"))
-        assertTrue(systemContent.indexOf("[Knowledge]") < systemContent.indexOf("当前本地日期"))
+        assertTrue(systemContent.indexOf("[Knowledge]") < systemContent.indexOf("Local date"))
         assertEquals(dynamicContext, request.runtimeSystemContext)
     }
 

@@ -126,12 +126,12 @@ object DshShellPolicy {
     fun sanitizeCommand(raw: String?): String {
         val trimmed = raw?.replace("\r\n", "\n")?.trim().orEmpty()
         if (trimmed.isEmpty()) {
-            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "command 不能为空")
+            throw badRequest(DshAndroidActionErrorCode.INVALID_REQUEST, "command cannot be empty")
         }
         if (trimmed.length > DshAndroidActionLimits.MAX_SHELL_COMMAND_CHARS) {
             throw badRequest(
                 DshAndroidActionErrorCode.TOO_LARGE,
-                "command 超过 ${DshAndroidActionLimits.MAX_SHELL_COMMAND_CHARS} 字符上限"
+                "command exceeds the ${DshAndroidActionLimits.MAX_SHELL_COMMAND_CHARS}-character limit"
             )
         }
         trimmed.forEach { character ->
@@ -139,7 +139,7 @@ object DshShellPolicy {
             if (!allowed) {
                 throw badRequest(
                     DshAndroidActionErrorCode.INVALID_REQUEST,
-                    "command 含不允许的控制字符"
+                    "command contains unsupported control characters"
                 )
             }
         }
@@ -191,7 +191,7 @@ object DshShellPolicy {
             }
         }
         val limit = DshAndroidActionLimits.MAX_STATUS_DETAIL_CHARS
-        val prefix = "特权命令："
+        val prefix = "Privileged command: "
         if (prefix.length + singleLine.length <= limit) return prefix + singleLine
         val room = (limit - prefix.length - 1).coerceAtLeast(1)
         var head = singleLine.take(room)

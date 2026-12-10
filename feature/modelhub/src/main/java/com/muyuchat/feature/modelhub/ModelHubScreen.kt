@@ -61,11 +61,11 @@ import com.muyuchat.core.designsystem.rememberMcaHaptics
 import com.muyuchat.core.designsystem.McaIconSize
 
 private enum class ModelHubSection(val title: String) {
-    LOCAL("本地"),
-    CLOUD("云端"),
-    RECOMMENDED("推荐"),
-    MARKET("广场"),
-    FILES("文件")
+    LOCAL("Local"),
+    CLOUD("Cloud"),
+    RECOMMENDED("Recommendations"),
+    MARKET("Square"),
+    FILES("File")
 }
 
 internal data class ModelHubHeaderPresentation(
@@ -83,20 +83,20 @@ internal data class ModelHubStatusPresentation(
 )
 
 private val MODEL_HUB_ERROR_STATUS_MARKERS = listOf(
-    "失败",
-    "错误",
-    "异常",
-    "无法",
-    "不可用",
-    "不兼容",
-    "未通过",
-    "缺失",
-    "缺少",
-    "损坏",
-    "超时",
-    "拒绝",
-    "未找到",
-    "重试",
+    "Failed",
+    "Error",
+    "Error",
+    "Cannot",
+    "Unavailable",
+    "Incompatibility",
+    "Did not pass",
+    "Missing",
+    "Missing",
+    "Damage",
+    "Timeout",
+    "Deny",
+    "Not found",
+    "Retry",
     "failed",
     "error"
 )
@@ -197,7 +197,7 @@ fun ModelHubScreen(
     onSaveCloudChatModel: () -> Unit,
     onSaveCloudImageModel: () -> Unit,
     onTestCloudApi: () -> Unit,
-    onFetchCloudModels: suspend () -> Result<List<String>> = { Result.failure(UnsupportedOperationException("获取模型列表未接入")) },
+    onFetchCloudModels: suspend () -> Result<List<String>> = { Result.failure(UnsupportedOperationException("Fetching model list not plugged in")) },
     onSelectCloudChat: (String) -> Unit,
     onSelectCloudImage: (String) -> Unit,
     onDeleteCloudModel: (String) -> Unit,
@@ -237,7 +237,7 @@ fun ModelHubScreen(
             )
 
             if (startInRecommended && section == ModelHubSection.RECOMMENDED) {
-                Text("下载完成后自动加入本地模型；是否可加载以完整性、兼容性和首次真实执行状态为准。", style = MaterialTheme.typography.bodySmall)
+                Text("Automatically add local models after downloading; whether or not to load is based on completeness, compatibility and first real execution status.", style = MaterialTheme.typography.bodySmall)
             }
             AnimatedContent(
                 targetState = section,
@@ -390,16 +390,16 @@ private fun ModelHubHeader(
             Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 McaIconButton(
                     onClick = onBack,
-                    contentDescription = "返回聊天",
+                    contentDescription = "Back to chat",
                     glyphSize = McaIconSize.L,
                     tint = LocalContentColor.current
                 ) {
                     Icon(McaIcons.Close, contentDescription = null, modifier = Modifier.size(McaIconSize.L))
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("模型管理", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("Model manager", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(
-                        "本地 / 云端 / 推荐 / 广场 / 文件",
+                        "Local / Cloud / Recommended / Plaza / File",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -411,7 +411,7 @@ private fun ModelHubHeader(
                 McaIconButton(
                     onClick = onRefreshLocal,
                     enabled = !state.isBusy,
-                    contentDescription = "刷新本地模型",
+                    contentDescription = "Refresh local models",
                     glyphSize = McaIconSize.L,
                     tint = LocalContentColor.current
                 ) {
@@ -467,7 +467,7 @@ private fun ModelHubHeader(
                         },
                         contentPadding = PaddingValues(horizontal = 8.dp)
                     ) {
-                        Text("收起已完成摘要", style = MaterialTheme.typography.labelMedium)
+                        Text("Synopsis completed", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }

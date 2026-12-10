@@ -171,7 +171,7 @@ interface AgentWorkflowAdminPort {
             runId = null,
             status = com.muyuchat.feature.agent.workspace.workflow.WorkflowRunReceiptStatus.REJECTED,
             errorCode = "WORKFLOW_RUN_UNAVAILABLE",
-            safeMessage = "工作流运行尚未接入。",
+            safeMessage = "Workflow execution is unavailable.",
             completedAtMillis = System.currentTimeMillis()
         )
 
@@ -184,14 +184,14 @@ interface AgentWorkflowAdminPort {
     suspend fun workflowDefinitions(): AgentWorkflowDefinitionsResult =
         AgentWorkflowDefinitionsResult.Rejected(
             code = "WORKFLOW_DEFINITIONS_UNAVAILABLE",
-            safeMessage = "工作流定义管理尚未接入。"
+            safeMessage = "Workflow definition management is not yet available."
         )
 
     /** Reads the editable draft of one definition; [AgentWorkflowDraftResult.Absent] means none. */
     suspend fun workflowDraft(definitionId: String): AgentWorkflowDraftResult =
         AgentWorkflowDraftResult.Rejected(
             code = "WORKFLOW_DEFINITIONS_UNAVAILABLE",
-            safeMessage = "工作流定义管理尚未接入。"
+            safeMessage = "Workflow definition management is not yet available."
         )
 
     /**
@@ -203,7 +203,7 @@ interface AgentWorkflowAdminPort {
         expectedRevision: Long?
     ): AgentWorkflowDraftResult = AgentWorkflowDraftResult.Rejected(
         code = "WORKFLOW_DEFINITIONS_UNAVAILABLE",
-        safeMessage = "工作流定义管理尚未接入。"
+        safeMessage = "Workflow definition management is not yet available."
     )
 
     /** Publishes the current draft as the next immutable version, CAS-bound to [expectedDraftRevision]. */
@@ -212,7 +212,7 @@ interface AgentWorkflowAdminPort {
         expectedDraftRevision: Long
     ): AgentWorkflowPublishOutcome = AgentWorkflowPublishOutcome.Rejected(
         code = "WORKFLOW_DEFINITIONS_UNAVAILABLE",
-        safeMessage = "工作流定义管理尚未接入。"
+        safeMessage = "Workflow definition management is not yet available."
     )
 
     suspend fun list(): AgentWorkflowListResult
@@ -225,7 +225,7 @@ interface AgentWorkflowAdminPort {
             override suspend fun list(): AgentWorkflowListResult =
                 AgentWorkflowListResult.Rejected(
                     code = "WORKFLOW_ADMIN_UNAVAILABLE",
-                    safeMessage = "工作流管理尚未接入。"
+                    safeMessage = "Workflow management is unavailable."
                 )
 
             override suspend fun create(
@@ -233,7 +233,7 @@ interface AgentWorkflowAdminPort {
                 goalTemplate: String
             ): AgentWorkflowAdminOutcome = AgentWorkflowAdminOutcome.Rejected(
                 code = "WORKFLOW_ADMIN_UNAVAILABLE",
-                safeMessage = "工作流管理尚未接入。"
+                safeMessage = "Workflow management is unavailable."
             )
         }
     }

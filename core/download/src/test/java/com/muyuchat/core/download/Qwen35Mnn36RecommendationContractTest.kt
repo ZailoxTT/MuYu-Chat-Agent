@@ -23,8 +23,8 @@ class Qwen35Mnn36RecommendationContractTest {
         assertEquals(standard.provider, bundle.provider)
         assertEquals(RecommendedChatRuntime.MNN, standard.chatRuntime)
         assertEquals("config.json", standard.recommendedFileName)
-        assertTrue(standard.title.contains("标准版"))
-        assertFalse((standard.title + standard.description).contains("低拒答"))
+        assertTrue(standard.title.contains("Standard"))
+        assertFalse((standard.title + standard.description).contains("low refusal"))
     }
 
     @Test

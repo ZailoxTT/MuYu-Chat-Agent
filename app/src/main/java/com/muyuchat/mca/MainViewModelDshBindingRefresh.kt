@@ -102,18 +102,18 @@ internal fun MainViewModel.onDshBindingRefreshState(state: DshBindingRefreshStat
     val message = when (state) {
         is DshBindingRefreshState.Deferred -> when (state.reason) {
             DshBindingRefreshDeferReason.IN_FLIGHT ->
-                "DSH 正在处理请求，模型目录将在下一轮切换时刷新（不会中断当前会话）"
+                "DSH is processing requests, and the model directory will be refreshed at the next round of transitions (current session will not be interrupted)"
             DshBindingRefreshDeferReason.UNOBSERVABLE ->
-                "DSH 运行状态暂时无法观测，模型目录刷新已延后（不会中断当前会话）"
+                "DSH operational status is temporarily unobservable, model directory refreshing has been delayed (no interruption of current session)"
             DshBindingRefreshDeferReason.GATEWAY_UNAVAILABLE ->
-                "DSH 模型通道暂不可用，模型目录刷新已延后"
+                "DSH model channel is not available for the time being, model directory update has been delayed"
         }
 
         is DshBindingRefreshState.RolledBack ->
-            "DSH 未能应用新的模型目录，已恢复原配置继续运行"
+            "DSH failed to apply the new model directory and returned configuration to continue running"
 
         is DshBindingRefreshState.Failed ->
-            "DSH 模型目录刷新失败，运行时保持刷新前的状态"
+            "DSH model directory refreshed failed, running to maintain state before refreshing"
 
         else -> null
     }

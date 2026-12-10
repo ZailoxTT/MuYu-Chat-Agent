@@ -85,24 +85,24 @@ internal data class ImagePromptTagPanelDismissState(
 
 internal fun imagePromptTagDictionaryStateText(state: ImagePromptTagDictionaryState): String =
     when (state) {
-        ImagePromptTagDictionaryState.NotConfigured -> "未导入"
+        ImagePromptTagDictionaryState.NotConfigured -> "Not Imported"
         is ImagePromptTagDictionaryState.Available ->
-            "${state.rowCount} 条 · ${formatImagePromptTagByteCount(state.byteCount)}"
+            "${state.rowCount} tags · ${formatImagePromptTagByteCount(state.byteCount)}"
         is ImagePromptTagDictionaryState.Corrupt ->
-            "文件不可用：${imagePromptTagStoreIssueMessage(state.issue)}"
-        ImagePromptTagDictionaryState.ReadFailed -> "读取失败，请重新导入。"
+            "File not available: ${imagePromptTagStoreIssueMessage(state.issue)}"
+        ImagePromptTagDictionaryState.ReadFailed -> "Reading failed, re-importing."
     }
 
 internal fun imagePromptTagStoreIssueMessage(issue: ImagePromptTagStoreIssue): String = when (issue) {
-    ImagePromptTagStoreIssue.UNSUPPORTED_URI -> "请选择系统文件选择器中的 CSV 文件。"
-    ImagePromptTagStoreIssue.SOURCE_UNREADABLE -> "无法读取所选文件，请检查访问权限。"
-    ImagePromptTagStoreIssue.FILE_TOO_LARGE -> "文件超过大小限制。"
-    ImagePromptTagStoreIssue.TOO_MANY_LINES -> "词典行数超过上限。"
-    ImagePromptTagStoreIssue.EMPTY_DICTIONARY -> "词典中没有可用记录。"
-    ImagePromptTagStoreIssue.MALFORMED_CSV -> "CSV 格式或 UTF-8 编码无效。"
-    ImagePromptTagStoreIssue.INDEX_REJECTED -> "词典包含重复标签或索引规模超限。"
-    ImagePromptTagStoreIssue.STORAGE_READ_FAILED -> "词典读取失败，请重新导入。"
-    ImagePromptTagStoreIssue.TRANSACTION_FAILED -> "词典保存失败，原有词典未被替换。"
+    ImagePromptTagStoreIssue.UNSUPPORTED_URI -> "Please select the CSV file from the System File Selector."
+    ImagePromptTagStoreIssue.SOURCE_UNREADABLE -> "Could not close temporary folder: %s"
+    ImagePromptTagStoreIssue.FILE_TOO_LARGE -> "The file exceeds the limit."
+    ImagePromptTagStoreIssue.TOO_MANY_LINES -> "Dictionary lines exceed the maximum."
+    ImagePromptTagStoreIssue.EMPTY_DICTIONARY -> "No records are available in the dictionary."
+    ImagePromptTagStoreIssue.MALFORMED_CSV -> "The CSV format or UTF-8 encoding is invalid."
+    ImagePromptTagStoreIssue.INDEX_REJECTED -> "Dictionary contains duplicate labels or index sizes exceeding the limit."
+    ImagePromptTagStoreIssue.STORAGE_READ_FAILED -> "Dictionary reading failed, please re-import."
+    ImagePromptTagStoreIssue.TRANSACTION_FAILED -> "The dictionary failed to be saved and the original dictionary was not replaced."
 }
 
 internal fun formatImagePromptTagByteCount(bytes: Long): String = when {
@@ -112,19 +112,19 @@ internal fun formatImagePromptTagByteCount(bytes: Long): String = when {
 }
 
 internal fun formatImagePromptTagPopularity(postCount: Long): String = when {
-    postCount >= 100_000_000L -> String.format(Locale.ROOT, "%.1f 亿", postCount / 100_000_000.0)
-    postCount >= 10_000L -> String.format(Locale.ROOT, "%.1f 万", postCount / 10_000.0)
+    postCount >= 100_000_000L -> String.format(Locale.ROOT, "%1fb", postCount / 100_000_000.0)
+    postCount >= 10_000L -> String.format(Locale.ROOT, "%1f", postCount / 10_000.0)
     postCount >= 1_000L -> String.format(Locale.ROOT, "%.1f k", postCount / 1_000.0)
     else -> postCount.coerceAtLeast(0L).toString()
 }
 
 internal fun imagePromptTagMatchKindLabel(kind: ImagePromptTagMatchKind): String = when (kind) {
-    ImagePromptTagMatchKind.TAG_PREFIX -> "标签"
-    ImagePromptTagMatchKind.ALIAS_PREFIX -> "别名"
-    ImagePromptTagMatchKind.TRANSLATION_PREFIX -> "翻译"
-    ImagePromptTagMatchKind.FUZZY_TAG -> "模糊标签"
-    ImagePromptTagMatchKind.FUZZY_ALIAS -> "模糊别名"
-    ImagePromptTagMatchKind.FUZZY_TRANSLATION -> "模糊翻译"
+    ImagePromptTagMatchKind.TAG_PREFIX -> "Label"
+    ImagePromptTagMatchKind.ALIAS_PREFIX -> "Alias"
+    ImagePromptTagMatchKind.TRANSLATION_PREFIX -> "Translation"
+    ImagePromptTagMatchKind.FUZZY_TAG -> "Fuzzy Tabs"
+    ImagePromptTagMatchKind.FUZZY_ALIAS -> "Fuzzy aliases"
+    ImagePromptTagMatchKind.FUZZY_TRANSLATION -> "Fuzzy translation"
 }
 
 internal class ImagePromptTagEnabledPreference(context: Context) {

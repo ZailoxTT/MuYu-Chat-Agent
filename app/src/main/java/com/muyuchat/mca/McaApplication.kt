@@ -87,7 +87,7 @@ class McaApplication : Application(), DefaultLifecycleObserver, androidx.work.Co
             .setInitializationExceptionHandler { error ->
                 android.util.Log.e("McaBackgroundDownload", "Download scheduler initialization failed", error)
                 BackgroundDownloadHealth.failure.value =
-                    "后台下载暂不可用：${error.message.orEmpty()}。请检查剩余存储空间并重新打开应用；模型文件已保留。"
+                    "Backstage downloads are not available: ${error.message.orEmpty()}. Please check the remaining storage space and reopen the application; the model file is kept."
             }
             .build()
 

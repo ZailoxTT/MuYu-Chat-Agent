@@ -282,23 +282,23 @@ data class ImageEngineExecutionProfileSpec(
 enum class ImageEngineBundleRuntime(val label: String) {
     STABLE_DIFFUSION_CPP("stable-diffusion.cpp"),
     MNN_DIFFUSION("MNN Diffusion"),
-    QNN_HTP("骁龙 NPU"),
+    QNN_HTP("Snapdragon NPU"),
     MEDIATEK_NEURON("MediaTek NeuroPilot / Neuron")
 }
 
 enum class ImageEngineAccelerator(val label: String) {
     CPU("CPU"),
     OPENCL_GPU("OpenCL GPU"),
-    QNN_HTP("骁龙 NPU"),
+    QNN_HTP("Snapdragon NPU"),
     MEDIATEK_NPU("MediaTek NPU")
 }
 
 enum class ImageEngineMinDeviceTier(val label: String) {
-    ANY("通用设备"),
-    SNAPDRAGON_8_GEN1("骁龙 8 Gen 1+"),
-    SNAPDRAGON_8_GEN2("骁龙 8 Gen 2+"),
-    SNAPDRAGON_8_GEN3("骁龙 8 Gen 3+"),
-    SNAPDRAGON_8_ELITE("骁龙 8 Elite+")
+    ANY("General devices"),
+    SNAPDRAGON_8_GEN1("Snapdragon 8 Gen 1+"),
+    SNAPDRAGON_8_GEN2("Snapdragon 8 Gen 2+"),
+    SNAPDRAGON_8_GEN3("Snapdragon 8 Gen 3+"),
+    SNAPDRAGON_8_ELITE("Snapdragon 8 Elite+")
 }
 
 data class ImageEngineSmokeSpec(

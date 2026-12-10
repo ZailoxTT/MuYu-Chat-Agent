@@ -37,14 +37,14 @@ internal fun ImageLibraryDateFilterDialog(
                 onClick = { start?.let { onConfirm(it, state.selectedEndDateMillis ?: it) } },
                 enabled = start != null
             ) {
-                Text("应用")
+                Text("Apply")
             }
         },
         dismissButton = {
             if (selectedStartDateMillis != null) {
-                McaButton(style = McaButtonStyle.Text,onClick = onClear) { Text("清除") }
+                McaButton(style = McaButtonStyle.Text,onClick = onClear) { Text("Clear") }
             }
-            McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("取消") }
+            McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("Cancel") }
         }
     ) {
         DateRangePicker(

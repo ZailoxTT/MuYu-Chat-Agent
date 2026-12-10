@@ -121,11 +121,11 @@ internal class AgentTuningCoordinator(
                 statusMessage = when {
                     updatedParams == null -> recommendation?.explanation ?: current.statusMessage
                     current.reloadRequired ->
-                        "已切换为${preference.mode.label}参数：n_ctx=${updatedParams.nCtx}，threads=${updatedParams.nThreads}；需要重新加载，当前模型继续使用原配置。"
+                        "Switched to ${preference.mode.label}: n_ctx=${updatedParams.nCtx}, threads=${updatedParams.nThreads}. Reload to apply these settings."
                     paramsChanged && current.loadedModelId == null ->
-                        "已切换为${preference.mode.label}参数：n_ctx=${updatedParams.nCtx}，threads=${updatedParams.nThreads}；已保存，下次加载模型时生效。"
+                        "Saved ${preference.mode.label}: n_ctx=${updatedParams.nCtx}, threads=${updatedParams.nThreads}. These settings apply the next time you load the model."
                     else ->
-                        "已切换为${preference.mode.label}参数：n_ctx=${updatedParams.nCtx}，threads=${updatedParams.nThreads}，n_predict=${updatedParams.nPredict}。"
+                        "Switched to ${preference.mode.label}: n_ctx=${updatedParams.nCtx}, threads=${updatedParams.nThreads}, n_predict=${updatedParams.nPredict}."
                 }
             )
         }
@@ -235,14 +235,14 @@ internal class AgentTuningCoordinator(
                         store.update { state ->
                             state.copy(
                                 tuningJobState = AgentTuningJobState.PAUSED,
-                                tuningPhase = "等待用户续跑",
-                                statusMessage = "调优已暂停；不会提交新的候选。"
+                                tuningPhase = "Waiting to resume",
+                                statusMessage = "Tuning paused. Resume to try more settings."
                             )
                         }
                     }
             }
         } else {
-            store.update { it.copy(tuningJobState = AgentTuningJobState.PAUSED, tuningPhase = "等待任务") }
+            store.update { it.copy(tuningJobState = AgentTuningJobState.PAUSED, tuningPhase = "Waiting for job") }
         }
     }
 
@@ -256,8 +256,8 @@ internal class AgentTuningCoordinator(
                         store.update { state ->
                             state.copy(
                                 tuningJobState = AgentTuningJobState.RUNNING,
-                                tuningPhase = "继续执行",
-                                statusMessage = "调优已继续。"
+                                tuningPhase = "Resuming",
+                                statusMessage = "Tuning resumed."
                             )
                         }
                     }
@@ -279,16 +279,16 @@ internal class AgentTuningCoordinator(
                                 tuningJobState = agentJobState(canceled),
                                 tuningPhase = canceled.phase,
                                 statusMessage = if (canceled.state == PersistedTuningJobState.FAILED.name) {
-                                    "调优已取消，稳定 profile 已保留。"
+                                    "Tuning cancelled. The stable profile is still active."
                                 } else {
-                                    "正在取消调优并恢复当前稳定配置…"
+                                    "Cancelling tuning and restoring the stable profile…"
                                 }
                             )
                         }
                     }
             }
         } else {
-            store.update { it.copy(tuningJobState = AgentTuningJobState.IDLE, statusMessage = "当前没有运行中的调优任务。") }
+            store.update { it.copy(tuningJobState = AgentTuningJobState.IDLE, statusMessage = "No tuning job is running.") }
         }
     }
 
@@ -302,7 +302,7 @@ internal class AgentTuningCoordinator(
                         state.copy(
                             tuningJobState = job?.let(::agentJobState) ?: state.tuningJobState,
                             tuningPhase = job?.phase ?: state.tuningPhase,
-                            statusMessage = job?.let { "调优任务 ${it.jobId.take(8)}：${it.phase}" }
+                            statusMessage = job?.let { "Tuning job ${it.jobId.take(8)}: ${it.phase}" }
                                 ?: state.statusMessage
                         )
                     }
@@ -313,7 +313,7 @@ internal class AgentTuningCoordinator(
     fun applyPendingAgentProfile() {
         val identity = activeRuntimeIdentity() ?: return
         if (adaptiveTuningJob?.isActive == true) {
-            showStatus("运行时正在执行其他调优生命周期操作。")
+            showStatus("The runtime is busy with another tuning operation.")
             return
         }
         adaptiveTuningJob = scope.launch(Dispatchers.IO) {
@@ -321,7 +321,7 @@ internal class AgentTuningCoordinator(
                 val pending = runCatching { runtimeProfileStore.pendingTransaction(identity.identityHash) }
                     .getOrNull()
                 if (pending == null) {
-                    showStatus("当前没有待确认的调优建议。")
+                    showStatus("There are no tuning suggestions to review.")
                     return@launch
                 }
                 applyPendingRuntimeTransaction(pending)
@@ -337,13 +337,13 @@ internal class AgentTuningCoordinator(
         scope.launch(Dispatchers.IO) {
             runCatching {
                 val pending = runtimeProfileStore.pendingTransaction(identity.identityHash)
-                    ?: error("待应用配置已不存在")
+                    ?: error("The pending profile is no longer available.")
                 val transactionId = pending.journal.transactionId
                 val recovery = runtimeProfileStore.rejectCandidate(
                     transactionId = transactionId,
                     failureStage = "USER_DISCARDED",
                     failureCode = "DISCARDED",
-                    failureSummary = "用户撤销了尚未应用的运行参数修改。"
+                    failureSummary = "You discarded the pending runtime settings."
                 )
                 runtimeProfileStore.completeRecovery(
                     transactionId = transactionId,
@@ -354,7 +354,7 @@ internal class AgentTuningCoordinator(
                 }
                 val restoredProfile = engine.activeExecutionProfile()
                     ?: runtimeProfileStore.currentRuntimeState(identity.identityHash)?.activeExecutionProfile
-                    ?: error("稳定运行配置恢复记录缺失")
+                    ?: error("The stable runtime profile backup is missing.")
                 val restored = mergedExecutionProfile(store.current.params, restoredProfile)
                 GenerationPreferences.persistGenerationParams(application, restored)
                 store.update {
@@ -364,12 +364,12 @@ internal class AgentTuningCoordinator(
                         reloadRequired = false,
                         tuningJobState = AgentTuningJobState.IDLE,
                         tuningPhase = null,
-                        statusMessage = "已撤销未应用的运行参数修改。"
+                        statusMessage = "Discarded the pending runtime settings."
                     )
                 }
             }.onFailure { error ->
                 store.update {
-                    it.copy(statusMessage = "撤销修改失败：${error.message ?: "未知错误"}")
+                    it.copy(statusMessage = "Could not discard the settings: ${error.message ?: "Unknown error"}")
                 }
             }
         }
@@ -391,7 +391,7 @@ internal class AgentTuningCoordinator(
     fun showAgentDebugExplanation() {
         store.update {
             it.copy(
-                statusMessage = "智能调试由规则包执行参数搜索，当前已加载模型只用于解释调试结果。"
+                statusMessage = "Smart tuning uses a rule set to test settings. The loaded model explains the results."
             )
         }
     }
@@ -426,7 +426,7 @@ internal fun scanAgentFor(
     fail: (String) -> Unit
 ) {
     scope.launch(Dispatchers.IO) {
-        busy("Agent 正在扫描设备和模型...")
+        busy("Agent is checking the device and model…")
         runCatching {
             val device = currentDeviceProfile()
             val recommendation = buildRecommendation(store.current.preference, device)
@@ -460,7 +460,7 @@ internal fun scanAgentFor(
                 )
             }
         }.onFailure { error ->
-            fail("Agent 体检失败：${error.message}")
+            fail("Agent diagnostics failed: ${error.message}")
         }
     }
 }
@@ -504,7 +504,7 @@ internal fun applyAgentRecommendationFor(
             params = updatedParams,
             rollbackParams = previousParams,
             agentLogs = agentLogs,
-            statusMessage = "已应用助手生成建议；模型加载、线程、模板和 native 参数未被静默修改。"
+            statusMessage = "Applied the assistant's suggested generation settings. These settings apply to generation only."
         )
     }
 }
@@ -522,7 +522,7 @@ internal fun rollbackAgentParamsFor(
         it.copy(
             params = previous,
             rollbackParams = null,
-            statusMessage = "已回退到上一次助手生成参数；模型执行 profile 保持不变。"
+            statusMessage = "Restored the assistant's previous generation settings."
         )
     }
 }
@@ -537,7 +537,7 @@ internal fun loadAgentRecommendedModelFor(
     if (model != null) {
         loadModel(model)
     } else {
-        store.showStatus("推荐模型尚未在本机。请先到模型页下载或导入，再由 Agent 加载。")
+        store.showStatus("Download or import the recommended model in Models before loading it with Agent.")
     }
 }
 
@@ -553,7 +553,7 @@ internal fun runAgentBenchmarkFor(
 ) {
     scope.launch(Dispatchers.IO) {
         val currentParams = engineApiGenerationParams(engine, store.current)
-        busy("正在按当前参数测速...")
+        busy("Benchmarking the current settings…")
         runCatching {
             val device = currentDeviceProfile()
             val result = benchmarkRunner.runCurrentParamsBenchmark(currentParams)
@@ -566,11 +566,11 @@ internal fun runAgentBenchmarkFor(
                     benchmarkHistory = benchmarkHistory,
                     busy = false,
                     statusMessage = result.error
-                        ?: "当前参数测速完成：decode ${"%.2f".format(result.decodeTps)} token/s，threads=${currentParams.nThreads}"
+                        ?: "Benchmark complete: decode ${"%.2f".format(result.decodeTps)} tokens/s, threads=${currentParams.nThreads}"
                 )
             }
         }.onFailure { error ->
-            fail("当前参数测速失败：${error.message}")
+            fail("Benchmark failed: ${error.message}")
         }
     }
 }

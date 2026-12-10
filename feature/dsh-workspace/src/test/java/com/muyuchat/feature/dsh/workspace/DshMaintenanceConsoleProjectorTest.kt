@@ -25,13 +25,13 @@ class DshMaintenanceConsoleProjectorTest {
     fun projectsAvailabilityAndStatusRows() {
         val model = DshMaintenanceConsoleProjector.project(snapshot())
 
-        assertEquals("可用", model.availabilityLabel)
+        assertEquals("Available", model.availabilityLabel)
         assertTrue(model.actionsEnabled)
         val status = section(model, "维护状态")
-        assertEquals("可用", valueOf(status, "维护状态"))
-        assertEquals("1 个会话", valueOf(status, "回收站"))
-        assertEquals("未启用", valueOf(status, "安全模式"))
-        assertEquals("可用", valueOf(status, "诊断导出"))
+        assertEquals("Available", valueOf(status, "维护状态"))
+        assertEquals("1 Session", valueOf(status, "回收站"))
+        assertEquals("Disabled", valueOf(status, "安全模式"))
+        assertEquals("Available", valueOf(status, "诊断导出"))
     }
 
     @Test
@@ -49,7 +49,7 @@ class DshMaintenanceConsoleProjectorTest {
         )
 
         val status = section(model, "维护状态")
-        assertEquals("需处理 · 1/5 项", valueOf(status, "最近自检"))
+        assertEquals("Need to be addressed  1/5 Item", valueOf(status, "最近自检"))
         assertEquals(DshConsoleTone.WARNING, rowOf(status, "最近自检").tone)
     }
 
@@ -63,8 +63,8 @@ class DshMaintenanceConsoleProjectorTest {
         )
 
         assertFalse(model.actionsEnabled)
-        assertEquals("维护操作进行中", model.availabilityLabel)
-        assertEquals("创建备份", valueOf(section(model, "维护状态"), "进行中"))
+        assertEquals("Maintenance operations in progress", model.availabilityLabel)
+        assertEquals("Create Backup", valueOf(section(model, "维护状态"), "进行中"))
     }
 
     @Test
@@ -73,10 +73,10 @@ class DshMaintenanceConsoleProjectorTest {
             snapshot(backups = emptyList(), sessions = emptyList())
         )
 
-        assertEquals("尚无备份", valueOf(section(model, "备份"), "备份"))
-        assertEquals("暂无会话", valueOf(section(model, "会话"), "会话"))
-        assertEquals("尚无备份", model.backupsNote)
-        assertEquals("暂无会话", model.sessionsNote)
+        assertEquals("No backups yet", valueOf(section(model, "备份"), "备份"))
+        assertEquals("No sessions yet", valueOf(section(model, "会话"), "会话"))
+        assertEquals("No backups yet", model.backupsNote)
+        assertEquals("No sessions yet", model.sessionsNote)
         assertTrue(model.backups.isEmpty())
         assertTrue(model.sessions.isEmpty())
     }
@@ -104,7 +104,7 @@ class DshMaintenanceConsoleProjectorTest {
 
         val row = rowOf(section(model, "备份"), "backup-2")
         assertEquals(DshConsoleTone.WARNING, row.tone)
-        assertTrue(row.value.startsWith("未校验"))
+        assertTrue(row.value.startsWith("Unvalidated"))
     }
 
     @Test
@@ -159,13 +159,13 @@ class DshMaintenanceConsoleProjectorTest {
         )
 
         val section = section(model, "补丁与主题")
-        assertEquals("用户层", valueOf(section, "活动补丁层"))
-        assertEquals("存在", valueOf(section, "用户补丁"))
-        assertEquals("有", valueOf(section, "补丁冲突"))
+        assertEquals("User Layer", valueOf(section, "活动补丁层"))
+        assertEquals("Existence", valueOf(section, "用户补丁"))
+        assertEquals("Yeah", valueOf(section, "补丁冲突"))
         assertEquals(DshConsoleTone.NEGATIVE, rowOf(section, "补丁冲突").tone)
         assertEquals("theme.dark", valueOf(section, "主题"))
         assertEquals("5", valueOf(section, "主题版本"))
-        assertEquals("已定制", valueOf(section, "主题定制"))
+        assertEquals("Customized", valueOf(section, "主题定制"))
     }
 
     @Test
@@ -181,12 +181,12 @@ class DshMaintenanceConsoleProjectorTest {
         )
 
         val section = section(model, "整闭包升级")
-        assertEquals("隔离 trial 运行中", valueOf(section, "升级阶段"))
+        assertEquals("Isolating trial running", valueOf(section, "升级阶段"))
         assertEquals(DshConsoleTone.WARNING, rowOf(section, "升级阶段").tone)
         assertEquals("1.2.3", valueOf(section, "候选版本"))
         assertEquals("42%", valueOf(section, "进度"))
         // A pending trial is resumable, and the console says so instead of only disabling a button.
-        assertTrue(rowOf(section, "待处理").value.contains("恢复升级"))
+        assertTrue(rowOf(section, "Pending").value.contains("Restoring upgrade"))
     }
 
     @Test
@@ -218,7 +218,7 @@ class DshMaintenanceConsoleProjectorTest {
 
         val row = rowOf(section(model, "整闭包升级"), "升级阶段")
         assertEquals(DshConsoleTone.NEGATIVE, row.tone)
-        assertEquals("需要恢复", row.value)
+        assertEquals("Need to recover", row.value)
     }
 
     @Test

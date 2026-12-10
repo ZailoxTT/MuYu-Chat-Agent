@@ -96,13 +96,13 @@ class DshUsageAction(
 
     private fun refusalReason(state: DshCapabilityState): String = when (state) {
         DshCapabilityState.NOT_DECLARED ->
-            "应用未声明使用情况访问权限（PACKAGE_USAGE_STATS）"
+            "The app does not declare usage access permission (PACKAGE_USAGE_STATS)"
         DshCapabilityState.NOT_ENABLED ->
-            "使用情况访问服务未启用"
+            "Usage access is disabled"
         DshCapabilityState.UNSUPPORTED ->
-            "当前系统版本不支持使用情况访问"
+            "This Android version does not support usage access"
         else ->
-            "未授予使用情况访问权限，请在系统设置中为本应用开启"
+            "Usage access has not been granted. Enable it for MCA in Android Settings."
     }
 
     companion object {

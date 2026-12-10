@@ -39,7 +39,7 @@ internal suspend fun runProviderDocumentCollection(
     providerConfigs: List<WebSearchConfig>,
     hasDirectDocuments: Boolean,
     stopAfterFirstWithDocuments: Boolean = true,
-    backupAttemptReason: String = "主搜索源未获得可用来源"
+    backupAttemptReason: String = "Main search source not available"
 ): WebSearchProviderCollection {
     var merged = WebSearchProviderCollection()
     providerConfigs.forEachIndexed { index, providerConfig ->
@@ -61,7 +61,7 @@ internal suspend fun runProviderDocumentCollection(
             )
         }
         val fallbackWarning = if (index > 0) {
-            listOf("$backupAttemptReason，已尝试备用搜索源：${providerConfig.providerLabel}")
+            listOf("${backupAttemptReason}, tried to search for backup sources: ${providerConfig.providerLabel}")
         } else {
             emptyList()
         }
@@ -75,7 +75,7 @@ internal suspend fun runProviderDocumentCollection(
         if (stopAfterFirstWithDocuments && merged.documents.isNotEmpty()) return merged
     }
     if (merged.documents.isEmpty() && merged.warnings.isNotEmpty() && !hasDirectDocuments) {
-        error("搜索服务全部失败：${merged.warnings.joinToString("；").limitForPrompt(280)}")
+        error("Could not close temporary folder: %s ${merged.warnings.joinToString("；").limitForPrompt(280)}")
     }
     return merged
 }
@@ -102,15 +102,15 @@ internal suspend fun collectSingleProviderDocuments(
         .filter { it.documents.isEmpty() && it.failure == null }
         .map { it.query }
     if (documents.isEmpty() && failures.isNotEmpty() && !hasDirectDocuments) {
-        error("搜索服务全部失败：${failures.joinToString("；").limitForPrompt(280)}")
+        error("Could not close temporary folder: %s ${failures.joinToString("；").limitForPrompt(280)}")
     }
     val warnings = buildList {
         addAll(failures.take(5))
         if (fallbackQueries.isNotEmpty()) {
-            add("初始检索无结果，已自动尝试简化检索词：${fallbackQueries.joinToString(" / ")}")
+            add("Initial search has no result, and an attempt has been made to simplify the search: ${fallbackQueries.joinToString(" / ")}")
         }
         emptyQueries.take(3).forEach { query ->
-            add("${query.take(36)}：搜索服务返回空结果")
+            add("${query.take(36)} : Search service returns empty result")
         }
     }
     return WebSearchProviderCollection(

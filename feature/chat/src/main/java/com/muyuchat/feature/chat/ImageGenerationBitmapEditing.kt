@@ -108,7 +108,7 @@ internal object ImageGenerationBitmapEditing {
         val appContext = context.applicationContext
         val snapshotDirectory = File(appContext.cacheDir, "image_generation_editor")
         snapshotDirectory.mkdirs()
-        check(snapshotDirectory.isDirectory) { "无法创建图片编辑临时目录。" }
+        check(snapshotDirectory.isDirectory) { "Could not close temporary folder: %s" }
         val snapshot = File.createTempFile("probe-", ".image", snapshotDirectory)
         try {
             checkCancelled()
@@ -123,15 +123,15 @@ internal object ImageGenerationBitmapEditing {
                     output.fd.sync()
                     copied
                 }
-            } ?: error("无法读取图片。")
+            } ?: error("Could not close temporary folder: %s")
             require(isGenerationImageEncodedFileSizeAllowed(copiedBytes)) {
-                "图片文件必须为 1 字节到 32 MiB。"
+                "The photo file must be 1 byte to 32 MiB."
             }
 
             checkCancelled()
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(snapshot.absolutePath, bounds)
-            require(bounds.outWidth > 0 && bounds.outHeight > 0) { "无法识别图片尺寸。" }
+            require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Could not close temporary folder: %s" }
             val orientation = try {
                 ExifInterface(snapshot.absolutePath).getAttributeInt(
                     ExifInterface.TAG_ORIENTATION,
@@ -160,7 +160,7 @@ internal object ImageGenerationBitmapEditing {
         val appContext = context.applicationContext
         val snapshotDirectory = File(appContext.cacheDir, "image_generation_editor")
         snapshotDirectory.mkdirs()
-        check(snapshotDirectory.isDirectory) { "无法创建图片编辑临时目录。" }
+        check(snapshotDirectory.isDirectory) { "Could not close temporary folder: %s" }
         val snapshot = File.createTempFile("source-", ".image", snapshotDirectory)
         var ownedBitmap: Bitmap? = null
         try {
@@ -176,15 +176,15 @@ internal object ImageGenerationBitmapEditing {
                     output.fd.sync()
                     copied
                 }
-            } ?: error("无法读取图片。")
+            } ?: error("Could not close temporary folder: %s")
             require(isGenerationImageEncodedFileSizeAllowed(copiedBytes)) {
-                "图片文件必须为 1 字节到 32 MiB。"
+                "The photo file must be 1 byte to 32 MiB."
             }
 
             checkCancelled()
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(snapshot.absolutePath, bounds)
-            require(bounds.outWidth > 0 && bounds.outHeight > 0) { "无法识别图片尺寸。" }
+            require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Could not close temporary folder: %s" }
             val sampleSize = boundedSampleSize(bounds.outWidth, bounds.outHeight)
             val options = BitmapFactory.Options().apply {
                 inSampleSize = sampleSize
@@ -193,7 +193,7 @@ internal object ImageGenerationBitmapEditing {
             }
             checkCancelled()
             val decoded = BitmapFactory.decodeFile(snapshot.absolutePath, options)
-                ?: error("无法解码图片。")
+                ?: error("Could not close temporary folder: %s")
             ownedBitmap = decoded
             checkCancelled()
             val orientation = try {
@@ -211,7 +211,7 @@ internal object ImageGenerationBitmapEditing {
                 oriented.width <= MAX_EDITABLE_IMAGE_EDGE &&
                     oriented.height <= MAX_EDITABLE_IMAGE_EDGE &&
                     oriented.width.toLong() * oriented.height.toLong() <= MAX_EDITABLE_IMAGE_PIXELS
-            ) { "图片超过编辑器内存上限。" }
+            ) { "Pictures exceed the editor memory limit." }
             return DecodedGenerationImage(
                 bitmap = oriented,
                 sourceWidth = bounds.outWidth,
@@ -236,7 +236,7 @@ internal object ImageGenerationBitmapEditing {
             targetWidth = targetWidth,
             targetHeight = targetHeight
         )
-            ?: error("裁剪区域太小。")
+            ?: error("Crop area is too small.")
         return Bitmap.createBitmap(
             bitmap,
             pixels.left,
@@ -251,12 +251,12 @@ internal object ImageGenerationBitmapEditing {
         imageHeight: Int,
         state: ImageMaskEditingState
     ): Bitmap {
-        require(imageWidth > 0 && imageHeight > 0) { "蒙版尺寸必须为正数。" }
+        require(imageWidth > 0 && imageHeight > 0) { "The masked size must be positive." }
         require(
             imageWidth <= MAX_EDITABLE_IMAGE_EDGE &&
                 imageHeight <= MAX_EDITABLE_IMAGE_EDGE &&
                 imageWidth.toLong() * imageHeight.toLong() <= MAX_EDITABLE_IMAGE_PIXELS
-        ) { "蒙版超过编辑器内存上限。" }
+        ) { "The mask exceeds the limit on the editor's memory." }
         val mask = Bitmap.createBitmap(imageWidth, imageHeight, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(mask)
         canvas.drawColor(grayscaleColor(state.baseGrayscaleValue))
@@ -322,22 +322,22 @@ internal class GenerationImageOwnedInputStore(context: Context) {
     private val root = File(appContext.filesDir, GENERATION_IMAGE_INPUT_DIRECTORY)
 
     fun writeBitmap(bitmap: Bitmap): String {
-        require(bitmap.width > 0 && bitmap.height > 0) { "图片尺寸必须为正数。" }
+        require(bitmap.width > 0 && bitmap.height > 0) { "The size of the picture must be positive." }
         root.mkdirs()
-        check(root.isDirectory) { "无法创建图片编辑目录。" }
+        check(root.isDirectory) { "Could not close temporary folder: %s" }
         val finalFile = File(root, UUID.randomUUID().toString() + ".png")
         val temporaryFile = File(root, finalFile.name + ".tmp")
         var completed = false
         try {
             FileOutputStream(temporaryFile).use { output ->
                 check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) {
-                    "无法编码 PNG 图片。"
+                    "Could not encode PNG pictures."
                 }
                 output.flush()
                 output.fd.sync()
             }
             require(isGenerationImageEncodedFileSizeAllowed(temporaryFile.length())) {
-                "PNG 图片必须为 1 字节到 32 MiB。"
+                "PNG pictures must be 1 byte to 32 MiB."
             }
             try {
                 Files.move(
@@ -366,7 +366,7 @@ internal class GenerationImageOwnedInputStore(context: Context) {
 
     fun writeInpaintPair(input: Bitmap, mask: Bitmap): GenerationInpaintOwnedUris {
         require(input.width == mask.width && input.height == mask.height) {
-            "蒙版必须与原图尺寸一致。"
+            "The mask must be the same size as the original map."
         }
         val inputUri = writeBitmap(input)
         var completed = false
@@ -477,14 +477,14 @@ internal fun copyGenerationImageSnapshot(
             checkCancelled()
             if (singleByte < 0) return copied
             if (copied == maxBytes) {
-                throw IllegalArgumentException("图片文件超过 32 MiB 编辑上限。")
+                throw IllegalArgumentException("Photo files exceed the 32 MiB editing limit.")
             }
             output.write(singleByte)
             copied += 1L
             continue
         }
         if (copied == maxBytes || read.toLong() > maxBytes - copied) {
-            throw IllegalArgumentException("图片文件超过 32 MiB 编辑上限。")
+            throw IllegalArgumentException("Photo files exceed the 32 MiB editing limit.")
         }
         output.write(buffer, 0, read)
         copied += read
@@ -549,7 +549,7 @@ private fun boundedSampleSize(width: Int, height: Int): Int {
         ((width + sample - 1L) / sample) * ((height + sample - 1L) / sample) >
             MAX_EDITABLE_IMAGE_PIXELS
     ) {
-        check(sample <= (1 shl 29)) { "图片尺寸无法安全缩放。" }
+        check(sample <= (1 shl 29)) { "The size of the picture cannot be scaled safely." }
         sample *= 2
     }
     return sample
@@ -560,12 +560,12 @@ private fun requireContentUri(raw: String): Uri {
         Uri.parse(raw.trim())
     } catch (_: Exception) {
         null
-    } ?: throw IllegalArgumentException("图片 URI 无效。")
-    require(uri.scheme.equals("content", ignoreCase = true)) { "图片必须使用 content URI。" }
+    } ?: throw IllegalArgumentException("Picture URI is invalid.")
+    require(uri.scheme.equals("content", ignoreCase = true)) { "Pictures must be used as contact URI." }
     return uri
 }
 
 private fun grayscaleColor(value: Int): Int {
-    require(value in 0..255) { "灰度值必须位于 0..255。" }
+    require(value in 0..255) { "The greyscale value must be at 0.255." }
     return Color.rgb(value, value, value)
 }

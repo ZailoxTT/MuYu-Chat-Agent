@@ -54,7 +54,7 @@ internal fun deleteModelArtifactsBeforeManifestUpdate(
         deleteRepositoryPathOrThrow(
             path = ownedProjectorPath,
             recursive = false,
-            description = "视觉投影器",
+            description = "vision projector",
             deleteFile = deleteFile,
             deleteRecursively = deleteRecursively
         )
@@ -62,13 +62,13 @@ internal fun deleteModelArtifactsBeforeManifestUpdate(
     deleteRepositoryPathOrThrow(
         path = mainDeletionTarget,
         recursive = mainDeletionTarget.isDirectory,
-        description = if (mainDeletionTarget.isDirectory) "模型目录" else "模型文件",
+        description = if (mainDeletionTarget.isDirectory) "model directory" else "model file",
         deleteFile = deleteFile,
         deleteRecursively = deleteRecursively
     )
 
-    requireRepositoryPathAbsent(modelPath, "模型路径")
-    ownedProjectorPath?.let { requireRepositoryPathAbsent(it, "视觉投影器路径") }
+    requireRepositoryPathAbsent(modelPath, "model path")
+    ownedProjectorPath?.let { requireRepositoryPathAbsent(it, "vision projector path") }
     updateManifest()
 }
 
@@ -85,16 +85,16 @@ private fun deleteRepositoryPathOrThrow(
         if (recursive) deleteRecursively(path) else deleteFile(path)
     } catch (error: Exception) {
         throw IllegalStateException(
-            "删除${description}失败：$operation 抛出 ${error.javaClass.simpleName}" +
+            "Failed to delete $description. $operation threw ${error.javaClass.simpleName}" +
                 error.message?.let { "：$it" }.orEmpty() +
-                "；路径=${path.absolutePath}",
+                ". Path: ${path.absolutePath}",
             error
         )
     }
     if (!deleted) {
-        val state = if (path.exists()) "路径仍存在" else "路径随后不存在"
+        val state = if (path.exists()) "the path still exists" else "the path is now gone"
         throw IllegalStateException(
-            "删除${description}失败：$operation 返回 false，$state；路径=${path.absolutePath}"
+            "Failed to delete $description. $operation returned false, and $state. Path: ${path.absolutePath}"
         )
     }
     requireRepositoryPathAbsent(path, description)
@@ -102,7 +102,7 @@ private fun deleteRepositoryPathOrThrow(
 
 private fun requireRepositoryPathAbsent(path: File, description: String) {
     check(!path.exists()) {
-        "删除${description}失败：删除操作返回成功，但路径仍存在；路径=${path.absolutePath}"
+        "Failed to delete $description. The delete operation reported success, but the path still exists: ${path.absolutePath}"
     }
 }
 

@@ -758,11 +758,11 @@ std::string incompatible_legacy_mnn_visual_graph_message(const std::string& requ
         if (extraInfo == metadata.end() || !extraInfo->is_object()) continue;
         const auto version = extraInfo->value("version", std::string());
         if (version == kLegacyGraphVersion) {
-            return std::string("MNN 多模态图版本 ") + kLegacyGraphVersion +
-                    " 与当前 MNN " + kProductRuntimeVersion +
-                    " runtime 不兼容，已安全阻止加载。请使用 MNN " +
+            return std::string("MNN multimodal graph version ") + kLegacyGraphVersion +
+                    " is incompatible with MNN " + kProductRuntimeVersion +
+                    ". Loading was blocked. Use a multimodal bundle re-exported with MNN " +
                     kProductRuntimeVersion +
-                    " 重新导出的多模态包，或移除视觉组件后仅作为文本模型使用。";
+                    ", or remove its vision components to use it for text only.";
         }
     }
     return "";

@@ -112,7 +112,7 @@ internal object KnowledgeDocumentImportCodec {
             beforeRead()
             val count = input.read(buffer)
             if (count < 0) break
-            require(count <= MAX_SOURCE_BYTES - output.size()) { "知识库文件超过 1 MiB，请拆分后导入。" }
+            require(count <= MAX_SOURCE_BYTES - output.size()) { "The knowledge base file is more than 1 MiB. Please unseparate and import it." }
             output.write(buffer, 0, count)
         }
         return try {
@@ -121,7 +121,7 @@ internal object KnowledgeDocumentImportCodec {
                 .onUnmappableCharacter(CodingErrorAction.REPORT)
                 .decode(ByteBuffer.wrap(output.toByteArray())).toString()
         } catch (error: java.nio.charset.CharacterCodingException) {
-            throw IllegalArgumentException("知识库文档不是有效的 UTF-8 文本，请转换编码后重试。", error)
+            throw IllegalArgumentException("The knowledge base document is not a valid UTF-8 text. Please change the encoding and try again.", error)
         }
     }
 
@@ -133,14 +133,14 @@ internal object KnowledgeDocumentImportCodec {
         now: Long = System.currentTimeMillis()
     ): PreparedKnowledgeDocument {
         require(knowledgeBaseId.isNotBlank()) { "Knowledge base ID must not be blank." }
-        require(text.toByteArray(Charsets.UTF_8).size <= MAX_SOURCE_BYTES) { "知识库文件超过 1 MiB，请拆分后导入。" }
-        require('\u0000' !in text) { "知识库文档包含二进制空字节，请选择文本文件。" }
+        require(text.toByteArray(Charsets.UTF_8).size <= MAX_SOURCE_BYTES) { "The knowledge base file is more than 1 MiB. Please unseparate and import it." }
+        require('\u0000' !in text) { "The knowledge base document contains binary empty bytes. Select the text file." }
         val normalized = text.removePrefix("\uFEFF").replace("\r\n", "\n").trim()
-        require(normalized.isNotBlank()) { "知识库文档为空。" }
+        require(normalized.isNotBlank()) { "The knowledge base document is empty." }
         val hash = knowledgeDocumentSha256(normalized)
         val documentId = "$knowledgeBaseId:$hash"
         val chunks = KnowledgeChunker.chunk(knowledgeBaseId, documentId, normalized, hash)
-        require(chunks.isNotEmpty()) { "知识库文档没有可索引的文本。" }
+        require(chunks.isNotEmpty()) { "The knowledge base document does not have an indexable text." }
         return PreparedKnowledgeDocument(
             document = KnowledgeDocumentRecord(
                 id = documentId,

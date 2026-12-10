@@ -62,7 +62,7 @@ internal object ImageAssetDigestPolicy {
     const val REUSE_MIN_SIZE_BYTES: Long = 4L * 1_024L * 1_024L
 
     /** Reason carried by [ImageAssetDigestDecision.Reject] when the call is already cancelled. */
-    const val REASON_CANCELLED: String = "生图资产摘要计算已取消"
+    const val REASON_CANCELLED: String = "The calculation of the living chart asset summary was cancelled"
 
     /**
      * Decides reuse for an asset whose file state has already been observed.

@@ -80,8 +80,8 @@ internal class MainPostStartupCoordinator(
             val operation = persistentPrefixCacheOperationSequence.incrementAndGet()
             schedulePersistentPrefixCacheClear(
                 operation,
-                "已保持关闭持久化前缀缓存，并清空本机缓存",
-                "持久化前缀缓存已关闭；旧缓存清理未完成，可稍后重试"
+                "Maintained closing terminal prefix cache and emptyed the machine cache",
+                "Endurance prefix cache is closed; old cache cleanup is not complete and can be retried later"
             )
         }
 
@@ -106,7 +106,7 @@ internal class MainPostStartupCoordinator(
             }
         }
 
-        chatModelCoordinator.launchModelOperation("恢复运行记录失败") {
+        chatModelCoordinator.launchModelOperation("Failed to restore running records") {
             val recoverStartedAt = android.os.SystemClock.elapsedRealtime()
             chatModelCoordinator.recoverInterruptedRuntimeProfiles()
             StartupLog.stamp("recover-profiles", opStartedAt = recoverStartedAt, thread = Thread.currentThread().name)
@@ -153,15 +153,15 @@ internal class MainPostStartupCoordinator(
                             refreshRuntimeReadiness(readinessPort)
                             store.update { state ->
                                 state.copy(statusMessage =
-                                    "已恢复 ${recovered.size} 个现有 QAIRT NPU 模型；首次加载会自动隔离安全启动。")
+                                    "Restored ${recovered.size} An existing QAIRT NPU model; the first load will automatically isolate security.")
                             }
                         }
                     },
                     onFailure = { error ->
-                        Log.e("McaModelOperation", "恢复模型目录失败", error)
+                        Log.e("McaModelOperation", "Failed to restore model directory", error)
                         store.update { state ->
                             state.copy(statusMessage =
-                                "恢复模型目录失败：${error.message.orEmpty()}。请检查模型文件和存储空间后重试。")
+                                "Restore model directory failed: ${error.message.orEmpty()}. Please check the model file and storage space and try again.")
                         }
                     }
                 )

@@ -76,20 +76,20 @@ class AndroidDshNotificationPort(
             DshCapabilityState.NOT_DECLARED -> return@withContext DshNotificationPostOutcome.Failed(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.PERMISSION_DENIED,
-                    "应用未声明通知权限（POST_NOTIFICATIONS）"
+                    "The app does not declare notification permission (POST_NOTIFICATIONS)"
                 )
             )
             DshCapabilityState.NOT_ENABLED -> return@withContext DshNotificationPostOutcome.Failed(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.NOT_ENABLED,
-                    "通知已被系统或用户关闭，请在系统设置中开启"
+                    "Notifications are off. Enable them in Android Settings."
                 )
             )
             DshCapabilityState.DENIED, DshCapabilityState.UNSUPPORTED ->
                 return@withContext DshNotificationPostOutcome.Failed(
                     DshAndroidActionFailure.of(
                         DshAndroidActionErrorCode.PERMISSION_DENIED,
-                        "未授予通知权限（POST_NOTIFICATIONS）"
+                        "Notification permission has not been granted (POST_NOTIFICATIONS)"
                     )
                 )
         }
@@ -99,7 +99,7 @@ class AndroidDshNotificationPort(
             ?: return@withContext DshNotificationPostOutcome.Failed(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.INTERNAL,
-                    "本应用没有可打开的入口 Activity"
+                    "The app has no launch activity"
                 )
             )
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -129,14 +129,14 @@ class AndroidDshNotificationPort(
             DshNotificationPostOutcome.Failed(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.PERMISSION_DENIED,
-                    "系统拒绝了通知（权限或通知渠道被禁用）"
+                    "Android rejected the notification because its permission or channel is disabled"
                 )
             )
         } catch (_: RuntimeException) {
             DshNotificationPostOutcome.Failed(
                 DshAndroidActionFailure.of(
                     DshAndroidActionErrorCode.INTERNAL,
-                    "通知构建失败"
+                    "Could not create the notification"
                 )
             )
         }
@@ -174,7 +174,7 @@ class AndroidDshNotificationPort(
 
     companion object {
         private const val CHANNEL_ID = "dsh_agent"
-        private const val CHANNEL_NAME = "DSH 通知"
-        private const val CHANNEL_DESCRIPTION = "DeepSeek Harness 代理发送的完成与提醒通知"
+        private const val CHANNEL_NAME = "DSH notifications"
+        private const val CHANNEL_DESCRIPTION = "Completion alerts and reminders from DeepSeek Harness"
     }
 }

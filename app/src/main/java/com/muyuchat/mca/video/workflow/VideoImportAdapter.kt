@@ -32,7 +32,7 @@ class VideoImportAdapter(
                             severity = com.muyuchat.core.video.contract.VideoImportSeverity.ERROR,
                             nodeId = null,
                             path = "file",
-                            message = "导入文件超过 4 MiB 上限",
+                            message = "Import file above the 4 MiB limit",
                         ),
                     ),
                 )
@@ -54,7 +54,7 @@ class VideoImportAdapter(
                             severity = com.muyuchat.core.video.contract.VideoImportSeverity.ERROR,
                             nodeId = null,
                             path = "revisionId",
-                            message = "同名修订已存在且内容不同，请修改文件名或源图后再导入",
+                            message = "Changes to the same name already exist and differ in content. Please change the filename or source chart before importing",
                         ),
                     )
                 } else {

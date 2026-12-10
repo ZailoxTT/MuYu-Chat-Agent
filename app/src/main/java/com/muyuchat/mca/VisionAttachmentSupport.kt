@@ -133,7 +133,7 @@ internal fun localVisionUnavailableReason(state: MainUiState, nativeStatsJson: S
         ?.takeIf { it.isNotBlank() && it != "null" }
     return when {
         model == null ->
-            "当前未加载本地模型。请在模型管理加载支持视觉的多模态 GGUF，或切换到支持图片输入的云端模型。"
+            "No local model is currently loaded. Load multi-modular GGUF in model management to support visualization, or switch to cloud-based models to support image input."
         model.runtime == ChatModelRuntime.LITERT_LM &&
             nativeStats?.optBoolean("visionModelKnownTextOnly", false) == true ->
             LITERT_LM_KNOWN_TEXT_ONLY_VISION_UNAVAILABLE_MESSAGE
@@ -144,16 +144,16 @@ internal fun localVisionUnavailableReason(state: MainUiState, nativeStatsJson: S
         model.runtime == ChatModelRuntime.LITERT_LM ->
             LITERT_LM_VISION_TRANSPORT_UNAVAILABLE_MESSAGE
         model.runtime == ChatModelRuntime.MNN ->
-            "当前 MNN 模型没有就绪的视觉组件。请加载包含可读 visual.mnn 的完整多模态包后重试。"
+            "The current MNN model does not have a ready visual component. Please load a full multimodular package containing readable visual.mnn and try again."
         model.visionProjectorPath.isNullOrBlank() ->
-            "当前本地模型未启用识图。纯文本 GGUF 不能直接看图，请在模型管理为多模态模型绑定匹配的 mmproj / projector 文件后重新加载。"
+            "The current local model does not enable the mapping. The pure text GGUF cannot see the diagram directly. Please reload the model after you bind the mmproj/projector file matching the model."
         nativeReason == "mmproj_not_bound" || nativeReason == "mmproj_file_missing" ||
             nativeReason == "mmproj_file_empty" || nativeReason == "mmproj_file_unreadable" ->
-            "视觉投影器已记录但没有传入当前 runner（${nativeReason}）。请重新加载该模型；如果仍失败，请重新绑定与主模型匹配的 mmproj / projector。"
+            "Visual projector is recorded but not uploaded to the current runner (${nativeReason}). Please reload the model; if it still fails, reset the mmproj / projector matching the main model."
         nativeReason == "native_capability_reports_no_vision" ->
-            "当前 mmproj 与主模型或运行时不匹配，native runner 明确拒绝视觉能力。请更换同仓库、同架构的 mmproj / projector。"
+            "Current mmproj does not match the main model or run, native runner explicitly rejects visual capability. Please replace mmproj / projector with the same repository."
         else ->
-            "已绑定视觉投影器，但本地视觉 runner 还未就绪。请重新加载当前模型；如果仍失败，请更换与主模型匹配的 mmproj / projector。"
+            "The visual projector has been bound, but the local visual runner is not ready. Please reload the current model; if it still fails, replace mmproj / projector matching the main model."
     }
 }
 
@@ -289,7 +289,7 @@ internal fun ChatImageAttachment.compressedForLocalVision(
     try {
         outputFile.outputStream().use { output ->
             check(prepared.compress(Bitmap.CompressFormat.JPEG, 88, output)) {
-                "无法压缩图片：${name.ifBlank { "image" }}"
+                "Could not close temporary folder: %s ${name.ifBlank { "image" }}"
             }
         }
     } catch (error: Throwable) {
@@ -321,17 +321,17 @@ internal fun ChatImageAttachment.decodeVisionBitmap(port: VisionAttachmentPort):
     if (hasInlineData) {
         val encoded = plainBase64()
         require(inlineVisionImageWithinLimit(encoded)) {
-            "图片超过本地识图的 20 MB 单张上限，请先压缩图片后重试。"
+            "Pictures exceed the maximum of 20 MB single sheets in the local graphics. Please compress the picture and try again."
         }
         val bytes = runCatching {
             Base64.decode(encoded, Base64.DEFAULT)
         }.getOrElse {
-            error("无法解析内联图片：${name.ifBlank { "api-image" }}")
+            error("Can not get folder: %s: %s ${name.ifBlank { "api-image" }}")
         }
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         require(bounds.outWidth > 0 && bounds.outHeight > 0) {
-            "内联图片没有可识别的尺寸：${name.ifBlank { "api-image" }}"
+            "The image is not visible: ${name.ifBlank { "api-image" }}"
         }
         val sampleSize = VisionDecodeBudget.sampleSize(bounds.outWidth, bounds.outHeight, VisionDecodeBudget.MAX_EDGE)
         return BitmapFactory.decodeByteArray(
@@ -339,19 +339,19 @@ internal fun ChatImageAttachment.decodeVisionBitmap(port: VisionAttachmentPort):
             0,
             bytes.size,
             visionDecodeOptions(sampleSize)
-        ) ?: error("无法读取内联图片：${name.ifBlank { "api-image" }}")
+        ) ?: error("Can not get folder: %s: %s ${name.ifBlank { "api-image" }}")
     }
     val uri = Uri.parse(uriString)
     val resolver = port.context.contentResolver
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
     require(bounds.outWidth > 0 && bounds.outHeight > 0) {
-        "图片没有可识别的尺寸：${name.ifBlank { uriString }}"
+        "Images with no identifiable dimensions: ${name.ifBlank { uriString }}"
     }
     val sampleSize = VisionDecodeBudget.sampleSize(bounds.outWidth, bounds.outHeight, VisionDecodeBudget.MAX_EDGE)
     return resolver.openInputStream(uri)?.use { input ->
         BitmapFactory.decodeStream(input, null, visionDecodeOptions(sampleSize))
-    } ?: error("无法读取图片：${name.ifBlank { uriString }}")
+    } ?: error("Can not get folder: %s: %s ${name.ifBlank { uriString }}")
 }
 
 /**
@@ -364,19 +364,19 @@ internal fun ChatImageAttachment.compressedInlineForCloud(port: VisionAttachment
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
     require(bounds.outWidth > 0 && bounds.outHeight > 0) {
-        "图片没有可识别的尺寸：${name.ifBlank { uriString }}"
+        "Images with no identifiable dimensions: ${name.ifBlank { uriString }}"
     }
     val sampleSize = VisionDecodeBudget.sampleSize(bounds.outWidth, bounds.outHeight, VisionDecodeBudget.MAX_EDGE)
     val bitmap = resolver.openInputStream(uri)?.use { input ->
         BitmapFactory.decodeStream(input, null, visionDecodeOptions(sampleSize))
-    } ?: error("无法读取图片：${name.ifBlank { uriString }}")
+    } ?: error("Can not get folder: %s: %s ${name.ifBlank { uriString }}")
     val prepared = bitmap.scaledDownToMaxEdge(VisionDecodeBudget.MAX_EDGE)
     val width = prepared.width
     val height = prepared.height
     val bytes = try {
         ByteArrayOutputStream().use { output ->
             check(prepared.compress(Bitmap.CompressFormat.JPEG, 86, output)) {
-                "无法压缩图片：${name.ifBlank { "image" }}"
+                "Could not close temporary folder: %s ${name.ifBlank { "image" }}"
             }
             output.toByteArray()
         }

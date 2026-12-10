@@ -102,7 +102,7 @@ internal fun ImageGenerationJobRecord.withCommittedImageJobUpdate(
 }
 
 internal const val LOCAL_IMAGE_PREVIEW_DEGRADED_MESSAGE =
-    "实时预览已降级，最终图片继续生成"
+    "Live preview is unavailable. The final image is still generating."
 
 internal fun appendLocalImagePreviewDegradationMessage(
     message: String,
@@ -114,48 +114,48 @@ internal fun appendLocalImagePreviewDegradationMessage(
 }
 
 internal const val LOCAL_IMAGE_PROMPT_PREPARATION_FALLBACK_MESSAGE =
-    "图片提示词准备失败，尚未启动图片生成，请重试。"
+    "Could not prepare the prompt. Try again."
 internal const val LOCAL_IMAGE_PROMPT_TRANSLATION_RELEASE_UNCONFIRMED_CODE =
     "image_prompt_translation_cleanup_unconfirmed"
 internal const val LOCAL_IMAGE_PROMPT_TRANSLATION_RELEASE_UNCONFIRMED_MESSAGE =
-    "Hy-MT2 worker 尚未确认退出，翻译未完成；图片生成尚未启动。请等待 worker 完全退出后重试。"
+    "The Hy-MT2 worker is still shutting down. Wait until it exits and retry translation before generating an image."
 internal const val LOCAL_IMAGE_PROMPT_TRANSLATION_RELEASE_UNCONFIRMED_STATUS =
-    "Hy-MT2 worker 正在安全回收；图片生成尚未启动"
+    "The Hy-MT2 worker is shutting down."
 internal const val LOCAL_IMAGE_PROMPT_TRANSLATION_CANCELLED_STATUS =
-    "Hy-MT2 翻译已取消；worker 已释放，图片生成尚未启动"
+    "Translation was cancelled. The Hy-MT2 worker has stopped."
 
 internal fun localImagePromptPreparationFailureMessage(error: Exception): String =
     when ((error as? LocalImageProductContractException)?.code) {
         "image_textual_inversion_trigger_missing" ->
             error.message.orEmpty().ifBlank {
-                "所选 Textual Inversion 的触发词缺失，尚未启动图片生成。"
+                "The selected Textual Inversion is missing its trigger word."
             }
         "invalid_image_prompt" ->
-            "图片提示词长度或内容无效，尚未启动图片生成。"
+            "The image prompt length or content is invalid."
         "invalid_image_profile_prompt_language" ->
-            "模型默认负向提示词语言不兼容，尚未启动图片生成。"
+            "The model's default negative prompt uses an unsupported language."
         "invalid_image_prompt_language_evidence" ->
-            "原生中文文本编码器证据文件校验失败，尚未启动图片生成。"
+            "Native Chinese text encoder files failed verification."
         "image_prompt_unsupported_native_language" ->
-            "当前原生多语文本编码器只支持中文汉字、已支持的中文标点和安全 ASCII 提示词语法，尚未启动图片生成。"
+            "This multilingual text encoder accepts Chinese characters, supported Chinese punctuation, and safe ASCII prompt syntax."
         "image_prompt_requires_canonical_english_tags" ->
-            "当前模型只接受英文提示词。请将正向和负向提示词改写为英文后重试；本次尚未启动图片生成。"
+            "This model only accepts English prompts. Rewrite both prompts in English and try again."
         "execution_contract_unsupported" ->
-            "当前生成设置与模型执行合同不兼容，尚未启动图片生成。"
+            "The generation settings are incompatible with this model."
         "image_prompt_translation_input_too_large" ->
-            "离线中译英输入过长，尚未启动图片生成。"
+            "The text is too long for offline Chinese-to-English translation."
         "image_prompt_translation_input_too_complex" ->
-            "离线中译英输入结构过于复杂，尚未启动图片生成。"
+            "The prompt is too complex for offline Chinese-to-English translation."
         "image_prompt_translation_busy" ->
-            "本地离线翻译运行时正忙，尚未启动图片生成，请稍后重试。"
+            "Offline translation is busy. Try again shortly."
         "image_prompt_translation_unavailable" ->
-            "没有可核验的本地翻译模型，尚未启动图片生成。"
+            "No verified local translation model is available."
         "image_prompt_translation_timeout" ->
-            "中文提示词转换超时，尚未启动图片生成。"
+            "Chinese prompt translation timed out."
         "image_prompt_translation_invalid" ->
-            "翻译结果未通过格式或语义一致性校验，尚未启动图片生成。"
+            "The translation failed a format or meaning check."
         "image_prompt_translation_failed" ->
-            "中文提示词转换失败，尚未启动图片生成。"
+            "Could not translate the Chinese prompt."
         LOCAL_IMAGE_PROMPT_TRANSLATION_RELEASE_UNCONFIRMED_CODE ->
             LOCAL_IMAGE_PROMPT_TRANSLATION_RELEASE_UNCONFIRMED_MESSAGE
         else -> LOCAL_IMAGE_PROMPT_PREPARATION_FALLBACK_MESSAGE
@@ -173,12 +173,12 @@ internal fun localImageGenerationFailureMessage(error: Throwable): String = when
             detail.contains("disconnected", ignoreCase = true) ||
             detail.contains("null binding", ignoreCase = true)
         ) {
-            "本地图像生成 worker 正在退出或重新连接，本次请求未完成。请等待 1 秒后重试；" +
-                "如果仍失败，请在模型管理中校验模型包并确认所有组件完整。"
+            "The local image worker is shutting down or reconnecting. Wait a second and try again. " +
+                "If it still fails, verify the model package in Models and check that all components are present."
         } else {
-            "本地图像生成 worker 进程异常退出，本次请求未完成，可能是模型包不完整或可用内存不足。" +
-                "请先释放其他已加载模型和后台应用，再到模型管理中校验模型包后重试；" +
-                "校验失败时请重新导入完整模型包。"
+            "The local image worker exited unexpectedly. The model package may be incomplete, or available memory may be too low. " +
+                "Unload other models, close background apps, and verify this model package in Models before retrying. " +
+                "If verification fails, reimport the complete model package."
         }
     }
     is ImageNativeExecutionContractException -> imageExecutionContractFailureMessage(error.message)
@@ -188,20 +188,20 @@ internal fun localImageGenerationFailureMessage(error: Throwable): String = when
         "execution_evidence_invalid", "execution_contract_invalid" ->
             imageExecutionContractFailureMessage(error.message)
         else -> {
-            val detail = error.message.orEmpty().ifBlank { "未知错误" }
-            "本地图像生成引擎返回错误：$detail。" + localImageNativeFailureNextStep(detail)
+            val detail = error.message.orEmpty().ifBlank { "Unknown error" }
+            "The local image engine returned an error: $detail" + localImageNativeFailureNextStep(detail)
         }
     }
     is LocalImageWorkerException ->
-        "本地图像生成 worker 返回了无效结果，本次请求未完成。下一步：先校验模型包和组件可读性，" +
-            "然后重新尝试；仍失败时请重新导入完整模型包。"
-    else -> error.message ?: "图片生成模型调用失败，请检查模型包后重试。"
+        "The local image worker returned an invalid result. Verify the model package and check that its components are readable. " +
+            "Retry, or reimport the complete model package if it still fails."
+    else -> error.message ?: "The model could not generate an image. Check the model package and try again."
 }
 
 private fun imageExecutionContractFailureMessage(detail: String?): String =
-    "模型执行结果与应用配置不一致，本次图片未通过校验。" +
-        "下一步：请更新应用后重试；仍失败时请反馈模型名称和此错误详情。" +
-        "详情：${detail.orEmpty().ifBlank { "执行配置校验失败" }}"
+    "The generated image failed verification because the model returned a result that differs from the app settings. " +
+        "Update the app and try again. If it still fails, report the model name and error details. " +
+        "Details: ${detail.orEmpty().ifBlank { "Execution settings failed verification" }}"
 
 /**
  * Actionable Chinese next step for recognisable QNN native failures (QNN context binary not
@@ -213,18 +213,18 @@ private fun localImageNativeFailureNextStep(detail: String): String {
     val normalized = detail.lowercase()
     return when {
         "contextcreatefrombinary failed" in normalized ->
-            "该 QNN 模型包通常是为其他骁龙平台编译的（与当前设备的目标 SoC / NPU 运行环境不一致），" +
-                "因此无法在本机加载。" +
-                "下一步：请在模型页选择面向本机芯片导出的 QNN 包（或重新下载本机匹配的运行包），" +
-                "也可以改用其他本地生图引擎（如 stable-diffusion.cpp、MNN）后重试；" +
-                "仍失败时请反馈模型名称、应用版本和此原始错误详情（其中含原生错误码）。"
+            "This QNN package was likely built for another Snapdragon platform. " +
+                "MCA could not load it on this device. " +
+                "Choose a QNN package built for your device in Models, or download a compatible package. " +
+                "You can also try another local image engine such as stable-diffusion.cpp or MNN. " +
+                "If the error persists, report the model name, app version, and native error details."
         "qnn clip tokenizer returned 0 ids" in normalized ->
-            "QNN 文本编码器没有得到任何提示词 token，通常说明该模型包与本机运行环境不匹配，" +
-                "或包内文本编码组件不完整。" +
-                "下一步：请在模型页重新校验/重新导入完整模型包，或更换面向本机导出的模型包后重试；" +
-                "仍失败时请反馈模型名称、应用版本和此原始错误详情。"
+            "The QNN text encoder received no prompt tokens. The model package may be incompatible with your device, " +
+                "or its text encoder components may be incomplete. " +
+                "Verify or reimport the package in Models, or try a package built for your device. " +
+                "If the error persists, report the model name, app version, and error details."
         else ->
-            "下一步：重试一次；仍失败时请反馈模型名称、应用版本和此错误详情。"
+            "Retry once. If it still fails, report the model name, app version, and error details."
     }
 }
 

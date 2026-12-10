@@ -197,7 +197,7 @@ internal fun importWorldBookFileFor(
     importOwner: ContentImportOwner? = null
 ) {
     if (isGenerating()) {
-        showStatus("请先停止当前生成，再导入世界书")
+        showStatus("Please stop the current generation and then import the world book.")
         return
     }
     val owner = importOwner ?: captureContentImportOwner()
@@ -206,13 +206,13 @@ internal fun importWorldBookFileFor(
             val uri = Uri.parse(uriString)
             val fallbackName = worldBookFallbackNameFromFile(resolveFallbackName(uri))
             val (text, truncated) = readAttachmentText(uri, WORLD_BOOK_IMPORT_MAX_BYTES)
-            require(!truncated) { "世界书文件超过 8 MiB。" }
+            require(!truncated) { "The world book file is over 8 MiB." }
             fallbackName to text
         } }
         result.onSuccess { (fallbackName, text) ->
             importWorldBookOwned(text, scopeKind, owner, fallbackName)
         }.onFailure { error ->
-            showStatus("世界书导入失败：${error.message ?: "无法读取文件"}")
+            showStatus("The world book import failed: ${error.message?: "Could not read file"}")
         }
     }
 }
@@ -230,7 +230,7 @@ internal fun persistFilesFor(
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
-            uiStateStore.showStatus("文件库保存失败：${error.message}")
+            uiStateStore.showStatus("File library saved: ${error.message}")
             Result.failure(error)
         }
     }

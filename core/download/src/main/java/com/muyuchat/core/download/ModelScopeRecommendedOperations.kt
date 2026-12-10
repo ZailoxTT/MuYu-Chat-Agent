@@ -38,7 +38,7 @@ internal interface ModelScopeRecommendedCatalogPort {
 
 private fun requireDownloadableRecommendation(model: ModelScopeRecommendedModel) {
     require(model.downloadable) {
-        model.downloadBlockReason ?: "该推荐模型暂未接入可验证的一键下载链路。"
+        model.downloadBlockReason ?: "One-tap download with verification is unavailable for this model."
     }
 }
 
@@ -96,17 +96,17 @@ internal fun recommendedFileVia(
     model.mnnModelBundle?.let { bundle ->
         return recommendedMnnBundleFilesVia(port, model).firstOrNull {
             it.mnnBundleRole == MnnModelBundleComponentRole.CONFIG
-        } ?: error("推荐 MNN 包 ${bundle.title} 没有配置 config.json。")
+        } ?: error("The recommended MNN bundle ${bundle.title} has no config.json.")
     }
     model.visionModelBundle?.let { bundle ->
         return recommendedVisionBundleFilesVia(port, model).firstOrNull {
             it.visionBundleRole == VisionModelBundleComponentRole.MAIN_MODEL
-        } ?: error("推荐多模态模型包 ${bundle.title} 没有配置主模型。")
+        } ?: error("The recommended multimodal bundle ${bundle.title} has no base model.")
     }
     model.imageEngineBundle?.let { bundle ->
         return recommendedImageBundleFilesVia(port, model, preferredQairtChipsets)
             .firstOrNull { it.bundleRole == ImageEngineBundleComponentRole.DIFFUSION }
-            ?: error("推荐生图引擎 ${bundle.title} 没有配置 diffusion 主模型。")
+            ?: error("The recommended image engine ${bundle.title} has no diffusion base model.")
     }
     if (model.chatRuntime == RecommendedChatRuntime.GENIEX_QAIRT) {
         return recommendedQairtChatFileVia(port, model, preferredQairtChipsets)
@@ -119,7 +119,7 @@ internal fun recommendedMnnBundleFilesVia(
     port: ModelScopeRecommendedCatalogPort,
     model: ModelScopeRecommendedModel
 ): List<RemoteModelFile> {
-    val bundle = model.mnnModelBundle ?: error("${model.title} 没有配置 MNN 模型包。")
+    val bundle = model.mnnModelBundle ?: error("${model.title} has no MNN model bundle configured.")
     val files = port.listModelFiles(
         input = bundle.repoId,
         revision = bundle.revision,
@@ -130,7 +130,7 @@ internal fun recommendedMnnBundleFilesVia(
         val match = files.firstOrNull { it.path.equals(component.fileName, ignoreCase = true) } ?:
             files.firstOrNull { it.name.equals(component.fileName.substringAfterLast('/'), ignoreCase = true) }
         if (match == null && component.required) {
-            error("MNN 模型包缺少组件：${component.role.label} / ${component.fileName}")
+            error("The MNN model bundle is missing ${component.role.label} / ${component.fileName}.")
         }
         match?.copy(
             mnnBundleRole = component.role,
@@ -145,7 +145,7 @@ internal fun recommendedImageBundleFilesVia(
     preferredQairtChipsets: List<String>
 ): List<RemoteModelFile> {
     requireDownloadableRecommendation(model)
-    val bundle = model.imageEngineBundle ?: error("${model.title} 没有配置图像生成引擎包。")
+    val bundle = model.imageEngineBundle ?: error("${model.title} has no image engine bundle configured.")
     if (model.id in QAIRT_IMAGE_RELEASE_ASSET_MODEL_IDS) {
         return listOf(recommendedQairtImageFile(port, model, preferredQairtChipsets)) +
             resolveImageBundleComponents(port, bundle.components.filterNot {
@@ -176,13 +176,13 @@ private fun resolveImageBundleComponents(
                     it.name.equals(component.fileName, ignoreCase = true)
             }
         if (match == null && component.required) {
-            error("图像生成引擎包缺少组件：${component.role.label} / ${component.fileName}")
+            error("The image engine bundle is missing ${component.role.label} / ${component.fileName}.")
         }
         match?.let { remote ->
             component.expectedSizeBytes?.let { expected ->
                 remote.sizeBytes?.let { actual ->
                     require(actual == expected) {
-                        "图像生成引擎组件大小不匹配：${component.fileName}，期望 $expected，实际 $actual"
+                        "Size mismatch for ${component.fileName}. Expected $expected, got $actual."
                     }
                 }
             }
@@ -195,7 +195,7 @@ private fun resolveImageBundleComponents(
             component.sha256?.let { expected ->
                 remoteSha256?.let { actual ->
                     require(actual.equals(expected, ignoreCase = true)) {
-                        "图像生成引擎组件 SHA-256 不匹配：${component.fileName}，期望 $expected，实际 $actual"
+                        "SHA-256 mismatch for ${component.fileName}. Expected $expected, got $actual."
                     }
                 }
             }
@@ -258,14 +258,14 @@ private fun recommendedQairtImageFile(
         }.getOrNull()
         if (file != null) return file
     }
-    error("Qualcomm QNN 生图 release assets 读取失败：${model.repoId}。详情：${errors.joinToString("；")}")
+    error("Failed to read Qualcomm QNN image release assets for ${model.repoId}. Details: ${errors.joinToString("; ")}")
 }
 
 internal fun recommendedVisionBundleFilesVia(
     port: ModelScopeRecommendedCatalogPort,
     model: ModelScopeRecommendedModel
 ): List<RemoteModelFile> {
-    val bundle = model.visionModelBundle ?: error("${model.title} 没有配置多模态模型包。")
+    val bundle = model.visionModelBundle ?: error("${model.title} has no multimodal model bundle configured.")
     val fileListCache = mutableMapOf<String, List<RemoteModelFile>>()
     return bundle.components.map { component ->
         val cacheKey = "${component.provider.name}:${component.repoId}:${component.revision}"
@@ -280,7 +280,7 @@ internal fun recommendedVisionBundleFilesVia(
         val match = files.firstOrNull { it.path.equals(component.fileName, ignoreCase = true) } ?:
             files.firstOrNull { it.name.equals(component.fileName.substringAfterLast('/'), ignoreCase = true) }
         if (match == null && component.required) {
-            error("多模态模型包缺少组件：${component.role.label} / ${component.fileName}")
+            error("The multimodal model bundle is missing ${component.role.label} / ${component.fileName}.")
         }
         match?.copy(
             visionBundleRole = component.role,
@@ -297,7 +297,7 @@ internal fun recommendedQairtChatFileVia(
     val huggingFaceEndpoints = port.huggingFaceEndpoints
     val client = port.client
     require(model.chatRuntime == RecommendedChatRuntime.GENIEX_QAIRT) {
-        "${model.title} 不是 GenieX QAIRT 聊天引擎推荐。"
+        "${model.title} is not a recommended GenieX QAIRT chat engine."
     }
     val safeRevision = model.revision.ifBlank { "main" }
     val errors = mutableListOf<String>()
@@ -328,5 +328,5 @@ internal fun recommendedQairtChatFileVia(
         }.getOrNull()
         if (file != null) return file
     }
-    error("Qualcomm QAIRT release assets 读取失败：${model.repoId}。详情：${errors.joinToString("；")}")
+    error("Failed to read Qualcomm QAIRT release assets for ${model.repoId}. Details: ${errors.joinToString("; ")}")
 }

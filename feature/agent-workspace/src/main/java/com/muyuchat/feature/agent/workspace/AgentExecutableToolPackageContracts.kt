@@ -78,14 +78,14 @@ enum class AgentExecutablePackageAction {
 /** Stable typed defaults for a host that has not wired the executable lifecycle backend yet. */
 object AgentExecutablePackageSupport {
     const val NOT_SUPPORTED_CODE: String = "TOOL_PACKAGE_EXECUTABLE_NOT_SUPPORTED"
-    const val NOT_SUPPORTED_MESSAGE: String = "可执行工具包管理尚未接入。"
+    const val NOT_SUPPORTED_MESSAGE: String = "The management of the implementable toolkit has not yet been accessed."
 
     const val LIST_FAILED_CODE: String = "TOOL_PACKAGE_EXECUTABLE_LIST_FAILED"
-    const val LIST_FAILED_MESSAGE: String = "可执行工具包列表暂时无法载入，请稍后重试。"
+    const val LIST_FAILED_MESSAGE: String = "The list of implementable toolkits is not available for the time being, please try again later."
 
     const val ACTION_FAILED_CODE: String = "TOOL_PACKAGE_EXECUTABLE_ACTION_FAILED"
-    const val ACTION_FAILED_MESSAGE: String = "可执行工具包操作失败，未显示具体原因。"
+    const val ACTION_FAILED_MESSAGE: String = "The implementation of the toolkit failed and no specific reasons were shown."
 
     const val INSTALL_UNAVAILABLE_CODE: String = "TOOL_PACKAGE_EXECUTABLE_INSTALL_UNAVAILABLE"
-    const val INSTALL_UNAVAILABLE_MESSAGE: String = "当前无法读取所选 ZIP，可执行工具包未安装。"
+    const val INSTALL_UNAVAILABLE_MESSAGE: String = "The selected ZIP cannot be read at this time and the implementable toolkit is not installed."
 }

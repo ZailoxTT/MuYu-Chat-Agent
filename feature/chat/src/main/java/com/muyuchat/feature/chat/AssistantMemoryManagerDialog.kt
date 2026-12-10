@@ -256,9 +256,9 @@ import com.muyuchat.core.engine.isAsciiTriggerWordCharacter
 import com.muyuchat.core.designsystem.McaIconSize
 
 internal const val ASSISTANT_MEMORY_SAVE_FAILED_MESSAGE =
-    "保存角色记忆失败，草稿已保留，请重试。"
+    "Role memory preservation failed, draft retained, please try again."
 internal const val ASSISTANT_MEMORY_SAVE_CANCELLED_MESSAGE =
-    "保存已取消，草稿已保留，请重试。"
+    "Save cancelled, draft retained, please try again."
 
 internal data class AssistantMemoryEditorState(
     val editingId: String?,
@@ -301,7 +301,7 @@ internal suspend fun awaitAssistantMemorySave(submit: suspend () -> Boolean): As
         val detail = error.message?.trim()?.takeIf(String::isNotBlank)
         AssistantMemorySaveResult.Failed(
             if (detail == null) ASSISTANT_MEMORY_SAVE_FAILED_MESSAGE
-            else "保存角色记忆失败：$detail；草稿已保留，请重试。"
+            else "Save role memory failed: $detail; the draft is retained, please try again."
         )
     }
 
@@ -357,10 +357,10 @@ internal fun AssistantMemoryManagerDialog(
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("角色记忆", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text("Character memory", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text(assistant.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    McaIconButton(contentDescription = "关闭记忆管理", onClick = onDismiss, enabled = !isSaving, glyphSize = McaIconSize.L) {
+                    McaIconButton(contentDescription = "Close Memory Management", onClick = onDismiss, enabled = !isSaving, glyphSize = McaIconSize.L) {
                         Icon(McaIcons.Close, contentDescription = null)
                     }
                 }
@@ -372,7 +372,7 @@ internal fun AssistantMemoryManagerDialog(
                             selectedScope = "user_profile"
                             clearEditor()
                         },
-                        label = { Text("用户信息") }
+                        label = { Text("User Information") }
                     )
                     McaChip(
                         selected = selectedScope == "role_progress",
@@ -381,14 +381,14 @@ internal fun AssistantMemoryManagerDialog(
                             selectedScope = "role_progress"
                             clearEditor()
                         },
-                        label = { Text("角色进度") }
+                        label = { Text("Role Progress") }
                     )
                 }
                 OutlinedTextField(
                     value = content,
                     onValueChange = { content = it.take(4000) },
                     label = {
-                        Text(if (selectedScope == "user_profile") "用户信息" else "角色进度")
+                        Text(if (selectedScope == "user_profile") "User Information" else "Role Progress")
                     },
                     minLines = 3,
                     maxLines = 6,
@@ -436,25 +436,25 @@ internal fun AssistantMemoryManagerDialog(
                         if (isSaving) {
                             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("保存中…")
+                            Text("Saving…")
                         } else {
-                            Text(if (editingId == null) "添加记忆" else "保存修改")
+                            Text(if (editingId == null) "Add memory" else "Save Changes")
                         }
                     }
                     if (editingId != null) {
-                        McaButton(style = McaButtonStyle.Text,onClick = ::clearEditor, enabled = !isSaving) { Text("取消编辑") }
+                        McaButton(style = McaButtonStyle.Text,onClick = ::clearEditor, enabled = !isSaving) { Text("Cancel Edit") }
                     }
                 }
                 HorizontalDivider()
                 Text(
-                    if (selectedScope == "user_profile") "已保存的用户信息" else "已保存的角色进度",
+                    if (selectedScope == "user_profile") "Saved User Information" else "Saved character progress",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (visibleMemories.isEmpty()) {
                         item {
-                            Text("暂无记录", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("No records yet", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     items(visibleMemories, key = { it.id }) { memory ->
@@ -462,15 +462,15 @@ internal fun AssistantMemoryManagerDialog(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     when {
-                                        memory.source.equals("manual", ignoreCase = true) -> "手动"
-                                        memory.source.equals("automatic", ignoreCase = true) -> "自动总结"
-                                        else -> "已保存"
+                                        memory.source.equals("manual", ignoreCase = true) -> "Manual"
+                                        memory.source.equals("automatic", ignoreCase = true) -> "Autosummation"
+                                        else -> "Saved"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.weight(1f)
                                 )
-                                McaIconButton(contentDescription = "编辑记忆", onClick = {
+                                McaIconButton(contentDescription = "Edit Memory", onClick = {
                                     selectedScope = if (memory.scope == "auto_summary") "role_progress" else memory.scope
                                     editingId = memory.id
                                     content = memory.content
@@ -478,7 +478,7 @@ internal fun AssistantMemoryManagerDialog(
                                 }, enabled = !isSaving, glyphSize = McaIconSize.L) {
                                     Icon(McaIcons.Edit, contentDescription = null)
                                 }
-                                McaIconButton(contentDescription = "删除记忆", onClick = { pendingDelete = memory }, enabled = !isSaving, glyphSize = McaIconSize.L, tint = MaterialTheme.colorScheme.error) {
+                                McaIconButton(contentDescription = "Remove Memory", onClick = { pendingDelete = memory }, enabled = !isSaving, glyphSize = McaIconSize.L, tint = MaterialTheme.colorScheme.error) {
                                     Icon(McaIcons.Delete, contentDescription = null)
                                 }
                             }
@@ -493,17 +493,17 @@ internal fun AssistantMemoryManagerDialog(
     pendingDelete?.let { memory ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("删除记忆？") },
+            title = { Text("Remove the memory?") },
             text = { Text(memory.content.take(140)) },
             confirmButton = {
                 McaButton(style = McaButtonStyle.Text,onClick = {
                     onDelete(assistant.id, memory.id)
                     if (editingId == memory.id) clearEditor()
                     pendingDelete = null
-                }) { Text("删除") }
+                }) { Text("Delete") }
             },
             dismissButton = {
-                McaButton(style = McaButtonStyle.Text,onClick = { pendingDelete = null }) { Text("取消") }
+                McaButton(style = McaButtonStyle.Text,onClick = { pendingDelete = null }) { Text("Cancel") }
             }
         )
     }

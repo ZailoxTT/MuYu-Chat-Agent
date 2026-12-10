@@ -430,7 +430,7 @@ class LocalImageUiCapabilitiesTest {
                 capabilities.readinessError,
                 model.localImageReadinessForUi(null, capabilities)
             )
-            assertEquals("配置错误", model.localImageReadinessLabelForUi(null, capabilities))
+            assertEquals("Configure Error", model.localImageReadinessLabelForUi(null, capabilities))
         } finally {
             root.deleteRecursively()
         }

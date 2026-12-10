@@ -36,10 +36,10 @@ data class DshOverlayFailure(val code: DshOverlayFailureCode, val message: Strin
             DshOverlayFailure(code, sanitize(rawMessage, MAX_MESSAGE_CHARS, defaultMessage(code)))
 
         private fun defaultMessage(code: DshOverlayFailureCode): String = when (code) {
-            DshOverlayFailureCode.PERMISSION_DENIED -> "未授予悬浮窗权限"
-            DshOverlayFailureCode.SERVICE_START_FAILED -> "悬浮窗服务启动失败"
-            DshOverlayFailureCode.WINDOW_REJECTED -> "系统拒绝了悬浮窗"
-            DshOverlayFailureCode.INTERNAL -> "悬浮窗内部错误"
+            DshOverlayFailureCode.PERMISSION_DENIED -> "Permission to display over other apps was denied"
+            DshOverlayFailureCode.SERVICE_START_FAILED -> "Could not start the overlay service"
+            DshOverlayFailureCode.WINDOW_REJECTED -> "Android rejected the overlay"
+            DshOverlayFailureCode.INTERNAL -> "Overlay error"
         }
     }
 }
@@ -70,7 +70,7 @@ data class DshOverlayStatus(
 
         /** Before the runtime is connected; the panel says so instead of inventing a state. */
         fun unavailable(): DshOverlayStatus =
-            DshOverlayStatus("UNKNOWN", 0L, engineOnline = false, capabilitySummary = "运行时未连接")
+            DshOverlayStatus("UNKNOWN", 0L, engineOnline = false, capabilitySummary = "Runtime disconnected")
 
         fun of(
             runtimePhase: String?,
@@ -81,7 +81,7 @@ data class DshOverlayStatus(
             runtimePhase = sanitize(runtimePhase, MAX_PHASE_CHARS, "UNKNOWN"),
             generation = generation.coerceAtLeast(0L),
             engineOnline = engineOnline,
-            capabilitySummary = sanitize(capabilitySummary, MAX_SUMMARY_CHARS, "能力状态未知")
+            capabilitySummary = sanitize(capabilitySummary, MAX_SUMMARY_CHARS, "Capabilities unknown")
         )
     }
 }
@@ -213,7 +213,7 @@ private fun isForbiddenCharacter(character: Char): Boolean =
 /** Shared typed refusal, so the reducer and the service cannot drift on the message. */
 internal fun overlayPermissionFailure(): DshOverlayFailure = DshOverlayFailure.of(
     DshOverlayFailureCode.PERMISSION_DENIED,
-    "未授予悬浮窗权限（SYSTEM_ALERT_WINDOW）"
+    "Grant permission to display over other apps (SYSTEM_ALERT_WINDOW)"
 )
 /** Collapses control characters/whitespace runs, then caps without splitting a surrogate pair. */
 private fun sanitize(raw: String?, limit: Int, fallback: String): String {

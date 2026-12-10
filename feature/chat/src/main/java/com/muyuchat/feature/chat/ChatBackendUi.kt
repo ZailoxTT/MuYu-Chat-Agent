@@ -106,9 +106,9 @@ fun chatBackendOptionsFor(
         ChatBackendOption("cpu", "CPU", "MNN CPU"),
         ChatBackendOption(
             id = "opencl",
-            label = "GPU / OpenCL（实验）",
-            detail = "MNN OpenCL GPU（实验通道）",
-            availabilityNote = "部分机型/驱动可能极慢或输出异常；请改选 CPU 后重新生成。CPU 是默认稳定通道。"
+            label = "GPU / OpenCL (experiment)",
+            detail = "MNN OpenCL GPU (experiment channel)",
+            availabilityNote = "Some types of machines/drivers may be very slow or output abnormal; please regenerate after choosing CPU. CPU is the default stable channel."
         )
     )
 
@@ -118,33 +118,33 @@ fun chatBackendOptionsFor(
             label = "CPU",
             detail = "llama.cpp CPU",
             availabilityNote = if (gpuAvailable == false) {
-                "此安装包没有可用的 llama.cpp GPU 后端，当前使用 CPU。"
+                "This installation package does not have a llama.cpp GPU backend, currently using CPU."
             } else {
                 null
             }
         ),
         ChatBackendOption(
             id = "gpu",
-            label = "GPU（全量）",
+            label = "GPU (full)",
             detail = "llama.cpp GPU / OpenCL offload",
             enabled = true,
             availabilityNote = when (gpuAvailable) {
-                true -> "llama.cpp GPU 后端可用；生成后仍以实际 offload 证据为准。"
-                false -> "最近一次探测未发现可用的 llama.cpp GPU 后端；仍可尝试加载，最终以原生加载结果为准。"
-                null -> "将在模型加载时检测 llama.cpp GPU 后端。"
+                true -> "llama.cpp GPU backend is available; after generation, the actual offload evidence will prevail."
+                false -> "No available llama.cpp GPU backend was found at the latest detection; it can still be tried to load, which is based on the original loading results."
+                null -> "The backend of llama.cpp GPU will be detected when the model is loaded."
             }
         ),
         ChatBackendOption(
             id = "auto",
-            label = "自动",
-            detail = "按设备和模型自动调配",
-            availabilityNote = "自动尝试可用 GPU；初始化失败时安全回退到 CPU。"
+            label = "Auto",
+            detail = "Auto-align with equipment and models",
+            availabilityNote = "Automatically try to use GPU; safely retreat to CPU when initialization fails."
         ),
         ChatBackendOption(
             id = "custom",
-            label = "自定义",
-            detail = "按 GPU 层数和 split_mode 调配",
-            availabilityNote = "在高级参数中设置 GPU 层数；0=CPU，auto=自动，all=全量 GPU。"
+            label = "Custom",
+            detail = "By GPU Layers and Split_mode",
+            availabilityNote = "Sets the number of GPU layers in the advanced parameter; 0=CPU, auto=Auto,all=full GPU."
         )
     )
 
@@ -153,13 +153,13 @@ fun chatBackendOptionsFor(
             id = "cpu",
             label = "CPU",
             detail = "GenieX llama.cpp CPU",
-            availabilityNote = "使用 GenieX 的 CPU compute unit；CPU 兼容回退仍由实际加载结果确认。"
+            availabilityNote = "CPU compute unit using GenieX; CPU compatibility retreat is still confirmed by actual loading results."
         ),
         ChatBackendOption(
             id = "gpu",
             label = "GPU / OpenCL",
             detail = "GenieX llama.cpp Adreno GPU",
-            availabilityNote = "请求 GenieX GPU compute unit；运行状态以 native readback 为准。"
+            availabilityNote = "Requesting GeneeXGPUcompute unit; active status is based on native readback."
         ),
         ChatBackendOption(
             id = "npu",
@@ -167,16 +167,16 @@ fun chatBackendOptionsFor(
             detail = "GenieX llama.cpp Qualcomm HTP",
             enabled = true,
             availabilityNote = when (npuAvailable) {
-                true -> "最近的 HTP runtime 探测通过；具体模型仍由加载和生成验证。"
-                false -> "最近的 HTP runtime 探测未通过；仍可尝试加载，最终以原生加载结果为准。"
-                null -> "HTP 兼容性尚未验证；仍可尝试加载，失败时会显示原生原因。"
+                true -> "Recent HTP runtime detection passes; specific models are still loaded and generated for validation."
+                false -> "The latest HTP runtime detection was not passed; it can still be attempted to load, which ultimately is based on the original loading results."
+                null -> "HTP compatibility has not yet been verified; it can still be loaded and the original cause will be shown if it fails."
             }
         ),
         ChatBackendOption(
             id = "hybrid",
-            label = "混合",
+            label = "Mixed",
             detail = "GenieX HTP + CPU",
-            availabilityNote = "请求 GenieX hybrid compute unit；运行状态以 native readback 为准。"
+            availabilityNote = "Request for GeneeX hybrid command unit; active status is based on native readback."
         )
     )
 
@@ -189,9 +189,9 @@ fun chatBackendOptionsFor(
             detail = "LiteRT-LM Qualcomm NPU",
             enabled = true,
             availabilityNote = when (npuAvailable) {
-                true -> "最近的 NPU runtime 探测通过；具体模型仍由加载和生成验证。"
-                false -> "最近的 NPU runtime 探测未通过；仍可尝试加载，以本次原生加载结果为准。"
-                null -> "NPU runtime 将在加载时检测"
+                true -> "Recent NPU runtime detection passes; specific models are still loaded and generated for validation."
+                false -> "The latest NPU runtime detection was not passed; it can still be attempted to load, whichever is the result of this original loading."
+                null -> "NPU runtime will be tested on loading"
             }
         )
     )
@@ -203,9 +203,9 @@ fun chatBackendOptionsFor(
             detail = "Qualcomm HTP / QAIRT",
             enabled = true,
             availabilityNote = when (npuAvailable) {
-                true -> "最近的 HTP runtime 探测通过；具体模型仍由加载和生成验证。"
-                false -> "当前设备的 HTP runtime 未就绪"
-                null -> "HTP runtime 将在加载时检测"
+                true -> "Recent HTP runtime detection passes; specific models are still loaded and generated for validation."
+                false -> "The current device is not ready for HTP runtime"
+                null -> "HTP runtime will be tested on loading"
             }
         )
     )

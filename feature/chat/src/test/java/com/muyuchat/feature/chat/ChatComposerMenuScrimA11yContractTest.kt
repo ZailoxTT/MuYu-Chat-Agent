@@ -20,18 +20,18 @@ class ChatComposerMenuScrimA11yContractTest {
         // onClickLabel so the announced action is not just "active".
         assertTrue(
             "scrim must expose a content description",
-            source.contains("contentDescription = \"关闭菜单\"")
+            source.contains("contentDescription = \"Close Menu\"")
         )
         assertTrue(
             "the scrim click must carry the shared close vocabulary",
-            source.contains("clickable(onClickLabel = \"关闭\")")
+            source.contains("clickable(onClickLabel = \"Close\")")
         )
 
         // The name and the label must sit on the scrim that covers the layer, not on some other
         // clickable: verify they appear inside the same `if (menu.isComposed)` block.
         val block = scrimBlock(source)
-        assertTrue("the named scrim must live in the menu layer block", block.contains("contentDescription = \"关闭菜单\""))
-        assertTrue("the scrim click label must live in the menu layer block", block.contains("onClickLabel = \"关闭\""))
+        assertTrue("the named scrim must live in the menu layer block", block.contains("contentDescription = \"Close Menu\""))
+        assertTrue("the scrim click label must live in the menu layer block", block.contains("onClickLabel = \"Close\""))
         assertTrue("the scrim must still dismiss the menu", block.contains("menu.dismiss()"))
     }
 

@@ -100,7 +100,7 @@ internal fun unloadModelFor(
             it.copy(
                 busy = true,
                 engineLifecycle = AgentEngineLifecycle.STOPPING,
-                statusMessage = "正在卸载 ${model.displayName}…"
+                statusMessage = "Unmounting ${model.displayName} …"
             )
         }
         val nativeRelease = runCatching {
@@ -111,7 +111,7 @@ internal fun unloadModelFor(
             !engine.nativeRuntimeReleaseObservedNow()
         ) {
             val error = nativeRelease.exceptionOrNull()
-            val message = "卸载失败：${error?.message ?: "未知错误"}"
+            val message = "Unmounting failed: ${error?.message?: "Unknown error"}"
             val stats = engine.stats.value
             store.update {
                 it.afterRuntimeGenerationTerminated(
@@ -126,7 +126,7 @@ internal fun unloadModelFor(
         clearNativeRuntimeSessionStateFor(
             store, admission, engine,
             lifecycle = AgentEngineLifecycle.UNLOADED,
-            statusMessage = "已卸载：${model.displayName}。模型文件和自定义参数已保留。"
+            statusMessage = "Unmounted: ${model.displayName}. Model files and custom parameters are retained."
         )
         val cleanupError = runCatching {
             clearPendingRuntimeTransactionForLifecycleFor(
@@ -139,12 +139,12 @@ internal fun unloadModelFor(
             store.update {
                 it.copy(
                     statusMessage = buildString {
-                        append("已卸载：${model.displayName}。模型文件和自定义参数已保留")
+                        append("Unmounted: ${model.displayName}. Model file and custom parameters are retained")
                         nativeRelease.exceptionOrNull()?.let { error ->
-                            append("；原生销毁返回异常但已确认 handle 释放：${error.message}")
+                            append(";Present destruction returns abnormal but confirmed handle release: ${error.message}")
                         }
                         cleanupError?.let { error ->
-                            append("；待应用参数清理失败，将在下次加载时恢复：${error.message}")
+                            append(";to be applied to clean-up failure will resume at next load: ${error.message}")
                         }
                     }
                 )
@@ -171,7 +171,7 @@ internal fun deleteModelFor(
         var nativeReleased = false
         var lifecycleWarning: String? = null
         val releasedIdentity = admission.activeRuntimeIdentity
-        store.update { it.copy(busy = true, statusMessage = "正在删除 ${model.displayName}…") }
+        store.update { it.copy(busy = true, statusMessage = "Deleting ${model.displayName} …") }
         runCatching {
             if (wasLoaded) {
                 cancelGeneration()
@@ -189,7 +189,7 @@ internal fun deleteModelFor(
                 clearNativeRuntimeSessionStateFor(
                     store, admission, engine,
                     lifecycle = AgentEngineLifecycle.UNLOADED,
-                    statusMessage = "已卸载 ${model.displayName}，正在删除模型文件…",
+                    statusMessage = "${model.displayName} has been unmounted. Deleting model file...",
                     busy = true
                 )
                 val cleanupError = runCatching {
@@ -201,14 +201,14 @@ internal fun deleteModelFor(
                 }.exceptionOrNull()
                 lifecycleWarning = buildList {
                     release.exceptionOrNull()?.let { error ->
-                        add("原生销毁返回异常但已确认 handle 释放：${error.message}")
+                        add("The original destruction returned abnormally but confirmed handle release: ${error.message}")
                     }
                     cleanupError?.let { error ->
-                        add("待应用参数清理失败，将在下次加载时恢复：${error.message}")
+                        add("The application of parameters to be cleared failed and will be restored at the next loading: ${error.message}")
                     }
                 }.joinToString("；").takeIf { it.isNotBlank() }
             }
-            check(modelStore.deleteModel(model.id)) { "模型文件或记录未能删除" }
+            check(modelStore.deleteModel(model.id)) { "Model file or record could not be deleted" }
         }.onSuccess {
             val remainingModels = modelStore.listModels()
             val qairtVerifiedIds = currentQairtVerifiedLocalModelIds(application, remainingModels)
@@ -230,7 +230,7 @@ internal fun deleteModelFor(
                     reloadRequired = if (wasLoaded) false else it.reloadRequired,
                     pendingProfile = if (wasLoaded) null else it.pendingProfile,
                     statusMessage = buildString {
-                        append("已删除：${model.displayName}")
+                        append("_Other Organiser ${model.displayName}")
                         lifecycleWarning?.let { append("；").append(it) }
                     }
                 )
@@ -240,12 +240,12 @@ internal fun deleteModelFor(
             val qairtVerifiedIds = currentQairtVerifiedLocalModelIds(application, currentModels)
             val failureMessage = if (nativeReleased) {
                 buildString {
-                    append("删除失败，但模型已安全卸载：")
-                    append(error.message ?: "请检查文件权限或存储状态")
+                    append("Delete failed, but the model is safely unmounted:")
+                    append(error.message ?: "Check file permissions or storage status")
                     lifecycleWarning?.let { append("；").append(it) }
                 }
             } else {
-                "删除失败：${error.message ?: "请检查文件权限或存储状态"}"
+                "Could not close temporary folder: %s ${error.message?: "Check file permissions or storage status"}"
             }
             val stats = engine.stats.value
             readinessGate.invalidate()

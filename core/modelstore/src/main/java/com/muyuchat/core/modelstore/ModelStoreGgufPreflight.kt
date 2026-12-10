@@ -10,17 +10,17 @@ internal fun validateGgufLoadPreflight(
     metadataReader: (File) -> GgufMetadata = ::readBoundedGgufMetadata,
     expectedSha256: String? = null
 ): ModelCompatibilityResult {
-    ggufLoadShapeFailure(file, expectedSizeBytes, "模型文件")?.let { return it }
+    ggufLoadShapeFailure(file, expectedSizeBytes, "Model file")?.let { return it }
     val metadata = runCatching { metadataReader(file) }.getOrElse { error ->
         return ModelCompatibilityResult(
             canLoad = false,
-            title = "模型预检失败",
+            title = "Model preflight failed",
             details = error.message.orEmpty()
         )
     }
     val compatibility = ModelCompatibility.check(file, metadata)
     if (!compatibility.canLoad) return compatibility
-    return ggufLoadContentHashFailure(file, expectedSha256, "模型文件") ?: compatibility
+    return ggufLoadContentHashFailure(file, expectedSha256, "Model file") ?: compatibility
 }
 
 internal fun validateGgufProjectorLoadPreflight(
@@ -29,23 +29,23 @@ internal fun validateGgufProjectorLoadPreflight(
     metadataReader: (File) -> GgufMetadata = ::readBoundedGgufMetadata,
     expectedSha256: String? = null
 ): ModelCompatibilityResult {
-    ggufLoadShapeFailure(file, expectedSizeBytes, "视觉投影器")?.let { return it }
+    ggufLoadShapeFailure(file, expectedSizeBytes, "Vision projector")?.let { return it }
     if (!file.name.endsWith(".gguf", ignoreCase = true)) {
-        return ModelCompatibilityResult(false, "视觉投影器格式错误", "请选择 .gguf 投影器文件")
+        return ModelCompatibilityResult(false, "Invalid vision projector format", "Select a .gguf projector file")
     }
     val metadata = runCatching { metadataReader(file) }.getOrElse { error ->
-        return ModelCompatibilityResult(false, "视觉投影器预检失败", error.message.orEmpty())
+        return ModelCompatibilityResult(false, "Vision projector preflight failed", error.message.orEmpty())
     }
     if (!metadata.isGguf) {
-        return ModelCompatibilityResult(false, "视觉投影器格式错误", "文件头不是 GGUF")
+        return ModelCompatibilityResult(false, "Invalid vision projector format", "Invalid GGUF header")
     }
     if (!isVisionProjectorCandidate(file.name, metadata)) {
-        return ModelCompatibilityResult(false, "视觉投影器类型错误", "metadata 与文件名均不表示视觉投影器")
+        return ModelCompatibilityResult(false, "Incorrect vision projector type", "Neither the metadata nor the filename identifies a vision projector")
     }
-    ggufLoadContentHashFailure(file, expectedSha256, "视觉投影器")?.let { return it }
+    ggufLoadContentHashFailure(file, expectedSha256, "Vision projector")?.let { return it }
     return ModelCompatibilityResult(
         canLoad = true,
-        title = "视觉投影器预检通过",
+        title = "Vision projector preflight passed",
         details = "architecture=${metadata.architecture ?: "unknown"}, size=${file.length()}"
     )
 }
@@ -55,13 +55,13 @@ private fun ggufLoadShapeFailure(
     expectedSizeBytes: Long,
     label: String
 ): ModelCompatibilityResult? = when {
-    !file.exists() -> ModelCompatibilityResult(false, "${label}不存在", file.absolutePath)
-    !file.isFile -> ModelCompatibilityResult(false, "${label}不是普通文件", file.absolutePath)
-    !file.canRead() -> ModelCompatibilityResult(false, "${label}不可读", file.absolutePath)
-    file.length() <= 0L -> ModelCompatibilityResult(false, "${label}为空", file.absolutePath)
+    !file.exists() -> ModelCompatibilityResult(false, "$label not found", file.absolutePath)
+    !file.isFile -> ModelCompatibilityResult(false, "$label is not a regular file", file.absolutePath)
+    !file.canRead() -> ModelCompatibilityResult(false, "$label is unreadable", file.absolutePath)
+    file.length() <= 0L -> ModelCompatibilityResult(false, "$label is empty", file.absolutePath)
     expectedSizeBytes <= 0L || file.length() != expectedSizeBytes -> ModelCompatibilityResult(
         false,
-        "${label}大小不一致",
+        "$label size mismatch",
         "expected=$expectedSizeBytes, actual=${file.length()}"
     )
     else -> null
@@ -145,10 +145,10 @@ private fun ggufLoadContentHashFailure(
         }
         digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
     }.getOrElse { error ->
-        return ModelCompatibilityResult(false, "${label}完整校验失败", error.message.orEmpty())
+        return ModelCompatibilityResult(false, "$label failed integrity verification", error.message.orEmpty())
     }
     return if (actual.equals(expected, ignoreCase = true)) null else ModelCompatibilityResult(
-        false, "${label}内容已变更", "SHA-256 expected=$expected, actual=$actual"
+        false, "$label contents changed", "SHA-256 expected=$expected, actual=$actual"
     )
 }
 

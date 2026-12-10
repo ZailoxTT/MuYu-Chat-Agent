@@ -47,7 +47,7 @@ import org.json.JSONObject
 fun RuntimeScreen(
     state: SettingsUiState,
     modifier: Modifier = Modifier,
-    offlineTranslationStatus: String = "未安装",
+    offlineTranslationStatus: String = "Not installed",
     offlineTranslationInstalled: Boolean = false,
     offlineTranslationInstalling: Boolean = false,
     offlineTranslationDownloading: Boolean = false,
@@ -75,9 +75,9 @@ fun RuntimeScreen(
     // step keyed by the status value, not to every recomposition of the scrollable runtime list.
     val offlineStatus = remember(offlineTranslationStatus) {
         RuntimeOfflineTranslationStatus(
-            needsAttention = offlineTranslationStatus.contains("失败") ||
-                offlineTranslationStatus.contains("错误"),
-            downloadFailed = offlineTranslationStatus.contains("下载失败")
+            needsAttention = (offlineTranslationStatus.contains("失败") || offlineTranslationStatus.contains("failed", ignoreCase = true)) ||
+                (offlineTranslationStatus.contains("错误") || offlineTranslationStatus.contains("error", ignoreCase = true)),
+            downloadFailed = (offlineTranslationStatus.contains("下载失败") || offlineTranslationStatus.contains("download failed", ignoreCase = true))
         )
     }
     var systemLoad by remember { mutableStateOf(SystemLoadSnapshot()) }
@@ -97,10 +97,10 @@ fun RuntimeScreen(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { Text("运行状态", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
+        item { Text("Run Status", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("离线图片提示词翻译 · Hy-MT2", fontWeight = FontWeight.SemiBold)
+                Text("Offline image alert translation. Hy-MT2", fontWeight = FontWeight.SemiBold)
                 Text(
                     offlineTranslationStatus,
                     style = MaterialTheme.typography.bodySmall,
@@ -116,7 +116,7 @@ fun RuntimeScreen(
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     } else {
                         LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-                        Text("下载进度 ${(progress * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
+                        Text("Download progress ${(progress * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -128,13 +128,13 @@ fun RuntimeScreen(
                         ) {
                             Icon(if (offlineTranslationDownloading) McaIcons.Close else McaIcons.Download, contentDescription = null)
                             Text(
-                                if (offlineTranslationDownloading) "取消下载" else if (offlineStatus.downloadFailed) "重试下载" else "下载",
+                                if (offlineTranslationDownloading) "Cancel Download" else if (offlineStatus.downloadFailed) "Retry Download" else "Download",
                                 modifier = Modifier.padding(start = 6.dp)
                             )
                         }
                     } else {
                         Text(
-                            "已安装",
+                            "Installed",
                             color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelLarge,
                             modifier = Modifier.weight(1f)
@@ -146,7 +146,7 @@ fun RuntimeScreen(
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(if (offlineTranslationInstalling) McaIcons.Close else McaIcons.FileDownload, contentDescription = null)
-                        Text(if (offlineTranslationInstalling) "取消导入" else "本地导入", modifier = Modifier.padding(start = 6.dp))
+                        Text(if (offlineTranslationInstalling) "Cancel import" else "Local Import", modifier = Modifier.padding(start = 6.dp))
                     }
                 }
             }
@@ -164,19 +164,19 @@ fun RuntimeScreen(
         item {
             val modelText = remember(state.stats.modelPath, state.stats.loaded, nativeStats) {
                 RuntimeModelText(
-                    name = state.stats.modelPath?.substringAfterLast('/') ?: "未加载",
+                    name = state.stats.modelPath?.substringAfterLast('/') ?: "Not loaded",
                     details = if (state.stats.loaded) {
                         buildString {
-                            append("模型已加载。")
+                            append("The model is loaded.")
                             append(nativeStats.componentSummary)
                         }
                     } else {
-                        "请先在模型页加载模型。"
+                        "Please load the model first on the model page."
                     }
                 )
             }
             InfoCard(
-                "当前模型",
+                "Current Model",
                 modelText.name,
                 modelText.details
             )
@@ -184,36 +184,36 @@ fun RuntimeScreen(
         item {
             val performanceText = remember(state.stats) {
                 RuntimePerformanceText(
-                    primary = "首 token ${state.stats.ttftMs} ms · 速度 ${"%.2f".format(state.stats.decodeTps)} token/s",
-                    secondary = "已输出 ${state.stats.completionTokens} 个片段，输入约 ${state.stats.promptTokens} 个 token。"
+                    primary = "First token ${state.stats.ttftMs} ms. Speed ${"%.2f".format(state.stats.decodeTps)} token/s",
+                    secondary = "Outputd ${state.stats.completionTokens} A clip. Enter the approximation ${state.stats.promptTokens} Token."
                 )
             }
-            InfoCard("性能", performanceText.primary, performanceText.secondary)
+            InfoCard("Performance", performanceText.primary, performanceText.secondary)
         }
         item {
             val memoryText = remember(state.stats) {
                 val rssKb = state.stats.processRssKb.takeIf { it > 0L }
                 RuntimeMemoryText(
                     primary = "RSS ${formatKb(rssKb ?: state.stats.nativePssKb)} · PSS ${formatKb(state.stats.nativePssKb)}",
-                    secondary = "Native 堆 ${formatKb(state.stats.nativeHeapKb)} · Java 堆 ${formatKb(state.stats.javaHeapKb)} · 系统可用 ${formatKb(state.stats.availMemKb)} · 运行预算 ${formatKb(state.stats.modelMemoryBudgetKb)}"
+                    secondary = "Native stacks ${formatKb(state.stats.nativeHeapKb)} :: Java stack ${formatKb(state.stats.javaHeapKb)} • System availability ${formatKb(state.stats.availMemKb)} :: Operational budget ${formatKb(state.stats.modelMemoryBudgetKb)}"
                 )
             }
-            InfoCard("内存", memoryText.primary, memoryText.secondary)
+            InfoCard("Memory", memoryText.primary, memoryText.secondary)
         }
         item {
-            val cpu = systemLoad.systemCpuPercent?.let { "$it%" } ?: "不可用"
-            val processCpu = systemLoad.processCpuPercent?.let { "$it%" } ?: "不可用"
+            val cpu = systemLoad.systemCpuPercent?.let { "$it%" } ?: "Unavailable"
+            val processCpu = systemLoad.processCpuPercent?.let { "$it%" } ?: "Unavailable"
             val memory = if (systemLoad.memoryTotalBytes > 0L) {
                 "${formatBytes(systemLoad.memoryUsedBytes)} / ${formatBytes(systemLoad.memoryTotalBytes)}"
             } else {
-                "不可用"
+                "Unavailable"
             }
-            val gpu = systemLoad.gpuPercent?.let { "$it%" } ?: "不可用"
+            val gpu = systemLoad.gpuPercent?.let { "$it%" } ?: "Unavailable"
             val npu = systemLoad.npuPercent?.let { "$it%" } ?:
-                if (nativeStats.npuExecutionProven) "已执行（无公开占用率）" else "不可用"
+                if (nativeStats.npuExecutionProven) "Implemented (no open occupancy rate)" else "Unavailable"
             InfoCard(
-                "实时负载",
-                "CPU $cpu · 进程 $processCpu · 内存 $memory",
+                "Real-time Load",
+                "CPU $cpu :: Process $processCpu • Memory $memory",
                 "GPU $gpu${systemLoad.gpuSource?.let { " ($it)" }.orEmpty()} · NPU $npu"
             )
         }
@@ -221,12 +221,12 @@ fun RuntimeScreen(
             val error = state.stats.lastError
             val diagnosticText = remember(error) {
                 RuntimeDiagnosticText(
-                    title = if (error.isNullOrBlank()) "诊断" else "最近问题",
-                    primary = if (error.isNullOrBlank()) "运行正常" else friendlyError(error),
+                    title = if (error.isNullOrBlank()) "Diagnostics" else "Recent issues",
+                    primary = if (error.isNullOrBlank()) "Run normal" else friendlyError(error),
                     secondary = if (error.isNullOrBlank()) {
-                        "需要排错时，可到“日志与接口”导出完整诊断。"
+                        "If you want to be miscalculated, you can export the complete diagnosis to Logs and Interfaces."
                     } else {
-                        "完整信息已保留在诊断报告中。"
+                        "Complete information has been kept in the diagnostic report."
                     }
                 )
             }
@@ -270,18 +270,18 @@ private fun runtimeNativeStatsPresentation(json: String): RuntimeNativeStatsPres
     val root = runCatching { JSONObject(json) }.getOrNull()
     val components = root?.optJSONObject("componentBackends")
     val componentSummary = buildString {
-        for ((componentId, label) in listOf("llm" to "LLM", "vision" to "视觉", "audio" to "音频")) {
+        for ((componentId, label) in listOf("llm" to "LLM", "vision" to "Visual", "audio" to "Audio")) {
             val component = components?.optJSONObject(componentId) ?: continue
             val selected = (component.opt("selected") as? String)
                 ?.takeIf { it.isNotBlank() } ?: when (component.optString("selectionSource")) {
-                "sdk_model_default" -> "SDK/模型默认"
-                "not_submitted" -> "未提交"
-                else -> "未知"
+                "sdk_model_default" -> "SDK or model default"
+                "not_submitted" -> "Not submitted"
+                else -> "Unknown"
             }
             val actual = (component.opt("actual") as? String)
-                ?.takeIf { it.isNotBlank() && !it.equals("unknown", ignoreCase = true) } ?: "未知"
-            append('\n').append(label).append("：选择 ").append(selected)
-                .append("；实际 ").append(actual)
+                ?.takeIf { it.isNotBlank() && !it.equals("unknown", ignoreCase = true) } ?: "Unknown"
+            append('\n').append(label).append(": Selection ").append(selected)
+                .append(";actual ").append(actual)
         }
     }
     return RuntimeNativeStatsPresentation(
@@ -311,8 +311,8 @@ private fun appUpdateStatusPresentation(status: String, canDownload: Boolean): A
     val verifying = normalizedStatus == "VERIFYING" || normalizedStatus.contains("校验")
     val readyToInstall = normalizedStatus == "READY_TO_INSTALL" ||
         normalizedStatus == "READY" ||
-        normalizedStatus.contains("可安装")
-    val updateAvailable = normalizedStatus == "AVAILABLE" || normalizedStatus.contains("可更新")
+        (normalizedStatus.contains("可安装") || normalizedStatus.contains("ready to install", ignoreCase = true))
+    val updateAvailable = normalizedStatus == "AVAILABLE" || (normalizedStatus.contains("可更新") || normalizedStatus.contains("update available", ignoreCase = true))
     val retryableDownload = canDownload && normalizedStatus == "ERROR"
     return AppUpdateStatusPresentation(
         checking = checking,
@@ -321,17 +321,17 @@ private fun appUpdateStatusPresentation(status: String, canDownload: Boolean): A
         readyToInstall = readyToInstall,
         hasUpdate = (updateAvailable && canDownload) || retryableDownload || downloading || verifying || readyToInstall,
         statusLabel = when (normalizedStatus) {
-            "IDLE" -> "未检查"
-            "CHECKING" -> "检查中"
-            "UP_TO_DATE" -> "已是最新稳定版"
-            "AVAILABLE" -> "有可用更新"
-            "DOWNLOADING" -> "下载中"
-            "VERIFYING" -> "校验中"
-            "READY_TO_INSTALL" -> "可安装"
-            "ERROR" -> "失败"
-            else -> status.ifBlank { "未检查" }
+            "IDLE" -> "Unchecked"
+            "CHECKING" -> "Checking"
+            "UP_TO_DATE" -> "It's the latest steady edition"
+            "AVAILABLE" -> "Available Updates"
+            "DOWNLOADING" -> "Downloading"
+            "VERIFYING" -> "Verifying"
+            "READY_TO_INSTALL" -> "Ready to install"
+            "ERROR" -> "Failed"
+            else -> status.ifBlank { "Unchecked" }
         },
-        statusIsError = normalizedStatus == "ERROR" || normalizedStatus.contains("失败")
+        statusIsError = normalizedStatus == "ERROR" || (normalizedStatus.contains("失败") || normalizedStatus.contains("failed", ignoreCase = true))
     )
 }
 
@@ -373,16 +373,16 @@ private fun AppUpdateCard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("应用更新", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text("Apply Updates", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(12.dp))
                     McaSwitch(
                         checked = state.autoCheckEnabled,
                         onCheckedChange = onAutoCheckChanged,
-                        contentDescription = "应用更新"
+                        contentDescription = "Apply Updates"
                     )
                 }
                 Text(
-                    "从官方 GitHub Releases 检查并安装稳定版更新。",
+                    "Check and install a steady update from the official GitHub Releases.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -390,25 +390,25 @@ private fun AppUpdateCard(
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 InfoLine(
-                    label = "当前版本",
-                    value = state.currentVersionName.ifBlank { "未知" },
+                    label = "Current Version",
+                    value = state.currentVersionName.ifBlank { "Unknown" },
                 )
                 InfoLine(
-                    label = "最新版本",
-                    value = state.latestVersionName ?: "尚未检查",
+                    label = "Latest version",
+                    value = state.latestVersionName ?: "Not yet checked",
                 )
             }
             if (!state.latestTitle.isNullOrBlank()) {
                 Text(state.latestTitle.orEmpty(), fontWeight = FontWeight.SemiBold)
             }
             Text(
-                "状态：$statusLabel",
+                "Status: $statusLabel",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (state.lastCheckedText.isNotBlank()) {
                 Text(
-                    "上次检查：${state.lastCheckedText}",
+                    "Last check: ${state.lastCheckedText}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -416,9 +416,9 @@ private fun AppUpdateCard(
             if (state.apkSizeText.isNotBlank()) {
                 Text(
                     if (state.downloadTotalBytes > 0L && state.downloadedBytes > 0L) {
-                        "安装包：${state.apkSizeText} · 已下载 ${formatBytes(state.downloadedBytes)} / ${formatBytes(state.downloadTotalBytes)}"
+                        "Installation package: ${state.apkSizeText} • Downloaded ${formatBytes(state.downloadedBytes)} / ${formatBytes(state.downloadTotalBytes)}"
                     } else {
-                        "安装包：${state.apkSizeText}"
+                        "Installation package: ${state.apkSizeText}"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -451,7 +451,7 @@ private fun AppUpdateCard(
                     } else {
                         Icon(McaIcons.Refresh, contentDescription = null)
                     }
-                    Text("检查", modifier = Modifier.padding(start = 6.dp))
+                    Text("Inspection", modifier = Modifier.padding(start = 6.dp))
                 }
                 McaButton(style = McaButtonStyle.Primary,
                     onClick = onDownloadUpdate,
@@ -464,7 +464,7 @@ private fun AppUpdateCard(
                     } else {
                         Icon(McaIcons.Download, contentDescription = null)
                     }
-                    Text("下载", modifier = Modifier.padding(start = 6.dp))
+                    Text("Download", modifier = Modifier.padding(start = 6.dp))
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -479,7 +479,7 @@ private fun AppUpdateCard(
                     } else {
                         Icon(McaIcons.InstallMobile, contentDescription = null)
                     }
-                    Text("安装", modifier = Modifier.padding(start = 6.dp))
+                    Text("Install", modifier = Modifier.padding(start = 6.dp))
                 }
                 McaButton(style = McaButtonStyle.Outlined,
                     onClick = onOpenRelease,
@@ -487,7 +487,7 @@ private fun AppUpdateCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(McaIcons.OpenInNew, contentDescription = null)
-                    Text("打开 Release", modifier = Modifier.padding(start = 6.dp))
+                    Text("Release", modifier = Modifier.padding(start = 6.dp))
                 }
             }
         }
@@ -521,7 +521,7 @@ private fun releaseNoteLines(raw: String): List<ReleaseNoteLine> {
             val nextIsRule = rawLines.getOrNull(index + 1)?.trim()?.let(releaseNoteTableRule::matches) == true
             if (nextIsRule) continue
             val cells = trimmed.trim('|').split('|').map { releaseNoteText(it) }.filter { it.isNotBlank() }
-            if (cells.isNotEmpty()) lines += ReleaseNoteLine(ReleaseNoteKind.BODY, cells.joinToString("："))
+            if (cells.isNotEmpty()) lines += ReleaseNoteLine(ReleaseNoteKind.BODY, cells.joinToString(": "))
             continue
         }
         val section = when {
@@ -580,7 +580,7 @@ internal fun ReleaseNotes(notes: String) {
     var expanded by rememberSaveable(notes) { mutableStateOf(false) }
     val visibleLines = if (expanded) lines else lines.take(RELEASE_NOTES_COLLAPSED_LINES)
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text("更新说明", fontWeight = FontWeight.SemiBold)
+        Text("Update Notes", fontWeight = FontWeight.SemiBold)
         visibleLines.forEach { line ->
             when (line.kind) {
                 ReleaseNoteKind.SECTION -> Text(
@@ -603,7 +603,7 @@ internal fun ReleaseNotes(notes: String) {
         }
         if (lines.size > RELEASE_NOTES_COLLAPSED_LINES) {
             McaButton(style = McaButtonStyle.Text, onClick = { expanded = !expanded }) {
-                Text(if (expanded) "收起" else "展开全部")
+                Text(if (expanded) "Collapse" else "Expand All")
             }
         }
     }

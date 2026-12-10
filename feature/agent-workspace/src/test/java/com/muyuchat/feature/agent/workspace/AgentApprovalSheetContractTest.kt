@@ -33,8 +33,8 @@ class AgentApprovalSheetContractTest {
 
         assertTrue(sheet.contains("AgentApprovalDecision.ALLOW_ONCE"))
         assertTrue(sheet.contains("AgentApprovalDecision.DENY"))
-        assertTrue(sheet.contains("Text(\"允许一次\")"))
-        assertTrue(sheet.contains("Text(\"拒绝\")"))
+        assertTrue(sheet.contains("Text(\"Allowed once\")"))
+        assertTrue(sheet.contains("Text(\"Deny\")"))
         assertFalse(sheet.contains("ALLOW_ALWAYS"))
         assertFalse(sheet.lowercase().contains("always allow"))
         assertFalse(sheet.contains("始终允许"))

@@ -119,7 +119,7 @@ class DshMaintenanceConsoleViewModelTest {
 
         assertEquals(0, port.executeCalls)
         val ready = model.state.value as DshMaintenanceConsoleUiState.Ready
-        assertEquals("该操作需要先确认。", ready.notice)
+        assertEquals("This operation needs to be confirmed first.", ready.notice)
     }
 
     @Test
@@ -138,7 +138,7 @@ class DshMaintenanceConsoleViewModelTest {
         assertEquals(1, port.executeCalls)
         assertEquals(2, port.snapshotCalls)
         val ready = model.state.value as DshMaintenanceConsoleUiState.Ready
-        assertTrue(ready.notice.orEmpty().contains("彻底删除"))
+        assertTrue(ready.notice.orEmpty().contains("Delete completely"))
     }
 
     @Test
@@ -156,7 +156,7 @@ class DshMaintenanceConsoleViewModelTest {
         assertEquals(1, port.executeCalls)
         assertEquals(1, port.snapshotCalls)
         val ready = model.state.value as DshMaintenanceConsoleUiState.Ready
-        assertEquals("维护操作正在进行，请等待完成。", ready.notice)
+        assertEquals("Maintenance operations are in progress and please wait for completion.", ready.notice)
     }
 
     @Test
@@ -186,7 +186,7 @@ class DshMaintenanceConsoleViewModelTest {
         scheduler.runCurrent()
 
         val ready = model.state.value as DshMaintenanceConsoleUiState.Ready
-        assertEquals("维护操作失败，请重试。", ready.notice)
+        assertEquals("Maintenance operation failed, please try again.", ready.notice)
         assertFalse(ready.busy)
     }
 
@@ -216,8 +216,8 @@ class DshMaintenanceConsoleViewModelTest {
 
         val ready = start(port).state.value as DshMaintenanceConsoleUiState.Ready
 
-        assertEquals("尚无备份", ready.model.backupsNote)
-        assertEquals("暂无会话", ready.model.sessionsNote)
+        assertEquals("No backups yet", ready.model.backupsNote)
+        assertEquals("No sessions yet", ready.model.sessionsNote)
         assertTrue(ready.availableIntents.any { it == DshMaintenanceConsoleIntent.CreateBackup() })
         assertTrue(ready.availableIntents.none { it is DshMaintenanceConsoleIntent.RestoreBackup })
     }

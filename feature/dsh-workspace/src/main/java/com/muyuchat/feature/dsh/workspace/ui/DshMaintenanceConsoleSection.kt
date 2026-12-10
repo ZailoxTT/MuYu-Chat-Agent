@@ -50,7 +50,7 @@ fun DshMaintenanceConsoleHost(
 ) {
     if (port == null) {
         DshMaintenanceConsoleDisabledNote(
-            text = "维护接口未接入，数据维护功能不可用。",
+            text = "The maintenance interface was not accessed and data maintenance functionality was not available.",
             modifier = modifier
         )
         return
@@ -121,7 +121,7 @@ fun DshMaintenanceConsoleSection(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
-            text = "数据维护",
+            text = "Data maintenance",
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary
         )
@@ -135,7 +135,7 @@ fun DshMaintenanceConsoleSection(
 
             is DshMaintenanceConsoleUiState.Failure -> {
                 Text(
-                    text = "无法读取维护状态（${state.code}）。",
+                    text = "Could not read maintenance state (%1) ${state.code}).",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error
                 )
@@ -145,7 +145,7 @@ fun DshMaintenanceConsoleSection(
                         onClick = onRetry,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("重试")
+                        Text("Retry")
                     }
                 }
             }
@@ -206,13 +206,13 @@ private fun DshMaintenanceReadyContent(
         }
     }
     Text(
-        text = "备份",
+        text = "Backup",
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     if (state.model.backups.isEmpty()) {
         Text(
-            text = state.model.backupsNote ?: "尚无备份",
+            text = state.model.backupsNote ?: "No backups yet",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -220,7 +220,7 @@ private fun DshMaintenanceReadyContent(
         state.model.backups.forEach { backup ->
             MaintenanceItemRow(label = backup.label, detail = backup.detail) {
                 DshMaintenanceActionButton(
-                    label = "恢复",
+                    label = "Restore",
                     enabled = enabled && DshMaintenanceConsoleIntent.RestoreBackup(backup.backupId) in available,
                     onIntent = { onRequestConfirmation(DshMaintenanceConsoleIntent.RestoreBackup(backup.backupId)) }
                 )
@@ -228,13 +228,13 @@ private fun DshMaintenanceReadyContent(
         }
     }
     Text(
-        text = "会话",
+        text = "Session",
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     if (state.model.sessions.isEmpty()) {
         Text(
-            text = state.model.sessionsNote ?: "暂无会话",
+            text = state.model.sessionsNote ?: "No sessions yet",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -243,7 +243,7 @@ private fun DshMaintenanceReadyContent(
             MaintenanceItemRow(label = session.label, detail = session.detail) {
                 if (session.trashed) {
                     DshMaintenanceActionButton(
-                        label = "恢复",
+                        label = "Restore",
                         enabled = enabled &&
                             DshMaintenanceConsoleIntent.RestoreTrashedSession(session.sessionId) in available,
                         onIntent = {
@@ -251,7 +251,7 @@ private fun DshMaintenanceReadyContent(
                         }
                     )
                     DshMaintenanceActionButton(
-                        label = "彻底删除",
+                        label = "Delete completely",
                         enabled = enabled &&
                             DshMaintenanceConsoleIntent.PurgeTrashedSession(session.sessionId) in available,
                         onIntent = {
@@ -262,13 +262,13 @@ private fun DshMaintenanceReadyContent(
                     )
                 } else {
                     DshMaintenanceActionButton(
-                        label = "移入回收站",
+                        label = "Move to Wastebin",
                         enabled = enabled &&
                             DshMaintenanceConsoleIntent.TrashSession(session.sessionId) in available,
                         onIntent = { onIntent(DshMaintenanceConsoleIntent.TrashSession(session.sessionId)) }
                     )
                     DshMaintenanceActionButton(
-                        label = "修复",
+                        label = "Rehabilitation",
                         enabled = enabled &&
                             DshMaintenanceConsoleIntent.RepairSession(session.sessionId) in available,
                         onIntent = {
@@ -315,7 +315,7 @@ private fun DshMaintenanceReadyContent(
             }
         )
         DshMaintenanceActionButton(
-            label = "创建备份",
+            label = "Create Backup",
             enabled = enabled && DshMaintenanceConsoleIntent.CreateBackup() in available,
             onIntent = { onIntent(DshMaintenanceConsoleIntent.CreateBackup()) }
         )
@@ -330,37 +330,37 @@ private fun DshMaintenanceReadyContent(
             onIntent = { onIntent(safeModeIntent) }
         )
         DshMaintenanceActionButton(
-            label = "应用控制台补丁",
+            label = "Application console patches",
             enabled = enabled && DshMaintenanceConsoleIntent.ApplyConsolePatch() in available,
             onIntent = { onRequestConfirmation(DshMaintenanceConsoleIntent.ApplyConsolePatch()) }
         )
         DshMaintenanceActionButton(
-            label = "回滚控制台补丁",
+            label = "Backroll Console Patch",
             enabled = enabled && DshMaintenanceConsoleIntent.RollbackConsolePatch in available,
             onIntent = { onIntent(DshMaintenanceConsoleIntent.RollbackConsolePatch) }
         )
         DshMaintenanceActionButton(
-            label = "导入主题",
+            label = "Import Theme",
             enabled = enabled && DshMaintenanceConsoleIntent.ImportTheme() in available,
             onIntent = { onRequestConfirmation(DshMaintenanceConsoleIntent.ImportTheme()) }
         )
         DshMaintenanceActionButton(
-            label = "导入 MCP 声明",
+            label = "Import MCP Declaration",
             enabled = enabled && DshMaintenanceConsoleIntent.ImportMcpDeclaration() in available,
             onIntent = { onRequestConfirmation(DshMaintenanceConsoleIntent.ImportMcpDeclaration()) }
         )
         DshMaintenanceActionButton(
-            label = "重置主题",
+            label = "Reset Theme",
             enabled = enabled && DshMaintenanceConsoleIntent.ResetTheme in available,
             onIntent = { onIntent(DshMaintenanceConsoleIntent.ResetTheme) }
         )
         DshMaintenanceActionButton(
-            label = "运行整闭包升级",
+            label = "Run a full package upgrade",
             enabled = enabled && DshMaintenanceConsoleIntent.RunClosureUpgrade() in available,
             onIntent = { onRequestConfirmation(DshMaintenanceConsoleIntent.RunClosureUpgrade()) }
         )
         DshMaintenanceActionButton(
-            label = "恢复升级",
+            label = "Restoring upgrade",
             enabled = enabled && DshMaintenanceConsoleIntent.ResumeClosureUpgrade in available,
             onIntent = { onIntent(DshMaintenanceConsoleIntent.ResumeClosureUpgrade) }
         )
@@ -374,7 +374,7 @@ private fun DshMaintenanceReadyContent(
             }
         )
         DshMaintenanceActionButton(
-            label = "导出诊断",
+            label = "Export diagnostics",
             enabled = enabled && DshMaintenanceConsoleIntent.ExportDiagnostics in available,
             onIntent = { onIntent(DshMaintenanceConsoleIntent.ExportDiagnostics) }
         )
@@ -422,7 +422,7 @@ private fun DshMaintenanceActionButton(
 private fun DshMaintenanceConsoleDisabledNote(text: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            text = "数据维护",
+            text = "Data maintenance",
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary
         )
@@ -450,7 +450,7 @@ private fun DshMaintenanceConfirmationDialog(
             McaButton(style = McaButtonStyle.Text, onClick = onConfirm) { Text(confirmLabel) }
         },
         dismissButton = {
-            McaButton(style = McaButtonStyle.Text, onClick = onDismiss) { Text("取消") }
+            McaButton(style = McaButtonStyle.Text, onClick = onDismiss) { Text("Cancel") }
         }
     )
 }

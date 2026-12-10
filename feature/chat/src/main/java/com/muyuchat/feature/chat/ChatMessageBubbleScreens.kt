@@ -321,7 +321,7 @@ private fun UserMessageBubble(
                                     when {
                                         displayBitmap != null -> Image(
                                             bitmap = displayBitmap.asImageBitmap(),
-                                            contentDescription = attachment.name.ifBlank { "上传图片" },
+                                            contentDescription = attachment.name.ifBlank { "Upload image" },
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier.fillMaxSize()
                                         )
@@ -340,7 +340,7 @@ private fun UserMessageBubble(
                                                 tint = McaPrimaryBlue.copy(alpha = 0.72f)
                                             )
                                             McaButton(style = McaButtonStyle.Text,onClick = { attachmentRetry += 1 }) {
-                                                Text("重试", fontSize = 12.sp)
+                                                Text("Retry", fontSize = 12.sp)
                                             }
                                         }
                                         attachmentDisplay.phase == ImageDisplayPhase.LOADING -> Box(
@@ -432,9 +432,9 @@ private fun UserMessageBubble(
             if (!readOnly) {
                 McaIconButton(
                     contentDescription = if (message.pinned) {
-                        "取消固定上下文"
+                        "Unfixed Context"
                     } else {
-                        "固定到上下文"
+                        "Pin to context"
                     },
                     onClick = onTogglePinned,
                     enabled = canTogglePinned,
@@ -464,7 +464,7 @@ private fun UserMessageBubble(
             }
             if (copyableContent.isNotBlank()) {
             McaIconButton(
-                contentDescription = if (copied) "已复制" else "复制提示词",
+                contentDescription = if (copied) "Copied" else "Duplicate Phrasing",
                 onClick = onCopy,
                 hapticsEnabled = false,
                 interactionSource = copyInteraction,

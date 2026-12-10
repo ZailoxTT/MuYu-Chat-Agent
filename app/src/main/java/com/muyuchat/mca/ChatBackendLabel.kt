@@ -31,11 +31,11 @@ internal fun backendLabel(family: ChatBackendFamily, backendId: String): String 
     }
     ChatBackendFamily.QAIRT -> "NPU"
     ChatBackendFamily.LLAMA_CPP -> when (backendId) {
-        "gpu" -> "GPU（全量）"
-        "auto" -> "自动调配"
-        "custom" -> "自定义 GPU 层数"
+        "gpu" -> "Full GPU"
+        "auto" -> "Automatic"
+        "custom" -> "Custom GPU layers"
         else -> com.muyuchat.feature.chat.customGpuLayerCountFromBackendId(backendId)
-            ?.let { "自定义 GPU 层数（$it）" }
+            ?.let { "Custom GPU layers ($it)" }
             ?: "CPU"
     }
     ChatBackendFamily.GENIEX_LLAMA_CPP -> when (backendId) {
@@ -44,5 +44,5 @@ internal fun backendLabel(family: ChatBackendFamily, backendId: String): String 
         "hybrid" -> "NPU + CPU"
         else -> "CPU"
     }
-    ChatBackendFamily.UNKNOWN -> backendId.ifBlank { "默认" }
+    ChatBackendFamily.UNKNOWN -> backendId.ifBlank { "Default" }
 }

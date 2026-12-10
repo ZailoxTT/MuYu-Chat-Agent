@@ -291,7 +291,7 @@ class RecommendationCatalogTest {
                 val access = recommendationDownloadAccess(model, chipset, isSnapdragon)
                 assertTrue("$id must stay downloadable on $deviceDescription", access.canDownload)
                 assertEquals(
-                    "下载",
+                    "Download",
                     recommendationDownloadCtaLabel(access.canDownload)
                 )
             }
@@ -306,7 +306,7 @@ class RecommendationCatalogTest {
 
         assertTrue(access.canDownload)
         assertEquals(
-            "下载",
+            "Download",
             recommendationDownloadCtaLabel(access.canDownload)
         )
         assertEquals(
@@ -371,7 +371,7 @@ class RecommendationCatalogTest {
         assertTrue(catalogFor("").qualityChat.any { it.id == gemma.id })
         assertTrue(access.canDownload)
         assertTrue(access.experimental)
-        assertEquals("下载", recommendationDownloadCtaLabel(access.canDownload))
+        assertEquals("Download", recommendationDownloadCtaLabel(access.canDownload))
         assertEquals(
             "https://hf-mirror.com/mradermacher/Huihui-gemma-4-26B-A4B-it-abliterated-GGUF",
             gemma.modelPageUrl
@@ -397,29 +397,29 @@ class RecommendationCatalogTest {
             val model = source.copy(status = status)
             val access = recommendationDownloadAccess(model, "")
             assertTrue(access.canDownload)
-            assertEquals("下载", recommendationDownloadCtaLabel(access.canDownload))
+            assertEquals("Download", recommendationDownloadCtaLabel(access.canDownload))
         }
-        assertEquals("暂不可下载", recommendationDownloadCtaLabel(false))
+        assertEquals("Can not download for now", recommendationDownloadCtaLabel(false))
     }
 
     @Test
     fun recommendationCardDescribesMemoryAndCapabilities() {
         val qwen = ModelScopeClient().recommendedModels().first { it.id == "qwen35_2b_q4" }
 
-        assertEquals("建议内存：6 GB 及以上 · 适合本机", recommendationHardwareLine(qwen, "适合本机"))
+        assertEquals("Suggested memory: 6 GB and above  适合本机", recommendationHardwareLine(qwen, "适合本机"))
         assertEquals(
-            "文本聊天 · 图片理解",
+            "Text chats. Picture understanding",
             recommendationCapabilityLine(qwen)
         )
     }
 
     @Test
     fun deviceFitLabelsUseUserFacingHardwareLanguage() {
-        assertEquals("通用设备", RecommendationDeviceFit.UNIVERSAL.label)
-        assertEquals("芯片匹配", RecommendationDeviceFit.EXACT.label)
-        assertEquals("骁龙设备", RecommendationDeviceFit.VENDOR_GENERIC.label)
-        assertEquals("其他芯片平台", RecommendationDeviceFit.CROSS_VENDOR.label)
-        assertEquals("设备信息未识别", RecommendationDeviceFit.UNKNOWN.label)
+        assertEquals("General purpose equipment", RecommendationDeviceFit.UNIVERSAL.label)
+        assertEquals("Chip Match", RecommendationDeviceFit.EXACT.label)
+        assertEquals("Snapdragon device", RecommendationDeviceFit.VENDOR_GENERIC.label)
+        assertEquals("Other chip platforms", RecommendationDeviceFit.CROSS_VENDOR.label)
+        assertEquals("Device information not recognized", RecommendationDeviceFit.UNKNOWN.label)
     }
 
     @Test
@@ -429,11 +429,11 @@ class RecommendationCatalogTest {
         val qwenText = allRecommendations.first { it.id == "qwen3_4b_2507_qairt_w4a16" }
 
         assertEquals(
-            "文本聊天 · 图片理解",
+            "Text chats. Picture understanding",
             recommendationCapabilityLine(qwenVl)
         )
         assertEquals(
-            "文本聊天",
+            "Text Chat",
             recommendationCapabilityLine(qwenText)
         )
     }

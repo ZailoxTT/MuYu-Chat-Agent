@@ -20,26 +20,26 @@ internal fun <T> activateOfflinePromptTranslationPackage(
     verify: (File) -> T
 ): T {
     require(stageRoot.canonicalFile.parentFile == activeRoot.canonicalFile.parentFile) {
-        "离线翻译暂存包与安装目录不在同一存储位置。"
+        "Offline translation hold-up packages are not stored in the same location as the installation directory."
     }
-    require(stageRoot.canonicalFile != activeRoot.canonicalFile) { "离线翻译暂存目录不能是已安装目录。" }
+    require(stageRoot.canonicalFile != activeRoot.canonicalFile) { "The offline translation temporary directory cannot be an installed directory." }
     verify(stageRoot)
     val parent = requireNotNull(activeRoot.parentFile)
     val preserved = if (activeRoot.exists()) {
         File(parent, "${activeRoot.name}.invalid-${UUID.randomUUID()}").also {
-            check(activeRoot.renameTo(it)) { "无法保留原有离线翻译包。" }
+            check(activeRoot.renameTo(it)) { "Could not close temporary folder: %s" }
         }
     } else null
     try {
-        check(stageRoot.renameTo(activeRoot)) { "无法启用已校验的离线翻译包。" }
+        check(stageRoot.renameTo(activeRoot)) { "Could not close temporary folder: %s" }
         return verify(activeRoot)
     } catch (error: Throwable) {
         if (activeRoot.exists()) {
             val recoverable = File(parent, "${activeRoot.name}.recovery-${UUID.randomUUID()}")
-            check(activeRoot.renameTo(recoverable)) { "离线翻译安装失败；候选包仍保留在安装目录。" }
+            check(activeRoot.renameTo(recoverable)) { "Offline translation installation failed; candidate packages remain in the installation directory." }
         }
         if (preserved != null) check(preserved.renameTo(activeRoot)) {
-            "离线翻译安装失败；原有模型文件仍保留在备份目录。"
+            "Offline translation installation failed; the original model file was kept in the backup directory."
         }
         throw error
     }

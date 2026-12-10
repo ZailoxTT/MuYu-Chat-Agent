@@ -48,13 +48,13 @@ internal fun AssistantCurrentCard(
         border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.50f))
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("当前助手", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Current Assistant", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AssistantAvatar(assistant?.name ?: "MCA", assistant?.avatar.orEmpty(), selected = true)
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        assistant?.name ?: "默认助手",
+                        assistant?.name ?: "Default Assistant",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -70,7 +70,7 @@ internal fun AssistantCurrentCard(
                         )
                     }
                     Text(
-                        assistant?.modelSummary?.takeIf { it.isNotBlank() } ?: selectedModelName ?: "跟随当前模型",
+                        assistant?.modelSummary?.takeIf { it.isNotBlank() } ?: selectedModelName ?: "Follow the current model",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -81,9 +81,9 @@ internal fun AssistantCurrentCard(
             // 2.0x font: three chips no longer fit one line; FlowRow keeps the 1.0x single row
             // unchanged and wraps instead of clipping when the type scale grows.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistantCapabilityChip("记忆", assistant?.memoryEnabled == true)
-                AssistantCapabilityChip("联网检索", assistant?.webSearchEnabled == true)
-                AssistantCapabilityChip("文件上下文", assistant?.fileContextEnabled != false)
+                AssistantCapabilityChip("Memory", assistant?.memoryEnabled == true)
+                AssistantCapabilityChip("Web search", assistant?.webSearchEnabled == true)
+                AssistantCapabilityChip("Document Context", assistant?.fileContextEnabled != false)
             }
             // Same wrapping rule for the two text actions: 1.0x stays one row, 2.0x wraps.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -97,7 +97,7 @@ internal fun AssistantCurrentCard(
                     enabled = hasAssistant,
                     modifier = Modifier,
                     interactionSource = editInteraction
-                ) { Text("编辑") }
+                ) { Text("Edit") }
                 AssistantPillButton(
                     onClick = {
                         onExport()
@@ -105,7 +105,7 @@ internal fun AssistantCurrentCard(
                     enabled = hasAssistant,
                     modifier = Modifier,
                     interactionSource = exportInteraction
-                ) { Text("导出") }
+                ) { Text("Export") }
             }
         }
     }
@@ -149,7 +149,7 @@ internal fun AssistantListCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        assistant.tag.ifBlank { assistant.systemPrompt.ifBlank { "未设置提示词" } },
+                        assistant.tag.ifBlank { assistant.systemPrompt.ifBlank { "No hint set" } },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
@@ -173,14 +173,14 @@ internal fun AssistantListCard(
                     enabled = !assistant.selected,
                     modifier = Modifier,
                     interactionSource = selectInteraction
-                ) { Text(if (assistant.selected) "使用中" else "切换") }
+                ) { Text(if (assistant.selected) "In use" else "Switch") }
                 AssistantPillButton(
                     onClick = {
                         onEdit()
                     },
                     modifier = Modifier,
                     interactionSource = editInteraction
-                ) { Text("编辑") }
+                ) { Text("Edit") }
                 val deletable = assistant.id != "default"
                 AssistantPillButton(
                     onClick = {
@@ -193,7 +193,7 @@ internal fun AssistantListCard(
                     // Disabled delete inherits the Material3 disabled content colour instead of
                     // the normal neutral colour, so it no longer reads as an available action.
                     Text(
-                        "删除",
+                        "Delete",
                         color = if (deletable) MaterialTheme.colorScheme.error else LocalContentColor.current
                     )
                 }

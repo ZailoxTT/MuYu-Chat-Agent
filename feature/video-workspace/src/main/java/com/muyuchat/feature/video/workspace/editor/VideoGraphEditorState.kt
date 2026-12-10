@@ -102,38 +102,38 @@ class VideoGraphEditorState(
     }
 
     fun connect(fromNodeId: String, fromPort: String, toNodeId: String, toPort: String): ConnectDecision {
-        if (fromNodeId == toNodeId) return ConnectDecision.Rejected("不能连接到节点自身")
-        val fromNode = document.node(fromNodeId) ?: return ConnectDecision.Rejected("源节点不存在")
-        val toNode = document.node(toNodeId) ?: return ConnectDecision.Rejected("目标节点不存在")
+        if (fromNodeId == toNodeId) return ConnectDecision.Rejected("Can not connect to node itself")
+        val fromNode = document.node(fromNodeId) ?: return ConnectDecision.Rejected("Source node does not exist")
+        val toNode = document.node(toNodeId) ?: return ConnectDecision.Rejected("Target node does not exist")
         val fromType = VideoNodeTypeId.fromTypeId(fromNode.typeId)
-            ?: return ConnectDecision.Rejected("源节点类型未注册")
+            ?: return ConnectDecision.Rejected("Source node type not registered")
         val toType = VideoNodeTypeId.fromTypeId(toNode.typeId)
-            ?: return ConnectDecision.Rejected("目标节点类型未注册")
+            ?: return ConnectDecision.Rejected("Target node type not registered")
 
         val outPort = VideoNodeTypeRegistry.outputs(fromType, fromNode.typeVersion)
             .firstOrNull { it.name == fromPort }
-            ?: return ConnectDecision.Rejected("输出端口 '$fromPort' 不存在于 '$fromNodeId'")
+            ?: return ConnectDecision.Rejected("Output Port ' $fromPort'Not in existence.' $fromNodeId'")
         val inDecl = VideoNodeTypeRegistry.inputs(toType, toNode.typeVersion)
             .firstOrNull { it.name == toPort }
-            ?: return ConnectDecision.Rejected("输入端口 '$toPort' 不存在于 '$toNodeId'")
+            ?: return ConnectDecision.Rejected("Enter Port ' $toPort'Not in existence.' $toNodeId'")
         if (inDecl.feed == com.muyuchat.core.video.contract.VideoPortFeed.LITERAL_ONLY) {
-            return ConnectDecision.Rejected("输入端口 '$toPort' 只接受字面量，不接受连线")
+            return ConnectDecision.Rejected("Enter Port ' $toPort'Only word count accepted, and no connection accepted")
         }
         if (outPort.kind != inDecl.kind) {
-            return ConnectDecision.Rejected("端口类型不匹配：'$fromPort' 是 ${outPort.kind}，'$toPort' 需要 ${inDecl.kind}")
+            return ConnectDecision.Rejected("Port type mismatch: ' $fromPort yes ${outPort.kind}, '$toPort\" Yes, I do ${inDecl.kind}")
         }
         if (document.edges.any { it.toNodeId == toNodeId && it.toPort == toPort }) {
-            return ConnectDecision.Rejected("输入端口 '$toPort' 已有连线，请先断开原连线")
+            return ConnectDecision.Rejected("Enter Port ' $toPort'We've got a connection. Please unconnect the original link")
         }
         if (createsCycle(fromNodeId, toNodeId)) {
-            return ConnectDecision.Rejected("这条连线会构成环，被拒绝")
+            return ConnectDecision.Rejected("This connection will form a ring. It's rejected")
         }
 
         val edge = VideoEdge(fromNodeId, fromPort, toNodeId, toPort)
         return if (commit(document.copy(edges = document.edges + edge))) {
             ConnectDecision.Connected(edge)
         } else {
-            ConnectDecision.Rejected("草稿更新失败")
+            ConnectDecision.Rejected("Draft update failed")
         }
     }
 

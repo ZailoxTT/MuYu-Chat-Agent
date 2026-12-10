@@ -68,13 +68,13 @@ object DshMaintenanceConsoleProjector {
             backups = backups.take(MAX_LISTED_BACKUPS).map(::backupUi),
             sessions = sessions.take(MAX_LISTED_SESSIONS).map(::sessionUi),
             backupsNote = when {
-                backups.isEmpty() -> "尚无备份"
-                backups.size > MAX_LISTED_BACKUPS -> "仅显示前 $MAX_LISTED_BACKUPS 条备份"
+                backups.isEmpty() -> "No backups yet"
+                backups.size > MAX_LISTED_BACKUPS -> "Show only before $MAX_LISTED_BACKUPS Backup"
                 else -> null
             },
             sessionsNote = when {
-                sessions.isEmpty() -> "暂无会话"
-                sessions.size > MAX_LISTED_SESSIONS -> "仅显示前 $MAX_LISTED_SESSIONS 条会话"
+                sessions.isEmpty() -> "No sessions yet"
+                sessions.size > MAX_LISTED_SESSIONS -> "Show only before $MAX_LISTED_SESSIONS Session"
                 else -> null
             },
             safeModeActive = snapshot.safeModeActive,
@@ -85,76 +85,76 @@ object DshMaintenanceConsoleProjector {
     private fun statusSection(snapshot: DshMaintenanceConsoleSnapshot): DshConsoleSection {
         val rows = mutableListOf(
             DshConsoleRow(
-                "维护状态",
+                "Maintenance status",
                 availabilityLabel(snapshot.availability),
                 availabilityTone(snapshot.availability)
             )
         )
         snapshot.busyOperation?.let { operation ->
             rows += DshConsoleRow(
-                "进行中",
+                "In progress",
                 DshMaintenanceConsolePolicy.kindLabel(operation),
                 DshConsoleTone.WARNING
             )
         }
         rows += DshConsoleRow(
-            "安全模式",
-            if (snapshot.safeModeActive) "已启用" else "未启用",
+            "Safe mode",
+            if (snapshot.safeModeActive) "Enabled" else "Disabled",
             if (snapshot.safeModeActive) DshConsoleTone.WARNING else DshConsoleTone.NEUTRAL
         )
-        rows += DshConsoleRow("回收站", "${snapshot.trashCount} 个会话")
+        rows += DshConsoleRow("Trash", "${snapshot.trashCount} Session")
         if (DshMaintenanceOperationKind.CREATE_BACKUP !in snapshot.availableOperations) {
             rows += DshConsoleRow(
-                "写操作前置",
-                "请先停止 DSH 运行时",
+                "Write Operation Prefix",
+                "Please stop DSH while running",
                 DshConsoleTone.WARNING
             )
         }
         rows += DshConsoleRow(
-            "诊断导出",
-            if (snapshot.diagnosticsReady) "可用" else "不可用",
+            "Diagnosis Export",
+            if (snapshot.diagnosticsReady) "Available" else "Unavailable",
             if (snapshot.diagnosticsReady) DshConsoleTone.POSITIVE else DshConsoleTone.WARNING
         )
         val selfCheck = snapshot.lastSelfCheck
         rows += if (selfCheck == null) {
-            DshConsoleRow("最近自检", "未运行", DshConsoleTone.NEUTRAL)
+            DshConsoleRow("Recent self-examination", "Not running", DshConsoleTone.NEUTRAL)
         } else {
             val label = when (selfCheck.degree) {
                 com.muyuchat.core.dsh.contract.console.DshSelfCheckDegree.HEALTHY ->
-                    "通过 · ${selfCheck.checkedCount} 项"
+                    "Pass ${selfCheck.checkedCount} Item"
                 com.muyuchat.core.dsh.contract.console.DshSelfCheckDegree.NEEDS_REPAIR ->
-                    "需修复 · ${selfCheck.issueCount}/${selfCheck.checkedCount} 项"
+                    "To be repaired  ${selfCheck.issueCount}/${selfCheck.checkedCount} Item"
                 com.muyuchat.core.dsh.contract.console.DshSelfCheckDegree.ATTENTION ->
-                    "需处理 · ${selfCheck.issueCount}/${selfCheck.checkedCount} 项"
+                    "Need to be addressed  ${selfCheck.issueCount}/${selfCheck.checkedCount} Item"
             }
             val tone = when (selfCheck.degree) {
                 com.muyuchat.core.dsh.contract.console.DshSelfCheckDegree.HEALTHY -> DshConsoleTone.POSITIVE
                 com.muyuchat.core.dsh.contract.console.DshSelfCheckDegree.NEEDS_REPAIR -> DshConsoleTone.WARNING
                 com.muyuchat.core.dsh.contract.console.DshSelfCheckDegree.ATTENTION -> DshConsoleTone.WARNING
             }
-            DshConsoleRow("最近自检", label, tone)
+            DshConsoleRow("Recent self-examination", label, tone)
         }
-        rows += DshConsoleRow("投影版本", snapshot.revision.toString())
-        return DshConsoleSection("维护状态", rows)
+        rows += DshConsoleRow("Projection Version", snapshot.revision.toString())
+        return DshConsoleSection("Maintenance status", rows)
     }
 
     private fun backupsSection(snapshot: DshMaintenanceConsoleSnapshot): DshConsoleSection {
         val rows = if (snapshot.backups.isEmpty()) {
-            listOf(DshConsoleRow("备份", "尚无备份", DshConsoleTone.NEUTRAL))
+            listOf(DshConsoleRow("Backup", "No backups yet", DshConsoleTone.NEUTRAL))
         } else {
             snapshot.backups.take(MAX_LISTED_BACKUPS).map(::backupRow)
         }
-        return DshConsoleSection("备份", rows)
+        return DshConsoleSection("Backup", rows)
     }
 
     private fun sessionsSection(snapshot: DshMaintenanceConsoleSnapshot): DshConsoleSection {
         val sessions = orderedSessions(snapshot.sessions)
         val rows = if (sessions.isEmpty()) {
-            listOf(DshConsoleRow("会话", "暂无会话", DshConsoleTone.NEUTRAL))
+            listOf(DshConsoleRow("Session", "No sessions yet", DshConsoleTone.NEUTRAL))
         } else {
             sessions.take(MAX_LISTED_SESSIONS).map(::sessionRow)
         }
-        return DshConsoleSection("会话", rows)
+        return DshConsoleSection("Session", rows)
     }
 
     /**
@@ -169,32 +169,32 @@ object DshMaintenanceConsoleProjector {
         val patch = snapshot.patch
         val theme = snapshot.theme
         val activeLayer = when (patch.activeLayer) {
-            DshMaintenancePatchLayer.MANAGED -> "受管层"
-            DshMaintenancePatchLayer.USER -> "用户层"
-            null -> "无"
+            DshMaintenancePatchLayer.MANAGED -> "Underage"
+            DshMaintenancePatchLayer.USER -> "User Layer"
+            null -> "None"
         }
         return DshConsoleSection(
-            "补丁与主题",
+            "Patches and Theme",
             listOf(
-                DshConsoleRow("活动补丁层", activeLayer),
+                DshConsoleRow("Active Patches", activeLayer),
                 DshConsoleRow(
-                    "用户补丁",
-                    if (patch.userLayerPresent) "存在" else "不存在"
+                    "User Patch",
+                    if (patch.userLayerPresent) "Existence" else "does not exist"
                 ),
                 DshConsoleRow(
-                    "受管补丁",
-                    if (patch.managedLayerPresent) "存在" else "不存在"
+                    "Accumulated Patch",
+                    if (patch.managedLayerPresent) "Existence" else "does not exist"
                 ),
                 DshConsoleRow(
-                    "补丁冲突",
-                    if (patch.conflict) "有" else "无",
+                    "Patch Conflict",
+                    if (patch.conflict) "Yeah" else "None",
                     if (patch.conflict) DshConsoleTone.NEGATIVE else DshConsoleTone.NEUTRAL
                 ),
-                DshConsoleRow("主题", theme.themeId ?: "默认"),
-                DshConsoleRow("主题版本", theme.revision.toString()),
+                DshConsoleRow("Theme", theme.themeId ?: "Default"),
+                DshConsoleRow("Theme Version", theme.revision.toString()),
                 DshConsoleRow(
-                    "主题定制",
-                    if (theme.customized) "已定制" else "未定制"
+                    "Theme Custom",
+                    if (theme.customized) "Customized" else "Not Customised"
                 )
             )
         )
@@ -204,13 +204,13 @@ object DshMaintenanceConsoleProjector {
         val upgrade = snapshot.upgrade
         val rows = mutableListOf(
             DshConsoleRow(
-                "升级阶段",
+                "Upgrade phase",
                 upgradePhaseLabel(upgrade.phase),
                 upgradePhaseTone(upgrade.phase)
             )
         )
-        upgrade.candidateVersion?.let { rows += DshConsoleRow("候选版本", it) }
-        upgrade.progressPercent?.let { rows += DshConsoleRow("进度", "$it%") }
+        upgrade.candidateVersion?.let { rows += DshConsoleRow("Candidate Version", it) }
+        upgrade.progressPercent?.let { rows += DshConsoleRow("Progress", "$it%") }
         // The console only offers resume for a pending trial/health step; say so instead of leaving
         // the user with a disabled button and no explanation. It is shown only when the owner really
         // advertised the resume action, never as a promise the port cannot keep.
@@ -221,12 +221,12 @@ object DshMaintenanceConsoleProjector {
                 upgrade.phase == DshMaintenanceUpgradePhase.HEALTH_PENDING)
         ) {
             rows += DshConsoleRow(
-                "待处理",
-                "恢复升级可继续未完成的隔离试跑/健康确认",
+                "Pending",
+                "Reconstruction of upgrade to continue uncompleted quarantine test run/health confirmation",
                 DshConsoleTone.WARNING
             )
         }
-        return DshConsoleSection("整闭包升级", rows)
+        return DshConsoleSection("Closed upgrade", rows)
     }
 
     private fun backupRow(backup: DshMaintenanceBackup): DshConsoleRow =
@@ -259,17 +259,17 @@ object DshMaintenanceConsoleProjector {
         )
 
     private fun backupDetail(backup: DshMaintenanceBackup): String = buildString {
-        append(if (backup.verified) "已校验" else "未校验")
-        append(" · ").append(backup.entryCount).append(" 项")
+        append(if (backup.verified) "Verifyed" else "Unvalidated")
+        append(" · ").append(backup.entryCount).append(" Item")
         append(" · ").append(formatBytes(backup.sizeBytes))
     }
 
     private fun sessionDetail(session: DshMaintenanceSession): String = buildString {
-        if (session.trashed) append("回收站 · ")
+        if (session.trashed) append("Wastebin  ")
         if (session.messageCountKnown) {
-            append(session.messageCount).append(" 条消息")
+            append(session.messageCount).append(" Message")
         } else {
-            append("消息数未知")
+            append("Message unknown")
         }
     }
 
@@ -284,10 +284,10 @@ object DshMaintenanceConsoleProjector {
 
     fun availabilityLabel(availability: DshMaintenanceConsoleAvailability): String =
         when (availability) {
-            DshMaintenanceConsoleAvailability.AVAILABLE -> "可用"
-            DshMaintenanceConsoleAvailability.BUSY -> "维护操作进行中"
-            DshMaintenanceConsoleAvailability.UNAVAILABLE -> "不可用"
-            DshMaintenanceConsoleAvailability.USER_PRESENCE_REQUIRED -> "需要可见页面"
+            DshMaintenanceConsoleAvailability.AVAILABLE -> "Available"
+            DshMaintenanceConsoleAvailability.BUSY -> "Maintenance operations in progress"
+            DshMaintenanceConsoleAvailability.UNAVAILABLE -> "Unavailable"
+            DshMaintenanceConsoleAvailability.USER_PRESENCE_REQUIRED -> "Visible Pages Required"
         }
 
     fun availabilityTone(availability: DshMaintenanceConsoleAvailability): DshConsoleTone =
@@ -299,12 +299,12 @@ object DshMaintenanceConsoleProjector {
         }
 
     fun upgradePhaseLabel(phase: DshMaintenanceUpgradePhase): String = when (phase) {
-        DshMaintenanceUpgradePhase.IDLE -> "空闲"
-        DshMaintenanceUpgradePhase.TRIAL_RUNNING -> "隔离 trial 运行中"
-        DshMaintenanceUpgradePhase.HEALTH_PENDING -> "等待生产健康确认"
-        DshMaintenanceUpgradePhase.COMMITTED -> "已提交"
-        DshMaintenanceUpgradePhase.ROLLED_BACK -> "已回滚"
-        DshMaintenanceUpgradePhase.RECOVERY_REQUIRED -> "需要恢复"
+        DshMaintenanceUpgradePhase.IDLE -> "Free"
+        DshMaintenanceUpgradePhase.TRIAL_RUNNING -> "Isolating trial running"
+        DshMaintenanceUpgradePhase.HEALTH_PENDING -> "Waiting for birth health confirmation"
+        DshMaintenanceUpgradePhase.COMMITTED -> "Submitted"
+        DshMaintenanceUpgradePhase.ROLLED_BACK -> "Rolling Back"
+        DshMaintenanceUpgradePhase.RECOVERY_REQUIRED -> "Need to recover"
     }
 
     /** Tone of one upgrade phase: a pending decision warns, a committed one is positive. */

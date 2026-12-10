@@ -18,11 +18,11 @@ class ChatContextLengthTest {
     @Test
     fun rejectsAContextThatLeavesNoPromptBudget() {
         assertEquals(
-            "上下文 n_ctx 必须大于最大输出 tokens（当前 8192）",
+            "Context n_ctx must be greater than maximum output tokens (current) 8192)",
             validateChatContextLength("8192", 8192)
         )
         assertEquals(
-            "上下文 n_ctx 必须大于最大输出 tokens（当前 4096）",
+            "Context n_ctx must be greater than maximum output tokens (current) 4096)",
             validateChatContextLength("2048", 4096)
         )
     }
@@ -30,15 +30,15 @@ class ChatContextLengthTest {
     @Test
     fun rejectsNonNumericAndOutOfRangeValues() {
         assertEquals(
-            "上下文 n_ctx 请输入 512 到 1048576 之间的整数",
+            "Context n_ctx Please enter 512 Present 1048576 Integer between",
             validateChatContextLength("abc", 1024)
         )
         assertEquals(
-            "上下文 n_ctx 请输入 512 到 1048576 之间的整数",
+            "Context n_ctx Please enter 512 Present 1048576 Integer between",
             validateChatContextLength("128", 16)
         )
         assertEquals(
-            "上下文 n_ctx 请输入 512 到 1048576 之间的整数",
+            "Context n_ctx Please enter 512 Present 1048576 Integer between",
             validateChatContextLength("2000000", 1024)
         )
     }

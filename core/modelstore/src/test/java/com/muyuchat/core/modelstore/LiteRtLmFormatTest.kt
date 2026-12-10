@@ -57,14 +57,14 @@ class LiteRtLmFormatTest {
         val file = liteRtLmFile("model.litertlm")
         val wrongSize = validateLiteRtLmLoadPreflight(file, file.length() + 1L)
         assertFalse(wrongSize.canLoad)
-        assertTrue(wrongSize.title.contains("大小"))
+        assertTrue(wrongSize.title.contains("size"))
 
         File(file.parentFile, "wrong.litertlm").apply {
             writeBytes(ByteArray(32) { 'x'.code.toByte() })
         }.also { wrongMagic ->
             val result = validateLiteRtLmLoadPreflight(wrongMagic, wrongMagic.length())
             assertFalse(result.canLoad)
-            assertTrue(result.title.contains("文件头"))
+            assertTrue(result.title.contains("header"))
         }
     }
 

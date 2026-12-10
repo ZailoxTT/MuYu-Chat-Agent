@@ -112,7 +112,7 @@ internal class AgentWorkflowCoordinator(
         } catch (_: Throwable) {
             AgentWorkflowListResult.Rejected(
                 code = "WORKFLOW_ADMIN_FAILED",
-                safeMessage = "工作流配方列表暂时无法载入，请稍后重试。"
+                safeMessage = "Could not load workflow recipes. Try again later."
             )
         }
         when (result) {
@@ -164,7 +164,7 @@ internal class AgentWorkflowCoordinator(
         } catch (_: Throwable) {
             AgentWorkflowAdminOutcome.Rejected(
                 code = "WORKFLOW_ADMIN_FAILED",
-                safeMessage = "工作流配方未能创建，请稍后重试。"
+                safeMessage = "Could not create the workflow recipe. Try again later."
             )
         }
         when (outcome) {
@@ -180,7 +180,7 @@ internal class AgentWorkflowCoordinator(
                         busy = null,
                         error = null,
                         createDraft = null,
-                        notice = "已创建手动配方：${projected.name}"
+                        notice = "Created manual formula: ${projected.name}"
                     )
                 }
             }

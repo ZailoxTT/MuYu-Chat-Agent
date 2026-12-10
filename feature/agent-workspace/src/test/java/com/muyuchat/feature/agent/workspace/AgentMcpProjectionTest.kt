@@ -35,7 +35,7 @@ class AgentMcpProjectionTest {
         assertEquals("https://docs.example.com/mcp", projected.endpoint)
         assertFalse(projected.enabled)
         assertTrue(projected.allowLocal)
-        assertEquals("已停用", projected.statusLabel)
+        assertEquals("Disabled", projected.statusLabel)
 
         val custom = projectMcpServer(item("a", enabled = true, statusLabel = "已连接"))
         assertEquals("已连接", custom.statusLabel)
@@ -86,13 +86,13 @@ class AgentMcpProjectionTest {
 
     @Test
     fun `add draft validation rejects blank and unsafe forms`() {
-        assertEquals("请输入服务器名称。", mcpDraftValidationError("", "https://example.com/mcp", false))
+        assertEquals("Please enter the name of the server.", mcpDraftValidationError("", "https://example.com/mcp", false))
         assertEquals(
-            "请输入 MCP 端点地址。",
+            "Please enter the MCP peer address.",
             mcpDraftValidationError("Server", " ", false)
         )
         assertEquals(
-            "远程服务器必须使用 HTTPS 地址。",
+            "A remote server must use an HTTPS address.",
             mcpDraftValidationError("Server", "http://example.com/mcp", false)
         )
         assertTrue(
@@ -101,11 +101,11 @@ class AgentMcpProjectionTest {
                 .contains("https://")
         )
         assertEquals(
-            "名称不能超过 128 个字符。",
+            "You can't have more names than that 128 a character.",
             mcpDraftValidationError("n".repeat(129), "https://example.com/mcp", false)
         )
         assertEquals(
-            "名称只能是一行，不能包含控制字符。",
+            "The name can only be a line and cannot contain control characters.",
             mcpDraftValidationError("bad\nname", "https://example.com/mcp", false)
         )
     }
@@ -119,7 +119,7 @@ class AgentMcpProjectionTest {
             mcpDraftValidationError("Remote", "https://example.com/mcp", allowLocal = false)
         )
         assertEquals(
-            "端点必须以 https:// 开头（本地服务器可使用 http://）。",
+            "The endpoint must start with https:// (local server available http://).",
             mcpDraftValidationError("Local", "127.0.0.1:1234/mcp", allowLocal = true)
         )
     }

@@ -154,42 +154,42 @@ internal fun qnnRequiredBundleRuntimeResolution(
     val publicRuntime = qnnPublicNpuRuntimeName(required.htpArch)
     val runtimeProfile = qnnImageBundleRuntimeProfileForArchOrNull(bundleRoot, required.htpArch)
         ?: return QnnRequiredBundleRuntimeResolution(
-            error = "缺少完整的 $publicRuntime。请重新下载包含 QNN ${required.qnnSdk} 运行库的模型包。"
+            error = "Missing complete ${publicRuntime}. Please redownload the QNN contents ${required.qnnSdk} Runs the model bag of the library."
         )
     val metadataFile = File(runtimeProfile.directory, QNN_RUNTIME_METADATA_FILE)
     if (!metadataFile.isFile) {
         return QnnRequiredBundleRuntimeResolution(
-            error = "$publicRuntime 的校验信息缺失，无法确认 QNN ${required.qnnSdk} 版本和完整性。" +
-                "请重新下载完整模型包。"
+            error = "${publicRuntime} Verification information is missing, and QNN cannot be confirmed ${required.qnnSdk} Version and completeness." +
+                "Please redownload the complete model package."
         )
     }
     val metadata = runCatching { JSONObject(metadataFile.readText(Charsets.UTF_8)) }.getOrElse {
         return QnnRequiredBundleRuntimeResolution(
-            error = "$publicRuntime 的校验信息格式无效。请重新下载完整模型包。"
+            error = "${publicRuntime}. Please redownload the complete model package."
         )
     }
     if (metadata.optString("schema") != QNN_RUNTIME_METADATA_SCHEMA) {
         return QnnRequiredBundleRuntimeResolution(
-            error = "$publicRuntime 的校验信息版本不兼容。请更新应用或重新下载模型包。"
+            error = "${publicRuntime} is not compatible. Please update or redownload the model package."
         )
     }
     val actualSdk = metadata.optString("qnnSdk").trim()
     if (actualSdk != required.qnnSdk) {
         return QnnRequiredBundleRuntimeResolution(
-            error = "$publicRuntime 的 QNN 版本不兼容：模型要求 ${required.qnnSdk}，" +
-                "模型包提供 ${actualSdk.ifBlank { "未声明" }}。"
+            error = "${publicRuntime} QNN version is incompatible: Model requirements ${required.qnnSdk} ，" +
+                "The model pack provides Z${actualSdk.ifBlank { "Undeclared" }}."
         )
     }
     val actualArch = metadata.optInt("htpArch", 0)
     if (actualArch != required.htpArch) {
         return QnnRequiredBundleRuntimeResolution(
-            error = "$publicRuntime 的 HTP 组件版本不匹配：context 要求 V${required.htpArch}，" +
-                "运行库清单声明 V${actualArch.takeIf { it > 0 } ?: "未声明"}。请修复或重新下载完整模型包。"
+            error = "${publicRuntime} The HTP component version does not match: request V ${required.htpArch} ，" +
+                "Run library list declaration V ${actualArch.takeIf { it > 0 }?: "Undeclared"}. Please repair or redownload the complete model package."
         )
     }
     val hashes = metadata.optJSONObject("files")
         ?: return QnnRequiredBundleRuntimeResolution(
-            error = "$publicRuntime 缺少 QNN 运行库的 SHA-256 校验清单。请重新下载完整模型包。"
+            error = "${publicRuntime} The SHA-256 verification list for the QNN run library is missing. Please redownload the complete model package."
         )
     // The metadata sidecar is the readiness gate for a downloaded QNN bundle.
     // QAIRT 2.39+ needs the versioned host transport (for example
@@ -209,22 +209,22 @@ internal fun qnnRequiredBundleRuntimeResolution(
         }.trim().lowercase()
         if (!QNN_SHA256.matches(declared)) {
             return QnnRequiredBundleRuntimeResolution(
-                error = "$publicRuntime 缺少 QNN 运行库文件 $name 的有效校验信息。" +
-                    "请重新下载完整模型包。"
+                error = "${publicRuntime} Missing QNN run library file ${name}. Valid verification information." +
+                    "Please redownload the complete model package."
             )
         }
         val file = File(runtimeProfile.directory, name)
         if (!file.isFile || file.length() <= 0L) {
             return QnnRequiredBundleRuntimeResolution(
-                error = "$publicRuntime 缺少必要的 QNN 运行库文件 $name。" +
-                    "请重新下载包含完整运行库的模型包。"
+                error = "${publicRuntime} Missing necessary QNN run library files ${name} 。" +
+                    "Please redownload the model package containing the full running library."
             )
         }
         val actual = file.qnnRuntimeSha256()
         if (actual != declared) {
             return QnnRequiredBundleRuntimeResolution(
-                error = "$publicRuntime 的 $name 完整性校验失败：expected SHA-256=$declared，" +
-                    "actual SHA-256=$actual。请重新下载完整模型包。"
+                error = "${publicRuntime} It's... ${name} Complete verification failed: quoted SHA-256= ${declared} ，" +
+                    "Actual SHA-256=${actual}. Please redownload the complete model package."
             )
         }
     }
@@ -406,13 +406,13 @@ private fun File.qnnRuntimeSha256(): String =
     }
 
 internal fun qnnPublicNpuRuntimeName(htpArchVersion: Int): String = when (htpArchVersion) {
-    68 -> "骁龙 888 / 骁龙 888+ NPU 运行环境"
-    69 -> "骁龙 8 Gen 1 / 骁龙 8+ Gen 1 NPU 运行环境"
-    73 -> "骁龙 8 Gen 2 NPU 运行环境"
-    75 -> "骁龙 8 Gen 3 NPU 运行环境"
-    79 -> "骁龙 8 Elite / 8s Gen 4 NPU 运行环境"
-    81 -> "骁龙 8 Elite Gen 5 NPU 运行环境"
-    else -> "当前设备的骁龙 NPU 运行环境"
+    68 -> "Pyramid 888 / Pyramid 888 + NPU operating environment"
+    69 -> "Gyro 8 Gen 1/ Gyro 8+ Gen 1 NPU Operating Environment"
+    73 -> "Gyro 8 Gen 2 NPU Operating Environment"
+    75 -> "Gylon 8 Gen 3 NPU Operating Environment"
+    79 -> "Elite / 8s Gen 4 NPU Operating Environment"
+    81 -> "Elite Gen 5 NPU Operating Environment"
+    else -> "NPU operating environment for the current device"
 }
 
 private const val QNN_SYSTEM_LIBRARY = "libQnnSystem.so"

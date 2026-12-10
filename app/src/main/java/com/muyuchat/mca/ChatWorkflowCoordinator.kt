@@ -50,12 +50,12 @@ internal class ChatWorkflowCoordinator(
         }
         if (!state.canWriteToActiveAssistantSession()) return false
         if (state.isGenerating) {
-            showStatus("请先停止当前生成，再删除本轮对话")
+            showStatus("Please stop the current generation and delete this round")
             return false
         }
         val prune = state.messages.pruneLastConversationTurn()
         if (prune == null) {
-            showStatus("没有可删除的本轮对话")
+            showStatus("No current round of dialogue to delete")
             return false
         }
         val lastUserIndex = state.messages.indexOfLast { it.role == Role.USER }
@@ -66,7 +66,7 @@ internal class ChatWorkflowCoordinator(
                 .mapNotNull { it.generatedImageRequest }
         } else emptyList()
         if (removedRequests.any(isChatImageRequestActive)) {
-            showStatus("本轮仍关联运行中的图片任务，请等任务结束后再删除。")
+            showStatus("This round is still associated with an active photo job, and please delete it after the task has ended.")
             return false
         }
         val rollback = state.conversationMutationRollbackState()
@@ -97,7 +97,7 @@ internal class ChatWorkflowCoordinator(
                 activeChatSessionId = sessionId,
                 chatSessions = updatedSessions,
                 promptContextUsage = null,
-                statusMessage = "已删除最后一轮对话"
+                statusMessage = "_Other Organiser"
             )
         }
         removedRequests.forEach { pendingAssistantImageToolTurns.remove(it.id) }
@@ -113,7 +113,7 @@ internal class ChatWorkflowCoordinator(
         val state = store.current
         if (rejectWhileConversationMutationInProgress()) return false
         if (viewModel.assistantImageContinuationCoordinator.hasUnresolvedAssistantImageToolTurn(state.activeChatSessionId)) {
-            showStatus("请先确认、取消或等待上一张角色请求的图片完成。")
+            showStatus("Please confirm, cancel or wait for the last image requested.")
             return false
         }
         val preparedInput = viewModel.prepareChatInput(state)
@@ -162,11 +162,11 @@ internal class ChatWorkflowCoordinator(
     ) {
         if (rejectWhileConversationMutationInProgress()) return
         if (!state.canWriteToActiveAssistantSession()) {
-            showStatus("此对话的角色归属不明确或角色已删除，请在历史中查看并手动分支。")
+            showStatus("The role of this dialogue is unclear or has been removed, and please view and branch manually in history.")
             return
         }
         if (viewModel.assistantImageContinuationCoordinator.hasUnresolvedAssistantImageToolTurn(state.activeChatSessionId)) {
-            showStatus("请先确认、取消或等待上一张角色请求的图片完成。")
+            showStatus("Please confirm, cancel or wait for the last image requested.")
             return
         }
         if ((preparedInput.text.isBlank() && preparedInput.imageAttachments.isEmpty()) || state.isGenerating) return
@@ -179,8 +179,8 @@ internal class ChatWorkflowCoordinator(
             if (state.selectedChatBackend == ChatBackend.CLOUD) {
                 val cloud = state.selectedChatCloudConfig()?.normalized()
                 val unavailable = when {
-                    cloud == null || !cloud.configured -> "请先配置并选择云端聊天模型，再发送图片。"
-                    !cloud.supportsVision -> "当前云端模型未开启图片输入。请在模型管理中为该模型启用图片输入后重试。"
+                    cloud == null || !cloud.configured -> "Please configure and select cloud chat models before sending pictures."
+                    !cloud.supportsVision -> "The current cloud model does not open the image input. Please enter the picture for this model in the model management and try again."
                     else -> null
                 }
                 if (unavailable != null) {
@@ -197,16 +197,16 @@ internal class ChatWorkflowCoordinator(
         }
         if (hasExplicitChatImageCommand(preparedInput.text)) {
             if (preparedInput.imageAttachments.isNotEmpty() ||
-                preparedInput.text.contains(FILE_ATTACHMENT_MARKER)
+                preparedInput.text.containsFileAttachmentMarker()
             ) {
                 store.update {
-                    it.copy(statusMessage = "聊天生图暂不支持把已附加的图片或文件作为参考。请先移除附件，再发送 /image 图片描述。")
+                    it.copy(statusMessage = "A chat chart does not support an attached picture or file as a reference. Please remove the attachment and send the /image image description.")
                 }
                 return
             }
             val imageIntent = parseExplicitChatImageIntent(preparedInput.text)
             if (imageIntent == null) {
-                showStatus("请在 /image 后输入图片描述，再发送。")
+                showStatus("Please enter a description of the picture after /image, and send it again.")
                 return
             }
             viewModel.hostSendChatImageRequestWithPromptBridge(
@@ -217,7 +217,7 @@ internal class ChatWorkflowCoordinator(
             return
         }
         if (preparedInput.imageAttachments.isEmpty() &&
-            !preparedInput.text.contains(FILE_ATTACHMENT_MARKER)
+            !preparedInput.text.containsFileAttachmentMarker()
         ) {
             val lastImageRequest = state.messages.asReversed().firstNotNullOfOrNull {
                 it.generatedImageRequest
@@ -265,7 +265,7 @@ internal class ChatWorkflowCoordinator(
                                 id = actionId,
                                 sourceText = preparedInput.text,
                                 kind = com.muyuchat.feature.chat.ChatImageActionKind.AMBIGUOUS,
-                                reason = "这句话可能是图片请求。请选择本轮操作，也可先编辑描述。"
+                                reason = "This sentence may be a photo request. Select the current round operation or edit the description first."
                             ),
                             statusMessage = null
                         )
@@ -280,7 +280,7 @@ internal class ChatWorkflowCoordinator(
             state.selectedChatBackend == ChatBackend.LOCAL
         ) {
             store.update {
-                it.copy(statusMessage = "本地生图正在运行，请等图片完成或停止后再启动本地聊天，避免设备内存冲突。")
+                it.copy(statusMessage = "Local drawings are running, please wait for the picture to be finished or stopped before starting local chats to avoid equipment memory conflicts.")
             }
             return
         }
@@ -303,7 +303,7 @@ internal class ChatWorkflowCoordinator(
         val user = ChatMessage(
             role = Role.USER,
             content = preparedInput.text.ifBlank {
-                if (preparedInput.imageAttachments.isNotEmpty()) "请描述这张图片。" else ""
+                if (preparedInput.imageAttachments.isNotEmpty()) "Please describe this picture." else ""
             },
             imageAttachments = preparedInput.imageAttachments
         )
@@ -369,11 +369,11 @@ internal class ChatWorkflowCoordinator(
         if (!admission.isAccepted) {
             store.update {
                 it.copy(
-                    statusMessage = if (state.input.contains(FILE_ATTACHMENT_MARKER)) {
-                        "当前文件内容超过模型上下文，消息未发送。请将长文件导入知识库后再提问。"
+                    statusMessage = if (state.input.containsFileAttachmentMarker()) {
+                        "The current document contains more than the context of the model, and the message is not sent. Please import the long file into the knowledge base before asking questions."
                     } else {
                         admission.userMessage
-                            ?: "当前输入无法放入本机安全上下文，请缩短后重试。"
+                            ?: "The current input cannot be placed in the safety context of the machine. Please shorten and try again."
                     }
                 )
             }

@@ -149,7 +149,7 @@ internal fun requireNativeMultilingualTextEncoderEvidenceAsset(
     } catch (error: Exception) {
         throw LocalImageProductContractException(
             code = "invalid_image_prompt_language_evidence",
-            message = "原生中文文本编码器证据文件不完整或校验失败，尚未启动图片生成。"
+            message = "Native Chinese text encoder files are incomplete or did not pass verification."
         )
     }
 }

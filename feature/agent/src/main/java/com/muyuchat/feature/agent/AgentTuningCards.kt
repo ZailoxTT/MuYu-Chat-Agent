@@ -77,14 +77,14 @@ internal fun SmartDebugCard(
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(McaIcons.Science, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text("智能调试", fontWeight = FontWeight.Bold)
+                    Text("Smart debugging", fontWeight = FontWeight.Bold)
                 }
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
                     shape = RoundedCornerShape(6.dp)
                 ) {
                     Text(
-                        "智能调试",
+                        "Smart debugging",
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
@@ -93,18 +93,18 @@ internal fun SmartDebugCard(
                 }
             }
             Text(
-                "当前模型：${shortName(state.loadedModelName) ?: "尚未加载"}",
+                "Current model: ${shortName(state.loadedModelName) ?: "Not loaded"}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                "规则包负责实测调参，当前模型负责解释调试结果。",
+                "The package is responsible for the actual monitoring and reconciliation, and the current model is responsible for the interpretation of the debugging results.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionTitle("调试目标")
+                SectionTitle("Debug Target")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     listOf(PerformanceMode.PowerSave, PerformanceMode.Balanced, PerformanceMode.Speed).forEach { mode ->
                         McaChip(
@@ -132,7 +132,7 @@ internal fun SmartDebugCard(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("快速调试")
+                    Text("Quick Debug")
                 }
                 McaButton(style = McaButtonStyle.Outlined,
                     onClick = onStandardDebug,
@@ -140,7 +140,7 @@ internal fun SmartDebugCard(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("标准调试")
+                    Text("Standard debugging")
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -150,7 +150,7 @@ internal fun SmartDebugCard(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("深度调试")
+                    Text("Depth Debug")
                 }
                 McaButton(style = McaButtonStyle.Outlined,
                     onClick = onPowerDebug,
@@ -158,11 +158,11 @@ internal fun SmartDebugCard(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("省电调试")
+                    Text("Electro-debugging")
                 }
             }
             McaButton(style = McaButtonStyle.Text, onClick = onAgentInfo, modifier = Modifier.fillMaxWidth()) {
-                Text(if (!state.hasBenchmark || !state.hasRecommendation) "调参说明" else "调试解释")
+                Text(if (!state.hasBenchmark || !state.hasRecommendation) "References" else "Debug Interpretation")
             }
             McaButton(style = McaButtonStyle.Outlined,
                 onClick = { onStabilitySmoke?.invoke() },
@@ -170,7 +170,7 @@ internal fun SmartDebugCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(8.dp)
             ) {
-                Text("稳定性自检")
+                Text("Stabilization Self-check")
             }
             state.localStabilitySmokeSummary?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -193,12 +193,12 @@ internal fun CurrentModelReportCard(
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(McaIcons.Bolt, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text("当前模型体检", fontWeight = FontWeight.Bold)
+                Text("Current model medical examination", fontWeight = FontWeight.Bold)
             }
-            Text(shortName(loadedModelName) ?: "尚未加载模型", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(shortName(loadedModelName) ?: "No model loaded", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             val labels = presentation?.labels
             if (labels == null) {
-                Text("加载模型后会自动短基准；也可以手动重测。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("When the model is loaded, the baseline is automatically short; it can also be remeasured manually.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StaticStatusTag(labels.speedText)
@@ -249,27 +249,27 @@ internal fun RuntimeProfileCard(
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("运行配置与调优任务", fontWeight = FontWeight.Bold)
+                Text("Run Configuration and Optimization Tasks", fontWeight = FontWeight.Bold)
                 Text(
-                    "Profile、引擎和任务是三套独立状态；Activity 重建只查询同一任务，不会把候选误判为失败。",
+                    "There are three sets of independences for Profile, engines and missions; Activity reconstruction only asks for the same task and does not miscalculate the candidate as a failure.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
             RuntimeStatusLine(
-                label = "当前 Profile",
+                label = "Current Profile",
                 value = buildString {
-                    append(shortIdentifier(state.profileId) ?: "尚未建立")
+                    append(shortIdentifier(state.profileId) ?: "Not established")
                     state.revision?.let { append(" · r$it") }
                 }
             )
             RuntimeStatusLine(
-                label = "记录 / 验证",
+                label = "Record / Validation",
                 value = "${state.profileRecordState.label} · ${state.verification.label}"
             )
             RuntimeStatusLine(
-                label = "引擎 / 任务",
+                label = "Engine/ Job",
                 value = "${state.engineLifecycle.label} · ${jobState.label}"
             )
 
@@ -280,7 +280,7 @@ internal fun RuntimeProfileCard(
                     shape = RoundedCornerShape(6.dp)
                 ) {
                     Text(
-                        "模型执行参数已变化，需要应用候选并重新加载。助手或会话的生成参数不会触发重载。",
+                        "Model execution parameters have changed and need to be applied and reloaded. The generating parameters for an assistant or session do not trigger a load.",
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer
@@ -290,9 +290,9 @@ internal fun RuntimeProfileCard(
 
             pending?.let { value ->
                 RuntimeStatusLine(
-                    label = "待应用候选",
+                    label = "Candidates to be applied",
                     value = buildString {
-                        append(shortIdentifier(value.profileId) ?: "已暂存")
+                        append(shortIdentifier(value.profileId) ?: "Suspended")
                         value.revision?.let { append(" · r$it") }
                         value.summary?.takeIf(String::isNotBlank)?.let { append(" · $it") }
                     }
@@ -300,9 +300,9 @@ internal fun RuntimeProfileCard(
             }
             rollback?.takeIf { it.available }?.let { value ->
                 RuntimeStatusLine(
-                    label = "回滚目标",
+                    label = "Rollback Target",
                     value = buildString {
-                        append(shortIdentifier(value.targetProfileId) ?: "上一个稳定配置")
+                        append(shortIdentifier(value.targetProfileId) ?: "Previous Stable Configuration")
                         value.targetRevision?.let { append(" · r$it") }
                         value.summary?.takeIf(String::isNotBlank)?.let { append(" · $it") }
                     }
@@ -315,7 +315,7 @@ internal fun RuntimeProfileCard(
                     Text(
                         buildString {
                             append(state.phase?.takeIf(String::isNotBlank) ?: jobState.label)
-                            state.etaSeconds?.takeIf { it >= 0L }?.let { append(" · 预计剩余 ${formatEta(it)}") }
+                            state.etaSeconds?.takeIf { it >= 0L }?.let { append(" · • Projected surplus ${formatEta(it)}") }
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium
@@ -327,9 +327,9 @@ internal fun RuntimeProfileCard(
                         )
                         Text(
                             buildString {
-                                append("候选 ${progress.completed.coerceIn(0, progress.total)}/${progress.total}")
+                                append("Candidates ${progress.completed.coerceIn(0, progress.total)}/${progress.total}")
                                 progress.currentCandidate?.takeIf(String::isNotBlank)?.let { append(" · $it") }
-                                append(" · 通过 ${progress.passed} · 拒绝 ${progress.rejected}")
+                                append(" • Adoption ${progress.passed} :: Rejection ${progress.rejected}")
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -339,7 +339,7 @@ internal fun RuntimeProfileCard(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                Text("调优模式", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
+                Text("Modified Mode", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     AgentTuningMode.entries.forEach { mode ->
                         McaChip(
@@ -357,9 +357,9 @@ internal fun RuntimeProfileCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("通过后自动应用", style = MaterialTheme.typography.bodyMedium)
+                        Text("Auto-Application After Adoption", style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            "默认关闭；关闭时先暂存候选，再由你点击“应用并重载”。",
+                            "Default closes; you click \" Apply and Reload \" before temporarily saving the candidate when closing.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -367,7 +367,7 @@ internal fun RuntimeProfileCard(
                     McaSwitch(
                         checked = autoApply,
                         onCheckedChange = { autoApply = it },
-                        contentDescription = "通过后自动应用",
+                        contentDescription = "Auto-Application After Adoption",
                         enabled = !jobState.isActive && !state.isBusy
                     )
                 }
@@ -380,7 +380,7 @@ internal fun RuntimeProfileCard(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("开始调优")
+                    Text("Start the modulation")
                 }
                 McaButton(style = McaButtonStyle.Outlined,
                     onClick = { onPauseTuning?.invoke() },
@@ -389,7 +389,7 @@ internal fun RuntimeProfileCard(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("暂停")
+                    Text("Pause")
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -400,7 +400,7 @@ internal fun RuntimeProfileCard(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("续跑")
+                    Text("Keep running")
                 }
                 McaButton(style = McaButtonStyle.Outlined,
                     onClick = { onCancelTuning?.invoke() },
@@ -409,7 +409,7 @@ internal fun RuntimeProfileCard(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text(if (jobState == AgentTuningJobState.CANCELING) "取消中" else "取消任务")
+                    Text(if (jobState == AgentTuningJobState.CANCELING) "Canceling" else "Cancel task")
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -422,7 +422,7 @@ internal fun RuntimeProfileCard(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("应用并重载")
+                    Text("Apply & & Reload")
                 }
                 McaButton(style = McaButtonStyle.Outlined,
                     onClick = { onDiscardPendingProfile?.invoke() },
@@ -430,7 +430,7 @@ internal fun RuntimeProfileCard(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("撤销修改")
+                    Text("Undo Changes")
                 }
             }
             McaButton(style = McaButtonStyle.Outlined,
@@ -439,20 +439,20 @@ internal fun RuntimeProfileCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(8.dp)
             ) {
-                Text("回滚稳定配置")
+                Text("Roll back to stabilization configuration")
             }
             McaButton(style = McaButtonStyle.Text,
                 onClick = { onQueryTuningJob?.invoke() },
                 enabled = onQueryTuningJob != null,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("查询任务状态")
+                Text("Query Task Status")
             }
             Text(
                 if (controlsConnected) {
-                    "模型忙碌时仍可查询或取消任务；会改变模型生命周期的操作会等待安全边界。"
+                    "Models can still be searched or cancelled while they are busy; operations that change the model ' s life cycle await a secure boundary."
                 } else {
-                    "任务控制面尚未接入；状态字段与操作入口已保留，接入后无需改动页面结构。"
+                    "The task control is not yet accessible; the status field and the operational portal have been maintained and access will not require changes to the page structure."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -497,9 +497,9 @@ internal fun recommendationCardUi(recommendation: AgentRecommendation): Recommen
     RecommendationCardUi(
         riskLabel = recommendation.risk.name,
         explanation = recommendation.explanation,
-        contextText = "上下文 ${recommendation.tuningPlan.nCtx}",
-        threadsText = "线程 ${recommendation.tuningPlan.nThreads}",
-        replyText = "回复 ${recommendation.tuningPlan.nPredict}",
+        contextText = "Context ${recommendation.tuningPlan.nCtx}",
+        threadsText = "Thread ${recommendation.tuningPlan.nThreads}",
+        replyText = "Reply ${recommendation.tuningPlan.nPredict}",
         reason = recommendation.tuningPlan.reason
     )
 
@@ -515,9 +515,9 @@ internal data class CandidateCardUi(
 internal fun candidateCardUi(candidate: AgentCandidate): CandidateCardUi =
     CandidateCardUi(
         modelId = candidate.model.id,
-        title = shortName(candidate.model.displayName) ?: "候选模型",
-        specification = "${sourceText(candidate.model.source)} · ${candidate.model.parametersB ?: "?"}B · ${candidate.model.quant ?: "未知量化"} · 匹配 ${candidate.score}",
-        expectation = "预计 ${candidate.expectedDecodeTpsRange} · ${candidate.memoryRisk}",
+        title = shortName(candidate.model.displayName) ?: "Candidate Model",
+        specification = "${sourceText(candidate.model.source)} · ${candidate.model.parametersB ?: "?"}B · ${candidate.model.quant ?: "Unknown Quantitative"} :: Matching ${candidate.score}",
+        expectation = "Projected ${candidate.expectedDecodeTpsRange} · ${candidate.memoryRisk}",
         reason = candidate.reason
     )
 
@@ -540,7 +540,7 @@ internal fun RecommendationCard(
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(McaIcons.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text("推荐参数", fontWeight = FontWeight.Bold)
+                    Text("Recommended parameters", fontWeight = FontWeight.Bold)
                 }
                 RiskBadge(ui.riskLabel)
             }
@@ -558,7 +558,7 @@ internal fun RecommendationCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(8.dp)
             ) {
-                Text("应用参数")
+                Text("Apply Parameter")
             }
         }
     }
@@ -623,7 +623,7 @@ private fun RiskBadge(label: String) {
         shape = RoundedCornerShape(6.dp)
     ) {
         Text(
-            "风险 ${riskText(label)}",
+            "Risk ${riskText(label)}",
             modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
@@ -659,21 +659,21 @@ private fun shortIdentifier(value: String?): String? =
     }
 
 private fun formatEta(seconds: Long): String = when {
-    seconds >= 3600L -> "${seconds / 3600L}小时${(seconds % 3600L) / 60L}分"
-    seconds >= 60L -> "${seconds / 60L}分${seconds % 60L}秒"
-    else -> "${seconds}秒"
+    seconds >= 3600L -> "${seconds / 3600L} hours ${(seconds % 3600L) / 60L} min"
+    seconds >= 60L -> "${seconds / 60L} min ${seconds % 60L} sec"
+    else -> "${seconds} sec"
 }
 
 private fun riskText(label: String): String = when (label.lowercase()) {
-    "low" -> "低"
-    "medium" -> "中"
-    "high" -> "高"
-    "blocked" -> "阻止"
-    else -> "未知"
+    "low" -> "Low"
+    "medium" -> "Medium"
+    "high" -> "High"
+    "blocked" -> "Stop"
+    else -> "Unknown"
 }
 
 private fun sourceText(source: String): String = when (source.lowercase()) {
-    "local" -> "本机"
-    "modelscope" -> "魔塔"
-    else -> source.ifBlank { "未知来源" }
+    "local" -> "On device"
+    "modelscope" -> "ModelScope"
+    else -> source.ifBlank { "Unknown source" }
 }

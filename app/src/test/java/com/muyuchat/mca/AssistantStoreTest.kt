@@ -117,9 +117,9 @@ class AssistantStoreTest {
 
         assertEquals("旅途记录员", assistant.name)
         assertEquals("community", assistant.tag)
-        assertTrue(assistant.systemPrompt.contains("角色描述"))
+        assertTrue(assistant.systemPrompt.contains("Character description"))
         assertTrue(assistant.systemPrompt.contains("旅行照片"))
-        assertTrue(assistant.systemPrompt.contains("示例对话"))
+        assertTrue(assistant.systemPrompt.contains("Example dialogue"))
         assertFalse(assistant.systemPrompt.contains("null"))
     }
 

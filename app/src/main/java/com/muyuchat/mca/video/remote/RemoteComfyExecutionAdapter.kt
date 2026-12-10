@@ -70,23 +70,23 @@ class RemoteComfyExecutionAdapter(
         if (stoppedRequests.remove(requestId)) return VideoExecutionOutcome.Stopped
 
         val binding = request.remoteBinding
-            ?: return failed(VideoErrorCode.INPUT_INVALID, "缺少显式远端 endpoint binding")
+            ?: return failed(VideoErrorCode.INPUT_INVALID, "Missing visible remote endpoint binding")
         val raw = request.document.rawSourceRef
         if (raw == null || raw.isBlank()) {
             return failed(
                 VideoErrorCode.WORKFLOW_UNSUPPORTED_NODE,
-                "该修订没有保存 ComfyUI API-format 原始图，不能提交到远端",
+                "This revision does not save the ComfyUI API-format original map and cannot be submitted to a remote end",
             )
         }
         val endpoint = try {
             RemoteComfyEndpoint.parse(binding)
         } catch (error: RemoteComfyConfigException) {
-            return failed(VideoErrorCode.INPUT_INVALID, error.message ?: "远端 endpoint 无效")
+            return failed(VideoErrorCode.INPUT_INVALID, error.message ?: "Remote endpoint invalid")
         }
         val workflow = try {
             withContext(Dispatchers.IO) { RemoteComfyWorkflow.parse(raw) }
         } catch (error: RemoteComfyWorkflowException) {
-            return failed(error.code, error.message ?: "远端工作流无效")
+            return failed(error.code, error.message ?: "Remote Workstream Invalid")
         }
 
         val clientId = UUID.randomUUID().toString()
@@ -113,7 +113,7 @@ class RemoteComfyExecutionAdapter(
             val body = try {
                 withContext(Dispatchers.IO) { RemoteComfyWorkflow.promptBody(workflow, clientId) }
             } catch (error: RemoteComfyWorkflowException) {
-                return failed(error.code, error.message ?: "远端提交体无效")
+                return failed(error.code, error.message ?: "Remote submission invalid")
             }
             if (stoppedRequests.contains(requestId)) return VideoExecutionOutcome.Stopped
 
@@ -151,12 +151,12 @@ class RemoteComfyExecutionAdapter(
         } catch (error: RemoteComfyRedirectException) {
             return failed(
                 VideoErrorCode.REMOTE_AUTH_FAILED,
-                "远端返回重定向（HTTP ${error.statusCode}），已拒绝",
+                "Remote Return Redirection (HTTP ${error.statusCode}), rejected",
             )
         } catch (error: RemoteComfyAuthException) {
             return failed(
                 VideoErrorCode.REMOTE_AUTH_FAILED,
-                "远端认证失败（HTTP ${error.statusCode}）",
+                "Remote authentication failed (HTTP) ${error.statusCode} ）",
             )
         } catch (error: RemoteComfyStatusException) {
             return submissionStatusFailure(error.statusCode)
@@ -164,13 +164,13 @@ class RemoteComfyExecutionAdapter(
             return if (submitted && promptId == null) {
                 failed(VideoErrorCode.REMOTE_UNKNOWN, UNKNOWN_SUBMIT_DETAIL)
             } else {
-                failed(VideoErrorCode.INPUT_TOO_LARGE, error.message ?: "远端请求超过上限")
+                failed(VideoErrorCode.INPUT_TOO_LARGE, error.message ?: "Remote request exceeding limit")
             }
         } catch (error: RemoteComfyProtocolException) {
             return if (submitted && promptId == null) {
                 failed(VideoErrorCode.REMOTE_UNKNOWN, UNKNOWN_SUBMIT_DETAIL)
             } else {
-                failed(VideoErrorCode.MEDIA_VERIFY_FAILED, error.message ?: "远端响应无效")
+                failed(VideoErrorCode.MEDIA_VERIFY_FAILED, error.message ?: "Remote response invalid.")
             }
         } catch (error: SocketTimeoutException) {
             if (stoppedRequests.contains(requestId)) {
@@ -179,7 +179,7 @@ class RemoteComfyExecutionAdapter(
             return if (submitted && promptId == null) {
                 failed(VideoErrorCode.REMOTE_UNKNOWN, UNKNOWN_SUBMIT_DETAIL)
             } else {
-                failed(VideoErrorCode.REMOTE_TIMEOUT, "远端请求超时")
+                failed(VideoErrorCode.REMOTE_TIMEOUT, "Remote request timeout")
             }
         } catch (error: IOException) {
             if (stoppedRequests.contains(requestId)) {
@@ -188,18 +188,18 @@ class RemoteComfyExecutionAdapter(
             return if (submitted && promptId == null) {
                 failed(VideoErrorCode.REMOTE_UNKNOWN, UNKNOWN_SUBMIT_DETAIL)
             } else {
-                failed(VideoErrorCode.REMOTE_UNKNOWN, "远端连接失败，状态未知")
+                failed(VideoErrorCode.REMOTE_UNKNOWN, "Remote connection failed, state unknown")
             }
         } catch (error: Exception) {
             if (stoppedRequests.contains(requestId)) {
                 return cancellation.stopAfterSubmit(requestId, endpoint, promptId)
             }
             return if (promptId != null) {
-                failed(VideoErrorCode.REMOTE_UNKNOWN, "远端任务状态未知，需对账")
+                failed(VideoErrorCode.REMOTE_UNKNOWN, "The remote task is unknown and reconciliation is required")
             } else {
                 failed(
                     VideoErrorCode.NATIVE_EXECUTION_FAILED,
-                    "远端执行失败（${error.javaClass.simpleName}）",
+                    "Remote execution failed (%1) ${error.javaClass.simpleName} ）",
                 )
             }
         } finally {
@@ -225,7 +225,7 @@ class RemoteComfyExecutionAdapter(
         } catch (error: RemoteComfyConfigException) {
             return VideoRemoteProbeResult.Failed(
                 VideoErrorCode.INPUT_INVALID,
-                error.message ?: "远端 endpoint 无效",
+                error.message ?: "Remote endpoint invalid",
             )
         }
         val requestId = "probe-${UUID.randomUUID()}"
@@ -244,46 +244,46 @@ class RemoteComfyExecutionAdapter(
                 401, 403 -> VideoRemoteProbeResult.AuthFailed
                 else -> VideoRemoteProbeResult.Failed(
                     VideoErrorCode.REMOTE_AUTH_FAILED,
-                    "远端探测返回 HTTP $status",
+                    "Remotely detected returns HTTP ${status}",
                 )
             }
         } catch (error: RemoteComfyRedirectException) {
             VideoRemoteProbeResult.Failed(
                 VideoErrorCode.REMOTE_AUTH_FAILED,
-                "远端探测返回重定向（HTTP ${error.statusCode}），已拒绝",
+                "Remotely detected return redirection (HTTP ${error.statusCode}) denied",
             )
         } catch (error: RemoteComfyLimitException) {
             VideoRemoteProbeResult.Failed(
                 VideoErrorCode.REMOTE_AUTH_FAILED,
-                "远端探测响应超过 4 MiB 上限",
+                "Remote detection response exceeding the 4 MiB limit",
             )
         } catch (error: RemoteComfyAuthException) {
             VideoRemoteProbeResult.AuthFailed
         } catch (error: SocketTimeoutException) {
-            VideoRemoteProbeResult.Failed(VideoErrorCode.REMOTE_TIMEOUT, "远端探测超时")
+            VideoRemoteProbeResult.Failed(VideoErrorCode.REMOTE_TIMEOUT, "Remote detection timeout")
         } catch (error: IOException) {
-            VideoRemoteProbeResult.Failed(VideoErrorCode.REMOTE_TIMEOUT, "远端探测无法连接")
+            VideoRemoteProbeResult.Failed(VideoErrorCode.REMOTE_TIMEOUT, "Remote detection is not connected.")
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            VideoRemoteProbeResult.Failed(VideoErrorCode.REMOTE_TIMEOUT, "远端探测失败")
+            VideoRemoteProbeResult.Failed(VideoErrorCode.REMOTE_TIMEOUT, "Remote detection failed")
         }
     }
 
     private fun submissionStatusFailure(statusCode: Int): VideoExecutionOutcome.Failed = when {
         statusCode == 401 || statusCode == 403 -> failed(
             VideoErrorCode.REMOTE_AUTH_FAILED,
-            "远端认证失败（HTTP $statusCode）",
+            "Remote authentication failed (HTTP) ${statusCode} ）",
         )
 
         statusCode in 400..499 -> failed(
             VideoErrorCode.INPUT_INVALID,
-            "远端拒绝了提交（HTTP $statusCode）",
+            "Remotely refused (HTTP) ${statusCode} ）",
         )
 
         else -> failed(
             VideoErrorCode.NATIVE_EXECUTION_FAILED,
-            "远端提交失败（HTTP $statusCode）",
+            "Remote surrender failed (HTTP) ${statusCode} ）",
         )
     }
 
@@ -342,7 +342,7 @@ class RemoteComfyExecutionAdapter(
         private const val PROBE_TIMEOUT_MS = 5_000L
         private const val SUBMIT_TIMEOUT_MS = 60_000L
         private const val MAX_WS_MESSAGE_CHARS = 1024 * 1024
-        private const val UNKNOWN_SUBMIT_DETAIL = "提交结果未知，需对账"
+        private const val UNKNOWN_SUBMIT_DETAIL = "Submission results are not known and reconciliation is required"
 
         fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
             .followRedirects(false)

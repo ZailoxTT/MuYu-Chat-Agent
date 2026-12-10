@@ -28,14 +28,14 @@ suspend fun extractResumableModelZip(
         val buffer = ByteArray(64 * 1024)
         while (entries.hasMoreElements()) {
             currentCoroutineContext().ensureActive()
-            if (++count > maxEntries) throw IOException("模型包文件数量超过限制。")
+            if (++count > maxEntries) throw IOException("The model bundle contains too many files.")
             val entry = entries.nextElement()
             val path = entry.name.replace('\\', '/')
-            require(!path.startsWith('/') && !Regex("^[A-Za-z]:").containsMatchIn(path)) { "模型 ZIP 包含不安全路径：${entry.name}" }
+            require(!path.startsWith('/') && !Regex("^[A-Za-z]:").containsMatchIn(path)) { "The model ZIP contains an unsafe path: ${entry.name}" }
             val target = File(root, path).canonicalFile
-            require(target.toPath().startsWith(root.toPath()) && target != root) { "模型 ZIP 包含不安全路径：${entry.name}" }
+            require(target.toPath().startsWith(root.toPath()) && target != root) { "The model ZIP contains an unsafe path: ${entry.name}" }
             if (entry.isDirectory) { target.mkdirs(); continue }
-            require(entry.size >= 0 && entry.size <= maxEntryBytes && entry.size <= maxExpandedBytes - total) { "模型包展开大小超过限制。" }
+            require(entry.size >= 0 && entry.size <= maxEntryBytes && entry.size <= maxExpandedBytes - total) { "The extracted model bundle exceeds the size limit." }
             total += entry.size
             if (shouldSkipTarget(target)) continue
             if (target.isFile && target.length() == entry.size && crc32(target, buffer) == entry.crc) continue
@@ -51,7 +51,7 @@ suspend fun extractResumableModelZip(
                         currentCoroutineContext().ensureActive()
                         val read = input.read(buffer)
                         if (read < 0) break
-                        require(read.toLong() <= entry.size - written) { "模型包条目超出声明大小：${entry.name}" }
+                        require(read.toLong() <= entry.size - written) { "Model bundle entry exceeds the declared size: ${entry.name}" }
                         if (written >= nextSpaceCheck) {
                             storageBudget.requireAvailable(partial, minOf(1024L * 1024, entry.size - written))
                             nextSpaceCheck = written + 1024L * 1024
@@ -61,7 +61,7 @@ suspend fun extractResumableModelZip(
                     output.fd.sync()
                 }
             }
-            require(written == entry.size && crc.value == entry.crc) { "模型包条目校验失败：${entry.name}" }
+            require(written == entry.size && crc.value == entry.crc) { "Model bundle entry failed verification: ${entry.name}" }
             Files.move(partial.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
         }
     }

@@ -129,7 +129,7 @@ internal data class RemoteComfyEndpoint(
 
     fun postJsonRequest(body: ByteArray, vararg segments: String): Request {
         if (body.size > REMOTE_MAX_REQUEST_BODY_BYTES) {
-            throw RemoteComfyLimitException("远端请求体超过 4 MiB 上限")
+            throw RemoteComfyLimitException("Remote request exceeding the 4MiB limit")
         }
         return Request.Builder()
             .url(requestUrl(*segments))
@@ -146,34 +146,34 @@ internal data class RemoteComfyEndpoint(
         fun parse(binding: VideoRemoteEndpointBinding): RemoteComfyEndpoint {
             val raw = binding.baseUrl
             if (raw.isEmpty() || raw.length > MAX_URL_CHARS) {
-                throw RemoteComfyConfigException("远端 endpoint 长度无效")
+                throw RemoteComfyConfigException("Remote endpoint not valid")
             }
             if (raw.any { it.isWhitespace() || it.isISOControl() }) {
-                throw RemoteComfyConfigException("远端 endpoint 不能包含空白或控制字符")
+                throw RemoteComfyConfigException("Remote endpoint cannot contain blanks or control characters")
             }
             if (raw.contains('#') || raw.contains('?')) {
-                throw RemoteComfyConfigException("远端 endpoint 不允许包含 query 或 fragment")
+                throw RemoteComfyConfigException("Remote endpoint does not allow inclusion of query or fragment")
             }
             val authority = raw.substringAfter("://", "").substringBefore('/')
             if (authority.contains('@')) {
-                throw RemoteComfyConfigException("远端 endpoint 不允许包含 userinfo")
+                throw RemoteComfyConfigException("Remote endpoint does not allow inclusion of userinfo")
             }
             val parsed = try {
                 raw.toHttpUrl()
             } catch (_: IllegalArgumentException) {
-                throw RemoteComfyConfigException("远端 endpoint 不是合法的 http/https URL")
+                throw RemoteComfyConfigException("Remote Endpoint is not a valid http/https URL")
             }
             if (parsed.scheme != "http" && parsed.scheme != "https") {
-                throw RemoteComfyConfigException("远端 endpoint 只允许 http/https")
+                throw RemoteComfyConfigException("Remote Endpoint allows only https/https")
             }
             if (parsed.host.isEmpty()) {
-                throw RemoteComfyConfigException("远端 endpoint 缺少 host")
+                throw RemoteComfyConfigException("Remote endpoint missing host")
             }
             if (parsed.username.isNotEmpty() || parsed.password.isNotEmpty()) {
-                throw RemoteComfyConfigException("远端 endpoint 不允许包含 userinfo")
+                throw RemoteComfyConfigException("Remote endpoint does not allow inclusion of userinfo")
             }
             if (parsed.query != null || parsed.fragment != null) {
-                throw RemoteComfyConfigException("远端 endpoint 不允许包含 query 或 fragment")
+                throw RemoteComfyConfigException("Remote endpoint does not allow inclusion of query or fragment")
             }
             val key = validateApiKey(binding.apiKey)
             val normalizedPath = parsed.encodedPath.trimEnd('/')
@@ -185,7 +185,7 @@ internal data class RemoteComfyEndpoint(
                 .toString()
                 .trimEnd('/')
             if (normalized.isEmpty()) {
-                throw RemoteComfyConfigException("远端 endpoint 规范化失败")
+                throw RemoteComfyConfigException("Remote Endpoint Normalization Failed")
             }
             return RemoteComfyEndpoint(
                 endpointId = binding.endpointId,
@@ -198,7 +198,7 @@ internal data class RemoteComfyEndpoint(
         private fun validateApiKey(raw: String?): String? {
             if (raw == null || raw.isBlank()) return null
             if (raw.length > MAX_KEY_CHARS || raw.any { it.isISOControl() }) {
-                throw RemoteComfyConfigException("远端凭据格式无效")
+                throw RemoteComfyConfigException("Invalid remote certificate format")
             }
             return raw
         }
@@ -297,9 +297,9 @@ internal class RemoteComfyHttp(baseClient: OkHttpClient) {
             if (isRedirectStatus(response.code)) throw RemoteComfyRedirectException(response.code)
             if (response.code == 401 || response.code == 403) throw RemoteComfyAuthException(response.code)
             if (response.code != 200) throw RemoteComfyStatusException(response.code)
-            val body = response.body ?: throw RemoteComfyProtocolException("远端输出为空")
+            val body = response.body ?: throw RemoteComfyProtocolException("Remote output is empty")
             if (body.contentLength() > maxBytes) {
-                throw RemoteComfyLimitException("远端输出超过 512 MiB 上限")
+                throw RemoteComfyLimitException("Remote output exceeding the 512 MiB limit")
             }
             var total = 0L
             FileOutputStream(target).use { output ->
@@ -310,7 +310,7 @@ internal class RemoteComfyHttp(baseClient: OkHttpClient) {
                         if (read < 0) break
                         total += read
                         if (total > maxBytes) {
-                            throw RemoteComfyLimitException("远端输出超过 512 MiB 上限")
+                            throw RemoteComfyLimitException("Remote output exceeding the 512 MiB limit")
                         }
                         output.write(buffer, 0, read)
                     }
@@ -329,15 +329,15 @@ internal class RemoteComfyHttp(baseClient: OkHttpClient) {
 
     private fun readJsonResponse(response: Response, maxBytes: Long): RemoteComfyJsonResponse {
         requireJsonStatus(response)
-        val body = response.body ?: throw RemoteComfyProtocolException("远端返回了空响应")
+        val body = response.body ?: throw RemoteComfyProtocolException("Long-range response returned empty.")
         if (body.contentLength() > maxBytes) {
-            throw RemoteComfyLimitException("远端响应超过 4 MiB 上限")
+            throw RemoteComfyLimitException("A remote response exceeding the 4 MiB limit")
         }
         val bytes = readBounded(body.byteStream(), maxBytes)
         val json = try {
             JSONObject(String(bytes, Charsets.UTF_8))
         } catch (_: Exception) {
-            throw RemoteComfyProtocolException("远端返回了无法解析的 JSON")
+            throw RemoteComfyProtocolException("Remotely returned undeconstructable JSON")
         }
         return RemoteComfyJsonResponse(response.code, json)
     }
@@ -370,7 +370,7 @@ internal class RemoteComfyHttp(baseClient: OkHttpClient) {
  * output would silently turn an over-limit answer into a "valid" one.
  */
 internal fun readBounded(input: InputStream, maxBytes: Long): ByteArray {
-    if (maxBytes <= 0L) throw RemoteComfyLimitException("远端响应超过上限")
+    if (maxBytes <= 0L) throw RemoteComfyLimitException("Remote response exceeded limit")
     val output = ByteArrayOutputStream(minOf(maxBytes, 64L * 1024L).toInt())
     val buffer = ByteArray(16 * 1024)
     var total = 0L
@@ -379,7 +379,7 @@ internal fun readBounded(input: InputStream, maxBytes: Long): ByteArray {
         if (read < 0) break
         total += read
         if (total > maxBytes) {
-            throw RemoteComfyLimitException("远端响应超过上限")
+            throw RemoteComfyLimitException("Remote response exceeded limit")
         }
         output.write(buffer, 0, read)
     }

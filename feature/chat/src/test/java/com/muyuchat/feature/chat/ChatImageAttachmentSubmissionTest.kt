@@ -14,7 +14,8 @@ class ChatImageAttachmentSubmissionTest {
 【上传图片：photo-a.jpg】
 content://picker/images/a
 
-【上传图片：photo-b.jpg】
+【Attached image: photo-b.jpg】
+Description: Same image from another picker
 content://picker/duplicate"""
         val normalized = deduplicateChatImageAttachmentMarkers(input) { uri ->
             when (uri) {

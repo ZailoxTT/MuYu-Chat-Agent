@@ -82,8 +82,8 @@ class AgentWorkspaceRouteTest {
             }
         }
         waitForText("开始一个 Agent 任务")
-        composeRule.onNodeWithText("开始一个 Agent 任务").assertIsDisplayed()
-        composeRule.onNodeWithText("描述目标，Agent 会规划步骤并在本机执行。")
+        composeRule.onNodeWithText("Start an Agent job").assertIsDisplayed()
+        composeRule.onNodeWithText("Describe the target, Agent will plan the steps and execute them on this plane.")
             .assertIsDisplayed()
         composeRule.onNodeWithTag("agent.composer").assertIsDisplayed()
         composeRule.onNodeWithTag("agent.composer.input").assertIsDisplayed()
@@ -91,7 +91,7 @@ class AgentWorkspaceRouteTest {
         composeRule.onNodeWithTag("agent.send").assertIsDisplayed()
         composeRule.onNodeWithTag("agent.send").assertIsNotEnabled()
         // One leading control, matching the Chat page; the Chat exit lives in the drawer footer.
-        composeRule.onNodeWithContentDescription("打开任务与工具抽屉").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Open Tasks and Tools drawers").assertIsDisplayed()
     }
 
     @Test
@@ -138,17 +138,17 @@ class AgentWorkspaceRouteTest {
             }
         }
         waitForTag("agent.composer")
-        composeRule.onNodeWithContentDescription("网络与权限说明").performClick()
+        composeRule.onNodeWithContentDescription("Networks and Permissions Statement").performClick()
         waitForText("网络与权限")
         waitForText("切换为联网模式")
-        composeRule.onNodeWithText("切换为联网模式").assertIsDisplayed()
-        composeRule.onNodeWithText("切换为联网模式").performClick()
+        composeRule.onNodeWithText("Switch to Network Mode").assertIsDisplayed()
+        composeRule.onNodeWithText("Switch to Network Mode").performClick()
         composeRule.waitUntil(5_000L) {
             composeRule.onAllNodesWithText("网络与权限").fetchSemanticsNodes().isEmpty()
         }
-        composeRule.onNodeWithContentDescription("网络与权限说明").performClick()
+        composeRule.onNodeWithContentDescription("Networks and Permissions Statement").performClick()
         waitForText("切换为离线模式")
-        composeRule.onNodeWithText("切换为离线模式").assertIsDisplayed()
+        composeRule.onNodeWithText("Switch to Offline Mode").assertIsDisplayed()
     }
 
     @Test
@@ -170,16 +170,16 @@ class AgentWorkspaceRouteTest {
             }
         }
         waitUntilDisplayed("agent.home.task.$TEST_TASK")
-        composeRule.onNodeWithContentDescription("打开任务与工具抽屉").performClick()
+        composeRule.onNodeWithContentDescription("Open Tasks and Tools drawers").performClick()
         waitUntilDisplayed("agent.drawer.task.$TEST_TASK")
         composeRule.onNodeWithTag("agent.drawer.exit").assertIsDisplayed()
         composeRule.onNodeWithTag("agent.drawer.task.$TEST_TASK").performClick()
         waitForText("执行活动")
         waitForText("workspace.read_text")
-        composeRule.onNodeWithText("Agent 任务").assertIsDisplayed()
+        composeRule.onNodeWithText("Agent Tasks").assertIsDisplayed()
         composeRule.onNodeWithText("workspace.read_text").assertIsDisplayed()
 
-        composeRule.onNodeWithContentDescription("返回工作区").performClick()
+        composeRule.onNodeWithContentDescription("Return to work area").performClick()
         waitUntilDisplayed("agent.home.task.$TEST_TASK")
         composeRule.onNodeWithTag("agent.composer").assertIsDisplayed()
     }
@@ -203,10 +203,10 @@ class AgentWorkspaceRouteTest {
                 )
             }
         }
-        composeRule.onNodeWithText("允许一次").assertIsDisplayed()
-        composeRule.onNodeWithText("拒绝").assertIsDisplayed()
-        composeRule.onNodeWithText("覆盖变更").assertIsDisplayed()
-        composeRule.onNodeWithText("路径：artifacts/summary.md").assertIsDisplayed()
+        composeRule.onNodeWithText("Allowed once").assertIsDisplayed()
+        composeRule.onNodeWithText("Deny").assertIsDisplayed()
+        composeRule.onNodeWithText("Override changes").assertIsDisplayed()
+        composeRule.onNodeWithText("Path: artifacts/summary.md").assertIsDisplayed()
     }
 
     @Test
@@ -226,11 +226,11 @@ class AgentWorkspaceRouteTest {
         composeRule.onNodeWithTag("agent.model").performClick()
         waitUntilDisplayed("agent.model.sheet")
         waitForText("提示词协议 V1")
-        composeRule.onNodeWithText("选择模型").assertIsDisplayed()
+        composeRule.onNodeWithText("Select model").assertIsDisplayed()
         composeRule.onNodeWithTag("agent.model.section.local").assertIsDisplayed()
-        composeRule.onNodeWithText("本地模型").assertIsDisplayed()
-        composeRule.onNodeWithText("提示词协议 V1").assertIsDisplayed()
-        composeRule.onNodeWithText("离线可用").assertIsDisplayed()
+        composeRule.onNodeWithText("Local models").assertIsDisplayed()
+        composeRule.onNodeWithText("Phrasing Protocol V1").assertIsDisplayed()
+        composeRule.onNodeWithText("Offline Available").assertIsDisplayed()
     }
 
     @Test
@@ -341,7 +341,7 @@ class AgentWorkspaceRouteTest {
         }
         composeRule.onNodeWithText("workspace.list").assertIsDisplayed()
         composeRule.onNodeWithText("×3").assertIsDisplayed()
-        composeRule.onNodeWithText("不可打开").assertIsDisplayed()
+        composeRule.onNodeWithText("Do not open").assertIsDisplayed()
         assertTrue(state.detail?.artifacts?.single()?.committed == false)
     }
 

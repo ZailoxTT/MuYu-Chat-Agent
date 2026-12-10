@@ -44,7 +44,7 @@ object RuntimeOverridePolicy {
             profileId = profile.profileId,
             nThreads = minOf(profile.hotExecution.nThreads, 4).coerceAtLeast(2),
             nThreadsBatch = profile.hotExecution.nThreadsBatch?.coerceAtMost(4),
-            reason = "当前温控、电量或内存压力触发 request-scoped 线程降级"
+            reason = "Thermal, battery, or memory pressure reduced the thread count for this request"
         )
     }
 }

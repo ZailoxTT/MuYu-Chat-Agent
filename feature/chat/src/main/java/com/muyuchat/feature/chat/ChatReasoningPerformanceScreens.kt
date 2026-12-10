@@ -143,11 +143,11 @@ internal fun ReasoningPanel(
     )
     val seconds = durationMs.div(1000).coerceAtLeast(0)
     val title = if (awaitingFinalAnswer) {
-        if (seconds > 0) "正在思考（用时 ${seconds} 秒）" else "正在思考"
+        if (seconds > 0) "Thinking ${seconds} sec)" else "I'm thinking"
     } else if (seconds > 0) {
-        "已思考（用时 ${seconds} 秒）"
+        "Thinking (time spent) ${seconds} sec)"
     } else {
-        "已思考"
+        "Thinking"
     }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val shimmer = rememberReasoningShimmer(
@@ -193,7 +193,7 @@ internal fun ReasoningPanel(
             Spacer(modifier = Modifier.width(4.dp))
             Icon(
                 imageVector = McaIcons.KeyboardArrowDown,
-                contentDescription = if (expanded) "收起思考" else "展开思考",
+                contentDescription = if (expanded) "Stop thinking" else "Start thinking",
                 tint = muted,
                 modifier = Modifier
                     .size(McaIconSize.S)
@@ -232,7 +232,7 @@ internal fun ReasoningPanel(
                                 .coerceAtMost(content.length)
                         }
                     ) {
-                        Text("显示更多（${boundedContent.length}/${content.length}）")
+                        Text("Show More (${boundedContent.length}/${content.length})")
                     }
                 }
             }
@@ -262,30 +262,30 @@ internal fun PendingReasoningPanel(
     val phaseTitle = generationPhaseLabel(phase)
     val progressText = tokenProgress?.let { progress ->
         if (phase == GenerationPhase.PREPROCESS) {
-            "\u5df2\u5904\u7406 ${progress.completedTokens}/${progress.totalTokens} \u5f20\u56fe\u7247"
+            "Processed ${progress.completedTokens}/${progress.totalTokens} images"
         } else {
-            "\u5df2\u5904\u7406 ${progress.completedTokens}/${progress.totalTokens} tokens"
+            "Processed ${progress.completedTokens}/${progress.totalTokens} tokens"
         }
     }
     val persist = persistProgress?.takeIf { it.isActive }
     val persistTitle = persist?.let {
         when (it.stage) {
-            com.muyuchat.core.engine.PersistStage.ENCODING -> "\u7f13\u5b58\u7f16\u7801\u4e2d"
-            com.muyuchat.core.engine.PersistStage.WRITING -> "\u7f13\u5b58\u5e8f\u5217\u5316"
+            com.muyuchat.core.engine.PersistStage.ENCODING -> "Encoding cache"
+            com.muyuchat.core.engine.PersistStage.WRITING -> "Serializing cache"
             else -> phaseTitle
         }
     }
     val displayTitle = if (persistTitle != null) {
-        if (seconds > 0) "$persistTitle (\u5df2\u7528\u65f6 ${seconds} \u79d2)" else persistTitle
+        if (seconds > 0) "$persistTitle (elapsed ${seconds} s)" else persistTitle
     } else if (seconds > 0) {
-        "$phaseTitle (\u5df2\u7528\u65f6 ${seconds} \u79d2)"
+        "$phaseTitle (elapsed ${seconds} s)"
     } else {
         phaseTitle
     }
     val persistText = persist?.let { p ->
         val writtenMb = p.writtenBytes / 1048576.0
         val totalMb = p.totalBytes / 1048576.0
-        "\u5df2\u5199\u5165 ${"%.1f".format(writtenMb)}/${"%.1f".format(totalMb)} MB"
+        "Written ${"%.1f".format(writtenMb)}/${"%.1f".format(totalMb)} MB"
     }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val shimmer = rememberReasoningShimmer(
@@ -364,28 +364,28 @@ internal fun PendingReasoningPanel(
 @Composable
 internal fun PromptContextUsageLine(usage: PromptContextUsage) {
     val summary = buildString {
-        append("\u4fdd\u7559 ").append(usage.retainedMessageCount).append(" \u6761")
+        append("Kept ").append(usage.retainedMessageCount).append(" messages")
         if (usage.trimmedMessageCount > 0) {
-            append(" \u00b7 \u88c1\u526a ").append(usage.trimmedMessageCount).append(" \u6761")
+            append(" \u00b7 Trimmed ").append(usage.trimmedMessageCount).append(" messages")
         }
-        append(" \u00b7 \u89d2\u8272 ").append(usage.roleTokens).append(" tokens")
-        append(" \u00b7 \u4e16\u754c\u4e66 ").append(usage.worldBookTokens).append(" tokens")
-        append(" \u00b7 \u77e5\u8bc6\u5e93 ").append(usage.knowledgeTokens).append(" tokens")
+        append(" \u00b7 Character ").append(usage.roleTokens).append(" tokens")
+        append(" \u00b7 World book ").append(usage.worldBookTokens).append(" tokens")
+        append(" \u00b7 Knowledge base ").append(usage.knowledgeTokens).append(" tokens")
     }
     val retained = usage.messageRetention.filter { it.retained }
     val trimmed = usage.messageRetention.filterNot { it.retained }
     val historyDetails = buildList {
-        if (retained.isNotEmpty()) appendPromptDecision("\u4fdd\u7559", retained)
-        if (trimmed.isNotEmpty()) appendPromptDecision("\u88c1\u526a", trimmed)
+        if (retained.isNotEmpty()) appendPromptDecision("Kept", retained)
+        if (trimmed.isNotEmpty()) appendPromptDecision("Trimmed", trimmed)
     }.joinToString(" \u00b7 ")
     val sourceDetails = buildList {
-        appendIdDecision("\u4e16\u754c\u4e66\u547d\u4e2d", usage.selectedWorldBookEntryIds)
-        appendIdDecision("\u4e16\u754c\u4e66\u8df3\u8fc7", usage.skippedWorldBookEntryIds)
-        appendIdDecision("\u77e5\u8bc6\u5e93\u547d\u4e2d", usage.selectedKnowledgeChunkIds)
-        appendIdDecision("\u77e5\u8bc6\u5e93\u8df3\u8fc7", usage.skippedKnowledgeChunkIds)
+        appendIdDecision("World book matches", usage.selectedWorldBookEntryIds)
+        appendIdDecision("Skipped world book entries", usage.skippedWorldBookEntryIds)
+        appendIdDecision("Knowledge base matches", usage.selectedKnowledgeChunkIds)
+        appendIdDecision("Skipped knowledge base excerpts", usage.skippedKnowledgeChunkIds)
     }.joinToString(" \u00b7 ")
     val details = listOf(
-        "$summary \u00b7 \u603b ${usage.totalEstimatedTokens} tokens",
+        "$summary \u00b7 Total ${usage.totalEstimatedTokens} tokens",
         historyDetails,
         sourceDetails
     ).filter { it.isNotBlank() }.joinToString("\n")
@@ -394,7 +394,7 @@ internal fun PromptContextUsageLine(usage: PromptContextUsage) {
             .fillMaxWidth()
             .padding(horizontal = 18.dp, vertical = 2.dp)
             .semantics {
-                stateDescription = "\u5f53\u524d\u4e0a\u4e0b\u6587\u4f7f\u7528\u60c5\u51b5"
+                stateDescription = "Current context usage"
             },
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -445,20 +445,20 @@ private fun MutableList<String>.appendIdDecision(label: String, ids: List<String
 }
 
 private fun generationPhaseLabel(phase: GenerationPhase?): String = when (phase) {
-    GenerationPhase.LOAD -> "\u6b63\u5728\u52a0\u8f7d\u8fd0\u884c\u65f6"
-    GenerationPhase.PREPROCESS -> "\u6b63\u5728\u51c6\u5907\u56fe\u7247"
-    GenerationPhase.TOKENIZE -> "\u6b63\u5728\u5206\u8bcd"
-    GenerationPhase.PREFILL -> "\u6b63\u5728\u9884\u5904\u7406\u4e0a\u4e0b\u6587"
-    GenerationPhase.DECODE -> "\u6b63\u5728\u751f\u6210\u56de\u7b54"
-    GenerationPhase.PERSIST -> "\u6b63\u5728\u5b8c\u6210\u63a8\u7406\u6536\u5c3e"
-    null -> "\u6b63\u5728\u601d\u8003"
+    GenerationPhase.LOAD -> "Loading runtime"
+    GenerationPhase.PREPROCESS -> "Preparing images"
+    GenerationPhase.TOKENIZE -> "Tokenizing"
+    GenerationPhase.PREFILL -> "Processing context"
+    GenerationPhase.DECODE -> "Generating response"
+    GenerationPhase.PERSIST -> "Finalizing response"
+    null -> "Thinking"
 }
 
 internal fun generationPerformanceSummary(stats: RuntimeStats?): String? {
     val activeStats = stats ?: return null
     return buildList {
         activeStats.prefillTps.takeIf { it.isFinite() && it > 0.0 }?.let { rate ->
-            add("预填充 ${formatGenerationRate(rate)} token/s")
+            add("Prefill ${formatGenerationRate(rate)} token/s")
         }
         activeStats.effectivePromptTps
             .takeIf {
@@ -467,10 +467,10 @@ internal fun generationPerformanceSummary(stats: RuntimeStats?): String? {
                     it > activeStats.prefillTps * 1.05
             }
             ?.let { rate ->
-                add("缓存有效 ${formatGenerationRate(rate)} token/s")
+                add("Cache is active ${formatGenerationRate(rate)} token/s")
             }
         activeStats.decodeTps.takeIf { it.isFinite() && it > 0.0 }?.let { rate ->
-            add("输出 ${formatGenerationRate(rate)} token/s")
+            add("Output ${formatGenerationRate(rate)} token/s")
         }
     }.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
@@ -501,17 +501,17 @@ internal fun cacheEvidenceLabel(stats: RuntimeStats): String? {
         ?.takeUnless { it in setOf("not_attempted", "model_unloaded") }
     return when {
         stats.persistentPrefixCacheHit && stats.cacheReuseReason == "persistent_session_hit" ->
-            "会话快照命中 · 复用 ${stats.persistentPrefixCacheTokens} tokens"
+            "The session is on the hit. Re-use ${stats.persistentPrefixCacheTokens} tokens"
         persistentReason == "session_state_saved" ->
-            "会话快照已保存 · ${stats.persistentPrefixCacheTokens} tokens"
+            "Session snapshot saved ${stats.persistentPrefixCacheTokens} tokens"
         stats.persistentPrefixCacheHit ->
-            "\u56fa\u5b9a\u524d\u7f00\u7f13\u5b58\u547d\u4e2d \u00b7 \u590d\u7528 ${stats.persistentPrefixCacheTokens} tokens"
-        persistentReason?.startsWith("session_") == true -> "会话快照未命中 · $persistentReason"
-        persistentReason != null -> "\u56fa\u5b9a\u524d\u7f00\u7f13\u5b58\u672a\u547d\u4e2d \u00b7 $persistentReason"
-        stats.cacheReuseReason == "unknown" -> "上下文 KV：未知"
-        stats.cacheReuseHit -> "\u4e0a\u4e0b\u6587 KV \u547d\u4e2d \u00b7 \u590d\u7528 ${stats.cacheReusedTokens} tokens"
-        stats.cacheReusedTokens > 0 -> "\u4e0a\u4e0b\u6587 KV \u590d\u7528 ${stats.cacheReusedTokens} tokens"
-        inMemoryReason != null -> "\u4e0a\u4e0b\u6587 KV \u672a\u547d\u4e2d \u00b7 $inMemoryReason"
+            "Persistent prefix cache hit \u00b7 Reused ${stats.persistentPrefixCacheTokens} tokens"
+        persistentReason?.startsWith("session_") == true -> "The session was short-shot $persistentReason"
+        persistentReason != null -> "Persistent prefix cache miss \u00b7 $persistentReason"
+        stats.cacheReuseReason == "unknown" -> "Context KV: Unknown"
+        stats.cacheReuseHit -> "Context KV cache hit \u00b7 Reused ${stats.cacheReusedTokens} tokens"
+        stats.cacheReusedTokens > 0 -> "Context KV cache reuse ${stats.cacheReusedTokens} tokens"
+        inMemoryReason != null -> "Context KV cache miss \u00b7 $inMemoryReason"
         else -> null
     }
 }
@@ -528,6 +528,6 @@ internal fun ChatUiState.modelHeaderSubtitle(): String {
         selectedModelRuntimeLabel?.takeIf { it.isNotBlank() },
         generationPerformanceSummary(stats).takeIf { hasReadyLocalModelForHeader() }
     ).joinToString(" · ").ifBlank {
-        if (selectedModelIsCloud && selectedModelName != null) "云端 API" else "待加载 · 点击选择模型"
+        if (selectedModelIsCloud && selectedModelName != null) "Cloud API" else "No model loaded · Tap to select a model"
     }
 }

@@ -30,8 +30,8 @@ fun buildWebSearchPlan(
     researchMode: WebSearchResearchMode = WebSearchResearchMode.AUTO
 ): WebSearchPlan {
     val cleanInput = rawInput
-        .replace(Regex("""【上传文件：[^】]+】"""), " ")
-        .replace(Regex("""【上传图片：[^】]+】"""), " ")
+        .replace(attachmentFileHeader, " ")
+        .replace(attachmentImageHeader, " ")
         .lineSequence()
         .filterNot { it.trim().startsWith("content://") || it.trim().startsWith("file://") }
         .joinToString(" ")
@@ -57,7 +57,7 @@ fun buildWebSearchPlan(
     ).let { reasons ->
         when {
             researchMode == WebSearchResearchMode.DEEP && question.isNotBlank() ->
-                (reasons + "研究模式为深度研究，已启用多源综合").distinct()
+                (reasons + "Research mode is in-depth, multi-source synthesis enabled").distinct()
             usesResearchPlan ->
                 (reasons + "包含研究、评测、方案或多源综合线索").distinct()
             researchMode == WebSearchResearchMode.OFF && question.containsAnySearchHint(researchSearchHints) ->

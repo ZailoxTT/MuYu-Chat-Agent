@@ -206,7 +206,7 @@ class McaLoopbackServer(
                 return
             }
             if (!isPublicRoute(method, path) && !isAuthorized(headers)) {
-                writeError(client, "401 Unauthorized", "unauthorized", "API Key 不正确或缺失。")
+                writeError(client, "401 Unauthorized", "unauthorized", "API key is missing or incorrect.")
                 return
             }
             when {
@@ -281,7 +281,7 @@ class McaLoopbackServer(
                         is PreparedGenerationRequest.Rejected -> writePreflightRejection(client, prepared)
                     }
                 }
-                else -> writeError(client, "404 Not Found", "not_found", "接口不存在：$path")
+                else -> writeError(client, "404 Not Found", "not_found", "Endpoint not found: $path")
             }
         }
     }

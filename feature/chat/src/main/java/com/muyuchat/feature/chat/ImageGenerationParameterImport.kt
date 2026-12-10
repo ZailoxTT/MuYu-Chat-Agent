@@ -13,21 +13,21 @@ internal enum class ImageGenerationParameterImportField(
     val label: String,
     val presetField: ImageGenerationPresetField? = null
 ) {
-    PROMPT("提示词", ImageGenerationPresetField.PROMPT),
-    NEGATIVE_PROMPT("负向提示词", ImageGenerationPresetField.NEGATIVE_PROMPT),
-    SIZE("尺寸", ImageGenerationPresetField.SIZE),
-    STEPS("步数", ImageGenerationPresetField.STEPS),
+    PROMPT("Prompt", ImageGenerationPresetField.PROMPT),
+    NEGATIVE_PROMPT("Negative Hints", ImageGenerationPresetField.NEGATIVE_PROMPT),
+    SIZE("Dimensions", ImageGenerationPresetField.SIZE),
+    STEPS("Steps", ImageGenerationPresetField.STEPS),
     CFG("CFG", ImageGenerationPresetField.CFG),
     SEED("Seed", ImageGenerationPresetField.SEED),
-    SAMPLER("采样器", ImageGenerationPresetField.SAMPLER),
+    SAMPLER("Sampler", ImageGenerationPresetField.SAMPLER),
     CLIP_SKIP("CLIP skip", ImageGenerationPresetField.CLIP_SKIP),
     LORA("LoRA", ImageGenerationPresetField.LORA),
     TEXTUAL_INVERSION("Textual Inversion", ImageGenerationPresetField.TEXTUAL_INVERSION),
     ULTRAFIX("UltraFix", ImageGenerationPresetField.ULTRAFIX),
-    BATCH("批次数量", ImageGenerationPresetField.BATCH),
-    VAE_TILING("VAE 分块", ImageGenerationPresetField.VAE_TILING),
-    STRENGTH("重绘强度"),
-    CONTROL_STRENGTH("Control 强度")
+    BATCH("Number of batches", ImageGenerationPresetField.BATCH),
+    VAE_TILING("VAE tiling", ImageGenerationPresetField.VAE_TILING),
+    STRENGTH("Redraw intensity"),
+    CONTROL_STRENGTH("Control strength")
 }
 
 internal data class ImageGenerationParameterImport(
@@ -121,14 +121,14 @@ internal object ImageGenerationParameterImportCodec {
 
     fun decode(raw: String?): Result<ImageGenerationParameterImport> = try {
         val trimmed = raw?.trim().orEmpty()
-        require(trimmed.isNotEmpty()) { "剪贴板中没有可导入的图片参数。" }
-        require(trimmed.length <= MAX_CLIPBOARD_CHARS) { "图片参数内容过大。" }
+        require(trimmed.isNotEmpty()) { "The clipboard does not contain importable photographic parameters." }
+        require(trimmed.length <= MAX_CLIPBOARD_CHARS) { "Picture parameters are too large." }
         val json = JSONObject(decodeEnvelope(trimmed))
         Result.success(
             when {
                 json.optString("schema") == MCA_SCHEMA -> decodeMca(json)
                 json.optBoolean("_localdream_params", false) -> decodeLocalDream(json)
-                else -> error("未识别的图片参数格式。")
+                else -> error("Unrecognized photo parameter format.")
             }
         )
     } catch (error: Exception) {
@@ -136,9 +136,9 @@ internal object ImageGenerationParameterImportCodec {
     }
 
     fun encodeMcaBase64(json: String): String {
-        require(json.length <= MAX_CLIPBOARD_CHARS) { "图片参数内容过大。" }
+        require(json.length <= MAX_CLIPBOARD_CHARS) { "Picture parameters are too large." }
         val parsed = JSONObject(json)
-        require(parsed.optString("schema") == MCA_SCHEMA) { "只能编码 MCA 图片参数。" }
+        require(parsed.optString("schema") == MCA_SCHEMA) { "Only MCA image parameters can be encoded." }
         return MCA_BASE64_PREFIX + Base64.getEncoder()
             .encodeToString(json.toByteArray(Charsets.UTF_8))
     }
@@ -148,20 +148,20 @@ internal object ImageGenerationParameterImportCodec {
         raw.startsWith(LOCAL_DREAM_BASE64_PREFIX) ->
             decodeBase64(raw.removePrefix(LOCAL_DREAM_BASE64_PREFIX))
         raw.startsWith("{") -> raw
-        else -> error("未识别的图片参数格式。")
+        else -> error("Unrecognized photo parameter format.")
     }
 
     private fun decodeBase64(payload: String): String {
         require(payload.isNotBlank() && payload.length <= MAX_CLIPBOARD_CHARS) {
-            "图片参数 Base64 内容无效。"
+            "Picture parameter Base64 content is invalid."
         }
         val decoded = Base64.getDecoder().decode(payload.trim())
-        require(decoded.size <= MAX_CLIPBOARD_CHARS) { "解码后的图片参数内容过大。" }
+        require(decoded.size <= MAX_CLIPBOARD_CHARS) { "The image parameter after decode is too large." }
         return decoded.toString(Charsets.UTF_8)
     }
 
     private fun decodeMca(json: JSONObject): ImageGenerationParameterImport {
-        require(json.optInt("version", -1) == MCA_VERSION) { "不支持的 MCA 图片参数版本。" }
+        require(json.optInt("version", -1) == MCA_VERSION) { "Unsupported MCA image parameter version." }
         val fields = linkedSetOf<ImageGenerationParameterImportField>()
         val prompt = boundedOptionalString(json, "prompt")?.also {
             fields += ImageGenerationParameterImportField.PROMPT
@@ -173,14 +173,14 @@ internal object ImageGenerationParameterImportCodec {
             "explicit" -> boundedOptionalString(json, "negativePrompt").orEmpty().also {
                 fields += ImageGenerationParameterImportField.NEGATIVE_PROMPT
             }
-            else -> error("负向提示词模式无效。")
+            else -> error("Invalid negative hint mode.")
         }
         val ultraFix = json.optJSONObject("ultraFix")?.let(::parseMcaUltraFix)
             ?.also { fields += ImageGenerationParameterImportField.ULTRAFIX }
         val dimensionRange = if (ultraFix == null) 64..4_096 else 64..8_192
         val width = boundedOptionalInt(json, "width", dimensionRange)
         val height = boundedOptionalInt(json, "height", dimensionRange)
-        require((width == null) == (height == null)) { "图片宽高必须同时提供。" }
+        require((width == null) == (height == null)) { "Images must be provided at the same time." }
         if (width != null) fields += ImageGenerationParameterImportField.SIZE
         val steps = boundedOptionalInt(json, "steps", 1..1_000)
             ?.also { fields += ImageGenerationParameterImportField.STEPS }
@@ -205,19 +205,19 @@ internal object ImageGenerationParameterImportCodec {
         val vaeTileSize = tiling?.let { objectJson ->
             boundedRequiredInt(objectJson, "tileSize", 64..4_096)
         }?.also {
-            require(it % 8 == 0) { "VAE tileSize 无效。" }
+            require(it % 8 == 0) { "VAE fileSize is invalid." }
             fields += ImageGenerationParameterImportField.VAE_TILING
         }
         val vaeOverlap = tiling?.getDouble("overlap")?.also {
-            require(it.isFinite() && it in 0.0..0.5) { "VAE overlap 无效。" }
+            require(it.isFinite() && it in 0.0..0.5) { "VAE overlap is invalid." }
         }
-        require(tiling == null || vaeOverlap != null) { "VAE tiling 参数不完整。" }
+        require(tiling == null || vaeOverlap != null) { "VAE tilling parameters are incomplete." }
         val strength = strictOptionalDouble(json, "strength")?.also {
-            require(it >= 0.0 && it <= 1.0) { "strength 超出允许范围。" }
+            require(it >= 0.0 && it <= 1.0) { "Striggth is beyond the permitted range." }
             fields += ImageGenerationParameterImportField.STRENGTH
         }
         val controlStrength = strictOptionalDouble(json, "controlStrength")?.also {
-            require(it in 0.0..2.0) { "controlStrength 超出允许范围。" }
+            require(it in 0.0..2.0) { "ControlStrength is beyond the permitted range." }
             fields += ImageGenerationParameterImportField.CONTROL_STRENGTH
         }
         if (ultraFix != null) {
@@ -260,7 +260,7 @@ internal object ImageGenerationParameterImportCodec {
     }
 
     private fun decodeLocalDream(json: JSONObject): ImageGenerationParameterImport {
-        require(json.optInt("v", -1) == 1) { "不支持的 Local Dream 参数版本。" }
+        require(json.optInt("v", -1) == 1) { "Unsupported version of the Local Dream parameter." }
         val fields = linkedSetOf<ImageGenerationParameterImportField>()
         val taskMode = boundedPortableContextString(json, "mode", 64)
         val isUltraFix = taskMode.equals("ULTRAFIX", ignoreCase = true)
@@ -277,13 +277,13 @@ internal object ImageGenerationParameterImportCodec {
         val cfg = boundedOptionalDouble(json, "cfg", 0.0..30.0)
             ?.also { fields += ImageGenerationParameterImportField.CFG }
         val seedLong = optionalLong(json, "seed")
-        val seed = seedLong?.also { require(it in 0..Int.MAX_VALUE.toLong()) { "Seed 无效。" } }
+        val seed = seedLong?.also { require(it in 0..Int.MAX_VALUE.toLong()) { "Seed is invalid." } }
             ?.toInt()
             ?.also { fields += ImageGenerationParameterImportField.SEED }
         val scheduler = boundedOptionalString(json, "scheduler", 128)
             ?.also { fields += ImageGenerationParameterImportField.SAMPLER }
         val denoiseStrength = strictOptionalDouble(json, "denoise_strength")?.also {
-            require(it >= 0.0 && it <= 1.0) { "denoise_strength 超出允许范围。" }
+            require(it >= 0.0 && it <= 1.0) { "Denoise_strength is beyond the permitted range." }
             if (!isUltraFix) fields += ImageGenerationParameterImportField.STRENGTH
         }
         if (isUltraFix && steps != null && denoiseStrength != null) {
@@ -291,7 +291,7 @@ internal object ImageGenerationParameterImportCodec {
             // prevents Local Dream refinement values from becoming ordinary IMG2IMG values.
             fields += ImageGenerationParameterImportField.ULTRAFIX
         }
-        require(fields.isNotEmpty()) { "Local Dream 参数中没有可导入字段。" }
+        require(fields.isNotEmpty()) { "There are no fields to import in the Local Dream parameter." }
         return ImageGenerationParameterImport(
             preset = ImageGenerationUiPreset(
                 prompt = prompt,
@@ -311,23 +311,23 @@ internal object ImageGenerationParameterImportCodec {
 
     private fun parseLoras(array: JSONArray?): List<ImageGenerationUiLoraSelection> {
         if (array == null) return emptyList()
-        require(array.length() <= MAX_LORA_COUNT) { "LoRA 数量超过上限。" }
+        require(array.length() <= MAX_LORA_COUNT) { "The number LoRA exceeded the ceiling." }
         return buildList {
             for (index in 0 until array.length()) {
                 val item = array.getJSONObject(index)
                 val id = item.getString("id").trim().also {
-                    require(it.isNotEmpty() && it.length <= MAX_MODEL_ID_CHARS) { "LoRA ID 无效。" }
+                    require(it.isNotEmpty() && it.length <= MAX_MODEL_ID_CHARS) { "LoRA ID is invalid." }
                 }
                 val multiplier = item.getDouble("multiplier").also {
                     require(it.isFinite() && it in -4.0..4.0 && kotlin.math.abs(it) >= 0.01) {
-                        "LoRA 权重无效。"
+                        "LoRA weight is invalid."
                     }
                 }
                 add(ImageGenerationUiLoraSelection(id, multiplier))
             }
         }.also { selections ->
             require(selections.map(ImageGenerationUiLoraSelection::id).distinct().size == selections.size) {
-                "LoRA ID 不能重复。"
+                "LoRA ID cannot be repeated."
             }
         }
     }
@@ -396,7 +396,7 @@ internal object ImageGenerationParameterImportCodec {
     ): String? {
         if (!json.has(name) || json.isNull(name)) return null
         val value = json.getString(name)
-        require(value.length <= maxChars) { "$name 过长。" }
+        require(value.length <= maxChars) { "$name Too long." }
         return value
     }
 
@@ -404,16 +404,16 @@ internal object ImageGenerationParameterImportCodec {
         if (!json.has(name) || json.isNull(name)) return null
         val value = exactLong(json.get(name), name)
         require(value in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong()) {
-            "$name 不是有效整数。"
+            "$name Not a valid integer."
         }
         val intValue = value.toInt()
-        require(intValue in range) { "$name 超出允许范围。" }
+        require(intValue in range) { "$name Beyond what is allowed." }
         return intValue
     }
 
     private fun boundedRequiredInt(json: JSONObject, name: String, range: IntRange): Int =
         boundedOptionalInt(json, name, range)
-            ?: error("$name 不能为空。")
+            ?: error("$name Can't be empty.")
 
     private fun boundedOptionalDouble(
         json: JSONObject,
@@ -422,15 +422,15 @@ internal object ImageGenerationParameterImportCodec {
     ): Double? {
         if (!json.has(name) || json.isNull(name)) return null
         val value = json.getDouble(name)
-        require(value.isFinite() && value in range) { "$name 超出允许范围。" }
+        require(value.isFinite() && value in range) { "$name Beyond what is allowed." }
         return value
     }
 
     private fun strictOptionalDouble(json: JSONObject, name: String): Double? {
         if (!json.has(name) || json.isNull(name)) return null
         val raw = json.get(name)
-        require(raw is Number) { "$name 必须是数值。" }
-        return raw.toDouble().also { require(it.isFinite()) { "$name 必须是有限数值。" } }
+        require(raw is Number) { "$name It must be a value." }
+        return raw.toDouble().also { require(it.isFinite()) { "$name It must be limited." } }
     }
 
     private fun boundedPortableContextString(
@@ -453,11 +453,11 @@ internal object ImageGenerationParameterImportCodec {
             val number = (value as Number).toDouble()
             require(number.isFinite() && number >= Long.MIN_VALUE.toDouble() &&
                 number <= Long.MAX_VALUE.toDouble() && number % 1.0 == 0.0
-            ) { "$name 不是整数。" }
+            ) { "$name Not the integer." }
             number.toLong()
         }
-        is String -> value.toLongOrNull() ?: error("$name 不是整数。")
-        else -> error("$name 不是整数。")
+        is String -> value.toLongOrNull() ?: error("$name Not the integer.")
+        else -> error("$name Not the integer.")
     }
 }
 

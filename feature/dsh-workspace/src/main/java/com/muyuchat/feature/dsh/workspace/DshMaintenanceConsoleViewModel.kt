@@ -96,7 +96,7 @@ class DshMaintenanceConsoleViewModel(
                 if (error is CancellationException) throw error
                 val current = _state.value as? DshMaintenanceConsoleUiState.Ready
                 if (current != null) {
-                    _state.value = current.copy(busy = false, notice = "维护操作失败，请重试。")
+                    _state.value = current.copy(busy = false, notice = "Maintenance operation failed, please try again.")
                 }
                 return@launch
             }
@@ -104,7 +104,7 @@ class DshMaintenanceConsoleViewModel(
             val current = _state.value as? DshMaintenanceConsoleUiState.Ready
             if (current == null) return@launch
             val notice = result?.let(DshMaintenanceConsolePolicy::resultMessage)
-                ?: "维护操作没有返回结果。"
+                ?: "The maintenance operation did not return the result."
             _state.value = current.copy(busy = false, notice = notice)
             when (result) {
                 is DshMaintenanceConsoleResult.Applied,
@@ -121,7 +121,7 @@ class DshMaintenanceConsoleViewModel(
      */
     fun reportDocumentUnreadable() {
         val ready = _state.value as? DshMaintenanceConsoleUiState.Ready ?: return
-        _state.value = ready.copy(notice = "无法读取所选文件；请确认文件未超出大小上限后重试。")
+        _state.value = ready.copy(notice = "Could not read the selected file; please confirm that the file does not exceed the maximum size and try again.")
     }
 
     private fun load(showLoading: Boolean) {
@@ -140,7 +140,7 @@ class DshMaintenanceConsoleViewModel(
             try {
                 val snapshot = port.snapshot()
                 _state.value = if (snapshot.availability == DshMaintenanceConsoleAvailability.UNAVAILABLE) {
-                    DshMaintenanceConsoleUiState.Disabled("维护接口当前不可用。")
+                    DshMaintenanceConsoleUiState.Disabled("Maintenance interface is not currently available.")
                 } else {
                     DshMaintenanceConsoleUiState.Ready(
                         snapshot = snapshot,
@@ -156,7 +156,7 @@ class DshMaintenanceConsoleViewModel(
                 throw cancellation
             } catch (error: Throwable) {
                 if (previous != null) {
-                    _state.value = previous.copy(busy = false, notice = "刷新维护状态失败。")
+                    _state.value = previous.copy(busy = false, notice = "Refreshing maintenance failed.")
                 } else {
                     _state.value = DshMaintenanceConsoleUiState.Failure(
                         code = "MAINTENANCE_SNAPSHOT_UNAVAILABLE",

@@ -313,7 +313,7 @@ internal fun ImageGalleryHome(
         }
         item {
             Text(
-                "生成图片",
+                "Generate image",
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
                 fontWeight = FontWeight.Bold,
                 color = titleColor
@@ -345,7 +345,7 @@ internal fun ImageGalleryHome(
         }
         item {
             Text(
-                "我的图片",
+                "My images",
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
                 fontWeight = FontWeight.Bold,
                 color = titleColor
@@ -414,7 +414,7 @@ internal fun ImageGalleryHome(
                         modifier = Modifier.size(30.dp)
                     )
                     Text(
-                        if (totalImageCount == 0) "生成完成的图片会自动保存在这里" else "没有符合当前筛选条件的图片",
+                        if (totalImageCount == 0) "The resulting completed picture will be automatically stored here" else "No pictures matching current filter conditions",
                         // At 2.0x the empty-state sentence wraps; center each line under the icon
                         // instead of leaving the wrapped block start-aligned. No font/color change.
                         textAlign = TextAlign.Center,

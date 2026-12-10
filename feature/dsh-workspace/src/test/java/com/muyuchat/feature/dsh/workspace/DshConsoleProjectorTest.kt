@@ -28,12 +28,12 @@ class DshConsoleProjectorTest {
         val model = DshConsoleProjector.project(snapshot())
 
         val runtime = section(model, "运行状态")
-        assertEquals("就绪", valueOf(runtime, "运行阶段"))
+        assertEquals("Ready", valueOf(runtime, "运行阶段"))
         assertEquals("7", valueOf(runtime, "运行代次"))
         assertEquals("http://127.0.0.1:34001", valueOf(runtime, "页面来源"))
-        assertEquals("已渲染", valueOf(runtime, "首帧渲染"))
-        assertEquals("已绑定", valueOf(runtime, "模型绑定"))
-        assertEquals("未请求停止", valueOf(runtime, "停止状态"))
+        assertEquals("Rendered", valueOf(runtime, "首帧渲染"))
+        assertEquals("Bound", valueOf(runtime, "模型绑定"))
+        assertEquals("No request to stop", valueOf(runtime, "停止状态"))
     }
 
     @Test
@@ -81,7 +81,7 @@ class DshConsoleProjectorTest {
     fun emptyCapabilitiesProjectAnExplicitPlaceholder() {
         val model = DshConsoleProjector.project(snapshot(capabilities = emptyList()))
 
-        assertEquals("尚未上报", valueOf(section(model, "手机能力"), "能力"))
+        assertEquals("Not reported yet", valueOf(section(model, "手机能力"), "能力"))
     }
 
     @Test
@@ -118,7 +118,7 @@ class DshConsoleProjectorTest {
         )
         assertTrue(degraded.value.startsWith("未启用 · 工具已注册：no real pty"))
         assertEquals(DshConsoleTone.WARNING, degraded.tone)
-        assertEquals("工作区终端", DshConsoleProjector.capabilityLabel(DshCapability.WORKSPACE_TERMINAL))
+        assertEquals("Workspace Terminal", DshConsoleProjector.capabilityLabel(DshCapability.WORKSPACE_TERMINAL))
     }
 
     @Test
@@ -138,10 +138,10 @@ class DshConsoleProjectorTest {
         )
 
         val section = section(model, "维护准入")
-        assertEquals("持有中", valueOf(section, "维护屏障"))
+        assertEquals("Holding", valueOf(section, "维护屏障"))
         assertEquals("2", valueOf(section, "写租赁"))
         assertEquals("1", valueOf(section, "读租赁"))
-        assertEquals("否", valueOf(section, "可获取屏障"))
+        assertEquals("Yes", valueOf(section, "可获取屏障"))
         assertEquals("BACKUP_STAGING", valueOf(section, "维护日志"))
         assertEquals("12", valueOf(section, "日志条目"))
         assertEquals(DshConsoleTone.WARNING, rowOf(section, "维护屏障").tone)
@@ -189,7 +189,7 @@ class DshConsoleProjectorTest {
             ),
             model.surfaces.map { it.surface }
         )
-        assertEquals("官方设置", model.surfaces.first().label)
+        assertEquals("Official Settings", model.surfaces.first().label)
     }
 
     @Test
@@ -223,7 +223,7 @@ class DshConsoleProjectorTest {
             )
         )
         val grantedSection = section(granted, "手机能力")
-        assertEquals("已授权", valueOf(grantedSection, "屏幕捕获"))
+        assertEquals("Approved", valueOf(grantedSection, "屏幕捕获"))
         assertEquals(DshConsoleTone.POSITIVE, rowOf(grantedSection, "屏幕捕获").tone)
 
         val cancelled = DshConsoleProjector.project(
@@ -268,9 +268,9 @@ class DshConsoleProjectorTest {
         )
 
         val account = section(model, "账号")
-        assertEquals("等待回调", valueOf(account, "账号登录"))
+        assertEquals("Waiting for callback", valueOf(account, "账号登录"))
         assertEquals("42 秒", valueOf(account, "尝试时长"))
-        assertEquals("已交由浏览器授权，等待官方回调", valueOf(account, "原因"))
+        assertEquals("The browser has been authorized to await official callback", valueOf(account, "原因"))
         assertEquals(DshConsoleTone.WARNING, rowOf(account, "账号登录").tone)
     }
 
@@ -286,9 +286,9 @@ class DshConsoleProjectorTest {
             )
         )
         val timedOutSection = section(timedOut, "账号")
-        assertEquals("超时", valueOf(timedOutSection, "账号登录"))
+        assertEquals("Timeout", valueOf(timedOutSection, "账号登录"))
         assertEquals("10 分", valueOf(timedOutSection, "尝试时长"))
-        assertEquals("尝试超过期限", valueOf(timedOutSection, "原因"))
+        assertEquals("Try to exceed the deadline", valueOf(timedOutSection, "原因"))
 
         val cancelled = DshConsoleProjector.project(
             snapshot(
@@ -300,7 +300,7 @@ class DshConsoleProjectorTest {
             )
         )
         val cancelledSection = section(cancelled, "账号")
-        assertEquals("已取消", valueOf(cancelledSection, "账号登录"))
+        assertEquals("Cancelled", valueOf(cancelledSection, "账号登录"))
         assertEquals("—", valueOf(cancelledSection, "尝试时长"))
         assertEquals(DshConsoleTone.NEUTRAL, rowOf(cancelledSection, "账号登录").tone)
     }
@@ -310,8 +310,8 @@ class DshConsoleProjectorTest {
         val model = DshConsoleProjector.project(snapshot(account = DshConsoleAccountProjection()))
 
         val account = section(model, "账号")
-        assertEquals("未知", valueOf(account, "账号登录"))
-        assertEquals("账号宿主状态未接入", valueOf(account, "原因"))
+        assertEquals("Unknown", valueOf(account, "账号登录"))
+        assertEquals("Account number host state not connected", valueOf(account, "原因"))
         assertEquals("—", valueOf(account, "尝试时长"))
         assertEquals(DshConsoleTone.WARNING, rowOf(account, "账号登录").tone)
     }
@@ -359,7 +359,7 @@ class DshConsoleProjectorTest {
         val account = requireNotNull(
             model.surfaces.firstOrNull { it.surface == DshConsoleOfficialSurface.ACCOUNT }
         )
-        assertEquals("官方账号", account.label)
+        assertEquals("Official account number", account.label)
         assertFalse("no typed route is advertised by the owner", account.available)
     }
 
@@ -389,9 +389,9 @@ class DshConsoleProjectorTest {
         )
 
         val section = section(model, "命令执行")
-        assertEquals("高信任执行（未隔离）", valueOf(section, "工作区写边界"))
+        assertEquals("High-trust execution (not isolated)", valueOf(section, "工作区写边界"))
         assertEquals(DshConsoleTone.WARNING, rowOf(section, "工作区写边界").tone)
-        assertTrue(rowOf(section, "说明").value.contains("Landlock"))
+        assertTrue(rowOf(section, "Annotations").value.contains("Landlock"))
     }
 
     @Test
@@ -407,7 +407,7 @@ class DshConsoleProjectorTest {
         )
 
         val section = section(model, "命令执行")
-        assertTrue(valueOf(section, "工作区写边界").contains("ABI 6"))
+        assertTrue(valueOf(section, "Workspace to write boundaries").contains("ABI 6"))
         assertEquals(DshConsoleTone.POSITIVE, rowOf(section, "工作区写边界").tone)
     }
 
@@ -416,7 +416,7 @@ class DshConsoleProjectorTest {
         val model = DshConsoleProjector.project(snapshot())
 
         val section = section(model, "命令执行")
-        assertEquals("未探测", valueOf(section, "工作区写边界"))
+        assertEquals("Not detected", valueOf(section, "工作区写边界"))
         assertEquals(DshConsoleTone.WARNING, rowOf(section, "工作区写边界").tone)
     }
 

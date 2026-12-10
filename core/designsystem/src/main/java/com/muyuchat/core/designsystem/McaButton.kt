@@ -144,7 +144,7 @@ public fun McaButton(
     } else {
         modifier
     })
-        .then(if (loading) Modifier.semantics { stateDescription = "处理中" } else Modifier)
+        .then(if (loading) Modifier.semantics { stateDescription = "Processing" } else Modifier)
     val handleClick = {
         if (actionable) {
             if (hapticsEnabled) haptics.tick()

@@ -25,23 +25,23 @@ internal fun ImageWorkspaceDeleteDialog(
     if (pendingDeleteIds.isEmpty()) return
     McaDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (pendingDeleteIds.size == 1) "删除图片" else "批量删除") },
+        title = { Text(if (pendingDeleteIds.size == 1) "Remove Picture" else "Batch Delete") },
         text = {
             Text(
                 if (pendingDeleteIds.size == 1) {
-                    "确定删除这张图片吗？此操作无法撤销。"
+                    "Are you sure you want to delete this picture? This operation cannot be revoked."
                 } else {
-                    "确定删除选中的 ${pendingDeleteIds.size} 张图片吗？此操作无法撤销。"
+                    "Determines to delete the selected ${pendingDeleteIds.size} Can not get folder: %s: %s"
                 }
             )
         },
         confirmButton = {
             McaButton(style = McaButtonStyle.Text,
                 onClick = { onConfirmDelete(pendingDeleteIds.toList()) }
-            ) { Text("删除", color = MaterialTheme.colorScheme.error) }
+            ) { Text("Delete", color = MaterialTheme.colorScheme.error) }
         },
         dismissButton = {
-            McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("取消") }
+            McaButton(style = McaButtonStyle.Text,onClick = onDismiss) { Text("Cancel") }
         }
     )
 }

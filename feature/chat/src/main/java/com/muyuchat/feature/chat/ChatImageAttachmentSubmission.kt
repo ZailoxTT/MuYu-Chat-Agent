@@ -3,10 +3,6 @@ package com.muyuchat.feature.chat
 import com.muyuchat.core.engine.ChatImageAttachment
 import com.muyuchat.core.engine.visionDeduplicationKey
 
-private val chatImageAttachmentWithUriPattern = Regex(
-    """【上传图片：([^】]+)】(?:\s*\n描述：[^\n]+)?\s*\n(\S+)"""
-)
-
 /**
  * Deduplicates image markers before the chat callback persists a user message.
  * The identity provider may hash content:// data on an IO dispatcher; inaccessible URIs fall back

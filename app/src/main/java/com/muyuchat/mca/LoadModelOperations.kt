@@ -103,8 +103,8 @@ internal suspend fun CoroutineScope.runLoadModelBody(
         it.copy(
             busy = true,
             engineLifecycle = AgentEngineLifecycle.LOADING,
-            statusMessage = "正在加载 ${requestedModel.displayName}...",
-            modelLoadStage = "正在检查模型文件"
+            statusMessage = "Loading ${requestedModel.displayName}...",
+            modelLoadStage = "Checking model files"
         )
     }
     val preflight = modelStore.validateForLoad(requestedModel.id)
@@ -118,7 +118,7 @@ internal suspend fun CoroutineScope.runLoadModelBody(
             "preflight_failed modelId=${requestedModel.id} runtime=${requestedModel.runtime.storageValue} " +
                 "title=${preflight.title} details=${preflight.details.take(512)}"
         )
-        failBeforeNativeReplacement("加载前检查失败：${preflight.message}")
+        failBeforeNativeReplacement("Could not close temporary folder: %s ${preflight.message}")
         return
     }
     // Resolve the semantic profile before any isolated bootstrap/load work.  A model
@@ -133,7 +133,7 @@ internal suspend fun CoroutineScope.runLoadModelBody(
     )
     val params = store.current.selectedAssistant()?.toGenerationParams(modelParams) ?: modelParams
     var persistedModels = validatedCatalog.models
-    store.update { it.copy(modelLoadStage = "正在准备运行环境") }
+    store.update { it.copy(modelLoadStage = "Preparing the operating environment") }
     var model = persistedModels.firstOrNull { it.id == requestedModel.id } ?: requestedModel
     val qairtVerifiedIds = if (model.runtime == ChatModelRuntime.GENIEX_QAIRT) {
         validatedCatalog.qairtVerifiedLocalModelIds
@@ -143,7 +143,7 @@ internal suspend fun CoroutineScope.runLoadModelBody(
     val device = deviceReader.read()
     val memoryAdmission = LocalModelMemoryAdmissionPolicy.evaluate(model, device)
     memoryAdmission.blocker?.let { message ->
-        failBeforeNativeReplacement("加载前内存检查失败：$message")
+        failBeforeNativeReplacement("Could not close temporary folder: %s ${message}")
         return
     }
     var nativeReplacementOccurred = false
@@ -162,7 +162,7 @@ internal suspend fun CoroutineScope.runLoadModelBody(
             runCatching {
                 restoreLoadedRuntimeSnapshotFor(store, admission, engine, runtimeProfileStore, modelStore, tuningOwner, managedRuntimeReadinessRefreshGate, 
                     snapshot,
-                    "$message；已恢复此前加载的 ${snapshot.model.displayName}。"
+                    "${message} ;restored previously loaded ${snapshot.model.displayName} 。"
                 )
             }.getOrDefault(false)
         } ?: false
@@ -176,8 +176,8 @@ internal suspend fun CoroutineScope.runLoadModelBody(
                 lifecycle = emptyLifecycle,
                 statusMessage = buildString {
                     append(message)
-                    if (runtimeBeforeLoad != null) append("；此前稳定模型恢复失败")
-                    if (unloadError != null) append("；原生卸载同时失败：${unloadError.message}")
+                    if (runtimeBeforeLoad != null) append(";had previous stabilization model recovery failed")
+                    if (unloadError != null) append("; original unmounted simultaneously failed: ${unloadError.message}")
                 }
             )
         }
@@ -229,7 +229,7 @@ internal suspend fun CoroutineScope.runLoadModelBody(
     try {
         if (memoryAdmission.mode == LocalModelMemoryAdmissionMode.SPARSE_MOE_MMAP) {
             store.update {
-                it.copy(statusMessage = "正在以稀疏 MoE mmap 模式加载 ${model.displayName}…")
+                it.copy(statusMessage = "Loading in thin MoE Map ${model.displayName} …")
             }
         }
     val runtime = model.runtime.toLocalChatRuntime()
@@ -309,19 +309,19 @@ internal suspend fun CoroutineScope.runLoadModelBody(
                     nativeReplacementOccurred = true
                     clearNativeRuntimeSessionStateFor(store, admission, engine, 
                         lifecycle = AgentEngineLifecycle.LOADING,
-                        statusMessage = "当前模型已释放，但隔离安全启动准备失败。",
+                        statusMessage = "The current model has been released, but the preparation for the safe start-up of the quarantine has failed.",
                         busy = true
                     )
                 }
                 throw IllegalStateException(
-                    "隔离安全启动前无法释放当前模型：${error.message ?: "未知错误"}",
+                    "The current model cannot be released before the quarantine security is activated: ${error.message?: "Unknown error"}",
                     error
                 )
             }
             nativeReplacementOccurred = true
             clearNativeRuntimeSessionStateFor(store, admission, engine, 
                 lifecycle = AgentEngineLifecycle.LOADING,
-                statusMessage = "已释放当前模型内存，正在隔离进程验证 ${model.displayName}…",
+                statusMessage = "${model.displayName}...",
                 busy = true
             )
         }
@@ -337,7 +337,7 @@ internal suspend fun CoroutineScope.runLoadModelBody(
         ) { progress ->
             store.update { state ->
                 if (state.busy) {
-                    state.copy(statusMessage = "隔离安全启动：${progress.message}")
+                    state.copy(statusMessage = "Segregation security activated: ${progress.message}")
                 } else {
                     state
                 }
@@ -349,10 +349,10 @@ internal suspend fun CoroutineScope.runLoadModelBody(
                 workerResult.signatureMatched &&
                 BootstrapLoadCanaryPolicy.matches(workerResult.output)
         ) {
-            "隔离安全启动未通过：${workerResult.detail}"
+            "The security of the quarantine was not activated: ${workerResult.detail}"
         }
         store.update {
-            it.copy(statusMessage = "隔离安全启动通过，正在正式加载 ${model.displayName}…")
+            it.copy(statusMessage = "Isolation security is in the process of being officially loaded. ${model.displayName} …")
         }
     }
     val loadParams = model.loadParamsForExecutionProfile(bootstrapProfile)
@@ -362,23 +362,23 @@ internal suspend fun CoroutineScope.runLoadModelBody(
     // package), and MNN loads failed after a QAIRT model stayed resident. Re-selecting the
     // already loaded model keeps the original idempotent fast path (MNN/Gemma) untouched.
     if (engine.stats.value.loaded && store.current.loadedModelId != requestedModel.id) {
-        store.update { it.copy(modelLoadStage = "正在释放当前模型内存") }
+        store.update { it.copy(modelLoadStage = "Freeing the current model memory") }
         engine.stopGeneration()
         val unloadError = runCatching { engine.unloadModel() }.exceptionOrNull()
         if (unloadError != null) {
-            failBeforeNativeReplacement("释放当前模型失败：${unloadError.message ?: "未知错误"}。")
+            failBeforeNativeReplacement("Release of the current model failed: ${unloadError.message?: "Unknown error"} 。")
             return
         }
         nativeReplacementOccurred = true
         val recycled = runCatching { engine.recycleIsolatedWorkerAfterUnload() }.getOrDefault(false)
         if (!recycled) {
-            recoverAfterNativeReplacement("释放当前模型内存失败，请重试。")
+            recoverAfterNativeReplacement("Releases the current model memory failed, please try again.")
             return
         }
     }
     // LLAMA, MNN, and QAIRT keep the long-lived native handle in a worker process.
     // The load Result still owns concrete runtime failures and recovery decisions.
-    store.update { it.copy(modelLoadStage = "正在加载模型，首次加载可能较慢") }
+    store.update { it.copy(modelLoadStage = "Loading the model. First loading may be slow") }
     val nativeLoad = engine.loadModel(
         modelPath = model.path,
         runtime = runtime,
@@ -399,7 +399,7 @@ internal suspend fun CoroutineScope.runLoadModelBody(
         JSONObject(nativeVisionLoadStats).optBoolean("loaded", false)
     }.getOrDefault(false)
     require(baseRunnerLoaded) {
-        "本地聊天引擎未确认模型已加载，已安全阻止请求。请重试加载；如果仍失败，请重新校验模型文件。"
+        "Local chat engine does not confirm that the model has been loaded and the request is safely blocked. Please try loading again; if you fail to do so, revalidate the model file."
     }
     val visionReadinessWarning = when (model.runtime) {
         ChatModelRuntime.LLAMA_CPP -> llamaCppVisionReadinessWarning(
@@ -422,15 +422,15 @@ internal suspend fun CoroutineScope.runLoadModelBody(
         }
         else -> null
     }
-    store.update { it.copy(modelLoadStage = "正在确认模型运行配置") }
+    store.update { it.copy(modelLoadStage = "Confirming model running configuration") }
     val formalProfile = engine.activeExecutionProfile() ?: bootstrapProfile
     require(formalProfile.profileId == bootstrapProfile.profileId) {
-        "正式加载激活了非预期 profile。"
+        "Official load activated unexpectedly."
     }
     val formalSignatures = engine.parameterSignatureSnapshot()
-        ?: error("正式加载未发布参数签名快照。")
+        ?: error("Officially loads an unpublished signature snapshot of parameters.")
     require(bootstrapProfile.matchesExactParameterSignatures(formalSignatures)) {
-        "正式加载的参数签名与隔离进程验证的 profile 不一致。"
+        "The officially loaded parameter signature does not match the profile verified by the quarantine process."
     }
 
     stagedBootstrapTransactionId?.let { transactionId ->
@@ -463,13 +463,13 @@ internal suspend fun CoroutineScope.runLoadModelBody(
     // signatures and any staged bootstrap transaction are committed.
     clearNativeRuntimeSessionStateFor(store, admission, engine, 
         lifecycle = AgentEngineLifecycle.LOADING,
-        statusMessage = "正式加载已验证，正在发布运行状态…",
+        statusMessage = "Formally load verified, publishing active state...",
         busy = true
     )
     admission.activeRuntimeIdentity = identity
     admission.activeVisionProjectorStamp = loadedVisionProjectorStamp(model, identity)
     admission.activeModelForRuntimeProfile = model
-    store.update { it.copy(modelLoadStage = "正在完成准备") }
+    store.update { it.copy(modelLoadStage = "We're getting ready.") }
     val modelParams = loadModelGenerationParamsFor(
         modelGenerationProfileStore,
         backend = ChatBackend.LOCAL,
@@ -483,7 +483,7 @@ internal suspend fun CoroutineScope.runLoadModelBody(
             params = effectiveParams,
             reloadRequired = false,
             engineLifecycle = AgentEngineLifecycle.LOADING,
-            statusMessage = "正式加载已验证，正在发布运行状态…"
+            statusMessage = "Formally load verified, publishing active state..."
         )
     }
         if (recoveryPlan != null) {
@@ -522,7 +522,7 @@ internal suspend fun CoroutineScope.runLoadModelBody(
             rejectStagedBootstrap(error, "BOOTSTRAP_LOAD_CANCELLED")
         }.getOrNull()
         val restoredProfileId = recoverAfterNativeReplacement(
-            message = "模型加载已取消。",
+            message = "Model load has been cancelled.",
             emptyLifecycle = AgentEngineLifecycle.UNLOADED
         )
         runCatching {
@@ -545,7 +545,7 @@ internal suspend fun CoroutineScope.runLoadModelBody(
         val bootstrapRecovery = runCatching {
             rejectStagedBootstrap(error, "BOOTSTRAP_LOAD")
         }.getOrNull()
-        val restoredProfileId = recoverAfterNativeReplacement("加载失败：${failure.userMessage}")
+        val restoredProfileId = recoverAfterNativeReplacement("Loading failed: ${failure.userMessage}")
         runCatching {
             completeBootstrapRecoveryIfRestored(bootstrapRecovery, restoredProfileId)
         }

@@ -71,11 +71,11 @@ class LocalVideoWorkerAdapter(
             } catch (failure: Throwable) {
                 return@withPermit VideoExecutionOutcome.Failed(
                     VideoErrorCode.BACKEND_UNAVAILABLE,
-                "无法获取聊天生命周期租约：${failure.javaClass.simpleName}",
+                "Can not get folder: %s: %s ${failure.javaClass.simpleName}",
                 )
             } ?: return@withPermit VideoExecutionOutcome.Failed(
                 VideoErrorCode.BACKEND_UNAVAILABLE,
-                "视频生命周期租约未装配，拒绝在未仲裁的资源上执行",
+                "The video life cycle lease was not installed and was refused implementation on unarbitrated resources",
             )
             try {
                 if (cancelledWhileWaiting.remove(request.requestId.value)) {
@@ -88,7 +88,7 @@ class LocalVideoWorkerAdapter(
                 } catch (failure: Throwable) {
                     VideoExecutionOutcome.Failed(
                         VideoErrorCode.NATIVE_EXECUTION_FAILED,
-                    "视频执行适配失败：${failure.javaClass.simpleName}",
+                    "Video execution fit failed: ${failure.javaClass.simpleName}",
                     )
                 }
             } finally {
@@ -117,7 +117,7 @@ class LocalVideoWorkerAdapter(
         modelFiles.firstOrNull { !it.isFile }?.let { missing ->
             return VideoExecutionOutcome.Failed(
                 VideoErrorCode.MODEL_MISSING,
-                "缺少基础 TI2V-5B 组件：${missing.name}（模型目录 ${modelRoot.absolutePath}）",
+                "Lack of base TTI2V-5B component: ${missing.name} (Model Directory) ${modelRoot.absolutePath} ）",
             )
         }
         // Decode quality is a device-local preference read at execution time: full Wan VAE with
@@ -174,7 +174,7 @@ class LocalVideoWorkerAdapter(
         if (stagedLoras.size != requestedLoras.size) {
             return VideoExecutionOutcome.Failed(
                 VideoErrorCode.INPUT_INVALID,
-                "LoRA 权重无法暂存到运行目录（${requestedLoras.size - stagedLoras.size} 个失败）",
+                "LoRA weights cannot be saved to run directory ${requestedLoras.size - stagedLoras.size} ♪ I'm not gonna get away with it ♪",
             )
         }
         val imageBinding = request.snapshot.resolvedParams.imageRef
@@ -182,7 +182,7 @@ class LocalVideoWorkerAdapter(
             withContext(Dispatchers.IO) { stageInputImage(imageBinding, runDir) }
                 ?: return VideoExecutionOutcome.Failed(
                     VideoErrorCode.INPUT_MISSING,
-                    "输入图片无法解析为受控暂存文件",
+                    "Entering a picture could not resolve as a controlled temporary saving file",
                 )
         } else {
             null
@@ -195,7 +195,7 @@ class LocalVideoWorkerAdapter(
         if (!promptMatchesSnapshot(prompt.first, request.snapshot.resolvedParams.promptSha256)) {
             return VideoExecutionOutcome.Failed(
                 VideoErrorCode.INPUT_INVALID,
-                "提示词与提交时的快照不一致，已拒绝执行；请重新提交该修订",
+                "The reminder did not match the snapshot at the time of submission and implementation was refused; please resubmit the amendment",
             )
         }
         val manifest = Wan22Ti2v5bProfiles.Q4_0_Q4_K_M
@@ -242,12 +242,12 @@ class LocalVideoWorkerAdapter(
 
             override fun onServiceDisconnected(name: ComponentName?) {
                 connected.completeExceptionally(IllegalStateException("video worker disconnected"))
-                events.trySend(Event.Interrupted("视频 worker 进程已断开，无法确认停止"))
+                events.trySend(Event.Interrupted("Video worker process is disconnected and cannot be confirmed to stop"))
             }
 
             override fun onBindingDied(name: ComponentName?) {
                 connected.completeExceptionally(IllegalStateException("video worker binding died"))
-                events.trySend(Event.Interrupted("视频 worker 绑定失效，无法确认停止"))
+                events.trySend(Event.Interrupted("Video worker binding is invalid and can not confirm stop"))
             }
         }
         if (cancelledWhileWaiting.remove(request.requestId.value)) {
@@ -260,11 +260,11 @@ class LocalVideoWorkerAdapter(
             Context.BIND_AUTO_CREATE,
         )
         if (!bound) {
-        return VideoExecutionOutcome.Failed(VideoErrorCode.BACKEND_UNAVAILABLE, "无法绑定视频 worker 服务")
+        return VideoExecutionOutcome.Failed(VideoErrorCode.BACKEND_UNAVAILABLE, "Cannot bind video worker service")
         }
         try {
             val service = withTimeoutOrNull(CONNECT_TIMEOUT_MS) { connected.await() }
-            ?: return VideoExecutionOutcome.Failed(VideoErrorCode.BACKEND_UNAVAILABLE, "视频 worker 绑定超时")
+            ?: return VideoExecutionOutcome.Failed(VideoErrorCode.BACKEND_UNAVAILABLE, "Video worker binding timeout")
             active[request.requestId.value] = service
             // Close the race where cancel() ran before this attempt was visible to the binder,
             // and the binder call therefore went nowhere.
@@ -294,13 +294,13 @@ class LocalVideoWorkerAdapter(
                     callback,
                 )
             }.getOrElse {
-        return VideoExecutionOutcome.Interrupted("启动视频 worker 失败：${it.javaClass.simpleName}")
+        return VideoExecutionOutcome.Interrupted("Failed to start video worker: ${it.javaClass.simpleName}")
             }
             if (!admitted) {
                 return if (cancelledWhileWaiting.remove(request.requestId.value)) {
                     VideoExecutionOutcome.Stopped
                 } else {
-        VideoExecutionOutcome.Failed(VideoErrorCode.BACKEND_UNAVAILABLE, "视频 worker 已拒绝（已有活动任务）")
+        VideoExecutionOutcome.Failed(VideoErrorCode.BACKEND_UNAVAILABLE, "Video worker rejected (active task already performed)")
                 }
             }
             if (cancelledWhileWaiting.remove(request.requestId.value)) {
@@ -316,7 +316,7 @@ class LocalVideoWorkerAdapter(
                 val event = if (remaining <= 0L) null else withTimeoutOrNull(remaining) { events.receive() }
                 if (event == null) {
                     runCatching { service.cancelAndExit(request.requestId.value) }
-        return VideoExecutionOutcome.Interrupted("视频 worker 长时间没有阶段推进，已请求退出进程")
+        return VideoExecutionOutcome.Interrupted("Video worker has been requested to exit process for a long time without a phase of advance")
                 }
                 when (event) {
                     is Event.Stage -> {

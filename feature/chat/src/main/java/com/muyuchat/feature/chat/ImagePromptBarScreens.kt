@@ -207,28 +207,28 @@ private fun ImagePromptTokenStatus(
         ?.takeIf(ImagePromptTokenMeasurement::overflows)
         ?.let { it.count - it.maxTokens }
     val label = when {
-        state == ImagePromptTokenUiState.Measuring -> "正在计算 Token…"
-        unavailable -> "Token 统计暂不可用 · 生成前仍会检查模型和提示词"
+        state == ImagePromptTokenUiState.Measuring -> "Calculating Token…"
+        unavailable -> "Token statistics are not available for the time being"
         measurement == null -> null
         overflowCount != null && !measurement.exact ->
-            "约 ${measurement.count} / ${measurement.maxTokens} Token · 可能超出"
+            "Approximately ${measurement.count} / ${measurement.maxTokens} Token... probably beyond"
         overflowCount != null ->
-            "超出 $overflowCount 个 Token · ${measurement.count} / ${measurement.maxTokens}"
-        !measurement.exact -> "约 ${measurement.count} / ${measurement.maxTokens} Token"
+            "Excess $overflowCount Token ${measurement.count} / ${measurement.maxTokens}"
+        !measurement.exact -> "Approximately ${measurement.count} / ${measurement.maxTokens} Token"
         else -> "${measurement.count} / ${measurement.maxTokens} Token"
     } ?: return
     val accessibilityLabel = when {
         state == ImagePromptTokenUiState.Unavailable ->
-            "当前模型暂时无法统计 Token；生成前仍会检查模型完整性和提示词语言"
+            "The current model cannot be counted token; model integrity and hint language are still checked before generation"
         overflowCount != null && measurement.exact == false ->
-            "提示词估算为 ${measurement.count} 个 Token，模型声明上限 ${measurement.maxTokens}，可能超出"
+            "The hint is estimated to be ${measurement.count} Token, model declared maximum ${measurement.maxTokens} could be more than"
         overflowCount != null ->
-            "提示词超出模型上限 $overflowCount 个 Token，当前 ${measurement.count}，上限 ${measurement.maxTokens}"
+            "The hint exceeds the maximum of the model $overflowCount Token, current ${measurement.count}, cap ${measurement.maxTokens}"
         measurement?.exact == false ->
-            "提示词估算 Token 数 ${measurement.count}，模型声明上限 ${measurement.maxTokens}"
+            "Token Number of Phrases ${measurement.count}, the model states the ceiling ${measurement.maxTokens}"
         measurement != null ->
-            "提示词 Token 数 ${measurement.count}，上限 ${measurement.maxTokens}"
-        else -> "正在使用模型 Tokenizer 精确计算提示词长度"
+            "Token Numbers ${measurement.count}, cap ${measurement.maxTokens}"
+        else -> "Using model Tokenizer to calculate the exact length of the hint"
     }
 
     Text(
@@ -293,8 +293,8 @@ internal fun ImageNegativePromptTagField(
         OutlinedTextField(
             value = fieldValue,
             onValueChange = ::applyFieldValue,
-            label = { Text("负面提示词") },
-            placeholder = { Text("留空使用模型默认") },
+            label = { Text("Negative prompt") },
+            placeholder = { Text("Use model default for empty") },
             minLines = 2,
             maxLines = 4,
             isError = tokenOverflow,
@@ -325,7 +325,7 @@ internal fun ImagePromptBar(
     ) -> ImagePromptTokenMeasurement?)?,
     onOpenPhoto: () -> Unit,
     onSubmit: () -> Unit,
-    placeholder: String = "描述图像",
+    placeholder: String = "Description Image",
     isGenerating: Boolean = false,
     onStop: () -> Unit = {},
     onTranslatePrompt: (suspend (String) -> String)? = null,
@@ -423,7 +423,7 @@ internal fun ImagePromptBar(
                 ) {
                     Icon(
                         McaIcons.Image,
-                        contentDescription = "添加图片",
+                        contentDescription = "Add Picture",
                         modifier = Modifier.size(McaIconSize.M),
                         tint = McaPrimaryBlue
                     )
@@ -521,7 +521,7 @@ internal fun ImagePromptBar(
                                     throw cancelled
                                 } catch (error: Exception) {
                                     if (fieldValue.text == source) {
-                                        translationError = error.message ?: "Hy-MT2 翻译失败，请重试。"
+                                        translationError = error.message ?: "Hy-MT2 translation failed, please try again."
                                     }
                                 } finally {
                                     translationBusy = false
@@ -533,7 +533,7 @@ internal fun ImagePromptBar(
                         modifier = Modifier
                             .height(40.dp)
                             .testTag("image.prompt.translate")
-                            .semantics { contentDescription = if (translationBusy) "取消翻译" else "翻译为英文" },
+                            .semantics { contentDescription = if (translationBusy) "Cancel Translation" else "Translation into English" },
                         contentPadding = PaddingValues(horizontal = 4.dp)
                     ) {
                         if (translationBusy) {
@@ -542,7 +542,7 @@ internal fun ImagePromptBar(
                                 strokeWidth = 2.dp
                             )
                             Spacer(Modifier.width(2.dp))
-                            Text("取消", style = MaterialTheme.typography.labelMedium)
+                            Text("Cancel", style = MaterialTheme.typography.labelMedium)
                         } else {
                             Icon(
                                 McaIcons.Translate,
@@ -550,7 +550,7 @@ internal fun ImagePromptBar(
                                 modifier = Modifier.size(McaIconSize.Optical.Inline)
                             )
                             Spacer(Modifier.width(2.dp))
-                            Text("译成英文", style = MaterialTheme.typography.labelMedium)
+                            Text("Translation into English", style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
@@ -599,11 +599,11 @@ internal fun ImagePromptBar(
                         label = "imagePromptPrimaryAction"
                     ) { generating ->
                         if (generating) {
-                            Icon(McaIcons.Stop, contentDescription = "停止生成", tint = Color.White)
+                            Icon(McaIcons.Stop, contentDescription = "Stop Generating", tint = Color.White)
                         } else {
                             Icon(
                                 McaIcons.Send,
-                                contentDescription = "生成图片",
+                                contentDescription = "Generate image",
                                 tint = if (prompt.isBlank()) inputPlaceholderColor else Color.White
                             )
                         }
@@ -632,7 +632,7 @@ internal fun ImagePromptBar(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        "英文译文",
+                        "English translation",
                         style = MaterialTheme.typography.labelSmall,
                         color = McaPrimaryBlue
                     )
@@ -654,14 +654,14 @@ internal fun ImagePromptBar(
                     },
                     modifier = Modifier.testTag("image.prompt.translation.apply")
                 ) {
-                    Text("使用英文")
+                    Text("English")
                 }
             }
         }
         if (negativePrompt.containsHanScriptForTranslationUi() && onTranslateNegativePrompt != null) {
             ImagePromptTranslationDraft(
                 source = negativePrompt,
-                label = "负面提示词",
+                label = "Negative prompt",
                 translatingOtherField = translationBusy,
                 enabled = !isGenerating,
                 onTranslate = onTranslateNegativePrompt,
@@ -719,10 +719,10 @@ private fun ImagePromptTranslationDraft(
                             val translated = onTranslate(requestedSource)
                             if (currentSource == requestedSource) draft = translated
                         } catch (cancelled: CancellationException) {
-                            if (currentSource == requestedSource) error = "翻译已取消，原始$label 已保留。"
+                            if (currentSource == requestedSource) error = "Translation canceled. Original $label Retainable."
                             throw cancelled
                         } catch (failure: Exception) {
-                            if (currentSource == requestedSource) error = failure.message ?: "翻译失败，原始$label 已保留。"
+                            if (currentSource == requestedSource) error = failure.message ?: "Translation failed, original $label Retainable."
                         } finally {
                             busy = false
                             onBusyChange(false)
@@ -730,14 +730,14 @@ private fun ImagePromptTranslationDraft(
                     }
                 }
             }
-        ) { Text(if (busy) "取消$label 翻译" else "翻译$label 为英文") }
+        ) { Text(if (busy) "Cancel $label Translation" else "Translation $label In English") }
         error?.let {
             Text(it, color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.testTag("$testTagPrefix.error"))
         }
         if (translatedSource == source && draft != null) {
-            Text("$label 英文草稿（可编辑）", style = MaterialTheme.typography.labelSmall)
+            Text("$label Draft in English (editable)", style = MaterialTheme.typography.labelSmall)
             OutlinedTextField(
                 value = draft.orEmpty(), onValueChange = { draft = it },
                 modifier = Modifier.fillMaxWidth().testTag("$testTagPrefix.draft"),
@@ -747,7 +747,7 @@ private fun ImagePromptTranslationDraft(
                 enabled = enabled && !busy && draft?.isNotBlank() == true,
                 modifier = Modifier.testTag("$testTagPrefix.apply"),
                 onClick = { draft?.takeIf(String::isNotBlank)?.let(onApply) }
-            ) { Text("使用英文$label") }
+            ) { Text("English $label") }
         }
     }
 }

@@ -65,7 +65,7 @@ class DshVscreenCaptureService : Service() {
         if (manager != null) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "虚拟屏幕采集",
+                "Virtual screen capture",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
                 description = "Mca virtual-screen capture"
@@ -74,8 +74,8 @@ class DshVscreenCaptureService : Service() {
             manager.createNotificationChannel(channel)
         }
         return Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle("虚拟屏幕采集中")
-            .setContentText("仅在本次虚拟屏幕会话期间运行")
+            .setContentTitle("Capturing the virtual screen")
+            .setContentText("Runs only during this virtual screen session")
             .setSmallIcon(android.R.drawable.ic_menu_view)
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOngoing(true)

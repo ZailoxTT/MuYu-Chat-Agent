@@ -30,7 +30,7 @@ internal class ManagedModelDownloadInstaller(internal val context: Context, priv
         statusMessage = message,
         phase = com.muyuchat.feature.modelhub.ModelHubDownloadPhase.INSTALLING
     ) } }
-    internal fun integrityPassed(message: String = "所有下载组件的大小和 SHA-256 与目录声明一致。") {
+    internal fun integrityPassed(message: String = "The size of all download components and SHA-256 are consistent with the catalogue statement.") {
         _uiState.update { it.copy(
             phase = com.muyuchat.feature.modelhub.ModelHubDownloadPhase.INTEGRITY_CHECK,
             downloadSpeedBytesPerSecond = 0L, downloadRemainingSeconds = null,
@@ -46,7 +46,7 @@ internal class ManagedModelDownloadInstaller(internal val context: Context, priv
     }
     /** Publish a terminal installer failure without hiding a previously proven file check. */
     internal fun markFailure(error: Throwable) {
-        val message = error.message?.takeIf(String::isNotBlank) ?: "下载或安装失败。"
+        val message = error.message?.takeIf(String::isNotBlank) ?: "Failed to download or install."
         _uiState.update {
             val source = when (it.phase) {
                 com.muyuchat.feature.modelhub.ModelHubDownloadPhase.QUEUED,
@@ -64,17 +64,17 @@ internal class ManagedModelDownloadInstaller(internal val context: Context, priv
                 integrityMessage = if (source == com.muyuchat.feature.modelhub.ModelHubDownloadFailureSource.INTEGRITY) message else it.integrityMessage,
                 executionStatus = if (source == com.muyuchat.feature.modelhub.ModelHubDownloadFailureSource.EXECUTION) "FAILED" else it.executionStatus,
                 executionMessage = if (source == com.muyuchat.feature.modelhub.ModelHubDownloadFailureSource.EXECUTION) message else it.executionMessage,
-                statusMessage = "下载或安装失败：$message"
+                statusMessage = "Download or installation failed: ${message}"
             )
         }
     }
     internal fun logCommittedCleanupFailure(error: Throwable) {
-        android.util.Log.w("McaModelDownload", "安装已提交；清理失败的文件将保留供下次恢复。", error)
+        android.util.Log.w("McaModelDownload", "Installation completed. MCA will retry cleaning up the leftover files later.", error)
     }
 
     internal fun cleanupCommittedDownloadArtifact(file: File) {
         runCatching {
-            check(!file.exists() || file.delete()) { "已安装模型的下载暂存文件清理失败：$file" }
+            check(!file.exists() || file.delete()) { "Downloading of the installed model pending file cleanup failed: ${file}" }
         }.exceptionOrNull()?.let(::logCommittedCleanupFailure)
     }
 
@@ -91,47 +91,47 @@ internal class ManagedModelDownloadInstaller(internal val context: Context, priv
         _uiState.value = ManagedDownloadProgress(
             downloadStatus = DownloadStatus.RUNNING,
             phase = com.muyuchat.feature.modelhub.ModelHubDownloadPhase.DOWNLOADING,
-            statusMessage = "正在准备下载…",
+            statusMessage = "Preparing downloads...",
             integrityStatus = "RUNNING",
             executionStatus = "PENDING"
         )
         val recommendation = request.recommendationId?.let { id ->
             modelScopeClient.recommendedModels().firstOrNull { it.id == id }
-                ?: error("推荐模型已更新，请刷新推荐页后重新下载。")
+                ?: error("The recommended model has been updated, and please update the recommendation page and redownload it.")
         }
         if (recommendation != null) {
             check(request.catalogFingerprint == managedCatalogFingerprint(recommendation)) {
-                "推荐模型的组件配置已更新，已保留旧进度。请刷新推荐页后重新下载。"
+                "The component configuration of the recommended model has been updated and the old progress has been maintained. Please redownend the recommendation page after it has been updated."
             }
             when {
                 recommendation.mnnModelBundle != null -> {
                     val model = downloadRecommendedMnnBundle(recommendation)
-                    integrityPassed("MNN 全部组件已完成大小、SHA-256 和安装审计校验。")
-                    executionResult("PREFLIGHT_PASSED", "MNN 组件结构和配置已通过预检；首次加载时确认本机后端兼容性。")
+                    integrityPassed("MNN completed all components size, SHA-256 and installed audit verification.")
+                    executionResult("PREFLIGHT_PASSED", "MNN component structure and configuration have been pre-checked; the backend compatibility of the machine is confirmed at first loading.")
                     val checks = _uiState.value
-                    return InstalledManagedDownload(modelId = model.id, message = "已下载并导入：${model.displayName}",
+                    return InstalledManagedDownload(modelId = model.id, message = "Downloaded and imported: ${model.displayName}",
                         integrityStatus = checks.integrityStatus, integrityMessage = checks.integrityMessage,
                         executionStatus = checks.executionStatus, executionMessage = checks.executionMessage)
                 }
                 recommendation.chatRuntime == RecommendedChatRuntime.GENIEX_QAIRT -> {
                     val model = downloadRecommendedQairtChatBundle(recommendation)
-                    integrityPassed("QNN 聊天引擎压缩包和安装内容已通过完整性校验。")
-                    executionResult("PREFLIGHT_PASSED", "QNN 聊天引擎已完成结构预检；首次加载时确认本机执行兼容性。")
+                    integrityPassed("The contents of the QNN chat engine compressor and installation have been fully verified.")
+                    executionResult("PREFLIGHT_PASSED", "The QNN Chat Engine has completed the structural pre-check; it is verified that it is compatible when first loaded.")
                     val checks = _uiState.value
-                    return InstalledManagedDownload(modelId = model.id, message = "已下载并导入：${model.displayName}",
+                    return InstalledManagedDownload(modelId = model.id, message = "Downloaded and imported: ${model.displayName}",
                         integrityStatus = checks.integrityStatus, integrityMessage = checks.integrityMessage,
                         executionStatus = checks.executionStatus, executionMessage = checks.executionMessage)
                 }
                 recommendation.visionModelBundle != null -> {
                     return when (val result = downloadRecommendedVisionBundle(recommendation)) {
                         is VisionBundleDownloadResult.ChatModel -> InstalledManagedDownload(modelId = result.model.id,
-                            message = "已导入多模态模型并绑定视觉投影器：${result.model.displayName}",
+                            message = "Imported multimodular models and bound visual projector: ${result.model.displayName}",
                             integrityStatus = _uiState.value.integrityStatus,
                             integrityMessage = _uiState.value.integrityMessage,
                             executionStatus = "PREFLIGHT_PASSED",
-                            executionMessage = "模型和视觉投影器已完成结构预检；首次加载时确认本机兼容性")
+                            executionMessage = "Model and visual projector completed structural pre-screening; confirmation of incompatibility at first loading")
                         is VisionBundleDownloadResult.EngineBundle -> InstalledManagedDownload(
-                            message = "已导入：${result.displayName}。${result.report.message}",
+                            message = "Imported: ${result.displayName} 。 ${result.report.message}",
                             integrityStatus = _uiState.value.integrityStatus,
                             integrityMessage = _uiState.value.integrityMessage,
                             executionStatus = _uiState.value.executionStatus,
@@ -146,7 +146,7 @@ internal class ManagedModelDownloadInstaller(internal val context: Context, priv
                     val checks = _uiState.value
                     return InstalledManagedDownload(
                         imageId = image.id,
-                        message = "已下载并导入生图模型：${image.displayName}",
+                        message = "Downloaded and imported raw image models: ${image.displayName}",
                         integrityStatus = checks.integrityStatus,
                         integrityMessage = checks.integrityMessage,
                         executionStatus = checks.executionStatus,
@@ -158,7 +158,7 @@ internal class ManagedModelDownloadInstaller(internal val context: Context, priv
                     val checks = _uiState.value
                     return InstalledManagedDownload(
                         imageId = image.id,
-                        message = "已下载并导入生图模型：${image.displayName}",
+                        message = "Downloaded and imported raw image models: ${image.displayName}",
                         integrityStatus = checks.integrityStatus,
                         integrityMessage = checks.integrityMessage,
                         executionStatus = checks.executionStatus,
@@ -169,13 +169,13 @@ internal class ManagedModelDownloadInstaller(internal val context: Context, priv
         }
         val remote = request.remote ?: modelScopeClient.recommendedFile(requireNotNull(recommendation))
         return when (val result = download(remote, recommendation?.chatRuntime)) {
-            is DownloadedModelRegistration.Chat -> InstalledManagedDownload(modelId = result.model.id, message = "已下载并导入：${result.model.displayName}",
+            is DownloadedModelRegistration.Chat -> InstalledManagedDownload(modelId = result.model.id, message = "Downloaded and imported: ${result.model.displayName}",
                 integrityStatus = _uiState.value.integrityStatus, integrityMessage = _uiState.value.integrityMessage,
                 executionStatus = _uiState.value.executionStatus, executionMessage = _uiState.value.executionMessage)
-            is DownloadedModelRegistration.Image -> InstalledManagedDownload(imageId = result.model.id, message = "已下载并导入生图模型：${result.model.displayName}",
+            is DownloadedModelRegistration.Image -> InstalledManagedDownload(imageId = result.model.id, message = "Downloaded and imported raw image models: ${result.model.displayName}",
                 integrityStatus = _uiState.value.integrityStatus, integrityMessage = _uiState.value.integrityMessage,
                 executionStatus = _uiState.value.executionStatus, executionMessage = _uiState.value.executionMessage)
-            is DownloadedModelRegistration.VisionProjector -> InstalledManagedDownload(modelId = result.model.id, projector = true, message = "已下载并绑定视觉投影器",
+            is DownloadedModelRegistration.VisionProjector -> InstalledManagedDownload(modelId = result.model.id, projector = true, message = "Downloaded and bound visual projector",
                 integrityStatus = _uiState.value.integrityStatus, integrityMessage = _uiState.value.integrityMessage,
                 executionStatus = _uiState.value.executionStatus, executionMessage = _uiState.value.executionMessage)
         }
@@ -195,12 +195,12 @@ internal class ManagedModelDownloadInstaller(internal val context: Context, priv
         return run {
                 val remoteKind = remote.fileKind()
                 if (remoteKind == RemoteModelFileKind.MNN_COMPONENT) {
-                    error("MNN 组件需要作为完整高速引擎包下载或多选导入。请回到推荐卡片点击“下载 MNN”，或一次选择完整组件。")
+                    error("MNN components need to be downloaded or imported as a complete high speed engine package. Please return to the recommended card to click \" Download MNN \", or select a full component at a time.")
                 }
                 val imageModel = remote.isImageModelCandidate()
                 val targetVisionModel = if (remoteKind == RemoteModelFileKind.PROJECTOR) {
-                    modelStore.getModel(requireNotNull(projectorTargetId) { "请先选择要绑定视觉投影器的主模型。" })
-                        ?: error("要绑定投影器的主模型已不存在，请重新选择。")
+                    modelStore.getModel(requireNotNull(projectorTargetId) { "Please select the main model of the visual projector that you want to bind." })
+                        ?: error("The main model of the projector that you want to bind to is no longer available, re-select.")
                 } else {
                     null
                 }
@@ -219,12 +219,12 @@ internal class ManagedModelDownloadInstaller(internal val context: Context, priv
                             downloadSpeedBytesPerSecond = snapshot.speedBytesPerSecond,
                             downloadRemainingSeconds = snapshot.remainingSeconds,
                             downloadStatus = if (snapshot.status == DownloadStatus.DONE) DownloadStatus.RUNNING else snapshot.status,
-                            statusMessage = snapshot.errorMessage ?: "正在下载 ${snapshot.fileName}"
+                            statusMessage = snapshot.errorMessage ?: "Downloading ${snapshot.fileName}"
                         )
                     }
                 }
-                busy("下载完成，正在校验并自动导入本地模型…")
-                integrityPassed("文件已通过大小和 SHA-256 校验。")
+                busy("Download completed, checking and auto-importing local models...")
+                integrityPassed("The file has been verified by size and SHA-256.")
                 val registration = if (imageModel) {
                     DownloadedModelRegistration.Image(localImageModelStore.registerDownloadedModel(finalFile, remote))
                 } else if (remoteKind == RemoteModelFileKind.PROJECTOR && targetVisionModel != null) {
@@ -252,7 +252,7 @@ internal class ManagedModelDownloadInstaller(internal val context: Context, priv
                         )
                     )
                 }
-                executionResult("PENDING", "文件已导入；本机执行兼容性将在首次加载或模型页校验时确认。")
+                executionResult("PENDING", "The file is imported; compatibility with this machine will be confirmed at the first loading or validation of the model page.")
                 registration
         }
     }

@@ -34,7 +34,7 @@ class CharacterHtmlPreviewTest {
         val preview = requireNotNull(characterHtmlPreview(source))
 
         assertTrue(preview.startsWith("她去洗把脸。"))
-        assertTrue(preview.contains("状态栏"))
+        assertTrue(preview.contains("Status Bar"))
         assertTrue(preview.contains("亲密度：16/200"))
         assertTrue(preview.contains("地点：客厅"))
         assertFalse(preview.contains("<details"))
@@ -53,7 +53,7 @@ class CharacterHtmlPreviewTest {
 
         val preview = requireNotNull(characterHtmlPreview(source))
 
-        assertTrue(preview.contains("状态栏"))
+        assertTrue(preview.contains("Status Bar"))
         assertTrue(preview.contains("时间：18:32"))
         assertFalse(preview.contains("<summary"))
         assertFalse(preview.contains("```"))
@@ -125,7 +125,7 @@ class CharacterHtmlPreviewTest {
 
         val preview = requireNotNull(characterHtmlPreview(source))
 
-        assertTrue(preview.contains("状态栏"))
+        assertTrue(preview.contains("Status Bar"))
         assertTrue(preview.contains("时间：18:32"))
         assertTrue(preview.contains("```kotlin\nval message = \"<details>keep this literal</details>\"\n```"))
         assertTrue(preview.contains("```html\n<div class=\"example\">example markup</div>\n```"))
@@ -170,7 +170,7 @@ class CharacterHtmlPreviewTest {
 
         val preview = requireNotNull(characterHtmlPreview(source))
 
-        assertTrue(preview.contains("状态栏"))
+        assertTrue(preview.contains("Status Bar"))
         assertFalse(preview.contains("color:"))
         assertFalse(preview.contains("```"))
     }
@@ -181,7 +181,7 @@ class CharacterHtmlPreviewTest {
             "<div>对话</div><script>alert('bad')</script><iframe src='https://example.com'>secret</iframe><img src='https://example.com/a' alt='插图'>"
         ))
 
-        assertTrue(preview.contains("对话"))
+        assertTrue(preview.contains("Dialogue"))
         assertTrue(preview.contains("插图"))
         assertFalse(preview.contains("alert"))
         assertFalse(preview.contains("secret"))

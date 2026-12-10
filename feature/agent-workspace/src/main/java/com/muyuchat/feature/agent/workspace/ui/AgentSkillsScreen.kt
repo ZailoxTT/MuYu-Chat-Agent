@@ -66,7 +66,7 @@ internal fun AgentSkillsScreen(
                 title = { Text("Skills", style = MaterialTheme.typography.titleMedium) },
                 navigationIcon = {
                     McaIconButton(
-                        contentDescription = "返回任务列表",
+                        contentDescription = "Back to tasks",
                         onClick = actions.onCloseSkills
                     ) {
                         Icon(McaIcons.Back, contentDescription = null)
@@ -80,7 +80,7 @@ internal fun AgentSkillsScreen(
                         enabled = state.busy == null && !state.loading,
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
-                        Text("刷新")
+                        Text("Refresh")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -122,7 +122,7 @@ internal fun AgentSkillsScreen(
                 // The dialog owns its own focus; this row is intentionally not a focus target.
                 item("skills.confirmation.marker") {
                     Text(
-                        text = "等待确认卸载 ${confirmationMarker.name}",
+                        text = "Waiting for confirmation to unmount ${confirmationMarker.name}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -131,26 +131,26 @@ internal fun AgentSkillsScreen(
 
             item("skills.header") {
                 AgentSectionHeader(
-                    title = "已安装 Skills",
-                    trailing = "${state.enabledCount}/${AgentSkillAdminLimits.MAX_ENABLED_SKILLS} 已启用"
+                    title = "Installed Skills",
+                    trailing = "${state.enabledCount}/${AgentSkillAdminLimits.MAX_ENABLED_SKILLS} Enabled"
                 )
             }
 
             when {
                 state.loading && state.items.isEmpty() -> item("skills.loading") {
-                    AgentStaticLoading("正在载入 Skills…")
+                    AgentStaticLoading("Loading Skills…")
                 }
 
                 state.empty -> item("skills.empty") {
                     Column(modifier = Modifier.padding(vertical = 8.dp)) {
                         Text(
-                            text = "尚未安装 Skill",
+                            text = "Not installed Skill",
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "选择包含根 SKILL.md 的目录或 ZIP。脚本只展示来源，不会执行或安装运行时。",
+                            text = "Select a directory or ZIP that contains root SKILL.md. Scripts only show the source and do not execute or install running times.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -165,8 +165,8 @@ internal fun AgentSkillsScreen(
             if (state.limitReached) {
                 item("skills.limit") {
                     AgentInlineBanner(
-                        message = "最多同时启用 ${AgentSkillAdminLimits.MAX_ENABLED_SKILLS} 个 Skill；" +
-                            "多个 Skill 只会收窄可用工具，不会扩大授权。"
+                        message = "Enable at most simultaneously ${AgentSkillAdminLimits.MAX_ENABLED_SKILLS} Skill;" +
+                            "Multiple Skills will narrow down the tools available and will not expand the mandate."
                     )
                 }
             }
@@ -176,8 +176,8 @@ internal fun AgentSkillsScreen(
             }
             item("skills.note") {
                 Text(
-                    text = "Skill 只能收窄工具授权。停用或卸载会使待审批失效；运行中的任务会保留" +
-                        "其 Skill 快照。",
+                    text = "Skill can only narrow the tool authorization. Disable or unmount it will invalidate the pending approval; running tasks will be retained" +
+                        "It's a Skill snapshot.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
@@ -229,7 +229,7 @@ private fun SkillsRow(
                 }
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "${if (item.enabled) "已启用" else "已停用"} · ${item.allowedToolsLabel}",
+                    text = "${if (item.enabled) "Enabled" else "Disabled"} · ${item.allowedToolsLabel}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -251,7 +251,7 @@ private fun SkillsRow(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .testTag("skills.toggle.${item.skillId}")
-                    .semantics { contentDescription = "${if (item.enabled) "停用" else "启用"} ${item.name}" }
+                    .semantics { contentDescription = "${if (item.enabled) "Disable" else "Enable"} ${item.name}" }
             )
         }
         Row(
@@ -270,7 +270,7 @@ private fun SkillsRow(
                     contentColor = MaterialTheme.colorScheme.error
                 )
             ) {
-                Text("卸载")
+                Text("Unload")
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -281,7 +281,7 @@ private fun SkillsRow(
 private fun ImportActions(state: AgentSkillsUiState, actions: AgentWorkspaceActions) {
     Column(modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)) {
         Text(
-            text = "导入 Skill",
+            text = "Import Skill",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -297,7 +297,7 @@ private fun ImportActions(state: AgentSkillsUiState, actions: AgentWorkspaceActi
                     .heightIn(min = 48.dp)
                     .testTag("skills.import.zip")
             ) {
-                Text("导入 ZIP")
+                Text("Import ZIP")
             }
             McaButton(
                 style = McaButtonStyle.Outlined,
@@ -309,7 +309,7 @@ private fun ImportActions(state: AgentSkillsUiState, actions: AgentWorkspaceActi
                     .heightIn(min = 48.dp)
                     .testTag("skills.import.tree")
             ) {
-                Text("导入目录")
+                Text("Import Directory")
             }
         }
     }
@@ -318,11 +318,11 @@ private fun ImportActions(state: AgentSkillsUiState, actions: AgentWorkspaceActi
 @Composable
 private fun SkillsProgress(kind: AgentSkillOperationKind) {
     val text = when (kind) {
-        AgentSkillOperationKind.LISTING -> "正在载入 Skills…"
-        AgentSkillOperationKind.IMPORT_ZIP -> "正在校验并导入 Skill ZIP…"
-        AgentSkillOperationKind.IMPORT_TREE -> "正在校验并导入 Skill 目录…"
-        AgentSkillOperationKind.TOGGLE -> "正在更新 Skill 状态…"
-        AgentSkillOperationKind.UNINSTALL -> "正在卸载 Skill…"
+        AgentSkillOperationKind.LISTING -> "Loading Skills…"
+        AgentSkillOperationKind.IMPORT_ZIP -> "Verifying and importing Skill ZIP…"
+        AgentSkillOperationKind.IMPORT_TREE -> "Verifying and importing Skill directory…"
+        AgentSkillOperationKind.TOGGLE -> "Updating Skill state…"
+        AgentSkillOperationKind.UNINSTALL -> "Unmounting Skill…"
     }
     Surface(
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -351,7 +351,7 @@ private fun AgentSkillUninstallDialog(
 ) {
     McaDialog(
         onDismissRequest = { if (!busy) onCancel() },
-        title = { Text("卸载 Skill？") },
+        title = { Text("Skill?") },
         text = {
             Column {
                 Text(
@@ -364,15 +364,15 @@ private fun AgentSkillUninstallDialog(
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "卸载后新任务不再使用它；运行中的任务会保留其 Skill 快照，待审批会失效。" +
-                        "历史任务不会被删除。",
+                    text = "The new task will no longer be used after unmounted; the running task will retain its Skill snapshot and the pending approval will expire." +
+                        "Historical mandates will not be deleted.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (busy) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "正在卸载…",
+                        text = "Unmounting…",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -389,7 +389,7 @@ private fun AgentSkillUninstallDialog(
                     .heightIn(min = 48.dp)
                     .testTag("skills.cancel.uninstall")
             ) {
-                Text("取消")
+                Text("Cancel")
             }
         },
         confirmButton = {
@@ -405,7 +405,7 @@ private fun AgentSkillUninstallDialog(
                     contentColor = MaterialTheme.colorScheme.error
                 )
             ) {
-                Text("卸载")
+                Text("Unload")
             }
         }
     )

@@ -261,9 +261,9 @@ class MemoryManagementStateHolderTest {
         val state = holder.state.value
         assertFalse(state.loadingSpaces)
         assertEquals(listOf("偏好", "项目"), state.spaces.map { it.displayName })
-        assertEquals("3 条记忆", state.spaces.first().itemsLabel)
+        assertEquals("3 Memories", state.spaces.first().itemsLabel)
         assertNull(state.selectedSpaceId)
-        assertEquals("仅词法检索（未配置本地向量）", state.semanticLabel)
+        assertEquals("Word only search (no local vector configured)", state.semanticLabel)
         assertEquals(1, admin.listCalls)
     }
 
@@ -555,9 +555,9 @@ class MemoryManagementStateHolderTest {
         val state = holder.state.value
         assertEquals("", state.extractionInput)
         assertEquals(1, state.candidates.size)
-        assertEquals("高", state.candidates.single().confidenceLabel)
-        assertEquals("规则：remember_explicit", state.candidates.single().originLabel)
-        assertEquals("刚刚", state.candidatesSubmittedLabel)
+        assertEquals("High", state.candidates.single().confidenceLabel)
+        assertEquals("Rule: number_explicit", state.candidates.single().originLabel)
+        assertEquals("Just now", state.candidatesSubmittedLabel)
         assertTrue(state.notice.orEmpty().contains("候选较多"))
         assertFalse(state.candidatesEmpty)
     }

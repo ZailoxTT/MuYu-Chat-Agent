@@ -88,7 +88,7 @@ internal fun retryChatImageGeneration(port: ChatImageRequestApprovalPort, reques
         val state = port.uiState()
         if (state.isGenerating || port.imageGenerationJob?.isActive == true) {
             port.updateUiState {
-                it.copy(statusMessage = "当前有生成任务正在运行，完成或停止后再重试图片。")
+                it.copy(statusMessage = "Current generation tasks are running, and try again after completion or stop.")
             }
             return
         }
@@ -98,7 +98,7 @@ internal fun retryChatImageGeneration(port: ChatImageRequestApprovalPort, reques
         } ?: state.messages.firstOrNull { it.generatedImageRequest?.id == requestId }
             ?.let { message -> state.activeChatSessionId?.let { it to message } }
         if (owner == null) {
-            port.showStatus("找不到这条图片请求，可能已从聊天记录删除。")
+            port.showStatus("Could not find this photo request, probably deleted from the chat record.")
             return
         }
         val (sessionId, message) = owner
@@ -108,13 +108,13 @@ internal fun retryChatImageGeneration(port: ChatImageRequestApprovalPort, reques
         val snapshot = port.buildChatImageRetrySnapshot(previous, sessionId)
         if (snapshot == null) {
             port.updateUiState {
-                it.copy(statusMessage = "原生图模型或参数已不可用；请重新选择原模型，或明确切换模型后再重试。")
+                it.copy(statusMessage = "Numerical pattern models or parameters are no longer available; please re-select the original model or explicitly switch the model before retrying.")
             }
             return
         }
         val queuedRequest = previous.copy(
             status = ChatGeneratedImageStatus.QUEUED,
-            message = "正在重新排队生成图片。",
+            message = "Requeuing to generate pictures.",
             imageAssetIds = emptyList(),
             currentJobId = jobId,
             toolOutputJson = null,
@@ -137,7 +137,7 @@ internal fun retryChatImageGeneration(port: ChatImageRequestApprovalPort, reques
                 requestId = requestId,
                 request = queuedRequest.copy(
                     status = ChatGeneratedImageStatus.FAILED,
-                    message = port.uiState().statusMessage ?: "无法开始图片生成，请检查已选模型。"
+                    message = port.uiState().statusMessage ?: "Could not start image generation. Check the selected model."
                 )
             )
         } else {
@@ -160,7 +160,7 @@ internal fun approveChatImageRequest(port: ChatImageRequestApprovalPort, request
         if (snapshot == null) {
             val failed = request.copy(
                 status = ChatGeneratedImageStatus.FAILED,
-                message = "原生图模型已不可用，请恢复该模型后重试；未切换到其他模型。"
+                message = "The original image model is unavailable. Restore it and try again."
             )
             port.updateChatGeneratedImageRequest(chatSessionId, requestId, failed)
             if (request.origin == ChatGeneratedImageOrigin.ASSISTANT_TOOL) {
@@ -171,7 +171,7 @@ internal fun approveChatImageRequest(port: ChatImageRequestApprovalPort, request
         val jobId = "ui-img-${UUID.randomUUID()}"
         val queued = request.copy(
             status = ChatGeneratedImageStatus.QUEUED,
-            message = "已确认，正在准备图片生成。",
+            message = "Confirmed, photo generation is under preparation.",
             currentJobId = jobId,
             imageAssetIds = emptyList()
         )
@@ -188,7 +188,7 @@ internal fun approveChatImageRequest(port: ChatImageRequestApprovalPort, request
         if (!admitted) {
             val failed = queued.copy(
                 status = ChatGeneratedImageStatus.FAILED,
-                message = port.uiState().statusMessage ?: "无法开始图片生成，请检查已选模型。"
+                message = port.uiState().statusMessage ?: "Could not start image generation. Check the selected model."
             )
             port.updateChatGeneratedImageRequest(chatSessionId, requestId, failed)
             if (request.origin == ChatGeneratedImageOrigin.ASSISTANT_TOOL) {
@@ -212,7 +212,7 @@ internal fun rejectChatImageRequest(port: ChatImageRequestApprovalPort, requestI
         if (request.status != ChatGeneratedImageStatus.AWAITING_APPROVAL) return
         val rejected = request.copy(
             status = ChatGeneratedImageStatus.CANCELLED,
-            message = "你拒绝了这次生图请求，未生成图片。"
+            message = "You turned down this biography request and didn't produce a picture."
         )
         port.updateChatGeneratedImageRequest(chatSessionId, requestId, rejected)
         if (request.origin == ChatGeneratedImageOrigin.ASSISTANT_TOOL) {

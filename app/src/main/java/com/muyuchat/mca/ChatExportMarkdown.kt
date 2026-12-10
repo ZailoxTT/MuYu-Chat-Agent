@@ -24,27 +24,27 @@ import com.muyuchat.core.engine.Role
  */
 internal fun ChatSessionRecord.toMarkdown(): String = buildString {
     append("# ").append(title).append("\n\n")
-    append("- 导出时间：").append(java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())).append("\n")
-    append("- 消息数量：").append(messages.size).append("\n")
-    append("- 会话 ID：").append(id).append("\n\n")
+    append("- Exported: ").append(java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())).append("\n")
+    append("- Messages: ").append(messages.size).append("\n")
+    append("- Session ID: ").append(id).append("\n\n")
     messages.forEach { message ->
         append("## ").append(message.role.displayLabel()).append("\n\n")
         if (message.role == Role.ASSISTANT && message.reasoningContent.isNotBlank()) {
-            append("### 思考过程")
+            append("### Reasoning")
             if (message.reasoningDurationMs > 0L) {
-                append("（用时 ").append(message.reasoningDurationMs / 1000).append(" 秒）")
+                append(" (took ").append(message.reasoningDurationMs / 1000).append(" seconds)")
             }
             append("\n\n")
             append(message.reasoningContent).append("\n\n")
-            append("### 最终回答\n\n")
+            append("### Final response\n\n")
         }
-        append(message.content.ifBlank { "（空消息）" }).append("\n\n")
+        append(message.content.ifBlank { "(Empty message)" }).append("\n\n")
     }
 }
 
 /** Section heading used for each role in an exported conversation. */
 internal fun Role.displayLabel(): String = when (this) {
-    Role.SYSTEM -> "系统"
-    Role.USER -> "用户"
+    Role.SYSTEM -> "System"
+    Role.USER -> "User"
     Role.ASSISTANT -> "MCA"
 }

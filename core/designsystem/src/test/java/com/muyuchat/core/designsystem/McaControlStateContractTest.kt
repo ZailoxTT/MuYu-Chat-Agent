@@ -15,7 +15,7 @@ class McaControlStateContractTest {
         assertFalse(source.contains("enabled = enabled,"))
         assertTrue(source.contains("mcaPressScale(source, enabled = actionable)"))
         assertTrue(source.contains("if (actionable)"))
-        assertTrue(source.contains("stateDescription = \"处理中\""))
+        assertTrue(source.contains("stateDescription = \"Processing\""))
     }
 
     @Test

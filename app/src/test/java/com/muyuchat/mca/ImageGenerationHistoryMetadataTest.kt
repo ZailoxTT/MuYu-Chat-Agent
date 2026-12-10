@@ -55,7 +55,7 @@ class ImageGenerationHistoryMetadataTest {
         )
         assertTrue(required.nativeExecutionJson.contains("nativeExecution"))
         assertTrue(required.displayDetails().contains("Model One · 图生图"))
-        assertTrue(required.displayDetails().contains("无负向提示词"))
+        assertTrue(required.displayDetails().contains("No negative hints"))
 
         val options = JSONObject(raw).getJSONObject("options")
         assertFalse(options.has("preview"))

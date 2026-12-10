@@ -41,21 +41,21 @@ internal object LocalModelMemoryAdmissionPolicy {
             val totalParametersB = sparseMoe.totalParametersB
             val activeParametersB = sparseMoe.activeParametersB
             val scale = if (activeParametersB != null && totalParametersB != null) {
-                "总 ${formatScale(totalParametersB)}B / 每 token 激活约 ${formatScale(activeParametersB)}B"
+                "Total ${formatScale(totalParametersB)} B / Every token activated engagement ${formatScale(activeParametersB)} B"
             } else {
-                "GGUF 架构已确认为稀疏 MoE"
+                "The GGF architecture has been identified as thin MoE"
             }
             val pressureAdvisory = when {
                 device.isLowMemory ->
-                    "系统当前报告低内存，仍将按 mmap 模式尝试；建议先关闭后台应用。"
+                    "The system currently reports low memory and will continue to be tried in Map mode; it is recommended to close the backstage application first."
                 device.availableRamBytes in 1 until 2L * GIB ->
-                    "当前可用内存偏低，仍将按 mmap 模式尝试。"
+                    "Current available memory is low and will still be tried in Map mode."
                 else -> null
             }
             return LocalModelMemoryAdmission(
                 mode = LocalModelMemoryAdmissionMode.SPARSE_MOE_MMAP,
                 advisory = listOfNotNull(
-                    "$scale；使用 mmap 文件页按需调入，不按完整 GGUF 大小做静态拒绝。",
+                    "${scale} ;using the mamap file page is moved on demand, without static rejection by full GGUF size.",
                     pressureAdvisory
                 ).joinToString(" ")
             )
@@ -71,11 +71,11 @@ internal object LocalModelMemoryAdmissionPolicy {
         // decide; static RAM checks previously rejected viable large quantized models.
         val advisory = when {
             totalRam > 0L && estimatedNeed > (totalRam * 0.88).toLong() ->
-                "模型约需 ${formatBytes(estimatedNeed)}，接近本机总内存 ${formatBytes(totalRam)}；将继续尝试原生 mmap 加载，失败时再根据实际错误处理。"
+                "Models required ${formatBytes(estimatedNeed)} Approaching the main memory. ${formatBytes(totalRam)} ;the original mamp load will continue to be tried and will be processed on the basis of actual error if failure occurs."
             device.isLowMemory ->
-                "系统当前处于低内存状态（可用约 ${formatBytes(availableRam)}）；仍将尝试原生加载，建议关闭后台应用。"
+                "The system is currently in low memory (available approximately) ${formatBytes(availableRam)} ); still try to load the original and suggest closing the backstage application."
             estimatedNeed > modelBudget ->
-                "当前系统可用内存约 ${formatBytes(availableRam)}，运行预算偏紧；将以原生加载结果为准。"
+                "Existing system available memory protocol ${formatBytes(availableRam)}, the operating budget is tight; the original loading results will be used."
             else -> null
         }
         return LocalModelMemoryAdmission(

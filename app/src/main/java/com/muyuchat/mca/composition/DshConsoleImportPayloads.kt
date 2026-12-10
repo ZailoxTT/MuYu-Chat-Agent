@@ -41,37 +41,37 @@ internal object DshConsolePatchPayload {
 
     fun decode(payload: String?, current: DshConsolePatchState): Decoded {
         val text = payload?.trim().orEmpty()
-        if (text.isEmpty()) return Decoded.Invalid("没有可应用的补丁文件")
-        if (text.length > MAX_DOCUMENT_CHARS) return Decoded.Invalid("补丁文件过大")
+        if (text.isEmpty()) return Decoded.Invalid("No applyable patch file")
+        if (text.length > MAX_DOCUMENT_CHARS) return Decoded.Invalid("Too large a patch file")
         val json = runCatching { JSONObject(text) }.getOrNull()
-            ?: return Decoded.Invalid("补丁文件不是有效的 JSON")
+            ?: return Decoded.Invalid("Patch file is not valid JSON")
         val scope = json.optString("scope", DshPatchScope.DSH_CONSOLE.name)
         if (!scope.equals(DshPatchScope.DSH_CONSOLE.name, ignoreCase = true)) {
-            return Decoded.Invalid("补丁只能作用于 DSH 控制台")
+            return Decoded.Invalid("Patch can only function on the DSH console")
         }
-        val filesJson = json.optJSONArray("files") ?: return Decoded.Invalid("补丁没有文件列表")
+        val filesJson = json.optJSONArray("files") ?: return Decoded.Invalid("Patch does not have file list")
         if (filesJson.length() == 0 || filesJson.length() > MAX_FILES) {
-            return Decoded.Invalid("补丁文件数量超出上限")
+            return Decoded.Invalid("The number of patches exceeded the maximum")
         }
         val files = ArrayList<DshPatchFile>(filesJson.length())
         var totalBytes = 0
         for (index in 0 until filesJson.length()) {
             val entry = filesJson.optJSONObject(index)
-                ?: return Decoded.Invalid("补丁文件条目格式不正确")
+                ?: return Decoded.Invalid("The patch file entry is not formatted correctly")
             val path = entry.optString("path").trim()
             if (!DshMaintenanceIo.isSafeRelativePath(path)) {
-                return Decoded.Invalid("补丁包含不安全的路径")
+                return Decoded.Invalid("Patch contains unsafe paths")
             }
             val content = entry.optString("content")
-            if (content.isEmpty()) return Decoded.Invalid("补丁文件内容为空")
+            if (content.isEmpty()) return Decoded.Invalid("Patch file is empty")
             totalBytes += content.length
             if (content.length > MAX_FILE_CHARS || totalBytes > MAX_TOTAL_CHARS) {
-                return Decoded.Invalid("补丁内容超出上限")
+                return Decoded.Invalid("Patch content above ceiling")
             }
             val bytes = content.toByteArray(Charsets.UTF_8)
             val base = entry.optString("base").trim().takeIf { it.isNotEmpty() }
             if (base != null && !DshMaintenanceIo.isSha256Hex(base)) {
-                return Decoded.Invalid("补丁的基础哈希格式不正确")
+                return Decoded.Invalid("The patch is based on incorrect Hash format")
             }
             files += DshPatchFile(
                 relativePath = path,

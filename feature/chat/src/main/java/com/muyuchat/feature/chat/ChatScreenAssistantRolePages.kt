@@ -115,22 +115,22 @@ internal fun AssistantRoleScreen(
                 // Shared icon button: same 48dp target and 24dp glyph as the previous IconButton,
                 // now with the layer-phase press weight; the accessible name stays on the button.
                 McaIconButton(
-                    contentDescription = "关闭",
+                    contentDescription = "Close",
                     onClick = onBack,
                     glyphSize = McaIconSize.L
                 ) {
                     Icon(McaIcons.Close, contentDescription = null)
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("助手与角色", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("Assistant and Role", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text(
-                        "当前助手、角色卡、提示词与能力",
+                        "Current assistant, character card, prompt, and capabilities",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 McaButton(style = McaButtonStyle.Text,onClick = { creating = true }) {
-                    Text("新建")
+                    Text("New")
                 }
             }
 
@@ -144,7 +144,7 @@ internal fun AssistantRoleScreen(
                     selected?.let { item ->
                         scope.launch {
                             clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("MCA assistant", item.exportJson)))
-                            notify("已复制角色卡 JSON")
+                            notify("Character card JSON copied")
                         }
                     }
                 }
@@ -158,11 +158,11 @@ internal fun AssistantRoleScreen(
             ) {
                 Icon(McaIcons.Folder, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("世界书与知识库")
+                Text("World Books and Knowledge Bank")
             }
             Spacer(modifier = Modifier.height(10.dp))
             Text(
-                "助手列表",
+                "Assistant List",
                 modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -177,7 +177,7 @@ internal fun AssistantRoleScreen(
                     // area on a fresh profile. Text-only, same list slot, no layout change.
                     item {
                         Text(
-                            "暂无助手，可从下方导入角色卡或新建",
+                            "No assistants yet. Import a character card or create an assistant below.",
                             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -197,14 +197,14 @@ internal fun AssistantRoleScreen(
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 McaButton(style = McaButtonStyle.Primary,onClick = { importing = true }, modifier = Modifier.weight(1f)) {
-                    Text("导入角色卡")
+                    Text("Import character card")
                 }
                 McaButton(style = McaButtonStyle.Primary,
                     onClick = {
                         selected?.let { item ->
                             scope.launch {
                                 clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("MCA assistant", item.exportJson)))
-                                notify("已复制当前助手角色卡")
+                                notify("Current assistant's character card copied")
                             }
                         }
                     },
@@ -213,7 +213,7 @@ internal fun AssistantRoleScreen(
                     enabled = selected != null,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("导出当前助手")
+                    Text("Export Current Assistant")
                 }
             }
         }

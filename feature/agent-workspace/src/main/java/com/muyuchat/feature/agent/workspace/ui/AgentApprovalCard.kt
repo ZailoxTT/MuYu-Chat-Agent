@@ -43,7 +43,7 @@ internal fun AgentInlineApprovalCard(approval: AgentApprovalUi, onOpenApproval: 
         Column(modifier = Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "工具授权请求",
+                    text = "Tool Authorization Request",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -68,7 +68,7 @@ internal fun AgentInlineApprovalCard(approval: AgentApprovalUi, onOpenApproval: 
                 )
             }
             Text(
-                text = "来源：${approval.source.label}",
+                text = "Source: ${approval.source.label}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -79,7 +79,7 @@ internal fun AgentInlineApprovalCard(approval: AgentApprovalUi, onOpenApproval: 
             )
             approval.readTargets.firstOrNull()?.let { target ->
                 Text(
-                    text = "读取：$target",
+                    text = "Read: $target",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -88,7 +88,7 @@ internal fun AgentInlineApprovalCard(approval: AgentApprovalUi, onOpenApproval: 
             }
             approval.writeTargets.firstOrNull()?.let { target ->
                 Text(
-                    text = "写入：$target",
+                    text = "Writing: $target",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -97,7 +97,7 @@ internal fun AgentInlineApprovalCard(approval: AgentApprovalUi, onOpenApproval: 
             }
             approval.networkTargets.firstOrNull()?.let { target ->
                 Text(
-                    text = "网络：$target",
+                    text = "Network: $target",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -105,7 +105,7 @@ internal fun AgentInlineApprovalCard(approval: AgentApprovalUi, onOpenApproval: 
                 )
             }
             Text(
-                text = "绑定 ${approval.approvalIdShort} · ${approval.principal ?: "身份未提供"}",
+                text = "Tie ${approval.approvalIdShort} · ${approval.principal ?: "Identity not provided"}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -113,7 +113,7 @@ internal fun AgentInlineApprovalCard(approval: AgentApprovalUi, onOpenApproval: 
             )
             if (!approval.hasStructuredDetails) {
                 Text(
-                    text = "运行器未提供工具与目标详情。",
+                    text = "No details of the tools and targets are provided by the operator.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -125,7 +125,7 @@ internal fun AgentInlineApprovalCard(approval: AgentApprovalUi, onOpenApproval: 
                     onClick = onOpenApproval,
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("查看审批")
+                    Text("View approvals")
                 }
             }
         }

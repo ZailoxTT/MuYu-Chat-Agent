@@ -18,24 +18,24 @@ internal fun applyAssistantDefaultModelFor(
     when (assistant.defaultModelMode.normalizedAssistantModelMode()) {
         ASSISTANT_MODEL_MODE_CLOUD -> {
             if (modelId.isBlank()) {
-                showStatus("已切换助手：${assistant.name}，但该助手未绑定云端模型。")
+                showStatus("Switched assistant: ${assistant.name}, but the assistant did not bind the cloud-end model.")
                 return
             }
             val model = state.cloudModels.firstOrNull { it.id == modelId && it.kind == CloudModelKind.CHAT }
             if (model == null) {
-                showStatus("已切换助手：${assistant.name}，但绑定的云端模型已不可用。")
+                showStatus("Switched assistant: ${assistant.name}, but bound cloud-end models are no longer available.")
                 return
             }
             selectCloudChatModel(model.id)
         }
         ASSISTANT_MODEL_MODE_LOCAL -> {
             if (modelId.isBlank()) {
-                showStatus("已切换助手：${assistant.name}，但该助手未绑定本地模型。")
+                showStatus("Switched assistant: ${assistant.name}, but the assistant did not bind the local model.")
                 return
             }
             val model = state.models.firstOrNull { it.id == modelId }
             if (model == null) {
-                showStatus("已切换助手：${assistant.name}，但绑定的本地模型已不可用。")
+                showStatus("Switched assistant: ${assistant.name}, but bound local models are no longer available.")
                 return
             }
             if (state.selectedChatBackend != ChatBackend.LOCAL || state.loadedModelId != model.id) {
@@ -70,7 +70,7 @@ internal fun finishSelectingNewAssistantFor(
         it.copy(
             selectedAssistantId = assistant.id,
             params = updatedParams,
-            statusMessage = "已切换助手：${assistant.name}"
+            statusMessage = "Switched assistant: ${assistant.name}"
         )
     }
     markLocalConversationContextInvalid()

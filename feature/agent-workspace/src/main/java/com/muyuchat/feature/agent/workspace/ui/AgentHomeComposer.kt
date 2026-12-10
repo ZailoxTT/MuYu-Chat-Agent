@@ -66,7 +66,7 @@ import com.muyuchat.core.designsystem.McaIconSize
 internal fun BrandMark(size: Dp = 78.dp) {
     Image(
         painter = painterResource(R.drawable.ic_agent_brand),
-        contentDescription = "MCA 品牌标志",
+        contentDescription = "MCA brand logo",
         modifier = Modifier.size(size)
     )
 }
@@ -142,7 +142,7 @@ internal fun AgentHomeComposer(
                     ) {
                         if (state.draft.isEmpty()) {
                             Text(
-                                text = "描述目标，/ 调用指令，@ 文件",
+                                text = "Description of target, / Call Command, @file",
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -179,7 +179,7 @@ internal fun AgentHomeComposer(
                             .mcaPressScale(sendInteraction, enabled = canSend)
                             .testTag("agent.send")
                             .semantics {
-                                contentDescription = if (busy) "正在创建任务" else "开始任务"
+                                contentDescription = if (busy) "Creating task" else "Start task"
                             },
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
@@ -199,19 +199,19 @@ internal fun AgentHomeComposer(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     McaIconButton(
-                        contentDescription = "更多输入选项",
+                        contentDescription = "More Input Options",
                         onClick = { plusMenuOpen = true }
                     ) {
                         Icon(McaIcons.Add, contentDescription = null)
                     }
                     McaIconButton(
-                        contentDescription = "导入任务包",
+                        contentDescription = "Import task package",
                         onClick = actions.onImportTaskPackage
                     ) {
                         Icon(McaIcons.AttachFile, contentDescription = null)
                     }
                     McaIconButton(
-                        contentDescription = "网络与权限说明",
+                        contentDescription = "Networks and Permissions Statement",
                         onClick = { egressOpen = true }
                     ) {
                         Icon(McaIcons.Shield, contentDescription = null)
@@ -230,7 +230,7 @@ internal fun AgentHomeComposer(
                     ) {
                         Text(
                             text = models.selected?.displayName
-                                ?: if (models.loaded) "选择模型" else "载入模型…",
+                                ?: if (models.loaded) "Select model" else "Load Model…",
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.labelMedium
@@ -310,7 +310,7 @@ private fun AgentHomeModelSourceNotice(onOpenChat: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Agent 复用聊天页当前已加载的本地模型。请先在聊天页加载模型。",
+                text = "Agent returns the local model that is currently loaded on the chat page. Please load the model on the chat page first.",
                 modifier = Modifier
                     .weight(1f)
                     .padding(vertical = 4.dp),
@@ -328,7 +328,7 @@ private fun AgentHomeModelSourceNotice(onOpenChat: () -> Unit) {
                     .testTag("agent.composer.model-source.action")
             ) {
                 Text(
-                    text = "去聊天页加载",
+                    text = "Go load the chat page",
                     style = MaterialTheme.typography.labelMedium
                 )
             }
@@ -405,12 +405,12 @@ private fun EgressInfoDialog(
 ) {
     McaDialog(
         onDismissRequest = onDismiss,
-        title = { Text("网络与权限") },
+        title = { Text("Networks and Permissions") },
         text = {
             Text(
-                text = "默认仅本地运行。联网模式只为当前任务申请出站授权；" +
-                    "MCP 服务器的网络许可需要在管理页单独开启，且同样按任务生效。" +
-                    "这里不会保存 token、Authorization 或任何长期凭据。",
+                text = "Default is only local. Networking mode requests a stop authorization for the current task only;" +
+                    "The network permission for the MCP server is to be opened separately on the management page and is also valid on mission." +
+                    "There will be no token, Authorization, or any long-term evidence.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -424,7 +424,7 @@ private fun EgressInfoDialog(
                 },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("关闭")
+                Text("Close")
             }
         },
         confirmButton = {
@@ -437,7 +437,7 @@ private fun EgressInfoDialog(
                 },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text(if (networkEnabled) "切换为离线模式" else "切换为联网模式")
+                Text(if (networkEnabled) "Switch to Offline Mode" else "Switch to Network Mode")
             }
         }
     )

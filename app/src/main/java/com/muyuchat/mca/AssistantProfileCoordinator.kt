@@ -101,7 +101,7 @@ internal class AssistantProfileCoordinator(
                 runCatching { assistantStore.saveAssistants(store.current.assistants) }
                     .onFailure { error ->
                         store.update { it.copy(
-                            statusMessage = "助手保存失败：${error.message ?: "请重试"}"
+                            statusMessage = "Assistant Save failed: ${error.message?: "Please try again."}"
                         ) }
                     }
             }

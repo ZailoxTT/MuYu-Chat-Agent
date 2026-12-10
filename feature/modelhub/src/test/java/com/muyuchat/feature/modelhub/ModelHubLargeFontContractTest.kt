@@ -23,7 +23,7 @@ class ModelHubLargeFontContractTest {
     fun `import button shortens its label at large font`() {
         val local = source("feature/modelhub/src/main/java/com/muyuchat/feature/modelhub/LocalModelsSection.kt")
         assertTrue(local.contains("fontScale >= 1.5f"))
-        assertTrue(local.contains("\"+ 导入本地模型\""))
+        assertTrue(local.contains("\"+ Import local models\""))
         assertTrue(local.contains("maxLines = 1"))
     }
 

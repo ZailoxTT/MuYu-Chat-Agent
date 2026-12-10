@@ -54,11 +54,11 @@ internal fun VideoModelAssetsSection(viewModel: VideoWorkspaceViewModel) {
             .testTag("video.model_assets")
             .semantics {
                 contentDescription = buildString {
-                    append("本地模型组件")
+                    append("Local Model Component")
                     if (current != null) {
                         append("，")
                         append(phaseLabel(current.phase))
-                        append("，已下载 ")
+                        append(", Downloaded ")
                         append(formatBytes(current.downloadedBytes))
                         append(" / ")
                         append(formatBytes(current.totalBytes))
@@ -69,7 +69,7 @@ internal fun VideoModelAssetsSection(viewModel: VideoWorkspaceViewModel) {
         Column(Modifier.padding(12.dp)) {
             Row {
                 Text(
-                    "本地模型组件",
+                    "Local Model Component",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium,
                 )
@@ -83,7 +83,7 @@ internal fun VideoModelAssetsSection(viewModel: VideoWorkspaceViewModel) {
             Spacer(Modifier.height(4.dp))
             if (!wired) {
                 Text(
-                    "组件下载端口未接入：当前版本无法在此获取模型组件。",
+                    "The component download port is not connected: the current version cannot get model components here.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -91,7 +91,7 @@ internal fun VideoModelAssetsSection(viewModel: VideoWorkspaceViewModel) {
             }
             if (current == null) {
                 Text(
-                    "正在读取组件状态…",
+                    "Reading component state…",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -144,7 +144,7 @@ internal fun VideoModelAssetsSection(viewModel: VideoWorkspaceViewModel) {
                             .clip(RoundedCornerShape(3.dp))
                             .testTag("video.model_assets_progress")
                             .semantics {
-                                stateDescription = "已下载 ${formatBytes(current.downloadedBytes)}，共 ${formatBytes(current.totalBytes)}"
+                                stateDescription = "Downloaded ${formatBytes(current.downloadedBytes)} all right, all right ${formatBytes(current.totalBytes)}"
                             },
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -170,7 +170,7 @@ internal fun VideoModelAssetsSection(viewModel: VideoWorkspaceViewModel) {
             current.errorCode?.let { code ->
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "错误码：$code",
+                    "Error code: $code",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -179,7 +179,7 @@ internal fun VideoModelAssetsSection(viewModel: VideoWorkspaceViewModel) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!current.ready && current.canDownload) {
                     val downloadLabel =
-                        if (current.phase == VideoModelAssetPhase.CANCELLED) "继续下载缺失组件" else "下载缺失组件"
+                        if (current.phase == VideoModelAssetPhase.CANCELLED) "Continue downloading missing components" else "Download missing components"
                     A11yLabeledControl(
                         contentDescription = downloadLabel,
                         onClick = viewModel::downloadModelAssets,
@@ -191,14 +191,14 @@ internal fun VideoModelAssetsSection(viewModel: VideoWorkspaceViewModel) {
                                 .heightIn(min = 48.dp)
                                 .testTag("video.model_assets_download"),
                         ) {
-                            Text(if (current.phase == VideoModelAssetPhase.CANCELLED) "继续下载" else "下载缺失组件")
+                            Text(if (current.phase == VideoModelAssetPhase.CANCELLED) "Keep downloading" else "Download missing components")
                         }
                     }
                 }
                 if (current.active) {
                     val checking = current.phase == VideoModelAssetPhase.CHECKING ||
                         current.phase == VideoModelAssetPhase.VERIFYING
-                    val cancelLabel = if (checking) "取消校验" else "暂停下载"
+                    val cancelLabel = if (checking) "Cancel Verify" else "Pause Download"
                     A11yLabeledControl(
                         contentDescription = cancelLabel,
                         onClick = viewModel::cancelModelAssetDownload,
@@ -216,7 +216,7 @@ internal fun VideoModelAssetsSection(viewModel: VideoWorkspaceViewModel) {
                 }
                 if (!current.active) {
                     A11yLabeledControl(
-                        contentDescription = "重新检查本地模型组件",
+                        contentDescription = "Recheck local model components",
                         onClick = viewModel::refreshModelAssets,
                     ) {
                         McaButton(
@@ -226,7 +226,7 @@ internal fun VideoModelAssetsSection(viewModel: VideoWorkspaceViewModel) {
                                 .heightIn(min = 48.dp)
                                 .testTag("video.model_assets_refresh"),
                         ) {
-                            Text("重新检查")
+                            Text("Recheck")
                         }
                     }
                 }
@@ -255,7 +255,7 @@ private fun VideoModelAssetComponentRow(component: VideoModelAssetComponentState
             )
         }
         Text(
-            component.detail ?: if (component.verified) "已校验" else "未就绪",
+            component.detail ?: if (component.verified) "Verifyed" else "Not Ready",
             style = MaterialTheme.typography.labelSmall,
             color = when {
                 component.verified -> MaterialTheme.colorScheme.primary
@@ -267,14 +267,14 @@ private fun VideoModelAssetComponentRow(component: VideoModelAssetComponentState
 }
 
 private fun phaseLabel(phase: VideoModelAssetPhase): String = when (phase) {
-    VideoModelAssetPhase.UNKNOWN -> "未检查"
-    VideoModelAssetPhase.CHECKING -> "正在校验本地组件…"
-    VideoModelAssetPhase.MISSING -> "组件缺失或校验未通过"
-    VideoModelAssetPhase.DOWNLOADING -> "正在下载"
-    VideoModelAssetPhase.VERIFYING -> "正在复核 SHA-256…"
-    VideoModelAssetPhase.READY -> "模型组件已就绪"
-    VideoModelAssetPhase.FAILED -> "组件获取失败"
-    VideoModelAssetPhase.CANCELLED -> "下载已暂停"
+    VideoModelAssetPhase.UNKNOWN -> "Unchecked"
+    VideoModelAssetPhase.CHECKING -> "Validating local components…"
+    VideoModelAssetPhase.MISSING -> "Component missing or verified"
+    VideoModelAssetPhase.DOWNLOADING -> "Downloading"
+    VideoModelAssetPhase.VERIFYING -> "Reviewing SHA-256…"
+    VideoModelAssetPhase.READY -> "Model component ready"
+    VideoModelAssetPhase.FAILED -> "Component acquisition failed"
+    VideoModelAssetPhase.CANCELLED -> "Download has been paused"
 }
 
 private fun formatBytes(bytes: Long): String {

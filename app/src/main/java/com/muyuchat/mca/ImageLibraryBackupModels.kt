@@ -93,7 +93,7 @@ internal fun ImageAssetRecord.toBackupManifestJson(
     .put("entryPath", entryPath)
     .put("sha256", sha256)
     .put("byteSize", byteSize)
-    .put("name", name.ifBlank { "图片" }.backupBounded("name", MAX_NAME_CHARS))
+    .put("name", name.ifBlank { "Images" }.backupBounded("name", MAX_NAME_CHARS))
     .put("source", source.ifBlank { "restored" }.backupBounded("source", MAX_SOURCE_CHARS))
     .put("prompt", prompt.backupBounded("prompt", MAX_PROMPT_CHARS))
     .put("createdAt", createdAt)
@@ -115,10 +115,10 @@ internal fun validateArchiveEntryName(name: String) {
         '\\' !in name &&
         ':' !in name &&
         name.split('/').none { it == "." || it == ".." }
-    if (!safe) throw ImageLibraryBackupFormatException("备份包含不安全路径")
+    if (!safe) throw ImageLibraryBackupFormatException("Backup contains unsafe paths")
 }
 
 private fun String.backupBounded(field: String, maxChars: Int): String {
-    if (length > maxChars) throw IOException("$field 超过备份长度限制")
+    if (length > maxChars) throw IOException("${field} Overwrite Backup Length")
     return this
 }

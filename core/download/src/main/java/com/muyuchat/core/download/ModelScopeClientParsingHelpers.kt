@@ -53,7 +53,7 @@ internal fun JSONObject.selectQnnContextAsset(
     val chipsetAssets = optJSONObject("precisions")
         ?.optJSONObject("w8a16")
         ?.optJSONObject("chipset_assets")
-        ?: error("release_assets.json 缺少 w8a16 chipset_assets。")
+        ?: error("release_assets.json is missing w8a16 chipset_assets.")
 
     fun assetFor(chipset: String): QairtReleaseAsset? = chipsetAssets.optJSONObject(chipset)
         ?.optJSONObject("qnn_context_binary")
@@ -77,7 +77,7 @@ internal fun JSONObject.selectQnnContextAsset(
             }
             return exactTargetFirst
                 .firstNotNullOfOrNull(::assetFor)
-                ?: error("release_assets.json 缺少目录声明的 QNN context 目标：$target。")
+                ?: error("release_assets.json is missing the catalog's QNN context target: $target.")
         }
 
     val requested = preferredChipsets
@@ -98,14 +98,14 @@ internal fun JSONObject.selectQnnContextAsset(
     return available
         .sortedWith(qairtFallbackChipsetComparator())
         .firstNotNullOfOrNull(::assetFor)
-        ?: error("release_assets.json 没有可下载的 qnn_context_binary w8a16 芯片包。")
+        ?: error("release_assets.json has no downloadable qnn_context_binary w8a16 chipset bundle.")
 }
 
 internal fun JSONObject.selectGenieXQairtAsset(preferredChipsets: List<String>): QairtReleaseAsset {
     val chipsetAssets = optJSONObject("precisions")
         ?.optJSONObject("w4a16")
         ?.optJSONObject("chipset_assets")
-        ?: error("release_assets.json 缺少 w4a16 chipset_assets。")
+        ?: error("release_assets.json is missing w4a16 chipset_assets.")
     val available = buildList {
         val keys = chipsetAssets.keys()
         while (keys.hasNext()) add(keys.next())
@@ -139,7 +139,7 @@ internal fun JSONObject.selectGenieXQairtAsset(preferredChipsets: List<String>):
                 ?.takeIf { it.startsWith("http") }
                 ?.let { QairtReleaseAsset(chipset, it) }
         }
-        ?: error("release_assets.json 没有可下载的 geniex_qairt w4a16 芯片包。")
+        ?: error("release_assets.json has no downloadable geniex_qairt w4a16 chipset bundle.")
 }
 
 private fun qairtFallbackChipsetComparator(): Comparator<String> =

@@ -153,7 +153,7 @@ import java.net.Socket
             throw HttpRequestRejected(
                 "401 Unauthorized",
                 "unauthorized",
-                "API Key 不正确或缺失。"
+                "API key is missing or incorrect."
             )
         }
         val transferEncoding = headers["transfer-encoding"].orEmpty().trim()

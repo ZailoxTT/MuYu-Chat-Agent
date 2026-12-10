@@ -101,7 +101,7 @@ private fun toSelection(space: AgentMemorySpaceUiItem): AgentMemorySelectionUi =
     )
 
 internal fun memoryItemCountLabel(count: Int): String = when (count) {
-    0 -> "0 条记忆"
-    1 -> "1 条记忆"
-    else -> String.format(Locale.ROOT, "%d 条记忆", count)
+    0 -> "0 memory"
+    1 -> "1 memory"
+    else -> String.format(Locale.ROOT, "%d memory", count)
 }

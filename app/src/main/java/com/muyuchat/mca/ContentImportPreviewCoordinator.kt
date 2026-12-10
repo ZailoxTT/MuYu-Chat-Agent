@@ -34,7 +34,7 @@ internal class ContentImportPreviewCoordinator(
                 store.update { it.copy(contentImportPreview = preview) }
             } catch (error: Throwable) {
                 if (error is CancellationException) throw error
-                showStatus("导入预览保存失败：${error.message}")
+                showStatus("Import preview saving failed: ${error.message}")
             }
         }
     }
@@ -48,7 +48,7 @@ internal class ContentImportPreviewCoordinator(
                     store.update { it.copy(contentImportPreview = null) }
                 } catch (error: Throwable) {
                     if (error is CancellationException) throw error
-                    showStatus("无法关闭导入预览：${error.message}")
+                    showStatus("Could not close temporary folder: %s ${error.message}")
                 }
             }
         }
@@ -76,7 +76,7 @@ internal class ContentImportPreviewCoordinator(
                             preview.rawSource, requireNotNull(preview.scope), preview.owner, preview.id, preview.fallbackName
                         )
                         "knowledge_document" -> confirmKnowledgeDocumentImport(preview)
-                        else -> error("未知的导入预览类型")
+                        else -> error("Unknown import preview type")
                     }
                     if (committed) {
                         withContext(Dispatchers.IO) { contentImportPreviewStore.clear(id) }
@@ -84,7 +84,7 @@ internal class ContentImportPreviewCoordinator(
                     }
                 } catch (error: Throwable) {
                     if (error is CancellationException) throw error
-                    showStatus("导入尚未完整提交：${error.message}；预览已保留，可重试。")
+                    showStatus("Import has not been submitted fully: ${error.message}; preview saved and retryable.")
                 } finally {
                     store.update { it.copy(contentImportCommitting = false) }
                 }

@@ -175,7 +175,7 @@ internal fun continueAssistantImageToolTurnFor(
                         toolOutputJson = outputJson,
                         toolContinuationStatus = ChatImageToolContinuationStatus.COMPLETED,
                         toolContinuationStarted = true,
-                        message = "图片已保存，但聊天上下文已变化，已跳过自动续答。你可以继续发送新消息。"
+                        message = "Pictures have been saved, but the context of the chat has changed, skipping the automatic renewal. You can continue sending new messages."
                     )
                 )
                 admission.pendingAssistantImageToolTurns.remove(requestId)
@@ -190,7 +190,7 @@ internal fun continueAssistantImageToolTurnFor(
         )
         val state = store.current
         if (state.activeChatSessionId != pending.chatSessionId) {
-            showStatus("图片任务已结束；请回到原对话查看结果并继续聊天。")
+            showStatus("The photo assignment is over; please return to the original conversation to see the results and continue chatting.")
             return
         }
         val cloudModelStillAvailable = state.cloudModels.any {
@@ -198,13 +198,13 @@ internal fun continueAssistantImageToolTurnFor(
         }
         if (!cloudModelStillAvailable) {
             store.update {
-                it.copy(statusMessage = "图片已处理，但原云端聊天模型不可用；请恢复配置后继续角色回复。")
+                it.copy(statusMessage = "Pictures are processed, but the original cloud chat model is not available; please return to the configuration and continue to respond.")
             }
             return
         }
         if (state.isGenerating) {
             store.update {
-                it.copy(statusMessage = "图片已完成；当前聊天仍有生成任务，请完成或停止后再继续角色回复。")
+                it.copy(statusMessage = "The picture is finished; the current chat still has a task to generate, please continue the role reply after it has been completed or stopped.")
             }
             return
         }
@@ -213,7 +213,7 @@ internal fun continueAssistantImageToolTurnFor(
         reservation = reserveUiGenerationStart()
         if (reservation == null) {
             store.update {
-                it.copy(statusMessage = "图片已完成；返回 MCA 后会继续角色回复。")
+                it.copy(statusMessage = "pictures are finished; role returns continue after returning to MCA.")
             }
             return
         }
@@ -227,7 +227,7 @@ internal fun continueAssistantImageToolTurnFor(
                     toolOutputJson = outputJson,
                     toolContinuationStatus = ChatImageToolContinuationStatus.FAILED,
                     toolContinuationStarted = false,
-                    message = "找不到本次工具调用记录，无法恢复角色回复。"
+                    message = "Could not close temporary folder: %s"
                 )
             )
             return
@@ -288,7 +288,7 @@ internal fun continueAssistantImageToolTurnFor(
                     toolOutputJson = outputJson,
                     toolContinuationStatus = ChatImageToolContinuationStatus.FAILED,
                     toolContinuationStarted = false,
-                    message = "角色回复未能启动，请检查云端模型后重试。"
+                    message = "The role response could not be started. Please check the cloud model and try again."
                 )
             )
             removeChatImageContinuationPlaceholderFor(store, persistChatSessions, pending.chatSessionId)

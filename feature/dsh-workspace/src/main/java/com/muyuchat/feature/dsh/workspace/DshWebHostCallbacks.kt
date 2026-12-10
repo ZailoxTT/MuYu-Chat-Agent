@@ -37,10 +37,10 @@ object DshWebErrorClassifier {
     }
 
     fun messageFor(kind: DshWebErrorKind): String = when (kind) {
-        DshWebErrorKind.NETWORK_UNAVAILABLE -> "网络连接不可用，无法连接本机 DSH 页面。"
-        DshWebErrorKind.CONNECTION_REFUSED -> "DSH 页面连接被拒绝，运行时可能尚未就绪。"
-        DshWebErrorKind.TIMEOUT -> "加载 DSH 页面超时。"
-        DshWebErrorKind.OTHER -> "DSH 页面加载失败。"
+        DshWebErrorKind.NETWORK_UNAVAILABLE -> "Network connection is not available to connect to the DSH page."
+        DshWebErrorKind.CONNECTION_REFUSED -> "DSH page connection is rejected and may not be ready to run."
+        DshWebErrorKind.TIMEOUT -> "Load DSH page timed out."
+        DshWebErrorKind.OTHER -> "Failed to load DSH page."
     }
 }
 
@@ -125,8 +125,8 @@ interface DshWebHostCallbacks {
 
 /** Human text for a refused navigation. The blocked URL itself is never echoed. */
 fun DshBlockReason.messageFor(): String = when (this) {
-    DshBlockReason.NON_HTTP_SCHEME -> "已阻止非 http(s) 链接。"
-    DshBlockReason.CREDENTIALS_IN_URL -> "已阻止包含用户名或密码的链接。"
-    DshBlockReason.URL_TOO_LONG -> "已阻止过长链接。"
-    DshBlockReason.INVALID_URL -> "已阻止无效链接。"
+    DshBlockReason.NON_HTTP_SCHEME -> "Non-http(s) link stopped."
+    DshBlockReason.CREDENTIALS_IN_URL -> "Could not close temporary folder: %s"
+    DshBlockReason.URL_TOO_LONG -> "Long links have been stopped."
+    DshBlockReason.INVALID_URL -> "Invalid link is blocked."
 }

@@ -31,13 +31,13 @@ internal fun deleteMessageFor(
     if (target.conversationId != state.activeChatSessionId) return
     if (!state.canWriteToActiveAssistantSession()) return
     if (state.isGenerating) {
-        showStatus("请先停止当前生成，再删除消息")
+        showStatus("Please stop the current generation and then delete the message")
         return
     }
     val initialIndex = target.resolveIndex(state.messages, state.activeChatSessionId) ?: return
     val removedRequest = state.messages[initialIndex].generatedImageRequest
     if (removedRequest?.let(isChatImageRequestActive) == true) {
-        showStatus("这条消息仍关联运行中的图片任务，请等任务结束后再删除。")
+        showStatus("This message is still associated with an active photo job, please delete it after the job has ended.")
         return
     }
     val rollback = state.conversationMutationRollbackState()
@@ -79,7 +79,7 @@ internal fun deleteMessageFor(
             activeChatSessionId = sessionId,
             chatSessions = nextSessions,
             promptContextUsage = null,
-            statusMessage = "已删除消息"
+            statusMessage = "Can not open message"
         ) to MessageDeleteCommit(nextSessions, currentRequest)
     } ?: return
     applied.removedRequest?.let { pendingAssistantImageToolTurns.remove(it.id) }
@@ -150,11 +150,11 @@ internal fun newChatForAssistantFor(
     val state = store.state.value
     if (rejectWhileConversationMutationInProgress()) return false
     if (hasActiveAssistantImageExecution(state.activeChatSessionId)) {
-        showStatus("角色图片请求尚未完成，请先确认、取消或等待任务结束。")
+        showStatus("The role picture request has not been completed and please confirm, cancel or wait for the end of the task.")
         return false
     }
     if (state.isGenerating) {
-        showStatus("请先停止当前生成，再新建对话")
+        showStatus("Please stop the current generation and create a new dialogue")
         return false
     }
     invalidatePendingChatImagePreparation()
@@ -190,7 +190,7 @@ internal fun newChatForAssistantFor(
             contextCompressionPending = false,
             selectedKnowledgeBaseIds = emptySet(),
             promptContextUsage = null,
-            statusMessage = "已新建对话"
+            statusMessage = "New Dialogue"
         )
     }
     persistChatSessions(committed.chatSessions)
@@ -215,7 +215,7 @@ internal fun branchMixedChatSessionFor(
     val now = System.currentTimeMillis()
     val branch = ChatSessionRecord(
         id = UUID.randomUUID().toString(),
-        title = "${source.title.take(48)} · 分支",
+        title = "${source.title.take(48)} • Branches",
         messages = emptyList(),
         manualTitle = true,
         updatedAt = now,
@@ -247,7 +247,7 @@ internal fun deleteChatSessionFor(
     val state = store.state.value
     if (rejectWhileConversationMutationInProgress()) return
     if (state.isGenerating) {
-        showStatus("请先停止当前生成，再删除记录")
+        showStatus("Stop the current generation before deleting chat history.")
         return
     }
     val session = state.chatSessions.firstOrNull { it.id == sessionId } ?: return
@@ -255,7 +255,7 @@ internal fun deleteChatSessionFor(
             job.spec?.chatSessionId == sessionId && !job.status.terminal
         }
     ) {
-        showStatus("该对话仍有图片任务正在执行，请等任务结束后再删除。")
+        showStatus("The dialogue still has photographic tasks in progress, and please wait until the end of the mission to delete them.")
         return
     }
     val rollback = state.conversationMutationRollbackState()
@@ -281,7 +281,7 @@ internal fun deleteChatSessionFor(
             selectedKnowledgeBaseIds = if (isActive) emptySet() else it.selectedKnowledgeBaseIds,
             promptContextUsage = if (isActive) null else it.promptContextUsage,
             contextCompressionPending = if (isActive) false else it.contextCompressionPending,
-            statusMessage = "已删除对话记录"
+            statusMessage = "Deleting Dialogue Record"
         )
     }
     pendingAssistantImageToolTurns.entries.removeIf { entry ->
@@ -306,7 +306,7 @@ internal fun renameChatSessionFor(
     if (rejectWhileConversationMutationInProgress()) return
     val cleanTitle = title.trim().take(48)
     if (cleanTitle.isBlank()) {
-        showStatus("标题不能为空")
+        showStatus("Title cannot be empty")
         return
     }
     val occurredAt = System.currentTimeMillis()
@@ -324,7 +324,7 @@ internal fun renameChatSessionFor(
         }.sortedForHistory()
         state.copy(
             chatSessions = updatedSessions,
-            statusMessage = "已重命名对话"
+            statusMessage = "Renamed Dialogue"
         )
     }
     persistChatSessions(committed.chatSessions)
@@ -352,7 +352,7 @@ internal fun toggleChatSessionPinnedFor(
         }.sortedForHistory()
         state.copy(
             chatSessions = updatedSessions,
-            statusMessage = if (pinned) "已置顶对话" else "已取消置顶"
+            statusMessage = if (pinned) "_Other Organiser" else "Untopted"
         )
     }
     persistChatSessions(committed.chatSessions)
@@ -378,13 +378,13 @@ internal fun clearChatHistoryFor(
     val state = store.state.value
     if (rejectWhileConversationMutationInProgress()) return null
     if (state.isGenerating) {
-        showStatus("请先停止当前生成，再清空历史")
+        showStatus("Please stop the current generation and clear the history.")
         return null
     }
     if (state.chatSessions.any { session -> hasActiveAssistantImageExecution(session.id) } ||
         state.imageJobs.any { job -> job.spec?.chatSessionId != null && !job.status.terminal }
     ) {
-        showStatus("仍有角色图片任务正在执行，请等任务结束后再清空历史。")
+        showStatus("There are still role picture missions in progress, and please wait until the end of the mission to clear the history.")
         return null
     }
     val rollback = state.conversationMutationRollbackState()
@@ -416,7 +416,7 @@ internal fun clearChatHistoryFor(
         listOfNotNull(freshSession),
         rollback,
         {
-            store.update { current -> current.copy(statusMessage = "已清空聊天记录") }
+            store.update { current -> current.copy(statusMessage = "Cleared Chat Record") }
         },
         null
     )
@@ -446,16 +446,16 @@ internal fun exportChatSessionFor(
     scope.launch(Dispatchers.IO) {
         runCatching {
             val session = store.state.value.chatSessions.firstOrNull { it.id == sessionId }
-                ?: error("未找到要导出的对话")
+                ?: error("No dialogue found for export")
             val markdown = session.toMarkdown()
             application.contentResolver.openOutputStream(uri)?.use { stream ->
                 stream.write(markdown.toByteArray(Charsets.UTF_8))
-            } ?: error("无法写入所选位置。")
+            } ?: error("Could not close temporary folder: %s")
             session
         }.onSuccess { session ->
-            store.showStatus("已导出对话：${session.title}")
+            store.showStatus("_Other Organiser ${session.title}")
         }.onFailure { error ->
-            fail("对话导出失败：${error.message}")
+            fail("Dialogue export failed: ${error.message}")
         }
     }
 }

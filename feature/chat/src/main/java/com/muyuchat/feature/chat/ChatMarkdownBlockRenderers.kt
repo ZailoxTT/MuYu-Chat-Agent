@@ -108,7 +108,7 @@ internal fun PagedAssistantRichText(
                         .coerceAtMost(content.length)
                 }
             ) {
-                Text("显示更多（${visibleContent.length}/${content.length}）")
+                Text("Show More (${visibleContent.length}/${content.length})")
             }
         }
     }
@@ -352,7 +352,7 @@ private fun CodeBlock(language: String?, code: String, fileName: String? = null,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        listOfNotNull(fileName, language?.ifBlank { null }).joinToString(" · ").ifBlank { "代码" },
+                        listOfNotNull(fileName, language?.ifBlank { null }).joinToString(" · ").ifBlank { "Code" },
                         color = Color.White.copy(alpha = 0.72f),
                         style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.weight(1f),
@@ -375,7 +375,7 @@ private fun CodeBlock(language: String?, code: String, fileName: String? = null,
                     ) {
                         Icon(
                             imageVector = if (copied) McaIcons.Check else McaIcons.ContentCopy,
-                            contentDescription = if (copied) "已复制代码" else "复制代码",
+                            contentDescription = if (copied) "Copyed Code" else "Copy Code",
                             modifier = Modifier
                                 .size(14.dp)
                                 .graphicsLayer {
@@ -386,7 +386,7 @@ private fun CodeBlock(language: String?, code: String, fileName: String? = null,
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            if (copied) "已复制" else "复制",
+                            if (copied) "Copied" else "Copy",
                             color = Color.White.copy(alpha = 0.78f),
                             style = MaterialTheme.typography.labelSmall
                         )

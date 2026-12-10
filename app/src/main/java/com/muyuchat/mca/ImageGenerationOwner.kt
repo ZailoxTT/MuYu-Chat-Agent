@@ -177,7 +177,7 @@ internal class ImageGenerationOwner(private val host: ImageGenerationHost) {
                 IMAGE_COMMIT_LOG_TAG,
                 "image_admit_reject code=empty_prompt jobId=${requestedJobId ?: "unassigned"}"
             )
-            host.showStatus("请输入图片描述")
+            host.showStatus("Please enter a picture description")
             return false
         }
         if (cleanPrompt.length > LocalImagePromptExecution.MAX_ORIGINAL_PROMPT_CHARS) {
@@ -187,15 +187,15 @@ internal class ImageGenerationOwner(private val host: ImageGenerationHost) {
             )
             host.updateUiState {
                 it.copy(
-                    statusMessage = "图片提示词超过 " +
-                        "${LocalImagePromptExecution.MAX_ORIGINAL_PROMPT_CHARS} 字符上限。"
+                    statusMessage = "Picture prompts more than " +
+                        "${LocalImagePromptExecution.MAX_ORIGINAL_PROMPT_CHARS} character ceiling."
                 )
             }
             return false
         }
         if (host.imageGenerationJob?.isActive == true) {
             Log.i(IMAGE_COMMIT_LOG_TAG, "image_admit_reject code=ui_job_active jobId=${requestedJobId ?: "unassigned"}")
-            host.showStatus("已有图片生成任务正在运行，请先停止当前任务")
+            host.showStatus("Colour generation task is running, please stop the current task")
             return false
         }
         val jobId = requestedJobId ?: "ui-img-${UUID.randomUUID()}"
@@ -211,7 +211,7 @@ internal class ImageGenerationOwner(private val host: ImageGenerationHost) {
         ) {
             Log.i(IMAGE_COMMIT_LOG_TAG, "image_admit_reject code=chat_generating jobId=$jobId")
             host.updateUiState {
-                it.copy(statusMessage = "本地聊天正在生成，请等本轮结束后再启动本地生图，避免设备内存冲突。")
+                it.copy(statusMessage = "Local chats are being generated, and please start the local living map after the end of this round to avoid equipment memory conflicts.")
             }
             return false
         }
@@ -222,19 +222,19 @@ internal class ImageGenerationOwner(private val host: ImageGenerationHost) {
         }
         if (requestedBackend == ImageBackend.LOCAL && requestedLocalModel == null) {
             Log.i(IMAGE_COMMIT_LOG_TAG, "image_admit_reject code=no_local_model jobId=$jobId")
-            host.showStatus("请先在模型管理的本地页导入并选择图像生成引擎。")
+            host.showStatus("Please import and select an image generation engine on the model managed local page.")
             return false
         }
         requestedLocalModel?.localImageStructuralReadinessMessage()?.let { readiness ->
             Log.i(IMAGE_COMMIT_LOG_TAG, "image_admit_reject code=local_readiness jobId=$jobId")
             host.updateUiState {
-                it.copy(statusMessage = "图片生成尚未启动：$readiness")
+                it.copy(statusMessage = "Image generation is not yet started: ${readiness}")
             }
             return false
         }
         if (requestedBackend == ImageBackend.CLOUD && requestedCloudConfig == null) {
             Log.i(IMAGE_COMMIT_LOG_TAG, "image_admit_reject code=no_cloud_config jobId=$jobId")
-            host.showStatus("请先在模型管理的云端页接入并选择图像生成模型。")
+            host.showStatus("Please access and select the image generation model first on the cloud end page managed by the model.")
             return false
         }
         val requestedModelId = jobSnapshot?.modelId
@@ -255,7 +255,7 @@ internal class ImageGenerationOwner(private val host: ImageGenerationHost) {
         ) {
             Log.i(IMAGE_COMMIT_LOG_TAG, "image_admit_reject code=ti_loading jobId=$jobId")
             host.updateUiState {
-                it.copy(statusMessage = "Textual Inversion 库仍在加载，请稍后重试。")
+                it.copy(statusMessage = "Textual Inversion Library is still loaded, please try again later.")
             }
             return false
         }
@@ -281,7 +281,7 @@ internal class ImageGenerationOwner(private val host: ImageGenerationHost) {
             } catch (error: Exception) {
                 Log.i(IMAGE_COMMIT_LOG_TAG, "image_admit_reject code=local_extension jobId=$jobId")
                 host.updateUiState {
-                    it.copy(statusMessage = "图片任务的本地扩展不可用：${error.message ?: "请重新选择"}")
+                    it.copy(statusMessage = "Local extension of the picture job is not available: ${error.message?: "Please reschedule."}")
                 }
                 return false
             }
@@ -290,7 +290,7 @@ internal class ImageGenerationOwner(private val host: ImageGenerationHost) {
                 baseOptions.ultraFix != null
             ) {
                 Log.i(IMAGE_COMMIT_LOG_TAG, "image_admit_reject code=cloud_local_extensions jobId=$jobId")
-                host.showStatus("云端图片连接器不接受本地模型扩展。")
+                host.showStatus("Cloud image connectors do not accept local model extensions.")
                 return false
             }
             baseOptions
@@ -315,7 +315,7 @@ internal class ImageGenerationOwner(private val host: ImageGenerationHost) {
                 Log.i(IMAGE_COMMIT_LOG_TAG, "image_admit_reject code=sampler jobId=$jobId")
                 host.updateUiState {
                     it.copy(
-                        statusMessage = "图片采样器不可用：${error.message ?: "请重新选择采样器"}"
+                        statusMessage = "Image sampler unavailable: ${error.message ?: "Select another sampler"}"
                     )
                 }
                 return false
@@ -343,7 +343,7 @@ internal class ImageGenerationOwner(private val host: ImageGenerationHost) {
         if (generationLease == null) {
             Log.i(IMAGE_COMMIT_LOG_TAG, "image_admit_reject code=lease_busy jobId=$jobId")
             host.updateUiState {
-                it.copy(statusMessage = "已有 UI 或 Local API 图片任务正在运行，请等待完成或先停止当前任务")
+                it.copy(statusMessage = "A UI or Local API picture job is running, please wait or stop the current job")
             }
             return false
         }
@@ -353,10 +353,10 @@ internal class ImageGenerationOwner(private val host: ImageGenerationHost) {
                 val ids = queuedOptions.textualInversionIds.toSet()
                 when {
                     ids.any(state.deletingLocalImageTextualInversionIds::contains) ->
-                        "所选 Textual Inversion 正在删除，请重新选择。"
+                        "The selected Textual Inversion is being deleted, please recheck."
                     ids.any { requestedId ->
                         state.localImageTextualInversions.none { it.id == requestedId }
-                    } -> "所选 Textual Inversion 已删除，请重新选择。"
+                    } -> "The selected Textual Inversion has been deleted, please recheck."
                     else -> {
                         host.updateUiState {
                             it.copy(activeLocalImageTextualInversionIds = ids)
@@ -408,7 +408,7 @@ internal class ImageGenerationOwner(private val host: ImageGenerationHost) {
                     it.copy(
                         activeLocalImageLoraIds = emptySet(),
                         activeLocalImageTextualInversionIds = emptySet(),
-                        statusMessage = "图片任务的 LoRA 不可用：${leasedLoraRefreshError.message ?: "请重新选择"}"
+                        statusMessage = "Photo missions LoRA is not available: ${leasedLoraRefreshError.message?: "Please reschedule."}"
                     )
                 }
             }
@@ -431,7 +431,7 @@ internal class ImageGenerationOwner(private val host: ImageGenerationHost) {
                         it.copy(
                             activeLocalImageLoraIds = emptySet(),
                             activeLocalImageTextualInversionIds = emptySet(),
-                            statusMessage = "图片批次参数无效：${error.message ?: "请检查数量和 seed"}"
+                            statusMessage = "Invalid image batch parameter: ${error.message?: "Check the number and seed"}"
                         )
                     }
                 }
@@ -458,11 +458,11 @@ internal class ImageGenerationOwner(private val host: ImageGenerationHost) {
                             modelName = requestedModelName,
                             spec = executionJobSpec,
                             startedAtElapsedMs = android.os.SystemClock.elapsedRealtime(),
-                            message = if (requestedBackend == ImageBackend.LOCAL) "等待本地生图" else "等待云端生图"
+                            message = if (requestedBackend == ImageBackend.LOCAL) "Waiting for local drawings" else "Waiting for cloud map"
                         )
                     ) + state.imageJobs
                 ).take(8),
-                statusMessage = "图片任务已排队"
+                statusMessage = "Picture jobs are queued"
             )
         }
         // Protect preparation, worker callbacks and the final library commit,
@@ -511,9 +511,9 @@ internal class ImageGenerationOwner(private val host: ImageGenerationHost) {
                             else -> ImageGenerationStatusRecord.FAILED
                         }
                         val fallbackMessage = when {
-                            completion is CancellationException -> "已取消图片生成"
-                            completion != null -> "图片任务异常结束：${completion.message ?: completion::class.java.simpleName}"
-                            else -> "图片任务提前结束，未返回生成结果。"
+                            completion is CancellationException -> "Cancelled Picture Generation"
+                            completion != null -> "Photo Job Unusual End: ${completion.message?: completion::class.java.simpleName}"
+                            else -> "The picture job ends early, and the result is not returned."
                         }
                         state.copy(
                             activeLocalImageLoraIds = if (ownsActiveGeneration) emptySet() else state.activeLocalImageLoraIds,

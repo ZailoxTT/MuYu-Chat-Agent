@@ -145,8 +145,8 @@ class LocalApiForegroundService : Service() {
     private fun buildNotification(openPort: Boolean) =
         NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_mca_api)
-            .setContentTitle("MCA 本地 API 正在运行")
-            .setContentText(if (openPort) "已开放同网段访问，请只在可信网络中使用。" else "已允许同设备客户端访问。")
+            .setContentTitle("MCA local API is running")
+            .setContentText(if (openPort) "Clients on this network can connect. Use only a trusted network." else "Clients on this device can connect.")
             .setContentIntent(openAppIntent())
             .setOngoing(true)
             .setSilent(true)
@@ -166,10 +166,10 @@ class LocalApiForegroundService : Service() {
         val manager = getSystemService(NotificationManager::class.java)
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "本地 API",
+            "Local API",
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "MCA 本地 API 运行状态通知"
+            description = "MCA local API status notifications"
             setShowBadge(false)
         }
         manager.createNotificationChannel(channel)

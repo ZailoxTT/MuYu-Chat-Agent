@@ -63,10 +63,10 @@ internal fun AgentMcpScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("MCP 服务器", style = MaterialTheme.typography.titleMedium) },
+                title = { Text("MCP Server", style = MaterialTheme.typography.titleMedium) },
                 navigationIcon = {
                     McaIconButton(
-                        contentDescription = "返回任务列表",
+                        contentDescription = "Back to tasks",
                         onClick = actions.onCloseMcp
                     ) {
                         Icon(McaIcons.Back, contentDescription = null)
@@ -80,7 +80,7 @@ internal fun AgentMcpScreen(
                         enabled = state.busy == null && !state.loading,
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
-                        Text("刷新")
+                        Text("Refresh")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -120,26 +120,26 @@ internal fun AgentMcpScreen(
 
             item("mcp.header") {
                 AgentSectionHeader(
-                    title = "已注册服务器",
-                    trailing = "${state.servers.size} 个 · ${state.enabledCount} 已启用"
+                    title = "Registered server",
+                    trailing = "${state.servers.size} Numbers ${state.enabledCount} Enabled"
                 )
             }
 
             when {
                 state.loading && state.servers.isEmpty() -> item("mcp.loading") {
-                    AgentStaticLoading("正在载入 MCP 服务器…")
+                    AgentStaticLoading("Loading MCP server…")
                 }
 
                 state.empty -> item("mcp.empty") {
                     Column(modifier = Modifier.padding(vertical = 8.dp)) {
                         Text(
-                            text = "尚未添加 MCP 服务器",
+                            text = "MCP server not added",
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "这里只保存服务器地址和启用偏好；不会测试连通性，也不会发起连接。",
+                            text = "Only the server address and enabler preferences are kept here; connectivity will not be tested and connections will not be initiated.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -163,14 +163,14 @@ internal fun AgentMcpScreen(
                         .heightIn(min = 48.dp)
                         .testTag("mcp.add")
                 ) {
-                    Text("添加 MCP 服务器")
+                    Text("Add MCP Server")
                 }
             }
             item("mcp.note") {
                 Text(
-                    text = "Bearer token 只写入 Android Keystore；servers.json 只保存 opaque 引用。" +
-                "启用只表示注册表偏好；" +
-                        "运行时仍需当次任务的出站授权，管理页不会验证服务器是否在线。",
+                    text = "Bearer token only writes about Android Keystore;servers.json only saves opaque references." +
+                "Enables only to indicate the preference of the registration form;" +
+                        "The off-site authorization for the in-mission is still required to run, and the management page does not verify whether the server is online.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
@@ -229,7 +229,7 @@ private fun McpServerRow(
                     if (server.allowLocal) {
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "本地",
+                            text = "Local",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -258,7 +258,7 @@ private fun McpServerRow(
                     .heightIn(min = 48.dp)
                     .testTag("mcp.toggle.${server.serverId}")
                     .semantics {
-                        contentDescription = "${if (server.enabled) "停用" else "启用"} ${server.displayName}"
+                        contentDescription = "${if (server.enabled) "Disable" else "Enable"} ${server.displayName}"
                     }
             )
         }
@@ -271,12 +271,12 @@ private fun McpServerRow(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "允许 Agent 联网任务访问该服务器",
+                    text = "Allow Agent Networking Tasks access to the server",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "仅在该任务网络策略开启并取得出站授权时生效，不是长期 token。",
+                    text = "This is only effective when the mission ' s web-based strategy is activated and exit authorization obtained, and not for long periods of time.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -292,7 +292,7 @@ private fun McpServerRow(
                     .testTag("mcp.network.${server.serverId}")
                     .semantics {
                         contentDescription =
-                            "${if (server.allowAgentNetwork) "关闭" else "允许"} ${server.displayName} 的 Agent 网络访问"
+                            "${if (server.allowAgentNetwork) "Disable" else "Allow"} Agent network access for ${server.displayName}"
                     }
             )
         }
@@ -312,7 +312,7 @@ private fun McpServerRow(
                     contentColor = MaterialTheme.colorScheme.error
                 )
             ) {
-                Text("移除")
+                Text("Remove")
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -322,11 +322,11 @@ private fun McpServerRow(
 @Composable
 private fun McpProgress(kind: AgentMcpOperationKind) {
     val text = when (kind) {
-        AgentMcpOperationKind.LISTING -> "正在载入 MCP 服务器…"
-        AgentMcpOperationKind.ADD -> "正在保存 MCP 服务器配置…"
-        AgentMcpOperationKind.TOGGLE -> "正在更新 MCP 服务器状态…"
-        AgentMcpOperationKind.NETWORK -> "正在更新 MCP 网络许可…"
-        AgentMcpOperationKind.REMOVE -> "正在移除 MCP 服务器…"
+        AgentMcpOperationKind.LISTING -> "Loading MCP server…"
+        AgentMcpOperationKind.ADD -> "Saving MCP server configuration…"
+        AgentMcpOperationKind.TOGGLE -> "Updating MCP server state…"
+        AgentMcpOperationKind.NETWORK -> "Updating MCP network permission…"
+        AgentMcpOperationKind.REMOVE -> "Removing MCP server…"
     }
     AgentInlineBanner(message = text)
 }
@@ -348,13 +348,13 @@ private fun McpAddDialog(
 ) {
     McaDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text("添加 MCP 服务器") },
+        title = { Text("Add MCP Server") },
         text = {
             Column {
                 OutlinedTextField(
                     value = draft.displayName,
                     onValueChange = onNameChange,
-                    label = { Text("名称") },
+                    label = { Text("Name") },
                     singleLine = true,
                     enabled = !busy,
                     isError = draft.validationMessage != null,
@@ -366,7 +366,7 @@ private fun McpAddDialog(
                 OutlinedTextField(
                     value = draft.endpoint,
                     onValueChange = onEndpointChange,
-                    label = { Text("HTTPS 端点") },
+                    label = { Text("HTTPS peer") },
                     placeholder = { Text("https://example.com/mcp") },
                     singleLine = true,
                     enabled = !busy,
@@ -379,8 +379,8 @@ private fun McpAddDialog(
                 OutlinedTextField(
                     value = draft.bearerToken,
                     onValueChange = onTokenChange,
-                    label = { Text("Bearer token（可选）") },
-                    placeholder = { Text("只写入 Android Keystore") },
+                    label = { Text("Bearer token (optional)") },
+                    placeholder = { Text("Write only Android Keystore") },
                     singleLine = true,
                     enabled = !busy,
                     isError = draft.validationMessage != null,
@@ -395,12 +395,12 @@ private fun McpAddDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "本地服务器",
+                            text = "Local Servers",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "仅在明确允许时接受 loopback 或私网地址。",
+                            text = "Accepts a loopback or a net address only when explicitly allowed.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -409,7 +409,7 @@ private fun McpAddDialog(
                         checked = draft.allowLocal,
                         onCheckedChange = onAllowLocalChange,
                         enabled = !busy,
-                        contentDescription = "本地服务器",
+                        contentDescription = "Local Servers",
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("mcp.add.local")
@@ -425,8 +425,8 @@ private fun McpAddDialog(
                     )
                 }
                 Text(
-                    text = "不会保存 token 或 Authorization；端点中的查询参数和凭据会被拒绝。" +
-                        "新服务器的 Agent 网络访问默认关闭。",
+                    text = "Token or Autoration will not be saved; query parameters and supporting evidence in the endpoint will be rejected." +
+                        "The new server's Agent network access default closes.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp)
@@ -434,7 +434,7 @@ private fun McpAddDialog(
                 if (busy) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "正在保存…",
+                        text = "Saving…",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -451,7 +451,7 @@ private fun McpAddDialog(
                     .heightIn(min = 48.dp)
                     .testTag("mcp.add.cancel")
             ) {
-                Text("取消")
+                Text("Cancel")
             }
         },
         confirmButton = {
@@ -464,7 +464,7 @@ private fun McpAddDialog(
                     .heightIn(min = 48.dp)
                     .testTag("mcp.add.submit")
             ) {
-                Text("添加")
+                Text("Add")
             }
         }
     )
@@ -480,7 +480,7 @@ private fun McpRemoveDialog(
 ) {
     McaDialog(
         onDismissRequest = { if (!busy) onCancel() },
-        title = { Text("移除 MCP 服务器？") },
+        title = { Text("Remove MCP Server?") },
         text = {
             Column {
                 Text(
@@ -493,15 +493,15 @@ private fun McpRemoveDialog(
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "移除后新任务不再加载该服务器；运行中的任务会保留其工具快照。" +
-                        "这不会删除任何该服务器上的数据。",
+                    text = "The new task will no longer be loaded after it is removed; the running task will keep its tool snapshot." +
+                        "This will not remove any data from the server.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (busy) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "正在移除…",
+                        text = "Removing…",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -518,7 +518,7 @@ private fun McpRemoveDialog(
                     .heightIn(min = 48.dp)
                     .testTag("mcp.remove.cancel")
             ) {
-                Text("取消")
+                Text("Cancel")
             }
         },
         confirmButton = {
@@ -534,7 +534,7 @@ private fun McpRemoveDialog(
                     contentColor = MaterialTheme.colorScheme.error
                 )
             ) {
-                Text("移除")
+                Text("Remove")
             }
         }
     )

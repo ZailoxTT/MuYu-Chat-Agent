@@ -99,7 +99,7 @@ class AgentApprovalProjectionTest {
         assertEquals("e".repeat(64), ui.overwrite?.afterHash)
         assertTrue(ui.expiresText.contains("剩余约 4 分钟"))
         assertFalse(ui.expired)
-        assertEquals("待授权", ui.statusLabel)
+        assertEquals("Awaiting approval", ui.statusLabel)
         assertTrue(ui.argsHashShort.endsWith("…"))
     }
 
@@ -108,9 +108,9 @@ class AgentApprovalProjectionTest {
         val approval = testApproval(expiresInMillis = -5_000L)
         val ui = projectApprovalUi(approval, emptyList(), TEST_NOW)
         assertTrue(ui.expired)
-        assertTrue(ui.expiresText.contains("过期"))
+        assertTrue(ui.expiresText.contains("Expiry"))
         assertFalse(ui.hasStructuredDetails)
-        assertEquals("工具调用", ui.toolAction)
+        assertEquals("Tool Call", ui.toolAction)
     }
 
     @Test
@@ -142,12 +142,12 @@ class AgentApprovalProjectionTest {
     @Test
     fun approvalWithoutAnyRequestDoesNotFabricateToolOrTargets() {
         val ui = projectApprovalUi(testApproval(), emptyList(), TEST_NOW)
-        assertEquals("工具调用", ui.toolAction)
+        assertEquals("Tool Call", ui.toolAction)
         assertNull(ui.toolLabel)
         assertNull(ui.actionLabel)
         assertFalse(ui.hasStructuredDetails)
         assertEquals(AgentToolSourceKind.UNKNOWN, ui.source.kind)
-        assertEquals("来源未知", ui.source.label)
+        assertEquals("Source unknown", ui.source.label)
         assertTrue(ui.readTargets.isEmpty())
         assertTrue(ui.writeTargets.isEmpty())
         assertTrue(ui.networkTargets.isEmpty())
@@ -171,7 +171,7 @@ class AgentApprovalProjectionTest {
             TEST_NOW
         )
         assertNull("another call's tool must not appear here", ui.toolLabel)
-        assertEquals("工具调用", ui.toolAction)
+        assertEquals("Tool Call", ui.toolAction)
         assertFalse(ui.hasStructuredDetails)
         assertEquals(AgentToolSourceKind.UNKNOWN, ui.source.kind)
     }
@@ -213,7 +213,7 @@ class AgentApprovalProjectionTest {
             sourceOf("""{"tool":"pkg.research-basics.read_brief","source":"package:research-basics@1.0.0"}""").kind
         )
         assertEquals(
-            "工具包 · research-basics @ 1.0.0",
+            "Toolkit research-basics @ 1.0.0",
             sourceOf("""{"tool":"pkg.research-basics.read_brief","source":"package:research-basics@1.0.0"}""").label
         )
         assertEquals(
@@ -221,11 +221,11 @@ class AgentApprovalProjectionTest {
             sourceOf("""{"tool":"skill.summarize.condense","source":"skill:summarize"}""").label
         )
         assertEquals(
-            "内置工具",
+            "Internal Tools",
             sourceOf("""{"tool":"workspace.read_text"}""").label
         )
         assertEquals(
-            "来源未知",
+            "Source unknown",
             sourceOf("""{"tool":"custom.do_thing","source":"not-a-known-source"}""").label
         )
     }
@@ -239,8 +239,8 @@ class AgentApprovalProjectionTest {
         )
         assertTrue(ui.expired)
         assertFalse(ui.actionable)
-        assertEquals("已过期", ui.statusLabel)
-        assertTrue(ui.expiresText.contains("过期"))
+        assertEquals("Expired", ui.statusLabel)
+        assertTrue(ui.expiresText.contains("Expiry"))
     }
 
     @Test

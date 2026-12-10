@@ -61,9 +61,9 @@ internal fun AgentToolPackagesScreen(
         ExecutablePackageConfirmDialog(confirmation = confirmation, actions = actions)
     }
     AgentSettingsScaffold(
-        title = "工具包",
+        title = "Toolkit",
         listTestTag = "agent.toolPackages",
-        backDescription = "返回任务列表",
+        backDescription = "Back to tasks",
         onBack = actions.settings.onCloseToolPackages,
         onRefresh = actions.settings.onRefreshToolPackages,
         refreshEnabled = state.canRefresh,
@@ -103,7 +103,7 @@ internal fun AgentToolPackagesScreen(
             Column {
                 AgentInlineBanner(message = state.gateMessage)
                 Text(
-                    text = "审批闭环已完成；v1 预览只读，可执行包需在下方安装并逐包启用。",
+                    text = "The approval closed loop has been completed; v1 preview is read-only, and the execution package needs to be installed below and enabled package by package.",
                     modifier = Modifier.padding(top = 8.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -113,20 +113,20 @@ internal fun AgentToolPackagesScreen(
 
         item("toolPackages.header") {
             AgentSectionHeader(
-                title = "已安装预览",
-                trailing = "${state.items.size} 个 · ${state.totalToolCount} 个工具"
+                title = "Installed Preview",
+                trailing = "${state.items.size} Numbers ${state.totalToolCount} A tool"
             )
         }
 
         when {
             state.loading && state.items.isEmpty() -> item("toolPackages.loading") {
-                AgentStaticLoading("正在载入工具包预览…")
+                AgentStaticLoading("Loading Toolkit Preview…")
             }
 
             state.empty -> item("toolPackages.empty") {
                 AgentSettingsEmptyState(
-                    title = "尚未安装工具包预览",
-                    body = "导入的 ZIP 只会生成私有的只读预览，不会启用或加入运行目录。"
+                    title = "The tooltip preview has not yet been installed",
+                    body = "Imported ZIP only generates private read-only previews, and the running directory is not enabled or added."
                 )
             }
 
@@ -138,7 +138,7 @@ internal fun AgentToolPackagesScreen(
         item("toolPackages.actions") {
             Column(modifier = Modifier.padding(top = 16.dp)) {
                 Text(
-                    text = "只读预览",
+                    text = "Read-only preview",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -154,7 +154,7 @@ internal fun AgentToolPackagesScreen(
                             .heightIn(min = 48.dp)
                             .testTag("toolPackages.preview")
                     ) {
-                        Text(if (state.previewing) "正在校验…" else "预览 ZIP")
+                        Text(if (state.previewing) "Verifying…" else "Preview ZIP")
                     }
                     McaButton(
                         style = McaButtonStyle.Outlined,
@@ -166,12 +166,12 @@ internal fun AgentToolPackagesScreen(
                             .heightIn(min = 48.dp)
                             .testTag("toolPackages.import")
                     ) {
-                        Text("导入工具包")
+                        Text("Import Toolkit")
                     }
                 }
                 if (!state.importEnabled) {
                     Text(
-                        text = "只读预览不会进入运行目录；需要真实工具请使用下方可执行包。",
+                        text = "Read-only previews do not enter a running directory; real tools are needed to execute the package.",
                         modifier = Modifier.padding(top = 6.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -179,7 +179,7 @@ internal fun AgentToolPackagesScreen(
                 }
                 if (state.previewing) {
                     Text(
-                        text = "正在校验清单、资源与哈希；不会启用任何工具。",
+                        text = "Checking list, resources and Hash; no tools are enabled.",
                         modifier = Modifier.padding(top = 6.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -197,15 +197,15 @@ internal fun AgentToolPackagesScreen(
 
         item("toolPackages.executable.header") {
             AgentSectionHeader(
-                title = "可执行工具包",
-                trailing = if (state.executable.supported) state.executable.countLabel else "未接入"
+                title = "Executable Toolkit",
+                trailing = if (state.executable.supported) state.executable.countLabel else "Unconnected"
             )
         }
 
         if (!state.executable.supported) {
             item("toolPackages.executable.unavailable") {
                 AgentSettingsNote(
-                    text = "可执行工具包管理尚未接入；安装、启用、停用、回滚、撤销与卸载暂不可用。"
+                    text = "The implementable toolkit management has not yet been accessed; installation, commissioning, disablement, rollback, cancellation and unloading are not available."
                 )
             }
         } else {
@@ -231,13 +231,13 @@ internal fun AgentToolPackagesScreen(
             when {
                 state.executable.loading && state.executable.items.isEmpty() ->
                     item("toolPackages.executable.loading") {
-                        AgentStaticLoading("正在载入可执行工具包…")
+                        AgentStaticLoading("Loading Executable Toolkit…")
                     }
 
                 state.executable.empty -> item("toolPackages.executable.empty") {
                     AgentSettingsEmptyState(
-                        title = "尚未安装可执行工具包",
-                        body = "通过下方按钮选择 ZIP：安装后会先校验，不会自动启用。"
+                        title = "The implementation toolkit has not yet been installed",
+                        body = "Select the ZIP by the bottom button: it will be verified first after installation and will not be automatically enabled."
                     )
                 }
 
@@ -261,11 +261,11 @@ internal fun AgentToolPackagesScreen(
                             .testTag("toolPackages.executable.install")
                     ) {
                         Text(
-                            if (state.executable.installing) "正在安装…" else "安装可执行包 (.zip)"
+                            if (state.executable.installing) "Installing…" else "Install Executable Package (.zip)"
                         )
                     }
                     Text(
-                        text = "安装只写入并校验内容，包在手动启用前不会进入运行目录。",
+                        text = "Installes only to write and verify contents, and the package will not enter the running directory before manually enabled.",
                         modifier = Modifier.padding(top = 6.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -276,8 +276,8 @@ internal fun AgentToolPackagesScreen(
 
         item("toolPackages.note") {
             AgentSettingsNote(
-                text = "可执行包安装后需在列表中手动启用；启用/停用/回滚/撤销/卸载均需二次确认。" +
-                    "工具包不能携带网络客户端或第二套工具执行器。"
+                text = "Executable packages are installed and enabled manually in the list; enable/disable/roll/reverse/release/unload are confirmed twice." +
+                    "The toolkit cannot carry a network client or a second set of tool implementers."
             )
         }
     }
@@ -312,7 +312,7 @@ private fun ToolPackageRow(item: AgentToolPackageUiItem) {
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "副作用：${item.sideEffectLabel}",
+                    text = "Side effects: ${item.sideEffectLabel}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -321,7 +321,7 @@ private fun ToolPackageRow(item: AgentToolPackageUiItem) {
                 item.sourceLabel?.let { source ->
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = "来源：$source",
+                        text = "Source: $source",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
@@ -355,7 +355,7 @@ private fun ToolPackagePreviewCard(preview: AgentToolPackagePreviewUi) {
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.width(8.dp))
-            AgentTag(text = "仅预览")
+            AgentTag(text = "Preview only")
         }
         Spacer(Modifier.height(2.dp))
         Text(
@@ -370,12 +370,12 @@ private fun ToolPackagePreviewCard(preview: AgentToolPackagePreviewUi) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
-            text = "来源：${preview.sourceLabel}",
+            text = "Source: ${preview.sourceLabel}",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
-            text = "副作用：${preview.sideEffectLabel}",
+            text = "Side effects: ${preview.sideEffectLabel}",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -384,7 +384,7 @@ private fun ToolPackagePreviewCard(preview: AgentToolPackagePreviewUi) {
             ToolPackagePreviewToolRow(tool = tool)
         }
         AgentSettingsNote(
-            text = "预览不会启用工具，也不会写入运行目录。"
+            text = "Preview does not enable tools or write to a running directory."
         )
     }
 }
@@ -405,17 +405,17 @@ private fun ToolPackagePreviewToolRow(tool: AgentToolPackagePreviewToolUi) {
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            text = "宿主操作：${tool.hostOperation}",
+            text = "Host operation: ${tool.hostOperation}",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
-            text = "副作用：${tool.sideEffectLabel} · ${tool.dataClassLabel} · ${tool.timeoutLabel}",
+            text = "Side effects: ${tool.sideEffectLabel} · ${tool.dataClassLabel} · ${tool.timeoutLabel}",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
-            text = "参数：${tool.parametersLabel}",
+            text = "Parameters: ${tool.parametersLabel}",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -458,11 +458,11 @@ private fun ExecutablePackageRow(
                 )
             }
             Spacer(Modifier.width(8.dp))
-            AgentTag(text = if (item.busy) "处理中…" else item.statusLabel)
+            AgentTag(text = if (item.busy) "Processing…" else item.statusLabel)
         }
         if (item.rollbackAvailable && item.contentVerified) {
             Spacer(Modifier.height(4.dp))
-            AgentTag(text = "可回滚")
+            AgentTag(text = "♪ But roll back ♪")
         }
         item.problemLabel?.let { problem ->
             Spacer(Modifier.height(4.dp))
@@ -480,7 +480,7 @@ private fun ExecutablePackageRow(
                 ExecutableActionButton(
                     item = item,
                     action = AgentExecutablePackageAction.DISABLE,
-                    label = "停用",
+                    label = "Disable",
                     enabled = item.canDisable,
                     onAction = actions.settings.onExecutableToolPackageAction
                 )
@@ -488,7 +488,7 @@ private fun ExecutablePackageRow(
                 ExecutableActionButton(
                     item = item,
                     action = AgentExecutablePackageAction.ENABLE,
-                    label = "启用",
+                    label = "Enable",
                     enabled = item.canEnable,
                     onAction = actions.settings.onExecutableToolPackageAction
                 )
@@ -496,7 +496,7 @@ private fun ExecutablePackageRow(
             ExecutableActionButton(
                 item = item,
                 action = AgentExecutablePackageAction.ROLLBACK,
-                label = "回滚",
+                label = "Roll back",
                 enabled = item.canRollback,
                 onAction = actions.settings.onExecutableToolPackageAction
             )
@@ -507,7 +507,7 @@ private fun ExecutablePackageRow(
                 ExecutableActionButton(
                     item = item,
                     action = AgentExecutablePackageAction.CLEAR_REVOCATION,
-                    label = "解除撤销",
+                    label = "Undo",
                     enabled = item.canClearRevocation,
                     onAction = actions.settings.onExecutableToolPackageAction
                 )
@@ -515,7 +515,7 @@ private fun ExecutablePackageRow(
                 ExecutableActionButton(
                     item = item,
                     action = AgentExecutablePackageAction.REVOKE,
-                    label = "撤销",
+                    label = "Revoke",
                     enabled = item.canRevoke,
                     onAction = actions.settings.onExecutableToolPackageAction
                 )
@@ -523,7 +523,7 @@ private fun ExecutablePackageRow(
             ExecutableActionButton(
                 item = item,
                 action = AgentExecutablePackageAction.UNINSTALL,
-                label = "卸载",
+                label = "Unload",
                 enabled = item.canUninstall,
                 onAction = actions.settings.onExecutableToolPackageAction
             )
@@ -599,7 +599,7 @@ private fun ExecutablePackageConfirmDialog(
                     .heightIn(min = 48.dp)
                     .testTag("toolPackages.executable.cancel")
             ) {
-                Text(text = "取消")
+                Text(text = "Cancel")
             }
         }
     )

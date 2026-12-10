@@ -16,34 +16,34 @@ data class WebSearchCitationAudit(
     val closedLoopChecks: List<String>
         get() = buildList {
             if (sourceCount <= 0) {
-                add("引用审计：无来源卡片，跳过")
+                add("Quoted Audit: No Source Card, Skip")
                 return@buildList
             }
             val validCount = citedIndices.count { it in 1..sourceCount }
-            add("引用审计：${validCount} 个有效引用 / ${sourceCount} 个来源")
+            add("Quoted audit: ${validCount} Effective Quote / ${sourceCount} Source")
             if (invalidIndices.isNotEmpty()) {
-                add("引用审计：已移除越界引用 ${invalidIndices.sorted().joinToString(prefix = "[", postfix = "]")}")
+                add("Quoted Audit: Cross-border references removed ${invalidIndices.sorted().joinToString(prefix = "[", postfix = "]")}")
             }
             if (appendedFallbackCitation) {
-                add("引用审计：已补充参考来源 [1]")
+                add("Quoted audit: additional source of reference [1]")
             }
         }
 
     val warnings: List<String>
         get() = buildList {
             if (invalidIndices.isNotEmpty()) {
-                add("回答引用了不存在的来源：${invalidIndices.sorted().joinToString(", ") { "[$it]" }}")
+                add("The answer cited sources that did not exist: ${invalidIndices.sorted().joinToString(", ") { "[$it]" }}")
             }
             if (appendedFallbackCitation) {
-                add("回答缺少来源编号，已补充参考来源 [1]")
+                add("Response missing source number, additional reference source [1]")
             }
         }
 
     val statusMessage: String
         get() = when {
-            sourceCount <= 0 -> "联网引用审计：无来源"
-            repaired -> "联网引用审计：已修正"
-            else -> "联网引用审计：通过"
+            sourceCount <= 0 -> "Online citation audit: no source"
+            repaired -> "Networked citation audit: modified"
+            else -> "Online reference audit: adopted"
         }
 }
 

@@ -46,8 +46,8 @@ class AgentSkillsProjectionTest {
     @Test
     fun `version falls back to installation version and tool labels are explicit`() {
         assertEquals("v3", skillVersionLabel(item(id = "a", version = 3L)))
-        assertEquals("不限制工具", skillAllowedToolsLabel(0))
-        assertEquals("1 个工具", skillAllowedToolsLabel(1))
+        assertEquals("Unlimited Tools", skillAllowedToolsLabel(0))
+        assertEquals("1 tool", skillAllowedToolsLabel(1))
         assertEquals("7 个工具", skillAllowedToolsLabel(7))
     }
 

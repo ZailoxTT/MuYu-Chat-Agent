@@ -20,11 +20,11 @@ internal fun buildOpenAiResponsesJson(config: CloudApiConfig, request: ChatReque
                 when (part.getString("type")) {
                     "text" -> put(JSONObject().put("type", "input_text").put("text", part.getString("text")))
                     "image_url" -> {
-                        require(config.supportsVision) { "此云端模型未开启图片输入，请在模型配置中确认并开启。" }
+                        require(config.supportsVision) { "This cloud-end model does not open a photographic input. Please confirm and open it in the model configuration." }
                         val image = part.getJSONObject("image_url")
                         val url = image.getString("url")
                         require(url.startsWith("data:image/", true) || url.startsWith("https://", true) || url.startsWith("http://", true)) {
-                            "图片尚未转换为可发送的数据，请重新添加图片。"
+                            "The picture has not been converted to the data that can be sent. Please re-add the picture."
                         }
                         put(JSONObject().put("type", "input_image").put("image_url", url).put("detail", "auto"))
                     }
@@ -64,17 +64,17 @@ internal fun buildOpenAiResponsesJson(config: CloudApiConfig, request: ChatReque
             }
             if (request.tools.isNotEmpty()) {
                 require(config.apiFormat == CloudApiFormat.OPENAI_RESPONSES) {
-                    "当前聊天协议不支持 Responses 工具调用，请切换到 OpenAI Responses 并在模型设置中启用工具调用。"
+                    "The current chat protocol does not support a call for the Responses tool. Switch to OpenAI Reponses and enable a call for the tool in the model settings."
                 }
                 require(config.supportsTools) {
-                    "当前云端模型未启用工具调用，请在 Responses 模型设置中确认该能力后重试。"
+                    "The current cloud model does not enable a tool to be called. Please confirm this capability in the Responses model settings and try again."
                 }
                 val tools = JSONArray()
                 request.tools.forEach { definition ->
-                    require(definition.name.isNotBlank()) { "工具名称不能为空。" }
+                    require(definition.name.isNotBlank()) { "Tool name cannot be empty." }
                     val parameters = JSONObject(definition.parametersJson)
                     require(parameters.length() > 0 && parameters.optString("type") == "object") {
-                        "工具 ${definition.name} 的参数必须是 JSON Schema object。"
+                        "Tools ${definition.name} The parameter must be JSON Schema object."
                     }
                     tools.put(JSONObject()
                         .put("type", "function")
@@ -139,7 +139,7 @@ internal class ResponsesDecoder {
     fun event(data: String, eventName: String = ""): List<ResponsesDelta> {
         if (terminal) return emptyList()
         if (data.trim() == "[DONE]") {
-            error("Responses 流缺少 response.completed 终态，请检查服务商的协议实现。")
+            error("RESPONSE RESPENSE. Completed Final, please check that the service provider's agreement is fulfilled.")
         }
         val root = JSONObject(data)
         val type = root.text("type").ifEmpty { eventName }
@@ -188,7 +188,7 @@ internal class ResponsesDecoder {
                 val responseStatus = response.text("status")
                 if (responseStatus.isNotBlank() && responseStatus != eventStatus) {
                     terminal = true
-                    error = "Responses 终态事件与 response.status 不一致，请检查服务商响应。"
+                    error = "The final event is not consistent with that of response.status, please check the service provider for a response."
                     emptyList()
                 } else finish(response, eventStatus)
             }
@@ -216,10 +216,10 @@ internal class ResponsesDecoder {
         }
         if (status == "incomplete") {
             incompleteReason = response.optJSONObject("incomplete_details")?.text("reason").orEmpty()
-            error = if (incompleteReason == "max_output_tokens") "回答已达到输出上限，内容可能不完整；请提高最大输出长度后重试。"
-                else "云端回答未完成（${incompleteReason.orEmpty().ifBlank { "原因未提供" }}），请检查服务商限制后重试。"
+            error = if (incompleteReason == "max_output_tokens") "The response reached the output limit. Increase the maximum output length and try again."
+                else "Cloud answer not completed ( ${incompleteReason.orEmpty().ifBlank { "Reason not provided" }} If you have a service provider, please check and retest."
         } else if (status != "completed") {
-            error = "Responses 接口未返回有效完成状态（${status.ifBlank { "缺少 status" }}），请检查接口地址与协议。"
+            error = "Responses interface does not return to active completion status ( ${status.ifBlank { "Missing status" }} ) Check the interface address and protocol."
             return emptyList()
         }
         val output = response.optJSONArray("output") ?: JSONArray()
@@ -231,7 +231,7 @@ internal class ResponsesDecoder {
                         terminalToolOutputIndexes += index
                         addAll(item(value, index))
                     } else if (error == null) {
-                        error = "Responses 终态工具调用缺少有效的 call_id、name 或 arguments。"
+                        error = "Responses Final Tool Call lacks a valid call_id, name or armguments."
                     }
                 } else addAll(item(value, index))
             }
@@ -243,14 +243,14 @@ internal class ResponsesDecoder {
                 .forEach { tool -> tool.arguments.append("{}") }
             val incompleteTool = toolCallsByOutput.values.firstOrNull { tool -> !tool.complete || tool.callId.isBlank() || tool.name.isBlank() }
             if (incompleteTool != null && error == null) {
-                error = "Responses 工具调用未完整返回，请检查服务商的 function_call 事件。"
+                error = "The Restons tool calls back incompletely, please check the service's funcing_call event."
             } else if (toolCallsByOutput.keys.any { it !in terminalToolOutputIndexes } && error == null) {
-                error = "Responses 终态中缺少已流式返回的工具调用，请检查服务商响应。"
+                error = "In the final state of Responses, please check that the service provider is responding to the lack of a current return call."
             } else if (toolCallsByOutput.values.map { it.callId }.filter(String::isNotBlank).distinct().size !=
                 toolCallsByOutput.values.count { it.callId.isNotBlank() } && error == null) {
-                error = "Responses 返回了重复的工具调用 ID，请检查服务商响应。"
+                error = "Responses returns the duplicate tool call ID, please check the service provider for a response."
             } else if (toolCallsByOutput.values.any { tool -> runCatching { JSONObject(tool.arguments.toString()) }.isFailure } && error == null) {
-                error = "Responses 工具参数不是有效的 JSON object，请检查服务商响应。"
+                error = "Responses Tool Parameters are not valid JSON objects. Please check the service provider's response."
             }
             if (error == null) terminalSuccessful = true
         }
@@ -289,12 +289,12 @@ internal class ResponsesDecoder {
         observeToolItemId(tool, value.text("id"))
         val callId = value.text("call_id")
         if (callId.isNotEmpty()) {
-            require(tool.callId.isEmpty() || tool.callId == callId) { "Responses 工具调用 ID 前后不一致。" }
+            require(tool.callId.isEmpty() || tool.callId == callId) { "Resones tool calls ID inconsistently." }
             tool.callId = callId
         }
         val name = value.text("name")
         if (name.isNotEmpty()) {
-            require(tool.name.isEmpty() || tool.name == name) { "Responses 工具调用名称前后不一致。" }
+            require(tool.name.isEmpty() || tool.name == name) { "The Responses tool calls inconsistently." }
             tool.name = name
         }
         if (value.has("arguments") && !value.isNull("arguments")) {
@@ -305,7 +305,7 @@ internal class ResponsesDecoder {
 
     private fun observeToolItemId(tool: ResponsesToolAccumulator, itemId: String) {
         if (itemId.isBlank()) return
-        require(tool.itemId.isEmpty() || tool.itemId == itemId) { "Responses 工具调用项目 ID 前后不一致。" }
+        require(tool.itemId.isEmpty() || tool.itemId == itemId) { "The Responses tool calls the project ID inconsistently." }
         tool.itemId = itemId
     }
 
@@ -315,7 +315,7 @@ internal class ResponsesDecoder {
         val asDouble = numeric?.toDouble()
         require(numeric != null && asDouble != null && asDouble.isFinite() && asDouble % 1.0 == 0.0 &&
             numeric.toLong() in 0..Int.MAX_VALUE.toLong()) {
-            "Responses 工具事件缺少有效的 output_index。"
+            "Responses tool events lack effective output_index."
         }
         return numeric.toInt()
     }
@@ -329,13 +329,13 @@ internal class ResponsesDecoder {
         if (!snapshot && value.isEmpty()) return
         if (snapshot) {
             val current = tool.arguments.toString()
-            require(value.startsWith(current)) { "Responses 最终工具参数与流式参数不一致，请检查服务商响应。" }
+            require(value.startsWith(current)) { "Final Responses tool arguments differ from the streamed arguments. Check the provider response." }
             tool.arguments.append(value.substring(current.length))
         } else {
             tool.arguments.append(value)
         }
         require(parts.values.sumOf { it.length } + toolCallsByOutput.values.sumOf { it.arguments.length } <= RESPONSES_MAX_BODY_CHARS) {
-            "云端回答超过接收上限，请降低最大输出长度。"
+            "If the cloud answer exceeds the receiving limit, reduce the maximum output length."
         }
     }
 
@@ -343,12 +343,12 @@ internal class ResponsesDecoder {
         if (text.isEmpty()) return emptyList()
         val seen = parts.getOrPut(key) { StringBuilder() }
         val delta = if (snapshot) {
-            require(text.startsWith(seen.toString())) { "Responses 最终正文与流式内容不一致，请检查服务商响应。" }
+            require(text.startsWith(seen.toString())) { "The final text is not consistent with the current content. Please check the service provider for a response." }
             text.substring(seen.length)
         } else text
         seen.append(delta)
         require(parts.values.sumOf { it.length } + toolCallsByOutput.values.sumOf { it.arguments.length } <= RESPONSES_MAX_BODY_CHARS) {
-            "云端回答超过接收上限，请降低最大输出长度。"
+            "If the cloud answer exceeds the receiving limit, reduce the maximum output length."
         }
         return if (delta.isEmpty()) emptyList() else listOf(if (reasoning) ResponsesDelta(reasoning = delta) else ResponsesDelta(text = delta))
     }
@@ -360,7 +360,7 @@ private fun JSONObject.nonnegativeInt(key: String): Int? = optLong(key, -1).take
 
 internal fun responsesError(root: JSONObject): String {
     val error = root.optJSONObject("error") ?: root
-    return error.text("message").ifBlank { error.text("code") }.ifBlank { "云端 Responses 请求失败，请检查模型权限与服务状态。" }
+    return error.text("message").ifBlank { error.text("code") }.ifBlank { "Cloud Responses request failed, check the model permissions and service status." }
 }
 
 internal typealias ResponsesStopFilter = com.muyuchat.core.engine.StreamingStopFilter

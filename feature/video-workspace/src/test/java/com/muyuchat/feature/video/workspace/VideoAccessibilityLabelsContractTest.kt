@@ -43,23 +43,23 @@ class VideoAccessibilityLabelsContractTest {
         val canvas = source("ui/VideoGraphCanvas.kt")
         assertTrue(
             "node parameter button needs an explicit label",
-            canvas.contains("\"\${VideoNodePresentations.labelOf(node.typeId)} 参数\""),
+            canvas.contains("\"\${VideoNodePresentations.labelOf(node.typeId)} parameters\""),
         )
         assertTrue(
             "connect-out button needs an explicit label",
-            canvas.contains("从 \${port.name} 连出\""),
+            canvas.contains("Connect from \${port.name}\""),
         )
         assertTrue(
             "connect-target button needs an explicit label",
-            canvas.contains("连接 \${VideoNodePresentations.labelOf(target.typeId)} 的 \${port.name} 输入端口"),
+            canvas.contains("Connect to \${VideoNodePresentations.labelOf(target.typeId)} input \${port.name}"),
         )
         assertTrue(
             "output port label must name its node",
-            canvas.contains("\"\${VideoNodePresentations.labelOf(node.typeId)} 输出端口 \${port.name}\""),
+            canvas.contains("\"\${VideoNodePresentations.labelOf(node.typeId)} output \${port.name}\""),
         )
         assertTrue(
             "input port label must name its node",
-            canvas.contains("\"\${VideoNodePresentations.labelOf(node.typeId)} 输入端口 \${port.name}\""),
+            canvas.contains("\"\${VideoNodePresentations.labelOf(node.typeId)} input \${port.name}\""),
         )
     }
 
@@ -124,11 +124,11 @@ class VideoAccessibilityLabelsContractTest {
             "port label must be declared on the clickable container through A11yLabeledControl",
             portBlock.contains("A11yLabeledControl(") &&
                 portBlock.contains("contentDescription = contentDescription") &&
-                portBlock.contains("clickActionLabel = \"连接端口\""),
+                portBlock.contains("clickActionLabel = \"Connect port\""),
         )
         assertTrue(
             "port state (selected) must stay on the same container",
-            portBlock.contains("stateDescription = if (highlight) \"已选择\" else null"),
+            portBlock.contains("stateDescription = if (highlight) \"Selected\" else null"),
         )
         assertTrue("port keeps its real touch container", portBlock.contains(".clickable("))
         assertTrue(
@@ -160,7 +160,7 @@ class VideoAccessibilityLabelsContractTest {
         val imageEntry = drawer.indexOf("text = \"图片\"")
         assertTrue("image entry must exist", imageEntry >= 0)
         val block = drawer.substring(imageEntry, minOf(imageEntry + 400, drawer.length))
-        assertTrue("image entry needs its accessibility label", block.contains("accessibilityLabel = \"打开图片工作区\""))
+        assertTrue("image entry needs its accessibility label", block.contains("accessibilityLabel = \"Open image workspace\""))
         assertTrue("image entry needs a stable test tag", block.contains("testTag = \"drawer.images\""))
     }
 

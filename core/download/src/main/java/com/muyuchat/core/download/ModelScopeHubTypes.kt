@@ -3,11 +3,11 @@ package com.muyuchat.core.download
 import java.io.File
 
 enum class VisionModelBundleComponentRole(val label: String) {
-    MAIN_MODEL("多模态主模型"),
-    PROJECTOR("视觉投影器 / mmproj"),
+    MAIN_MODEL("Multimodal base model"),
+    PROJECTOR("Vision projector / mmproj"),
     TOKENIZER("Tokenizer"),
-    PREPROCESSOR("图像预处理配置"),
-    OPTIONAL("可选组件")
+    PREPROCESSOR("Image preprocessing configuration"),
+    OPTIONAL("Optional component")
 }
 
 data class VisionModelBundleComponentSpec(
@@ -48,14 +48,14 @@ data class VisionModelBundleSpec(
 
 enum class VisionModelBundleRuntime(val label: String) {
     GGUF_MMPROJ("GGUF + mmproj"),
-    MNN_MULTIMODAL("MNN 多模态"),
+    MNN_MULTIMODAL("MNN multimodal"),
     LITERT_QNN("LiteRT / QNN")
 }
 
 enum class VisionModelAccelerator(val label: String) {
     CPU("CPU"),
     MNN_CPU("MNN CPU"),
-    QNN_HTP("骁龙 NPU")
+    QNN_HTP("Snapdragon NPU")
 }
 
 data class VisionModelSmokeSpec(

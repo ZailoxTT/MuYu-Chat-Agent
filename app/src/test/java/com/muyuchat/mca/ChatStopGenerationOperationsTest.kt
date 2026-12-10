@@ -225,7 +225,7 @@ class ChatStopGenerationOperationsTest {
 
         val after = port.stateFlow.value
         assertEquals(false, after.isGenerating)
-        assertEquals("已停止生成", after.statusMessage)
+        assertEquals("Stopped Generating", after.statusMessage)
         assertNull(after.generationPhase)
         assertEquals(AgentEngineLifecycle.READY, after.engineLifecycle)
         assertEquals(BrowserTaskPhase.CANCELLED, after.browserTask?.phase)
@@ -303,7 +303,7 @@ class ChatStopGenerationOperationsTest {
         stopActiveGeneration(port)
 
         assertEquals(0, port.runtimeStopCalls)
-        assertEquals("已停止生成", port.stateFlow.value.statusMessage)
+        assertEquals("Stopped Generating", port.stateFlow.value.statusMessage)
     }
 
     @Test
@@ -325,7 +325,7 @@ class ChatStopGenerationOperationsTest {
         assertEquals(0, uiPort.runtimeStopCalls)
         assertEquals("agent:run-1:0:0", uiPort.runtimeCurrentRequestId)
         assertEquals(false, uiPort.stateFlow.value.isGenerating)
-        assertEquals("已停止生成", uiPort.stateFlow.value.statusMessage)
+        assertEquals("Stopped Generating", uiPort.stateFlow.value.statusMessage)
     }
 
     @Test

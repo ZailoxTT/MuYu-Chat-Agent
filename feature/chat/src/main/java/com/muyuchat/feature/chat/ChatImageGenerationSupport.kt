@@ -514,7 +514,7 @@ internal fun restoreImageGenerationUiParameterSnapshot(
 
 internal fun formatInvalidatedImageInputWarning(invalidatedRoles: List<String>): String? {
     return invalidatedRoles.takeIf { it.isNotEmpty() }?.let { roles ->
-        "之前选择的${roles.joinToString("、")}已被删除或读取权限已失效，请重新选择。"
+        "MCA can no longer read the selected ${roles.joinToString(", ")}. Choose the required images again."
     }
 }
 

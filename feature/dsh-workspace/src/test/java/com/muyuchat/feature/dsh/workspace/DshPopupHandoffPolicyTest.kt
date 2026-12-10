@@ -20,7 +20,7 @@ class DshPopupHandoffPolicyTest {
             DshPopupHandoffResult.HandedOff
         ) as DshPopupOutcome.Notify
 
-        assertTrue(outcome.text.contains("账号"))
+        assertTrue(outcome.text.contains("Account number"))
     }
 
     @Test
@@ -55,7 +55,7 @@ class DshPopupHandoffPolicyTest {
         )
 
         assertTrue(outcome is DshPopupOutcome.Notify)
-        assertTrue((outcome as DshPopupOutcome.Notify).text.contains("超时"))
+        assertTrue((outcome as DshPopupOutcome.Notify).text.contains("Timeout"))
     }
 
     @Test

@@ -434,6 +434,7 @@ import java.net.Socket
         val normalized = message.lowercase()
         return if (
             "请先在模型页加载" in message ||
+            "no model loaded" in normalized ||
             "no gguf model is loaded" in normalized ||
             "engine is not attached" in normalized ||
             "no backends are loaded" in normalized

@@ -51,7 +51,7 @@ internal class AgentSkillsCoordinator(
         if (mutable.value.busy != null) return
         documents.openDocument { source ->
             if (source == null) {
-                setNotice("已取消导入")
+                setNotice("Import cancelled")
             } else {
                 scope.launch { importZipNow(source) }
             }
@@ -62,7 +62,7 @@ internal class AgentSkillsCoordinator(
         if (mutable.value.busy != null) return
         documents.openTree { source ->
             if (source == null) {
-                setNotice("已取消导入")
+                setNotice("Import cancelled")
             } else {
                 scope.launch { importTreeNow(source) }
             }
@@ -73,7 +73,7 @@ internal class AgentSkillsCoordinator(
         if (mutable.value.busy != null) return
         val item = mutable.value.items.firstOrNull { it.skillId == skillId } ?: return
         if (enabled && mutable.value.limitReached) {
-            setNotice("最多同时启用 ${AgentSkillAdminLimits.MAX_ENABLED_SKILLS} 个 Skill，请先停用其他 Skill。")
+            setNotice("Enable at most simultaneously ${AgentSkillAdminLimits.MAX_ENABLED_SKILLS} Skill, please stop using the other Skill.")
             return
         }
         if (item.enabled == enabled) return
@@ -119,7 +119,7 @@ internal class AgentSkillsCoordinator(
         } catch (_: Throwable) {
             AgentSkillAdminListResult.Rejected(
                 "SKILL_ADMIN_FAILED",
-                "Skills 列表暂时无法载入，请稍后重试。"
+                "The list of Skills cannot be loaded for the time being. Please try again later."
             )
         }
         when (result) {
@@ -158,7 +158,7 @@ internal class AgentSkillsCoordinator(
         if (mutable.value.busy != null) return
         val item = mutable.value.items.firstOrNull { it.skillId == skillId } ?: return
         if (enabled && mutable.value.limitReached) {
-            setNotice("最多同时启用 ${AgentSkillAdminLimits.MAX_ENABLED_SKILLS} 个 Skill，请先停用其他 Skill。")
+            setNotice("Enable at most simultaneously ${AgentSkillAdminLimits.MAX_ENABLED_SKILLS} Skill, please stop using the other Skill.")
             return
         }
         begin(AgentSkillOperationKind.TOGGLE)
@@ -167,13 +167,13 @@ internal class AgentSkillsCoordinator(
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Throwable) {
-            rejected("SKILL_ADMIN_FAILED", "Skill 状态未能更新，请稍后重试。")
+            rejected("SKILL_ADMIN_FAILED", "Skill could not be updated, please try again later.")
         }
         when (outcome) {
             is AgentSkillAdminOutcome.Enabled -> {
                 replaceItem(outcome.item)
                 mutable.update {
-                    it.copy(busy = null, error = null, notice = "已启用 ${outcome.item.name}")
+                    it.copy(busy = null, error = null, notice = "Enabled ${outcome.item.name}")
                 }
             }
 
@@ -183,7 +183,7 @@ internal class AgentSkillsCoordinator(
                     it.copy(
                         busy = null,
                         error = null,
-                        notice = "已停用 ${outcome.item.name}；待审批已失效，运行中任务保留其快照。"
+                        notice = "Disabled ${outcome.item.name}; pending approval is invalid and a snapshot is kept for running tasks."
                     )
                 }
             }
@@ -202,7 +202,7 @@ internal class AgentSkillsCoordinator(
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Throwable) {
-            rejected("SKILL_ADMIN_FAILED", "Skill 未能卸载，请稍后重试。")
+            rejected("SKILL_ADMIN_FAILED", "Skill failed to unload, please try again later.")
         }
         when (outcome) {
             is AgentSkillAdminOutcome.Uninstalled -> mutable.update { current ->
@@ -210,7 +210,7 @@ internal class AgentSkillsCoordinator(
                     items = current.items.filterNot { it.skillId == outcome.skillId },
                     busy = null,
                     error = null,
-                    notice = "已卸载 ${outcome.name}；运行中的任务会保留其 Skill 快照。"
+                    notice = "Unmounted ${outcome.name}; running tasks will keep their Skill snapshots."
                 )
             }
 
@@ -227,7 +227,7 @@ internal class AgentSkillsCoordinator(
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Throwable) {
-            rejected("SKILL_ADMIN_FAILED", "Skill 未能导入，请检查包内容后重试。")
+            rejected("SKILL_ADMIN_FAILED", "Skill could not import. Please check the contents of the package and try again.")
         }
 
     private fun applyImport(outcome: AgentSkillAdminOutcome) {
@@ -239,7 +239,7 @@ internal class AgentSkillsCoordinator(
                         loading = false,
                         busy = null,
                         error = null,
-                        notice = "已导入 Skill：${outcome.item.name}"
+                        notice = "Imported Skill: ${outcome.item.name}"
                     )
                 }
             }
@@ -251,7 +251,7 @@ internal class AgentSkillsCoordinator(
                         loading = false,
                         busy = null,
                         error = null,
-                        notice = "已更新 Skill：${outcome.item.name}"
+                        notice = "Skill: ${outcome.item.name}"
                     )
                 }
             }
@@ -290,7 +290,7 @@ internal class AgentSkillsCoordinator(
                 busy = null,
                 error = AgentSkillAdminErrorUi(
                     "SKILL_ADMIN_UNEXPECTED",
-                    "Skills 操作返回了无法识别的结果，请稍后重试。"
+                    "The Skills operation returns unrecognized results, please try again later."
                 )
             )
         }

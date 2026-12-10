@@ -49,9 +49,9 @@ internal fun AgentWorkflowsScreen(
     modifier: Modifier = Modifier
 ) {
     AgentSettingsScaffold(
-        title = "工作流",
+        title = "Workflows",
         listTestTag = "agent.workflows",
-        backDescription = "返回任务列表",
+        backDescription = "Back to tasks",
         onBack = actions.settings.onCloseWorkflows,
         onRefresh = actions.settings.onRefreshWorkflows,
         refreshEnabled = state.canRefresh,
@@ -77,13 +77,13 @@ internal fun AgentWorkflowsScreen(
             }
         }
         if (state.busy == AgentWorkflowOperationKind.CREATING) {
-            item("workflows.creating") { AgentStaticLoading("正在创建手动配方…") }
+            item("workflows.creating") { AgentStaticLoading("Creating manual formula…") }
         }
 
         item("workflows.header") {
             AgentSectionHeader(
-                title = "任务配方",
-                trailing = "${state.recipes.size} 个 · 手动 / 定时"
+                title = "Task formulation",
+                trailing = "${state.recipes.size} Manual / Time"
             )
         }
 
@@ -98,7 +98,7 @@ internal fun AgentWorkflowsScreen(
                     .heightIn(min = 48.dp)
                     .testTag("workflows.create")
             ) {
-                Text("新建配方")
+                Text("New Formula")
             }
         }
 
@@ -113,19 +113,19 @@ internal fun AgentWorkflowsScreen(
                     .heightIn(min = 48.dp)
                     .testTag("workflows.openRun")
             ) {
-                Text("运行图（手动）")
+                Text("Runchart (manual)")
             }
         }
 
         when {
             state.loading && state.recipes.isEmpty() -> item("workflows.loading") {
-                AgentStaticLoading("正在载入工作流配方…")
+                AgentStaticLoading("Loading workflow recipes…")
             }
 
             state.empty -> item("workflows.empty") {
                 AgentSettingsEmptyState(
-                    title = "尚无任务配方",
-                    body = "手动创建的任务配方会出现在这里；定时计划在配方行内单独设置。"
+                    title = "No task formulation available",
+                    body = "The task formulation created manually will appear here; the time plan will be set separately in the formulation line."
                 )
             }
 
@@ -151,9 +151,9 @@ internal fun AgentWorkflowsScreen(
 
         item("workflows.note") {
             AgentSettingsNote(
-                text = "配方只保存名称与任务目标；手动创建一次任务后由现有任务/运行 owner 执行，" +
-                    "正常审批与预算不变。定时计划需在配方行显式打开后保存，由系统唤醒在到期 " +
-                    "slot 触发一次；系统可能延迟，页面不承诺具体运行时刻。"
+                text = "The formula saves only the name and task target; the current task/ downer is performed once created manually" +
+                    "Regular approval and budget are unchanged. Timed plans are saved after the formulation line is visible and awakened by the system at the end of its term " +
+                    "slot triggers once; the system may be delayed and the page does not commit to a specific running time."
             )
         }
     }
@@ -183,7 +183,7 @@ private fun WorkflowRecipeRow(
     Column(
         modifier = Modifier
             .testTag("workflows.item.${recipe.recipeId}")
-            .clickable(onClickLabel = "选择 ${recipe.name}", onClick = onClick)
+            .clickable(onClickLabel = "Selection ${recipe.name}", onClick = onClick)
     ) {
         Row(
             modifier = Modifier
@@ -220,7 +220,7 @@ private fun WorkflowRecipeRow(
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = if (selected) "已选择" else "预览",
+                    text = if (selected) "Selected" else "Preview",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -233,7 +233,7 @@ private fun WorkflowRecipeRow(
                         .heightIn(min = 44.dp)
                         .testTag("workflows.schedule.open.${recipe.recipeId}")
                 ) {
-                    Text("定时")
+                    Text("Time")
                 }
             }
         }
@@ -243,7 +243,7 @@ private fun WorkflowRecipeRow(
 
 private fun recipeMeta(recipe: AgentWorkflowRecipeUi): String = buildString {
     append(recipe.manualLabel).append(" · ").append(recipe.versionLabel)
-    recipe.updatedLabel?.let { append(" · 更新 ").append(it) }
+    recipe.updatedLabel?.let { append(" :: Update ").append(it) }
 }
 
 @Composable
@@ -259,11 +259,11 @@ private fun WorkflowCreateDialog(
     McaDialog(
         modifier = Modifier.testTag("workflows.dialog"),
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text("新建手动配方") },
+        title = { Text("New Manual Formula") },
         text = {
             Column {
                 Text(
-                    text = "只保存名称与任务目标；不会创建定时任务，也不会在后台运行。",
+                    text = "Saves only the name and the task target; no time jobs will be created or run backstage.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -271,7 +271,7 @@ private fun WorkflowCreateDialog(
                 OutlinedTextField(
                     value = draft.name,
                     onValueChange = onNameChange,
-                    label = { Text("配方名称") },
+                    label = { Text("Formula Name") },
                     singleLine = true,
                     enabled = !busy,
                     modifier = Modifier
@@ -282,7 +282,7 @@ private fun WorkflowCreateDialog(
                 OutlinedTextField(
                     value = draft.goalTemplate,
                     onValueChange = onGoalChange,
-                    label = { Text("任务目标") },
+                    label = { Text("Mission objective") },
                     minLines = 3,
                     maxLines = 6,
                     enabled = !busy,
@@ -312,7 +312,7 @@ private fun WorkflowCreateDialog(
                     .heightIn(min = 48.dp)
                     .testTag("workflows.cancel")
             ) {
-                Text("取消")
+                Text("Cancel")
             }
         },
         confirmButton = {
@@ -325,7 +325,7 @@ private fun WorkflowCreateDialog(
                     .heightIn(min = 48.dp)
                     .testTag("workflows.submit")
             ) {
-                Text(if (busy) "正在创建…" else "创建")
+                Text(if (busy) "Creating…" else "Create")
             }
         }
     )

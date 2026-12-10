@@ -163,7 +163,7 @@ internal fun upsertAssistantMemoryFor(
             store.update { current ->
                 current.copy(
                     assistantMemories = current.assistantMemories.filterNot { it.assistantId == assistantId } + refreshed,
-                    statusMessage = "角色记忆已保存"
+                    statusMessage = "Role memory saved"
                 )
             }
         },
@@ -181,7 +181,7 @@ internal fun launchAssistantMemoryPersistence(
     showStatus: (String) -> Unit
 ): Deferred<Boolean> = scope.async(Dispatchers.IO) {
     try {
-        check(upsertMemory()) { "记忆与角色不匹配" }
+        check(upsertMemory()) { "Memory doesn't match character." }
         val refreshed = loadMemories()
         commitMemories(refreshed)
         markLocalConversationContextInvalid()
@@ -189,7 +189,7 @@ internal fun launchAssistantMemoryPersistence(
     } catch (error: CancellationException) {
         throw error
     } catch (error: Exception) {
-        showStatus("保存角色记忆失败：${error.message ?: "存储错误"}")
+        showStatus("Could not close temporary folder: %s ${error.message?: "Storage Error"}")
         false
     }
 }
@@ -206,20 +206,20 @@ internal fun deleteAssistantMemoryFor(
     if (store.state.value.assistantMemories.none { it.id == id && it.assistantId == assistantId }) return
     scope.launch(Dispatchers.IO) {
         try {
-            check(chatSessionStore.deleteMemory(id, assistantId)) { "记忆不存在或不属于该角色" }
+            check(chatSessionStore.deleteMemory(id, assistantId)) { "Memory does not exist or does not belong to that character" }
             store.update { current ->
                 current.copy(
                     assistantMemories = current.assistantMemories.filterNot {
                         it.id == id && it.assistantId == assistantId
                     },
-                    statusMessage = "角色记忆已删除"
+                    statusMessage = "Role memory deleted"
                 )
             }
             markLocalConversationContextInvalid()
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            showStatus("删除角色记忆失败：${error.message ?: "存储错误"}")
+            showStatus("Could not close temporary folder: %s ${error.message?: "Storage Error"}")
         }
     }
 }

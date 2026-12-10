@@ -95,12 +95,12 @@ internal fun LocalImageModelStore.importFromSource(
         checkCancelled()
         val extension = fileName.substringAfterLast('.', "").lowercase(Locale.ROOT)
         require(extension in SUPPORTED_EXTENSIONS) {
-            "请选择 .gguf、.safetensors、.ckpt、.pth、.pt、.onnx、.mnn，或包含 diffusion 主模型、VAE/AE、文本编码器/LLM 的 .zip 图像生成引擎包。"
+            "Select the.gguf,.safetensors,.ckpt,.pth,.pt,.onnx,.mnn, or the.zip image generation engine package containing the main model of diffusion, VAE/AE, text encoder/LLM."
         }
         if (extension == "zip") return@synchronized importBundleFromSource(fileName, openSource, checkCancelled, source)
         val catalogBefore = captureCatalogSnapshot()
         val workspace = File(managedDir, ".image-import-" + UUID.randomUUID())
-        check(workspace.mkdirs()) { "无法创建图像模型导入临时目录。" }
+        check(workspace.mkdirs()) { "Could not close temporary folder: %s" }
         var promoted: File? = null
         try {
             val staged = File(workspace, "model." + extension)
@@ -115,7 +115,7 @@ internal fun LocalImageModelStore.importFromSource(
             ).withObservedContent(checkCancelled)
             checkCancelled()
             val target = uniqueTarget(fileName)
-            require(!target.exists() && staged.renameTo(target)) { "图像模型导入提交失败，源文件仍可重新导入。" }
+            require(!target.exists() && staged.renameTo(target)) { "The image model import failed to be submitted, and the source file can still be re-imported." }
             promoted = target
             checkCancelled()
             return@synchronized registerRecord(draft.copy(path = target.absolutePath, fileName = target.name))
@@ -133,7 +133,7 @@ fun LocalImageModelStore.registerDownloadedModel(
         file: File,
         remote: RemoteModelFile
     ): LocalImageModelRecord = synchronized(imageModelCatalogLock) {
-        require(file.exists()) { "下载完成的图像模型文件不存在：${file.absolutePath}" }
+        require(file.exists()) { "The image model file that was downloaded did not exist: ${file.absolutePath}" }
         if (file.extension.equals("zip", ignoreCase = true)) {
             return@synchronized importFromSource(file.name, { file.inputStream() }, source = remoteImageModelSource(remote)).also {
                 deleteManagedDuplicate(file)
@@ -183,7 +183,7 @@ fun LocalImageModelStore.registerDownloadedBundle(
         primarySha256: String? = null,
         recordTransform: (LocalImageModelRecord) -> LocalImageModelRecord = { it }
     ): LocalImageModelRecord = synchronized(imageModelCatalogLock) {
-        require(bundleDir.isDirectory) { "本地生图引擎包目录不存在：${bundleDir.absolutePath}" }
+        require(bundleDir.isDirectory) { "Local raw map engine catalogue does not exist: ${bundleDir.absolutePath}" }
         require(primaryFile.exists()) { "Local image engine bundle is missing a diffusion model: ${primaryFile.name}" }
         if (primaryFile.extension.equals("zip", ignoreCase = true)) {
             extractImageBundleZipIntoDirectory(primaryFile, bundleDir)
@@ -199,7 +199,7 @@ fun LocalImageModelStore.registerDownloadedBundle(
         val canonicalPrimary = resolvedPrimary.canonicalFile
         require(canonicalPrimary.isFile && canonicalPrimary.length() > 0L &&
             canonicalPrimary.path.startsWith(canonicalRoot.path + File.separator)) {
-            "生图引擎包主模型为空、不可读或位于包目录之外：${resolvedPrimary.name}"
+            "The main model of the biographic engine package is empty, unreadable or located outside the package directory: ${resolvedPrimary.name}"
         }
         val familyHint = "$displayName/${primaryRemote.repoId}/${primaryRemote.path}/${resolvedPrimary.name}"
         val record = LocalImageModelRecord(
@@ -230,14 +230,14 @@ fun LocalImageModelStore.registerDownloadedBundle(
         )
         val observed = record.withObservedContent()
         observed.localImageStructuralReadinessMessage()?.let { readiness ->
-            error("图像生成引擎包不完整：$readiness")
+            error("The image engine package is incomplete: $readiness")
         }
         val transformed = recordTransform(observed)
         val prepared = transformed.withObservedContent()
         require(prepared.id == observed.id && localImagePhysicalIdentity(prepared) == localImagePhysicalIdentity(observed) &&
             sameCanonicalPath(prepared.bundleRoot, observed.bundleRoot) && prepared.contentFingerprint == observed.contentFingerprint &&
             prepared.componentSnapshots == observed.componentSnapshots) {
-            "模型登记诊断不允许改变已经校验的文件或运行时身份。"
+            "Model registration diagnostics do not permit changes in the documents that have been verified or in the identity of the running time."
         }
         return@synchronized registerRecord(prepared, selectWhenNew = true, backendOnSelection = ImageBackend.LOCAL)
     }

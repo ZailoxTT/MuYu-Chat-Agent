@@ -172,18 +172,18 @@ internal object ChatContextOperations {
             add(
                 when {
                     // The role setting disables only document retrieval, so this is reported first.
-                    !snapshot.fileContextEnabled -> "知识库检索已关闭（当前助手的文件上下文开关已关闭）"
-                    plan.knowledge.chunks.isEmpty() -> "本轮知识库未命中（已按当前问题检索）"
-                    else -> "本轮知识库命中 ${plan.knowledge.chunks.size} 段"
+                    !snapshot.fileContextEnabled -> "Knowledge base search is disabled in this assistant's file context settings"
+                    plan.knowledge.chunks.isEmpty() -> "No knowledge base matches for this question"
+                    else -> "Knowledge base passages found: ${plan.knowledge.chunks.size}"
                 }
             )
         }
         if (applicableWorldBookCount(snapshot) > 0) {
             add(
                 if (plan.worldBook.selectedEntryIds.isEmpty()) {
-                    "本轮世界书未命中关键词"
+                    "No World Book entries matched"
                 } else {
-                    "本轮世界书命中 ${plan.worldBook.selectedEntryIds.size} 条"
+                    "World Book entries matched: ${plan.worldBook.selectedEntryIds.size}"
                 }
             )
         }

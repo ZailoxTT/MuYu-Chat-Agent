@@ -63,7 +63,7 @@ internal fun mergeUserRequestedIntoProfile(
     authoritativeFields: Set<String>
 ): ModelExecutionProfile {
     require(base.runtimeIdentity.identityHash == requested.runtimeIdentity.identityHash) {
-        "用户参数候选与当前运行身份不一致"
+        "The user parameter candidate does not match the current running identity"
     }
     val selected = requested.userOverrides.intersect(authoritativeFields)
     if (selected.isEmpty()) return base

@@ -12,7 +12,7 @@ import com.muyuchat.core.engine.TokenProgress
 
 // P9/B1：从 ChatScreen.kt 等值移出的头部类型与常量簇（状态/背景/生图条目模型与 prefs 常量）。
 // 原样逐字迁移，未做行为改动；同包解析，调用点无需变更。
-internal const val CLOUD_REASONING_LOCKED_TIP = "云端思考由模型服务商控制，MCA 已默认启用，暂不支持切换。"
+internal const val CLOUD_REASONING_LOCKED_TIP = "Cloud reflection is controlled by a model service provider, MCA has been defaulted on, and the switch is not supported."
 internal const val CHAT_BACKGROUND_MAX_DECODE_EDGE = 2048
 
 @Immutable
@@ -74,7 +74,7 @@ data class ChatUiState(
     val selectedImageModelName: String? = null,
     val selectedImageModelIsCloud: Boolean = false,
     val assistantImageToolAvailable: Boolean = false,
-    val assistantImageToolUnavailableReason: String = "角色生图工具仅支持已配置的 OpenAI Responses 云端聊天。",
+    val assistantImageToolUnavailableReason: String = "The RoleScript Tool only supports the configured OpenAI Responses cloud chat.",
     val assistantImageToolAutoApproval: Boolean = false,
     val assistantImageToolCanChange: Boolean = false,
     val stats: RuntimeStats = RuntimeStats(),
@@ -94,8 +94,8 @@ data class ChatUiState(
     val webSearchResearchModeLabel: String = "",
     val webSearchResearchOverridden: Boolean = false,
     val webSearchProviderLabel: String = "",
-    val visionCapabilityLabel: String = "识图未就绪",
-    val visionCapabilityDetail: String = "请加载云端多模态模型，或绑定本地 mmproj 视觉投影器。",
+    val visionCapabilityLabel: String = "I'm not ready",
+    val visionCapabilityDetail: String = "Please load a cloud-based multi-modular model or bind the local mmproj visual projector.",
     val visionCapabilityReady: Boolean = false
 )
 

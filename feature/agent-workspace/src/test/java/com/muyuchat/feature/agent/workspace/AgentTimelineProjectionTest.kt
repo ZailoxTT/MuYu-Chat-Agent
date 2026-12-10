@@ -234,7 +234,7 @@ class AgentTimelineProjectionTest {
         assertEquals("workspace.read_text", row.toolKey)
         assertEquals(AgentToolLifecycleState.SUCCEEDED, row.toolState)
         assertEquals(AgentToolSourceKind.BUILT_IN, row.source?.kind)
-        assertEquals("内置工具", row.source?.label)
+        assertEquals("Internal Tools", row.source?.label)
         assertEquals("已读取 2.1 KB", row.summary)
         assertEquals(1, row.repeatCount)
         assertEquals(6, row.eventIds.size)
@@ -389,7 +389,7 @@ class AgentTimelineProjectionTest {
         assertEquals(AgentToolSourceKind.SKILL, sourceFor("skill", "skill:summarize:condense").kind)
         assertEquals("Skill · summarize", sourceFor("skill:summarize", "skill:summarize:condense").label)
         assertEquals(
-            "工具包 · research-basics @ 1.0.0",
+            "Toolkit research-basics @ 1.0.0",
             sourceFor("package:research-basics@1.0.0", "pkg.research-basics.read_brief").label
         )
         assertEquals("MCP · docs", sourceFor("mcp:docs", "mcp:docs:search").label)
@@ -398,7 +398,7 @@ class AgentTimelineProjectionTest {
             AgentToolSourceKind.UNKNOWN,
             sourceFor(null, "custom.do_thing").kind
         )
-        assertEquals("来源未知", sourceFor("mystery", "custom.do_thing").label)
+        assertEquals("Source unknown", sourceFor("mystery", "custom.do_thing").label)
         assertTrue(sourceFor("package:" + "x".repeat(300), "workspace.list").label.length <= 80)
     }
 
@@ -408,10 +408,10 @@ class AgentTimelineProjectionTest {
             listOf(testEvent(1, AgentEventTypes.TOOL_RESULT, "MCP_OFFLINE: 断线")),
             emptySet()
         ).first()
-        assertEquals("工具结果", row.title)
+        assertEquals("Tool Results", row.title)
         assertNull(row.toolKey)
         assertEquals(AgentToolSourceKind.UNKNOWN, row.source?.kind)
-        assertEquals("来源未知", row.source?.label)
+        assertEquals("Source unknown", row.source?.label)
         assertEquals(AgentToolLifecycleState.FAILED, row.toolState)
         assertTrue(requireNotNull(row.summary).contains("MCP_OFFLINE"))
     }

@@ -16,10 +16,8 @@ import android.content.Context
  * returned the "network service unavailable" line only when `ConnectivityManager` was null, and it
  * still does.
  *
- * The wording is a user-visible contract and is reproduced verbatim, including the distinction between
- * "需检查" (a problem the user may have to act on), "通过" (verified) and "提示" (worth knowing, not a
- * failure). The preflight report counts `需检查` lines as warnings, so changing a prefix changes the
- * reported health -- the three prefixes are load-bearing.
+ * The preflight report uses the "Needs review" prefix to identify warnings. "Passed" and "Info"
+ * describe successful checks and observations.
  *
  * Order is preserved as well: the checks are appended in the same sequence, and the early returns for
  * "no connectivity service", "no active network" and "capabilities unavailable" short-circuit with
@@ -29,55 +27,55 @@ internal fun androidWebSearchNetworkChecks(app: Application): List<String> {
     val checks = mutableListOf<String>()
     val connectivity = app.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
     if (connectivity == null) {
-        return listOf("需检查：系统网络状态服务不可用，无法确认当前手机联网环境。")
+        return listOf("Needs review: Android's network status service is unavailable.")
     }
     when (connectivity.restrictBackgroundStatus) {
         ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED -> {
-            checks += "需检查：系统流量节省正在限制后台联网；请允许 MCA 使用网络后再测试。"
+            checks += "Needs review: Data Saver is blocking background network access. Allow MCA to use the network and retry."
         }
         ConnectivityManager.RESTRICT_BACKGROUND_STATUS_WHITELISTED -> {
-            checks += "通过：系统流量节省未限制 MCA 联网。"
+            checks += "Passed: Data Saver allows MCA to use the network."
         }
     }
     val activeNetwork = connectivity.activeNetwork
     if (activeNetwork == null) {
-        checks += "需检查：手机当前没有活动网络，请先连接 Wi-Fi 或移动数据。"
-        checks += "需检查：如果系统浏览器可以联网，请检查系统设置或安全中心是否禁止 MCA 使用 WLAN/移动数据，并排查 VPN、私人 DNS、代理或省电策略。"
+        checks += "Needs review: No active network. Connect to Wi-Fi or mobile data."
+        checks += "Needs review: If your browser can connect, check whether Android or a security app blocks MCA from Wi-Fi or mobile data. Check your VPN, Private DNS, proxy, and battery settings as well."
         return checks
     }
     val capabilities = connectivity.getNetworkCapabilities(activeNetwork)
     if (capabilities == null) {
-        checks += "需检查：无法读取当前网络能力，请检查系统网络权限或重新连接网络。"
+        checks += "Needs review: Could not read the active network's capabilities. Check network permissions or reconnect."
         return checks
     }
     val transports = buildList {
         if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) add("Wi-Fi")
-        if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) add("移动数据")
-        if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) add("以太网")
+        if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) add("Mobile data")
+        if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) add("Ethernet")
         if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) add("VPN")
-    }.ifEmpty { listOf("未知网络") }
-    checks += "通过：当前活动网络：${transports.joinToString(" / ")}。"
+    }.ifEmpty { listOf("Unknown network") }
+    checks += "Passed: Active network: ${transports.joinToString(" / ")}."
     if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
-        checks += "通过：系统报告当前网络具备 Internet 能力。"
+        checks += "Passed: Android reports that the active network has internet access."
     } else {
-        checks += "需检查：系统报告当前网络不具备 Internet 能力，搜索请求可能无法发出。"
+        checks += "Needs review: Android reports that the active network has no internet access. Search requests may fail."
     }
     if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
-        checks += "通过：系统已验证当前网络可访问公网。"
+        checks += "Passed: Android verified internet access on the active network."
     } else {
-        checks += "需检查：系统尚未验证当前网络可访问公网，可能是未登录 Wi-Fi、DNS 异常、网络受限或代理/VPN 问题。"
+        checks += "Needs review: Android has not verified internet access. Check Wi-Fi sign-in, DNS, network restrictions, or your proxy and VPN settings."
     }
     if (!capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) ||
         capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
     ) {
-        checks += "提示：当前网络可能经过 VPN；如果 DNS 失败，请优先检查 VPN 或代理规则。"
+        checks += "Info: This network may use a VPN. If DNS fails, check VPN or proxy rules first."
     }
     val proxyHost = listOfNotNull(
         System.getProperty("http.proxyHost")?.takeIf { it.isNotBlank() },
         System.getProperty("https.proxyHost")?.takeIf { it.isNotBlank() }
     ).distinct()
     if (proxyHost.isNotEmpty()) {
-        checks += "提示：检测到系统代理 ${proxyHost.joinToString(" / ")}；搜索接口会受代理可达性影响。"
+        checks += "Info: Android is using proxy ${proxyHost.joinToString(" / ")}. The search service must be reachable through this proxy."
     }
     runCatching {
         val resolver = app.contentResolver
@@ -85,10 +83,10 @@ internal fun androidWebSearchNetworkChecks(app: Application): List<String> {
         val privateDnsHost = Settings.Global.getString(resolver, "private_dns_specifier").orEmpty()
         if (privateDnsMode.isNotBlank() && privateDnsMode != "off") {
             checks += buildString {
-                append("提示：私人 DNS 模式为 ")
+                append("Info: Private DNS mode is ")
                 append(privateDnsMode)
                 if (privateDnsHost.isNotBlank()) append("（$privateDnsHost）")
-                append("；如域名解析失败，请检查该 DNS 服务。")
+                append(". If DNS resolution fails, check this provider.")
             }
         }
     }

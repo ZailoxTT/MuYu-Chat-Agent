@@ -231,7 +231,7 @@ internal class LocalApiVideoOperations(
         val missing = listOf(
             "DiT" to expected.ditPath,
             "VAE" to expected.vaePath,
-            "文本编码器" to expected.textEncoderPath,
+            "Text Encoder" to expected.textEncoderPath,
         ).filterNot { (_, path) -> File(path).isFile }
         if (missing.isNotEmpty()) {
             throw VideoGenerationProviderException(

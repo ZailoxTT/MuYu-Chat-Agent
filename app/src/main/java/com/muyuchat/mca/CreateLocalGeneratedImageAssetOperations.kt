@@ -148,7 +148,7 @@ internal object CreateLocalGeneratedImageAssetOperations {
             }
         } catch (error: Throwable) {
             if (error !is CancellationException && error !is LocalImageWorkerCancelledException) {
-                port.recordLocalImageExecutionOutcome(model, error.message ?: "本地 native 生图执行失败。")
+                port.recordLocalImageExecutionOutcome(model, error.message ?: "Local native sketch execution failed.")
             }
             throw error
         }
@@ -264,9 +264,9 @@ internal fun recordLocalImageExecutionOutcomeFor(
             LocalImageVerificationStatus.FAILED
         },
         verificationMessage = if (succeeded) {
-            "真实图片生成执行成功。"
+            "Real picture generation successfully executed."
         } else {
-            failureMessage.orEmpty().ifBlank { "本地 native 生图执行失败。" }
+            failureMessage.orEmpty().ifBlank { "Local native sketch execution failed." }
         },
         verifiedAt = System.currentTimeMillis()
     )

@@ -32,13 +32,13 @@ internal class AgentWorkspacePackageCoordinator(
     fun requestExport(taskId: String) {
         if (mutableState.value.busy) return
         if (findTask(taskId) == null) {
-            onNotice("找不到要导出的任务。")
+            onNotice("Could not close temporary folder: %s")
             return
         }
         documents.createDocument(exportPackageFileName(taskId)) { target ->
             if (mutableState.value.busy) return@createDocument
             if (target == null) {
-                onNotice("已取消导出")
+                onNotice("Cancelled Export")
                 return@createDocument
             }
             start(AgentPackageOperationKind.EXPORT, taskId) { exportTo(taskId, target) }
@@ -48,7 +48,7 @@ internal class AgentWorkspacePackageCoordinator(
     fun requestExportToDownloads(taskId: String) {
         if (mutableState.value.busy) return
         if (findTask(taskId) == null) {
-            onNotice("找不到要导出的任务。")
+            onNotice("Could not close temporary folder: %s")
             return
         }
         start(AgentPackageOperationKind.EXPORT, taskId) { exportToDownloads(taskId) }
@@ -59,7 +59,7 @@ internal class AgentWorkspacePackageCoordinator(
         documents.openDocument { source ->
             if (mutableState.value.busy) return@openDocument
             if (source == null) {
-                onNotice("已取消导入")
+                onNotice("Import cancelled")
                 return@openDocument
             }
             start(AgentPackageOperationKind.IMPORT, taskId = null) { importFrom(source) }
@@ -70,7 +70,7 @@ internal class AgentWorkspacePackageCoordinator(
         if (mutableState.value.busy) return
         val task = findTask(taskId)
         if (task == null) {
-            onNotice("找不到要删除的任务。")
+            onNotice("Could not close temporary folder: %s")
             return
         }
         mutableState.update {
@@ -103,8 +103,8 @@ internal class AgentWorkspacePackageCoordinator(
                 clearOperation()
                 onNotice(
                     when (outcome) {
-                        AgentExportOutcome.Saved -> "任务包已导出"
-                        AgentExportOutcome.Canceled -> "已取消导出"
+                        AgentExportOutcome.Saved -> "Task package exported"
+                        AgentExportOutcome.Canceled -> "Cancelled Export"
                     }
                 )
             },
@@ -118,7 +118,7 @@ internal class AgentWorkspacePackageCoordinator(
         actions.exportToDownloads(taskId).fold(
             onSuccess = {
                 clearOperation()
-                onNotice("任务包已保存到下载目录")
+                onNotice("Task package saved to download directory")
             },
             onFailure = { error -> fail(AgentPackageOperationKind.EXPORT, taskId, error) }
         )
@@ -132,9 +132,9 @@ internal class AgentWorkspacePackageCoordinator(
                 val title = outcome.displayTitle?.takeIf { it.isNotBlank() }
                 onNotice(
                     if (title == null) {
-                        "任务包已导入（已归档）"
+                        "Task package imported (archived)"
                     } else {
-                        "任务包已导入：$title（已归档）"
+                        "Task package imported: $title (archived)"
                     }
                 )
             },
@@ -150,7 +150,7 @@ internal class AgentWorkspacePackageCoordinator(
                 clearOperation()
                 onTaskDeleted(it.deletedTaskId)
                 onTasksChanged()
-                onNotice("任务已删除")
+                onNotice("Task deleted")
             },
             onFailure = { error ->
                 fail(AgentPackageOperationKind.DELETE, taskId, error)

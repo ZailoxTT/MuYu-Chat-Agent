@@ -41,27 +41,27 @@ internal fun VideoRunStatusSection(viewModel: VideoWorkspaceViewModel) {
     val retryNotice by viewModel.retryNotice.collectAsState()
     Column(Modifier.padding(top = 16.dp).testTag("video.run_status")) {
         Text(
-            "输出预览",
+            "Output Preview",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.height(8.dp))
         when {
             !viewModel.executionWired -> Text(
-                "本地 Wan2.2 生成链尚未接入：可以编辑工作流草稿；执行能力接入后此处显示真实运行状态。",
+                "Local Wan2.2 generation chain is not yet accessible: draft workflow can be edited; real running status is shown here after execution capability access.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             runsError != null -> {
                 Text(
-                    "运行记录读取失败：${runsError.orEmpty()}",
+                    "Run record reading failed: ${runsError.orEmpty()}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
                 Spacer(Modifier.height(6.dp))
                 A11yLabeledControl(
-                    contentDescription = "重试读取运行记录",
+                    contentDescription = "Retrying to read running records",
                     onClick = viewModel::refreshRuns,
                 ) {
                     McaButton(
@@ -69,13 +69,13 @@ internal fun VideoRunStatusSection(viewModel: VideoWorkspaceViewModel) {
                         style = McaButtonStyle.Outlined,
                         modifier = Modifier.heightIn(min = 48.dp).testTag("video.run_retry"),
                     ) {
-                        Text("重试")
+                        Text("Retry")
                     }
                 }
             }
 
             activeRun == null -> Text(
-                "尚未运行任务。点击\"生成\"提交当前草稿的冻结快照。",
+                "No runs yet. Tap Generate to submit a snapshot of the current draft.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -108,8 +108,8 @@ private fun VideoRunStatusCard(
             .testTag("video.run_card")
             .semantics {
                 contentDescription = buildString {
-                    append("运行状态 $stateLabel")
-                    append("，阶段 ${videoRunStageLabel(run.stage)}")
+                    append("Run Status $stateLabel")
+                    append("Phase ${videoRunStageLabel(run.stage)}")
                     progress?.let { append("，$it") }
                     append("，${videoResourceStateLabel(run.resourceState)}")
                 }
@@ -118,7 +118,7 @@ private fun VideoRunStatusCard(
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "状态：$stateLabel",
+                    "Status: $stateLabel",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium,
                     color = runStateColor(run.state),
@@ -133,7 +133,7 @@ private fun VideoRunStatusCard(
             Spacer(Modifier.height(4.dp))
             Text(
                 buildString {
-                    append("阶段：")
+                    append("Phase: ")
                     append(videoRunStageLabel(run.stage))
                     progress?.let { append(" · $it") }
                 },
@@ -141,14 +141,14 @@ private fun VideoRunStatusCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                "修订 ${run.revisionId.value} · 尝试 ${run.attemptId.value}",
+                "Revision ${run.revisionId.value} • Attempts ${run.attemptId.value}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             run.errorCode?.let { code ->
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "错误码：${code.name}",
+                    "Error code: ${code.name}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -164,7 +164,7 @@ private fun VideoRunStatusCard(
             run.outputMediaId?.let { mediaId ->
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "输出媒体 ${mediaId.value} 已发布，可在“作品”中播放。",
+                    "Output Media ${mediaId.value} Published and available in \"works\".",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -172,8 +172,8 @@ private fun VideoRunStatusCard(
             if (run.state in CANCELABLE_STATES) {
                 Spacer(Modifier.height(8.dp))
                 A11yLabeledControl(
-                    contentDescription = "取消任务",
-                    stateDescription = "任务状态 ${stateLabel}",
+                    contentDescription = "Cancel task",
+                    stateDescription = "Task Status ${stateLabel}",
                     onClick = onCancel,
                 ) {
                     McaButton(
@@ -183,16 +183,16 @@ private fun VideoRunStatusCard(
                             .heightIn(min = 48.dp)
                             .testTag("video.run_cancel"),
                     ) {
-                        Text("取消任务")
+                        Text("Cancel task")
                     }
                 }
             }
             if (run.state in RETRYABLE_STATES) {
                 Spacer(Modifier.height(8.dp))
-                val retryLabel = if (run.state == VideoRunState.COMPLETED) "重新运行任务" else "重试任务"
+                val retryLabel = if (run.state == VideoRunState.COMPLETED) "Rerun Tasks" else "Retry Task"
                 A11yLabeledControl(
                     contentDescription = retryLabel,
-                    stateDescription = "任务状态 ${stateLabel}",
+                    stateDescription = "Task Status ${stateLabel}",
                     onClick = onRetry,
                 ) {
                     McaButton(
@@ -202,7 +202,7 @@ private fun VideoRunStatusCard(
                             .heightIn(min = 48.dp)
                             .testTag("video.run_retry_action"),
                     ) {
-                        Text(if (run.state == VideoRunState.COMPLETED) "重新运行" else "重试")
+                        Text(if (run.state == VideoRunState.COMPLETED) "Rerun" else "Retry")
                     }
                 }
             }
@@ -217,7 +217,7 @@ private fun VideoRunStatusCard(
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                "更新于 ${formatVideoCreatedAt(run.updatedAtMs)}",
+                "Update on ${formatVideoCreatedAt(run.updatedAtMs)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

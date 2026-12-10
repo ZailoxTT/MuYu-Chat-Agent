@@ -17,7 +17,7 @@ internal object BenchmarkTarget {
     /** Plain UI waits. */
     const val UI_TIMEOUT_MS = 10_000L
 
-    /** Time allowed for tapping 发送 to produce the stop state. */
+    /** Time allowed for tapping Send to produce the stop state. */
     const val GENERATION_START_TIMEOUT_MS = 5_000L
 
     /** Default upper bound for one ~500-token stream; override with `-e mca.generationTimeoutMs`. */

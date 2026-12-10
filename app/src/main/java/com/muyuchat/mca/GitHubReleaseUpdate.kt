@@ -189,7 +189,7 @@ internal fun normalizeSha256OrNull(raw: String?): String? {
 internal fun parseGitHubReleaseJson(raw: String): GitHubRelease {
     val root = JSONObject(raw)
     val tagName = root.optString("tag_name").trim()
-    require(tagName.isNotBlank()) { "GitHub Release 缺少 tag_name。" }
+    require(tagName.isNotBlank()) { "GitHub Releaase lacks tag_name." }
     val assetsJson = root.optJSONArray("assets") ?: JSONArray()
     val assets = buildList {
         for (index in 0 until assetsJson.length()) {
@@ -371,11 +371,11 @@ internal class GitHubReleaseClient(
             .build()
         client.newCall(request).execute().use { response ->
             if (response.code == 304) return GitHubReleaseFetchResult.NotModified(response.header("ETag") ?: etag)
-            require(response.isSuccessful) { "GitHub 更新检查失败：HTTP ${response.code}" }
+            require(response.isSuccessful) { "GitHub Update Check Failed: HTTP ${response.code}" }
             val body = readUtf8Body(
-                requireNotNull(response.body) { "GitHub 更新响应为空。" },
+                requireNotNull(response.body) { "GitHub update response is empty." },
                 MAX_RELEASE_JSON_BYTES,
-                "GitHub 更新响应过大。"
+                "GitHub updates were overresponsive."
             )
             return GitHubReleaseFetchResult.Fetched(
                 release = parseGitHubReleaseJson(body),
@@ -386,7 +386,7 @@ internal class GitHubReleaseClient(
     }
 
     fun fetchText(url: String): String {
-        require(isTrustedGitHubDownloadUrl(url)) { "更新资产地址不是受信任的 GitHub HTTPS 地址。" }
+        require(isTrustedGitHubDownloadUrl(url)) { "Updating the asset address is not a trusted GitHub HTTPS address." }
         val request = Request.Builder()
             .url(url)
             .header("Accept", "text/plain,application/octet-stream;q=0.8,*/*;q=0.1")
@@ -394,11 +394,11 @@ internal class GitHubReleaseClient(
             .get()
             .build()
         client.newCall(request).execute().use { response ->
-            require(response.isSuccessful) { "读取更新校验文件失败：HTTP ${response.code}" }
+            require(response.isSuccessful) { "Failed to read update check file: HTTP ${response.code}" }
             return readUtf8Body(
-                requireNotNull(response.body) { "更新校验文件为空。" },
+                requireNotNull(response.body) { "Could not close temporary folder: %s" },
                 MAX_CHECKSUM_BYTES,
-                "更新校验文件过大。"
+                "Updates the verification file too large."
             )
         }
     }
@@ -418,13 +418,13 @@ internal class AppUpdateDownloader(
         updatesDirectory: File,
         onProgress: (DownloadTaskSnapshot) -> Unit = {}
     ): File = withContext(Dispatchers.IO) {
-        val asset = requireNotNull(candidate.apkAsset) { "当前设备没有可用的 APK 资产。" }
-        require(SAFE_ASSET_NAME.matches(asset.name)) { "更新 APK 文件名不安全。" }
-        require(isTrustedGitHubDownloadUrl(asset.downloadUrl)) { "更新 APK 地址不是受信任的 GitHub 地址。" }
-        val sha256 = requireNotNull(normalizeSha256OrNull(expectedSha256)) { "更新 APK 缺少有效 SHA-256。" }
-        require(updatesDirectory.isDirectory || updatesDirectory.mkdirs()) { "无法创建更新目录。" }
+        val asset = requireNotNull(candidate.apkAsset) { "There are no AAK assets available for the current device." }
+        require(SAFE_ASSET_NAME.matches(asset.name)) { "It's not safe to update AAPK filenames." }
+        require(isTrustedGitHubDownloadUrl(asset.downloadUrl)) { "Updates the AAPK address is not a trusted GitHub address." }
+        val sha256 = requireNotNull(normalizeSha256OrNull(expectedSha256)) { "Updating APK lacks effective SHA-256." }
+        require(updatesDirectory.isDirectory || updatesDirectory.mkdirs()) { "Could not close temporary folder: %s" }
         val finalFile = File(updatesDirectory, asset.name).canonicalFile
-        require(finalFile.parentFile == updatesDirectory.canonicalFile) { "更新 APK 路径越界。" }
+        require(finalFile.parentFile == updatesDirectory.canonicalFile) { "Update the APK path to cross the border." }
         if (finalFile.isFile && finalFile.length() == asset.sizeBytes && sha256File(finalFile) == sha256) {
             return@withContext finalFile
         }
@@ -440,7 +440,7 @@ internal class AppUpdateDownloader(
             provider = ModelRepositoryProvider.HUGGING_FACE
         )
         downloader.download(remote, tempFile, finalFile, onProgress)
-        require(finalFile.isFile && sha256File(finalFile) == sha256) { "更新 APK 校验失败。" }
+        require(finalFile.isFile && sha256File(finalFile) == sha256) { "Update of APK verification failed." }
         finalFile
     }
 }
@@ -449,7 +449,7 @@ internal object ApkUpdateInstaller {
     const val APK_MIME_TYPE = "application/vnd.android.package-archive"
 
     fun installIntent(context: Context, apkFile: File): Intent {
-        require(apkFile.isFile) { "更新 APK 不存在。" }
+        require(apkFile.isFile) { "Update APK does not exist." }
         val uri = FileProvider.getUriForFile(
             context.applicationContext,
             context.applicationContext.packageName + ".fileprovider",
@@ -478,7 +478,7 @@ internal object ApkUpdateInstaller {
         current: CurrentAppVersion,
         expectedReleaseVersion: ReleaseVersion
     ): String? {
-        if (!apkFile.isFile || apkFile.length() <= 0L) return "更新 APK 文件不存在或为空。"
+        if (!apkFile.isFile || apkFile.length() <= 0L) return "Updates the APK file does not exist or is empty."
         val packageInfo = runCatching {
             @Suppress("DEPRECATION")
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -492,10 +492,10 @@ internal object ApkUpdateInstaller {
                     @Suppress("DEPRECATION") PackageManager.GET_SIGNATURES
                 )
             }
-        }.getOrNull() ?: return "Android 无法读取更新 APK。"
-        if (packageInfo.packageName != context.packageName) return "更新 APK 包名与 MCA 不一致。"
+        }.getOrNull() ?: return "Android could not read the updated APK."
+        if (packageInfo.packageName != context.packageName) return "Updates the APK package name is not consistent with the MCA."
         if (!archiveVersionMatchesRelease(packageInfo.versionName, expectedReleaseVersion)) {
-            return "更新 APK 版本名与 GitHub Release 不一致。"
+            return "Updating APK version name does not match GitHub Release."
         }
         @Suppress("DEPRECATION")
         val archiveVersionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -503,7 +503,7 @@ internal object ApkUpdateInstaller {
         } else {
             packageInfo.versionCode.toLong()
         }
-        if (archiveVersionCode <= current.versionCode) return "更新 APK 版本号没有高于当前版本。"
+        if (archiveVersionCode <= current.versionCode) return "Updates the APK version number no more than the current version."
         return null
     }
 }
@@ -544,7 +544,7 @@ private fun defaultGitHubHttpClient(): OkHttpClient = OkHttpClient.Builder()
     .callTimeout(45, TimeUnit.SECONDS)
     .addNetworkInterceptor { chain ->
         require(isTrustedGitHubReleaseNetworkUrl(chain.request().url.toString())) {
-            "GitHub 更新请求重定向到了不受信任的地址。"
+            "GitHub update request is redirected to an untrustworthy address."
         }
         chain.proceed(chain.request())
     }
@@ -562,7 +562,7 @@ private fun defaultGitHubAssetHttpClient(): OkHttpClient = OkHttpClient.Builder(
     .callTimeout(0, TimeUnit.SECONDS)
     .addNetworkInterceptor { chain ->
         require(isTrustedGitHubDownloadUrl(chain.request().url.toString())) {
-            "更新 APK 重定向到了不受信任的地址。"
+            "Update APK re-directing to untrusted addresses."
         }
         chain.proceed(chain.request())
     }

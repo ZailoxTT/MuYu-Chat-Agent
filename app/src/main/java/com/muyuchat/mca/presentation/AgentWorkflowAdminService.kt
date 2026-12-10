@@ -276,7 +276,7 @@ class AgentWorkflowAdminService(
                 recipeId,
                 version,
                 "WORKFLOW_RUN_UNAVAILABLE",
-                "工作流运行尚未接入。"
+                "Workstream running has not yet been accessed."
             )
         val record = try {
             store.latest(recipeId)
@@ -286,14 +286,14 @@ class AgentWorkflowAdminService(
             recipeId,
             version,
             "WORKFLOW_RECIPE_NOT_FOUND",
-            "找不到要运行的工作流。"
+            "Could not close temporary folder: %s"
         )
         if (!record.active || record.recipe.version != version) {
             return@withContext rejectedReceipt(
                 recipeId,
                 version,
                 "WORKFLOW_RECIPE_VERSION_CHANGED",
-                "工作流版本已变化，请刷新后重试。"
+                "The workflow version has changed. Please refresh and try again."
             )
         }
         val binding = activeBinding?.invoke()
@@ -301,7 +301,7 @@ class AgentWorkflowAdminService(
                 recipeId,
                 version,
                 "WORKFLOW_MODEL_NOT_LOADED",
-                "请先在聊天页加载一个本地模型。"
+                "Please load a local model on the chat page first."
             )
         val receipt = try {
             facade.runManual(
@@ -323,7 +323,7 @@ class AgentWorkflowAdminService(
                 recipeId,
                 version,
                 "WORKFLOW_RUN_FAILED",
-                "工作流运行失败。"
+                "Workstream running failed."
             )
         }
         receipt.toFeatureReceipt()
@@ -420,7 +420,7 @@ class AgentWorkflowAdminService(
         if (expectedRevision != null && expectedRevision < 0L) {
             return@withContext AgentWorkflowDraftResult.Rejected(
                 AgentWorkflowErrorCodes.RECIPE_INVALID,
-                "草稿修订号无效。"
+                "Invalid draft revision number."
             )
         }
         if (definitionJson.toByteArray(Charsets.UTF_8).size > MAX_DEFINITION_JSON_BYTES) {
@@ -434,20 +434,20 @@ class AgentWorkflowAdminService(
         } catch (_: Throwable) {
             return@withContext AgentWorkflowDraftResult.Rejected(
                 AgentWorkflowErrorCodes.RECIPE_INVALID,
-                "工作流定义不是合法 JSON。"
+                "Workstream definition is not a valid JSON."
             )
         }
         val definition = WorkflowDefinitionJson.decode(parsed)
             ?: return@withContext AgentWorkflowDraftResult.Rejected(
                 AgentWorkflowErrorCodes.RECIPE_INVALID,
-                "工作流定义字段不完整或类型不正确。"
+                "Workflow defined fields are incomplete or not of the correct type."
             )
         if (definition.definitionId.isBlank() ||
             RecipeWorkflowDefinitionStore.recipeId(definition.definitionId) != null
         ) {
             return@withContext AgentWorkflowDraftResult.Rejected(
                 AgentWorkflowErrorCodes.RECIPE_INVALID,
-                "工作流定义 ID 不能为空，也不能占用 legacy recipe 前缀。"
+                "Workflow definition ID cannot be empty, nor can it take a legacy prefix."
             )
         }
         try {
@@ -479,7 +479,7 @@ class AgentWorkflowAdminService(
         ) {
             return@withContext AgentWorkflowPublishOutcome.Rejected(
                 AgentWorkflowErrorCodes.RECIPE_INVALID,
-                "只能发布 graph 定义的有效草稿修订。"
+                "Only valid draft revisions of the graph definition can be published."
             )
         }
         try {
@@ -670,27 +670,27 @@ class AgentWorkflowAdminService(
         )
 
     private fun manualRecipeValidation(name: String, goal: String): String? {
-        if (name.isEmpty()) return "请输入配方名称。"
+        if (name.isEmpty()) return "Please enter the name of the formulation."
         if (name.codePointCount(0, name.length) > AgentWorkflowLimits.MAX_NAME_CHARS) {
-            return "配方名称不能超过 ${AgentWorkflowLimits.MAX_NAME_CHARS} 个字符。"
+            return "Formula name cannot exceed ${AgentWorkflowLimits.MAX_NAME_CHARS} a character."
         }
         if (name.any { it == '\u0000' || it.isISOControl() }) {
-            return "配方名称只能是一行，不能包含控制字符。"
+            return "The formula name can only be one line and cannot contain control characters."
         }
-        if (goal.isEmpty()) return "请输入任务目标。"
+        if (goal.isEmpty()) return "Please enter the task target."
         if (goal.codePointCount(0, goal.length) > AgentWorkflowLimits.MAX_GOAL_TEMPLATE_CHARS) {
-            return "任务目标不能超过 ${AgentWorkflowLimits.MAX_GOAL_TEMPLATE_CHARS} 个字符。"
+            return "Mission targets are not exceeded. ${AgentWorkflowLimits.MAX_GOAL_TEMPLATE_CHARS} a character."
         }
         if (goal.toByteArray(Charsets.UTF_8).size >
             AgentWorkflowRecipeLimits.MAX_GOAL_TEMPLATE_BYTES
         ) {
-            return "任务目标超过长度限制。"
+            return "Mission targets exceeded the length limit."
         }
         if (goal.any { it == '\u0000' || (it.isISOControl() && it != '\n' && it != '\t') }) {
-            return "任务目标不能包含控制字符。"
+            return "Task target cannot contain control characters."
         }
         if (goal.contains("{{") || goal.contains("}}")) {
-            return "手动创建暂不支持 {{input...}} 占位符。"
+            return "Manually create a placeholder that is not supported."
         }
         return null
     }
@@ -705,11 +705,11 @@ class AgentWorkflowAdminService(
          * preflight; none of them executes anything.
          */
         private val DEFAULT_MANUAL_STEPS: List<AgentWorkflowStep> = listOf(
-            AgentWorkflowStep("goal", AgentWorkflowCheck.GOAL_BOUNDED, "任务目标检查"),
-            AgentWorkflowStep("tools", AgentWorkflowCheck.TOOLS_READ_ONLY, "只读工具检查"),
-            AgentWorkflowStep("network", AgentWorkflowCheck.NETWORK_LOCAL_ONLY, "本地模式检查"),
-            AgentWorkflowStep("approval", AgentWorkflowCheck.APPROVAL_STANDARD, "单次审批检查"),
-            AgentWorkflowStep("model", AgentWorkflowCheck.MODEL_BOUND, "模型检查")
+            AgentWorkflowStep("goal", AgentWorkflowCheck.GOAL_BOUNDED, "Mission target checks"),
+            AgentWorkflowStep("tools", AgentWorkflowCheck.TOOLS_READ_ONLY, "Read-only Tool Check"),
+            AgentWorkflowStep("network", AgentWorkflowCheck.NETWORK_LOCAL_ONLY, "Local Mode Check"),
+            AgentWorkflowStep("approval", AgentWorkflowCheck.APPROVAL_STANDARD, "Single clearance inspection"),
+            AgentWorkflowStep("model", AgentWorkflowCheck.MODEL_BOUND, "Model checks")
         )
     }
 }

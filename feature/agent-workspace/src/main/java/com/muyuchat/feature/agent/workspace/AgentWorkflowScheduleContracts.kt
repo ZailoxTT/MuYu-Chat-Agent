@@ -127,20 +127,20 @@ interface AgentWorkflowSchedulePort {
             override suspend fun list(recipeId: String): AgentWorkflowScheduleListResult =
                 AgentWorkflowScheduleListResult.Rejected(
                     code = "WORKFLOW_SCHEDULE_UNAVAILABLE",
-                    safeMessage = "定时计划尚未接入。"
+                    safeMessage = "The timing plan has not yet been accessed."
                 )
 
             override suspend fun save(
                 command: AgentWorkflowScheduleCommandUi
             ): AgentWorkflowScheduleOutcome = AgentWorkflowScheduleOutcome.Rejected(
                 code = "WORKFLOW_SCHEDULE_UNAVAILABLE",
-                safeMessage = "定时计划尚未接入。"
+                safeMessage = "The timing plan has not yet been accessed."
             )
 
             override suspend fun remove(recipeId: String): AgentWorkflowScheduleOutcome =
                 AgentWorkflowScheduleOutcome.Rejected(
                     code = "WORKFLOW_SCHEDULE_UNAVAILABLE",
-                    safeMessage = "定时计划尚未接入。"
+                    safeMessage = "The timing plan has not yet been accessed."
                 )
         }
     }
@@ -180,23 +180,23 @@ internal fun scheduleDraftFrom(schedule: AgentWorkflowScheduleUi): AgentWorkflow
  * inline and never replaces a host rejection.
  */
 internal fun scheduleDraftValidationError(draft: AgentWorkflowScheduleDraftUi): String? {
-    if (draft.zoneId.isBlank()) return "缺少时区，无法保存定时计划。"
+    if (draft.zoneId.isBlank()) return "There is no time zone to save the schedule."
     when (draft.kind) {
         AgentWorkflowScheduleKind.INTERVAL -> {
             val minutes = draft.everyMinutesText.trim().toIntOrNull()
-                ?: return "间隔必须是整数分钟。"
+                ?: return "The interval must be integer minutes."
             if (minutes !in AgentWorkflowScheduleLimits.MIN_INTERVAL_MINUTES..
                 AgentWorkflowScheduleLimits.MAX_INTERVAL_MINUTES
             ) {
-                return "间隔需在 ${AgentWorkflowScheduleLimits.MIN_INTERVAL_MINUTES}–" +
-                    "${AgentWorkflowScheduleLimits.MAX_INTERVAL_MINUTES} 分钟之间。"
+                return "Interval must be ${AgentWorkflowScheduleLimits.MIN_INTERVAL_MINUTES}–" +
+                    "${AgentWorkflowScheduleLimits.MAX_INTERVAL_MINUTES} Between minutes."
             }
         }
 
         AgentWorkflowScheduleKind.DAILY, AgentWorkflowScheduleKind.WEEKLY -> {
-            if (parseScheduleTime(draft.timeText) == null) return "时间需为 24 小时制 HH:mm。"
+            if (parseScheduleTime(draft.timeText) == null) return "The time is 24 hours HH:mm."
             if (draft.kind == AgentWorkflowScheduleKind.WEEKLY && draft.weekdays.isEmpty()) {
-                return "请至少选择一天。"
+                return "Please choose at least one day."
             }
         }
     }
@@ -220,26 +220,26 @@ internal fun scheduleCommandFrom(
 internal fun scheduleSummaryLabel(schedule: AgentWorkflowScheduleUi): String {
     val plan = when (schedule.kind) {
         AgentWorkflowScheduleKind.INTERVAL ->
-            "每 ${schedule.everyMinutes ?: DEFAULT_INTERVAL_MINUTES} 分钟"
+            "Every ${schedule.everyMinutes ?: DEFAULT_INTERVAL_MINUTES} min"
 
-        AgentWorkflowScheduleKind.DAILY -> "每天 ${schedule.timeLabel ?: DEFAULT_TIME_LABEL}"
+        AgentWorkflowScheduleKind.DAILY -> "Chile ${schedule.timeLabel ?: DEFAULT_TIME_LABEL}"
 
         AgentWorkflowScheduleKind.WEEKLY ->
-            "每周 " + schedule.weekdays.sorted().joinToString("、", transform = ::weekdayLabel) +
+            "Weekly " + schedule.weekdays.sorted().joinToString("、", transform = ::weekdayLabel) +
                 " " + (schedule.timeLabel ?: DEFAULT_TIME_LABEL)
     }
-    val state = if (schedule.enabled) "已启用" else "已停用"
+    val state = if (schedule.enabled) "Enabled" else "Disabled"
     return "$plan · ${schedule.zoneId} · $state"
 }
 
 internal fun weekdayLabel(day: AgentWorkflowWeekday): String = when (day) {
-    AgentWorkflowWeekday.MONDAY -> "一"
-    AgentWorkflowWeekday.TUESDAY -> "二"
-    AgentWorkflowWeekday.WEDNESDAY -> "三"
-    AgentWorkflowWeekday.THURSDAY -> "四"
-    AgentWorkflowWeekday.FRIDAY -> "五"
-    AgentWorkflowWeekday.SATURDAY -> "六"
-    AgentWorkflowWeekday.SUNDAY -> "日"
+    AgentWorkflowWeekday.MONDAY -> "One"
+    AgentWorkflowWeekday.TUESDAY -> "Two"
+    AgentWorkflowWeekday.WEDNESDAY -> "III"
+    AgentWorkflowWeekday.THURSDAY -> "Four"
+    AgentWorkflowWeekday.FRIDAY -> "Five"
+    AgentWorkflowWeekday.SATURDAY -> "Six"
+    AgentWorkflowWeekday.SUNDAY -> "Day"
 }
 
 internal fun parseScheduleTime(text: String): LocalTime? = runCatching {

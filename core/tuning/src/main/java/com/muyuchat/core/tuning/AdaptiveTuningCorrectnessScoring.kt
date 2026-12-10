@@ -46,11 +46,11 @@ data class CorrectnessSuite(
             id = MINIMUM_TEXT_SUITE_ID,
             version = "1",
             cases = listOf(
-                CorrectnessCaseDefinition("deterministic-format", CorrectnessCaseCategory.DETERMINISTIC_FORMAT, "v1", "固定数字和格式输出"),
-                CorrectnessCaseDefinition("chinese-instruction", CorrectnessCaseCategory.CHINESE_INSTRUCTION, "v1", "中文指令遵循"),
-                CorrectnessCaseDefinition("role-template", CorrectnessCaseCategory.ROLE_TEMPLATE, "v1", "role 与模板顺序"),
-                CorrectnessCaseDefinition("two-turn-context", CorrectnessCaseCategory.MULTI_TURN_CONTEXT, "v1", "两轮上下文"),
-                CorrectnessCaseDefinition("output-hygiene", CorrectnessCaseCategory.OUTPUT_HYGIENE, "v1", "空输出、乱码、重复和特殊 token 检测")
+                CorrectnessCaseDefinition("deterministic-format", CorrectnessCaseCategory.DETERMINISTIC_FORMAT, "v1", "Fixed numbers and output format"),
+                CorrectnessCaseDefinition("chinese-instruction", CorrectnessCaseCategory.CHINESE_INSTRUCTION, "v1", "Following instructions in Chinese"),
+                CorrectnessCaseDefinition("role-template", CorrectnessCaseCategory.ROLE_TEMPLATE, "v1", "Role and template order"),
+                CorrectnessCaseDefinition("two-turn-context", CorrectnessCaseCategory.MULTI_TURN_CONTEXT, "v1", "Two-turn context"),
+                CorrectnessCaseDefinition("output-hygiene", CorrectnessCaseCategory.OUTPUT_HYGIENE, "v1", "Empty output, corrupted text, repetition, and special-token checks")
             )
         )
     }
@@ -102,7 +102,7 @@ object CandidateScorer {
                 medianDecodeTps = median(measurement.samples.map { it.decodeTps }),
                 medianTtftMs = median(measurement.samples.map { it.ttftMs.toDouble() }),
                 decodeVariance = variance(measurement.samples.map { it.decodeTps }),
-                reason = "候选未通过正确性/安全硬门槛"
+                reason = "Candidate failed the correctness or safety checks"
             )
         }
         val decode = measurement.samples.map { it.decodeTps }.filter { it.isFinite() && it >= 0.0 }

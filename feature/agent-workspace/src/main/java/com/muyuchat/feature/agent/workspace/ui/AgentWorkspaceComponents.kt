@@ -143,7 +143,7 @@ internal fun AgentInlineBanner(
                 color = contentColor
             )
             if (onDismiss != null) {
-                McaIconButton(contentDescription = "关闭提示", onClick = onDismiss) {
+                McaIconButton(contentDescription = "Close the hint", onClick = onDismiss) {
                     Icon(McaIcons.Close, contentDescription = null, tint = contentColor)
                 }
             }
@@ -157,7 +157,7 @@ internal fun AgentErrorBanner(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val retryHint = if (error.retryable) "（可处理后重试）" else ""
+    val retryHint = if (error.retryable) "(Addressible and retryable)" else ""
     AgentInlineBanner(
         message = error.message + retryHint,
         modifier = modifier,
@@ -192,7 +192,7 @@ internal fun AgentPrimaryButton(
         enabled = enabled && !busy,
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
     ) {
-        Text(text = if (busy) "处理中…" else text, style = MaterialTheme.typography.labelLarge)
+        Text(text = if (busy) "Processing…" else text, style = MaterialTheme.typography.labelLarge)
     }
 }
 

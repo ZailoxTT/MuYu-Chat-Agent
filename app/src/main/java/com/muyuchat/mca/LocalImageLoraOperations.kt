@@ -14,7 +14,7 @@ internal fun downloadOfficialViggleLoraFor(
     store.update {
         it.copy(
             localImageLoraImporting = true,
-            localImageLoraMessage = "正在下载 Viggle v0.2.1 LoRA…"
+            localImageLoraMessage = "Downloading Viggle v0.2.1 LoRA..."
         )
     }
     scope.launch(Dispatchers.IO) {
@@ -27,7 +27,7 @@ internal fun downloadOfficialViggleLoraFor(
                     store.update {
                         it.copy(
                             localImageLoraMessage =
-                                "正在下载 Viggle v0.2.1 LoRA… ${bytes * 100 / ViggleV021LoraDownloader.EXPECTED_SIZE_BYTES}%"
+                                "Downloading Viggle v. 0.2.1 LoRA... ${bytes * 100 / ViggleV021LoraDownloader.EXPECTED_SIZE_BYTES} %"
                         )
                     }
                 }
@@ -37,7 +37,7 @@ internal fun downloadOfficialViggleLoraFor(
                 it.copy(
                     localImageLoras = localImageLoraStore.load(),
                     localImageLoraImporting = false,
-                    localImageLoraMessage = "已下载并校验 Viggle v0.2.1 LoRA：${record.name}"
+                    localImageLoraMessage = "Viggle v 0.2.1 LoRA: ${record.name}"
                 )
             }
         }.onFailure { error ->
@@ -45,7 +45,7 @@ internal fun downloadOfficialViggleLoraFor(
             store.update {
                 it.copy(
                     localImageLoraImporting = false,
-                    localImageLoraMessage = "Viggle LoRA 下载失败：${error.message ?: "网络或文件校验错误"}"
+                    localImageLoraMessage = "Viggle LoRA download failed: ${error.message?: "Network or file verification error"}"
                 )
             }
         }

@@ -86,7 +86,7 @@ internal fun AttachmentPreview(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = if (isImageAttachment) "识图" else "文件",
+                        text = if (isImageAttachment) "Diagrams" else "File",
                         color = if (isImageAttachment) statusColor else MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold
@@ -97,7 +97,7 @@ internal fun AttachmentPreview(
             Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = if (isImageAttachment && imageAttachmentCount > 1) {
-                            "$name · 共 $imageAttachmentCount 张图片"
+                            "$name • The Republic $imageAttachmentCount Picture"
                         } else {
                             name
                         },
@@ -127,7 +127,7 @@ internal fun AttachmentPreview(
                 }
             }
             McaIconButton(
-                contentDescription = "移除附件",
+                contentDescription = "Remove Attachments",
                 onClick = onRemove,
                 size = 30.dp,
                 glyphSize = McaIconSize.Xs,

@@ -180,20 +180,20 @@ internal fun ChatBackgroundSettingsPage(
             // Same 48dp target and 24dp glyph as the previous IconButton; only the shared bounded
             // ripple + layer-phase press weight differ. Tint keeps the previous content colour.
             McaIconButton(
-                contentDescription = "返回应用菜单",
+                contentDescription = "Return to Apply Menu",
                 onClick = onDismiss,
                 glyphSize = McaIconSize.L,
                 tint = LocalContentColor.current
             ) {
                 Icon(McaIcons.Back, contentDescription = null)
             }
-            Text("聊天背景", style = MaterialTheme.typography.titleLarge)
+            Text("Chat Background", style = MaterialTheme.typography.titleLarge)
         }
             Column(
                 modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("应用范围", style = MaterialTheme.typography.labelLarge)
+                Text("Scope of application", style = MaterialTheme.typography.labelLarge)
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.horizontalScroll(rememberScrollState())
@@ -201,26 +201,26 @@ internal fun ChatBackgroundSettingsPage(
                     McaChip(
                         selected = scope == ChatBackgroundScope.GLOBAL,
                         onClick = { scope = ChatBackgroundScope.GLOBAL },
-                        label = { Text("全局") }
+                        label = { Text("Global") }
                     )
                     McaChip(
                         selected = scope == ChatBackgroundScope.ASSISTANT,
                         onClick = { scope = ChatBackgroundScope.ASSISTANT },
-                        label = { Text("当前角色") }
+                        label = { Text("Current Role") }
                     )
                     McaChip(
                         selected = scope == ChatBackgroundScope.SESSION,
                         onClick = { scope = ChatBackgroundScope.SESSION },
                         enabled = hasActiveSession,
-                        label = { Text("当前会话") }
+                        label = { Text("Current Session") }
                     )
                 }
                 Text(
                     text = when {
-                        importing -> "正在复制并优化背景图片…"
-                        state.imageUri.isNullOrBlank() -> "使用默认主题背景"
-                        explicitState == null -> "正在继承上一级背景"
-                        else -> "已为此范围设置自定义背景"
+                        importing -> "Copying and optimizing background pictures…"
+                        state.imageUri.isNullOrBlank() -> "Use default theme background"
+                        explicitState == null -> "Inheriting top-level background"
+                        else -> "Custom background set for this range"
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -229,47 +229,47 @@ internal fun ChatBackgroundSettingsPage(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.horizontalScroll(rememberScrollState())
                 ) {
-                    McaButton(style = McaButtonStyle.Primary,onClick = { onChooseImage(scope) }, enabled = !importing) { Text("选择图片") }
+                    McaButton(style = McaButtonStyle.Primary,onClick = { onChooseImage(scope) }, enabled = !importing) { Text("Select Picture") }
                     McaButton(style = McaButtonStyle.Text,
                         onClick = { onReset(scope) },
                         enabled = hasOverride && !importing
-                    ) { Text(if (scope == ChatBackgroundScope.GLOBAL) "恢复默认" else "改为继承") }
+                    ) { Text(if (scope == ChatBackgroundScope.GLOBAL) "Restore Default" else "For succession read succession") }
                 }
-                Text("遮罩 ${((state.scrimAlpha.coerceIn(0f, 1f)) * 100).roundToInt()}%", style = MaterialTheme.typography.labelLarge)
+                Text("Mask ${((state.scrimAlpha.coerceIn(0f, 1f)) * 100).roundToInt()}%", style = MaterialTheme.typography.labelLarge)
                 McaSlider(
                     value = state.scrimAlpha.coerceIn(0f, 0.9f),
                     onValueChange = { onChange(scope, state.copy(scrimAlpha = it)) },
                     enabled = !importing,
                     valueRange = 0f..0.9f
                 )
-                Text("模糊 ${state.blurRadius.roundToInt()} dp", style = MaterialTheme.typography.labelLarge)
+                Text("Blur ${state.blurRadius.roundToInt()} dp", style = MaterialTheme.typography.labelLarge)
                 McaSlider(
                     value = state.blurRadius.coerceIn(0f, 24f),
                     onValueChange = { onChange(scope, state.copy(blurRadius = it)) },
                     enabled = !importing,
                     valueRange = 0f..24f
                 )
-                Text("缩放方式", style = MaterialTheme.typography.labelLarge)
+                Text("Zoom with", style = MaterialTheme.typography.labelLarge)
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     McaChip(
                         selected = state.scaleMode == ChatBackgroundScaleMode.CROP,
                         onClick = { onChange(scope, state.copy(scaleMode = ChatBackgroundScaleMode.CROP)) },
-                        label = { Text("裁剪填充") }
+                        label = { Text("Crop Fill") }
                     )
                     McaChip(
                         selected = state.scaleMode == ChatBackgroundScaleMode.FIT,
                         onClick = { onChange(scope, state.copy(scaleMode = ChatBackgroundScaleMode.FIT)) },
-                        label = { Text("完整显示") }
+                        label = { Text("Full Display") }
                     )
                     McaChip(
                         selected = state.scaleMode == ChatBackgroundScaleMode.CENTER,
                         onClick = { onChange(scope, state.copy(scaleMode = ChatBackgroundScaleMode.CENTER)) },
-                        label = { Text("居中") }
+                        label = { Text("Centred") }
                     )
                 }
                 if (effectiveState.imageUri != state.imageUri) {
                     Text(
-                        "当前画布由更高优先级的设置覆盖",
+                        "The current canvas is covered by higher-priority settings",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -293,14 +293,14 @@ internal fun NewConversationAssistantDialog(
     val previous = history.filter { it.assistantId == selected?.id }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (selected == null) "选择角色卡" else selected.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        title = { Text(if (selected == null) "Select character card" else selected.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 if (selected == null) {
-                    if (assistants.isEmpty()) Text("暂无角色卡")
+                    if (assistants.isEmpty()) Text("No character cards yet")
                     assistants.sortedByDescending { it.selected }.forEach { assistant ->
                         val rowInteraction = remember { MutableInteractionSource() }
                         Surface(
@@ -335,7 +335,7 @@ internal fun NewConversationAssistantDialog(
                         }
                     }
                 } else {
-                    Text("返回已有会话", style = MaterialTheme.typography.labelMedium,
+                    Text("Return Existing Sessions", style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     previous.forEach { item ->
                         val rowInteraction = remember { MutableInteractionSource() }
@@ -366,12 +366,12 @@ internal fun NewConversationAssistantDialog(
         },
         confirmButton = {
             if (selected != null) {
-                McaButton(style = McaButtonStyle.Text,onClick = { onCreate(selected.id) }) { Text("创建新会话") }
+                McaButton(style = McaButtonStyle.Text,onClick = { onCreate(selected.id) }) { Text("Create a new session") }
             }
         },
         dismissButton = {
             McaButton(style = McaButtonStyle.Text,onClick = if (selected == null) onDismiss else onBack) {
-                Text(if (selected == null) "取消" else "返回角色卡")
+                Text(if (selected == null) "Cancel" else "Back to character cards")
             }
         }
     )
@@ -403,7 +403,7 @@ internal fun EmptyChatPanel(
                 Text("MCA", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             }
             Text(
-                displayModelName(modelName) ?: "还没有开始聊天，选择一个模型即可使用。",
+                displayModelName(modelName) ?: "We haven't started chatting yet, and we can use a model.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -413,19 +413,19 @@ internal fun EmptyChatPanel(
                     onClick = onChooseModel,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("选择推荐模型")
+                    Text("Select Recommended Model")
                 }
                 McaButton(style = McaButtonStyle.Outlined,
                     onClick = onImportModel,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("导入已有模型")
+                    Text("Import Existing Models")
                 }
                 McaButton(style = McaButtonStyle.Text,
                     onClick = onOpenQuickStart,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("第一次使用？查看 3 步快速开始")
+                    Text("First use? View 3 Quick start")
                 }
             }
         }

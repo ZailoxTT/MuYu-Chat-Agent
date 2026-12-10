@@ -77,7 +77,7 @@ class AgentStaticStatusTagContractTest {
     @Test
     fun autoApplySwitchHasOneAccessibleActionName() {
         val source = sourceFile("AgentTuningCards.kt")
-        assertTrue(source.contains("contentDescription = \"通过后自动应用\""))
+        assertTrue(source.contains("contentDescription = \"Auto-Application After Adoption\""))
         assertTrue(source.contains("enabled = !jobState.isActive && !state.isBusy"))
     }
 

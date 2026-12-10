@@ -96,7 +96,7 @@ internal class LocalApiServerCoordinator(
                 // the service request was lost.  Promote and wait first, then
                 // publish the listener.
                 check(ensureLocalApiForegroundServiceReady(restEnabled)) {
-                    "本机 API 后台服务未就绪，请回到应用前台后重试。"
+                    "The API backstage service is not ready. Please return to the application front desk and try again."
                 }
                 startApiServer(if (restEnabled) "0.0.0.0" else "127.0.0.1")
             } else {
@@ -138,7 +138,7 @@ internal class LocalApiServerCoordinator(
                     state.copy(
                         apiEnabled = false,
                         restEnabled = false,
-                        statusMessage = "${failurePrefix}：${error.message ?: "端口不可用"}"
+                        statusMessage = "${failurePrefix}：${error.message ?: "Port not available"}"
                     )
                 }
             }
@@ -191,7 +191,7 @@ internal class LocalApiServerCoordinator(
             if (localApiProcessOwnerToken !== localApiRuntimeOwner || apiLifecycleClosed.get()) return
             if (enabled) {
                 check(LocalApiForegroundService.start(application, restEnabled)) {
-                    "系统拒绝启动 API 后台服务，请回到应用前台后重新开启 API。"
+                    "The system refuses to start the API backstage service, please return to the application front desk and restart the API."
                 }
             } else {
                 LocalApiForegroundService.stop(application)

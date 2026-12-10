@@ -186,7 +186,7 @@ internal fun AssistantActionRow(
             }
         }
         McaIconButton(
-            contentDescription = if (copied) "已复制" else "${McaActionLabels.COPY}回答",
+            contentDescription = if (copied) "Copied" else "${McaActionLabels.COPY} answer!",
             onClick = onCopy,
             hapticsEnabled = false,
             interactionSource = copyInteraction,
@@ -213,7 +213,7 @@ internal fun AssistantActionRow(
         }
         if (!readOnly) Box {
             McaIconButton(
-                contentDescription = "更多消息操作",
+                contentDescription = "Can not open message",
                 onClick = {
                     haptics.tick()
                     menuOpen = true
@@ -247,7 +247,7 @@ internal fun AssistantActionRow(
                 )
             ) {
                 DropdownMenuItem(
-                    text = { Text("复制回答") },
+                    text = { Text("Copy Answer") },
                     leadingIcon = { Icon(McaIcons.ContentCopy, contentDescription = null) },
                     onClick = {
                         menuOpen = false
@@ -255,7 +255,7 @@ internal fun AssistantActionRow(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text(if (pinned) "取消固定上下文" else "固定到上下文") },
+                    text = { Text(if (pinned) "Unfixed Context" else "Pin to context") },
                     leadingIcon = {
                         Icon(
                             if (pinned) McaIcons.PushPin else McaIcons.PinUnselected,
@@ -269,7 +269,7 @@ internal fun AssistantActionRow(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("重新生成") },
+                    text = { Text("Regenerated") },
                     leadingIcon = { Icon(McaIcons.Replay, contentDescription = null) },
                     enabled = canRegenerate,
                     onClick = {
@@ -278,7 +278,7 @@ internal fun AssistantActionRow(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("\u5220\u9664\u672c\u8f6e\u5bf9\u8bdd", color = MaterialTheme.colorScheme.error) },
+                    text = { Text("Delete this turn", color = MaterialTheme.colorScheme.error) },
                     leadingIcon = {
                         Icon(
                             McaIcons.Delete,
@@ -292,7 +292,7 @@ internal fun AssistantActionRow(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("删除本条", color = MaterialTheme.colorScheme.error) },
+                    text = { Text("Delete this article", color = MaterialTheme.colorScheme.error) },
                     leadingIcon = {
                         Icon(
                             McaIcons.Delete,

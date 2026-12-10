@@ -30,9 +30,9 @@ internal fun chatAcceleratorStatusItem(
     selectedBackend: String?,
     actualBackend: String?,
     executionObserved: Boolean,
-    unavailableValue: String = "不可用",
-    unknownValue: String = "待检测",
-    idleValue: String = "未使用",
+    unavailableValue: String = "Unavailable",
+    unknownValue: String = "Pending",
+    idleValue: String = "Unused",
     extraDetail: String? = null
 ): ChatDeviceStatusItem {
     val selected = normalizeChatAcceleratorBackend(selectedBackend)
@@ -41,28 +41,28 @@ internal fun chatAcceleratorStatusItem(
     val selectedHere = !cloud && selected == accelerator
     val value = when {
         cloud -> idleValue
-        running -> "运行中"
+        running -> "Running"
         supported == false -> unavailableValue
-        selectedHere -> "已选择"
-        supported == true -> "可用"
+        selectedHere -> "Selected"
+        supported == true -> "Available"
         else -> unknownValue
     }
     val supportLabel = when (supported) {
-        true -> "支持：可用"
-        false -> "支持：不可用"
-        null -> "支持：未探测"
+        true -> "Support: Available"
+        false -> "Support: Not available"
+        null -> "Support: Not detected"
     }
     val selectedLabel = when {
-        cloud -> "已选：云端"
-        selectedHere -> "已选：${selectedBackend?.trim().orEmpty().ifBlank { accelerator }}"
-        selected != null -> "已选：${selectedBackend?.trim().orEmpty()}"
-        else -> "已选：未指定"
+        cloud -> "Selected: Clouds"
+        selectedHere -> "Selected: ${selectedBackend?.trim().orEmpty().ifBlank { accelerator }}"
+        selected != null -> "Selected: ${selectedBackend?.trim().orEmpty()}"
+        else -> "Selected: not specified"
     }
     val actualLabel = when {
-        cloud -> "实际：未使用本机"
-        running -> "实际：${actualBackend?.trim().orEmpty().ifBlank { accelerator }}（原生证据）"
-        actual != null -> "实际：${actualBackend?.trim().orEmpty()}（未确认执行）"
-        else -> "实际：未确认"
+        cloud -> "Actual: not used on-site"
+        running -> "Actual: ${actualBackend?.trim().orEmpty().ifBlank { accelerator }}(Preliminary evidence)"
+        actual != null -> "Actual: ${actualBackend?.trim().orEmpty()}(not confirmed)"
+        else -> "Actual: Not confirmed"
     }
     // Proof first.  This line is the narrowest thing in the panel, so whichever fragment
     // survives must be the one that says whether execution was actually proven.
@@ -130,8 +130,8 @@ internal fun ChatUiState.deviceStatusItems(
     }
     val gpuExtraDetail = when {
         stats.hasVerifiedGpuExecution && stats.gpuOffloadLayersKnown ->
-            "${stats.gpuOffloadLayers} 层已验证"
-        stats.hasVerifiedGpuExecution -> "已完成原生执行验证"
+            "${stats.gpuOffloadLayers} Layer verified"
+        stats.hasVerifiedGpuExecution -> "Validation of original execution completed"
         stats.backendExecutionEvidence?.isNotBlank() == true -> stats.backendExecutionEvidence
         else -> null
     }
@@ -157,7 +157,7 @@ internal fun ChatUiState.deviceStatusItems(
         executionObserved = npuExecutionObserved,
         // Without an explicit capability probe or execution proof, NPU is
         // idle/unknown.  A configured LiteRT NPU delegate is not execution.
-        unknownValue = "未使用",
+        unknownValue = "Unused",
         extraDetail = stats.backendExecutionEvidence
     )
     val freshMemory = memorySample?.takeIf { it.totalKb > 0L }
@@ -168,25 +168,25 @@ internal fun ChatUiState.deviceStatusItems(
     val memoryValue = if (memoryTotal > 0L) {
         "${formatMemoryMb(memoryUsed)} / ${formatMemoryMb(memoryTotal)}"
     } else {
-        "待检测"
+        "Pending"
     }
     val memoryDetail = if (memoryTotal > 0L) {
-        "可用 ${formatMemoryMb(memoryAvailable)}"
+        "Available ${formatMemoryMb(memoryAvailable)}"
     } else {
-        "系统内存数据尚未返回"
+        "Data stored in the system is not returned"
     }
     return listOf(
         ChatDeviceStatusItem(
             key = "cpu",
             label = "CPU",
-            value = if (!selectedModelIsCloud && stats.loaded && backend.contains("cpu")) "运行中" else "在线",
+            value = if (!selectedModelIsCloud && stats.loaded && backend.contains("cpu")) "Running" else "Online",
             // CPU previously carried an unconditional "系统线程与回退执行" blurb, so the one
             // backend that is always available was the only one with no proof statement.
             detail = when {
-                selectedModelIsCloud -> "实际：未使用本机 · 支持：可用"
+                selectedModelIsCloud -> "Actual: not used · Support: available"
                 !selectedModelIsCloud && stats.loaded && backend.contains("cpu") ->
-                    "实际：本机 CPU 执行（原生证据） · 支持：可用"
-                else -> "支持：可用 · 实际：未确认"
+                    "Actual: live CPU execution (original evidence) • Support: available"
+                else -> "Support: Available. Actual: Not confirmed"
             },
             active = !selectedModelIsCloud && stats.loaded && backend.contains("cpu"),
             tone = if (!selectedModelIsCloud && stats.loaded && backend.contains("cpu")) {
@@ -199,7 +199,7 @@ internal fun ChatUiState.deviceStatusItems(
         npuItem,
         ChatDeviceStatusItem(
             key = "memory",
-            label = "内存",
+            label = "Memory",
             value = memoryValue,
             detail = memoryDetail,
             active = freshMemory?.lowMemory ?: stats.isLowMemory,
@@ -212,11 +212,11 @@ internal fun ChatUiState.deviceStatusItems(
         ),
         ChatDeviceStatusItem(
             key = "temperature",
-            label = "温度",
-            value = temperatureSample?.let { "%.1f°C".format(java.util.Locale.US, it.celsius) } ?: "不可用",
+            label = "Temperature",
+            value = temperatureSample?.let { "%.1f°C".format(java.util.Locale.US, it.celsius) } ?: "Unavailable",
             detail = temperatureSample?.let {
-                "传感器：${it.source} · ${chatTemperatureBandLabel(it.celsius)}"
-            } ?: "未检测到可读的系统温度传感器",
+                "Sensors: ${it.source} · ${chatTemperatureBandLabel(it.celsius)}"
+            } ?: "No readable system temperature sensors detected",
             active = temperatureSample?.celsius?.let { it >= 45f } ?: false,
             known = temperatureSample != null,
             tone = temperatureSample?.let { chatTemperatureTone(it.celsius) }

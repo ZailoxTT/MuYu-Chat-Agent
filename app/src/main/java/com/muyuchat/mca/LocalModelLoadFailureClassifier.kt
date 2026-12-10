@@ -69,7 +69,7 @@ internal object LocalModelLoadFailureClassifier {
                 lower.contains("load signature mismatch") ||
                 lower.contains("reload the model before generating") -> failure(
                 LocalModelLoadFailureKind.LOAD_SIGNATURE_MISMATCH,
-                "模型加载期参数已经变化。请通过“应用并重新加载”使用该模型自己的配置；助手、会话和普通 API 请求不会直接改写加载参数。",
+                "Model loading period parameters have changed. Use the model's own configuration through Application and Reloading; Assistant, Session and Normal API requests do not directly recast the loading parameters.",
                 detail
             )
 
@@ -77,7 +77,7 @@ internal object LocalModelLoadFailureClassifier {
                 lower.contains("not autoregressive") ||
                 lower.contains("not a chat model gguf") -> failure(
                 LocalModelLoadFailureKind.NON_AUTOREGRESSIVE_CHAT,
-                "所选 GGUF 不是当前文本生成路径可执行的自回归聊天模型。请选择聊天主模型，而不是 embedding、encoder、diffusion 或 mmproj 文件。",
+                "The selected GGUF is not an implementable self-return chat model for the current text generation path. Select the main chat model instead of embedding, encoder, diffusion or mmproj files.",
                 detail
             )
 
@@ -92,7 +92,7 @@ internal object LocalModelLoadFailureClassifier {
                         lower.contains("mismatch")
                     ) -> failure(
                 LocalModelLoadFailureKind.TOKENIZER_OR_TEMPLATE_INVALID,
-                "模型 tokenizer 或 chat template 与当前 GGUF 不匹配。请使用同一模型导出的 tokenizer/config，并重新导入完整文件。",
+                "Models tokenizer or chattemple do not match the current GGUF. Use the same model tokenizer/config and re-import the full file.",
                 detail
             )
 
@@ -103,7 +103,7 @@ internal object LocalModelLoadFailureClassifier {
                 lower.contains("invalid architecture") ||
                 lower.contains("unsupported model architecture") -> failure(
                 LocalModelLoadFailureKind.GGUF_METADATA_OR_ARCHITECTURE_INVALID,
-                "GGUF 元数据或模型架构无效。请重新导入完整主模型，并确认文件不是损坏的转换产物。",
+                "GGUF metadata or model structure is not valid. Please re-import the complete master model and confirm that the file is not a damaged conversion product.",
                 detail
             )
 
@@ -114,7 +114,7 @@ internal object LocalModelLoadFailureClassifier {
                 lower.contains("no kernel implementation") ||
                 lower.contains("unsupported type") -> failure(
                 LocalModelLoadFailureKind.UNSUPPORTED_QUANTIZATION_OR_OPERATION,
-                "当前构建不支持该 GGUF 所需的量化或执行操作。可尝试其他量化或通用兼容配置。",
+                "The current construction does not support the quantification or execution required for this GGF. You can try other quantitative or universal compatible configurations.",
                 detail
             )
 
@@ -126,7 +126,7 @@ internal object LocalModelLoadFailureClassifier {
                 lower.contains("context/kv") ||
                 lower.contains("kv cache") && lower.contains("failed") -> failure(
                 LocalModelLoadFailureKind.CONTEXT_CREATION_FAILED,
-                "模型已被读取，但无法按当前上下文/KV 配置创建执行上下文。请降低上下文或批处理后重试。",
+                "The model has been read, but the context cannot be created by the current context/KV configuration. Please lower the context or try again after batch processing.",
                 detail
             )
 
@@ -146,7 +146,7 @@ internal object LocalModelLoadFailureClassifier {
                 lower.contains("no usable non-cpu") ||
                 lower.contains("backend unavailable") -> failure(
                 LocalModelLoadFailureKind.BACKEND_UNAVAILABLE,
-                "本地推理后端未就绪。请确认安装的是完整 APK，并在诊断中检查 backendReady 和已注册 backend。",
+                "Local reasoning backend is not ready. Please confirm that complete APK is installed and check backready and registered back.",
                 detail
             )
 
@@ -156,7 +156,7 @@ internal object LocalModelLoadFailureClassifier {
                 lower.contains("cannot allocate memory") ||
                 lower.contains("failed to allocate") -> failure(
                 LocalModelLoadFailureKind.MEMORY_PRESSURE,
-                "设备内存不足以按当前执行配置加载模型。请关闭后台应用，降低模型上下文/批处理，或使用更小量化模型后重试。",
+                "The memory of the equipment is not sufficient to load the model with the current configuration. Please close the backstage application, lower the context/ batch processing of the model, or try again using a smaller quantitative model.",
                 detail
             )
 
@@ -167,7 +167,7 @@ internal object LocalModelLoadFailureClassifier {
                     lower.contains("ple_embeddings_int4.bin")
                 ) -> failure(
                 LocalModelLoadFailureKind.BUNDLE_INCOMPLETE,
-                "MNN 模型包不完整。请导入完整 ZIP/组件目录；单个 llm.mnn 不能运行，详情页会列出缺失组件。",
+                "MNN model package is incomplete. Please import a complete ZIP/component directory; a single llm.mnn cannot run, and missing components are listed on the details page.",
                 detail
             )
 
@@ -176,7 +176,7 @@ internal object LocalModelLoadFailureClassifier {
                 lower.contains("no such file") ||
                 lower.contains("file not found") -> failure(
                 LocalModelLoadFailureKind.FILE_UNREADABLE,
-                "模型文件不可读或已移动。请重新授权/导入，并确认文件仍位于 App 管理目录。",
+                "Model file is unreadable or moved. Reauthorize/import and confirm that the file is still in the App management directory.",
                 detail
             )
 
@@ -187,7 +187,7 @@ internal object LocalModelLoadFailureClassifier {
                 lower.contains("sha-256 mismatch") ||
                 lower.contains("size mismatch") -> failure(
                 LocalModelLoadFailureKind.FILE_INTEGRITY,
-                "模型文件头、大小或 SHA-256 校验不通过。请重新校验文件，确认选择的是主模型而不是 mmproj；必要时删除后重新下载。",
+                "Model header, size or SHA-256 verification is not valid. Revalidate the file to confirm that the main model is selected instead of mmproj; delete it and redownload it if necessary.",
                 detail
             )
 
@@ -199,7 +199,7 @@ internal object LocalModelLoadFailureClassifier {
                 lower.contains("安全基线正确性校准失败") ||
                 lower.contains("correctness canary failed") -> failure(
                 LocalModelLoadFailureKind.SMOKE_EXECUTION_FAILED,
-                "模型加载后的实际执行校验未通过。请查看 native 诊断并按具体运行错误处理；这不是设备认证限制。",
+                "The actual execution verification did not pass after the model was loaded. See the native diagnosis and process it with a specific run error; this is not a device authentication restriction.",
                 detail
             )
 
@@ -211,7 +211,7 @@ internal object LocalModelLoadFailureClassifier {
                 lower.contains("timed out") ||
                 lower.contains("timeout") -> failure(
                 LocalModelLoadFailureKind.WORKER_TIMEOUT,
-                "隔离 native worker 超时，未取得完整执行证据。请降低上下文/批处理后重试。",
+                "Separates a native worker from timeout without complete evidence of execution. Please lower the context/ batch and try again.",
                 detail
             )
 
@@ -223,13 +223,13 @@ internal object LocalModelLoadFailureClassifier {
                 lower.contains("sigsegv") ||
                 lower.contains("sigabrt") -> failure(
                 LocalModelLoadFailureKind.WORKER_PROCESS_CRASH,
-                "隔离 native worker 在返回完整证据前退出；主进程未采用该候选配置。",
+                "The isolated native worker exited before verification completed. MCA did not apply the candidate settings.",
                 detail
             )
 
             else -> failure(
                 LocalModelLoadFailureKind.NATIVE_LOAD_FAILURE,
-                "模型加载失败。请展开诊断查看结构化 native 错误和有效配置。",
+                "The model has failed to load. Please perform a diagnostic to see the structured native error and effective configuration.",
                 detail
             )
         }
@@ -264,28 +264,28 @@ internal object LocalModelLoadFailureClassifier {
                 (diagnosticLower.contains("unavailable") ||
                     diagnosticLower.contains("dlopen") ||
                     diagnosticLower.contains("failed")) ->
-                "当前 APK 已包含 GPU 接口，但设备的 libOpenCL.so 无法加载，GPU 推理暂不可用。" +
-                    "请确认系统 GPU 驱动完整，或先使用 CPU 配置重新加载；详情：$diagnostic"
+                "The current APK contains GPU interfaces, but libOpenCL.so of the device cannot be loaded, and the GPU reasoning is not available." +
+                    "Please confirm that the system GPU driver is complete or reload with CPU configuration; details: ${diagnostic}"
 
             diagnosticLower.contains("opencl backend failed") ||
                 diagnosticLower.contains("failed to register") ->
-                "GPU 后端已随 APK 打包，但 OpenCL 后端注册失败，当前请求无法使用 GPU。" +
-                    "请展开诊断确认驱动/ABI，并先使用 CPU 配置重试；详情：$diagnostic"
+                "The GPU backend has been packed with APK, but the OpenCL backend has failed to register and the current request cannot be used for GPU." +
+                    "Please initiate diagnostic confirmation driver/ABI and retest with CPU configuration; details: ${diagnostic}"
 
             status.gpuOffloadSupported == false || gpuCount == 0 ||
                 (status.backendReady == true && diagnosticLower.contains("no usable non-cpu")) ->
-                "当前设备没有可用的 llama.cpp GPU 后端，不能执行 GPU/MoE offload。" +
-                    "请先使用 CPU 配置重新加载；这不是模型文件损坏。" +
-                    diagnostic.takeIf(String::isNotBlank)?.let { "详情：$it" }.orEmpty()
+                "The current device does not have a llama.cpp GPU backend and cannot execute GPU/MoE offload." +
+                    "Please reload with the CPU configuration first; this is not a corrupt model file." +
+                    diagnostic.takeIf(String::isNotBlank)?.let { "Details: ${it}" }.orEmpty()
 
             lowerDetail.contains("main_gpu") || lowerDetail.contains("outside llama_max_devices") ->
-                "GPU 参数超出当前后端支持范围（设备编号或分配方式无效）。" +
-                    "请将 GPU 设备设为自动/0，并降低 GPU 层数后重新加载。"
+                "GPU parameters exceed the current backend support range (the device numbering or distribution method is invalid)." +
+                    "Please set the GPU device to automatic/0 and lower the number of GPU layers and reload it."
 
             else ->
-                "当前模型的 GPU/MoE 参数与已注册后端不兼容。请先选择自动 GPU 配置或 CPU 配置重新加载；" +
-                    "详情页会显示实际后端诊断。" +
-                    diagnostic.takeIf(String::isNotBlank)?.let { "诊断：$it" }.orEmpty()
+                "The current model 's GPU/MoE parameters are not compatible with the registered backend. Select either the automatic GPU configuration or the CPU configuration reloading;" +
+                    "The detailed page shows the actual back-end diagnosis." +
+                    diagnostic.takeIf(String::isNotBlank)?.let { "Diagnosis: ${it}" }.orEmpty()
         }
     }
 
@@ -296,74 +296,74 @@ internal object LocalModelLoadFailureClassifier {
     ): LocalModelLoadFailure? = when (code) {
         "FILE_UNREADABLE" -> failure(
             LocalModelLoadFailureKind.FILE_UNREADABLE,
-            "模型文件不可读或已移动。请重新授权/导入，并确认文件仍位于 App 管理目录。",
+            "Model file is unreadable or moved. Reauthorize/import and confirm that the file is still in the App management directory.",
             detail
         )
 
         "GGUF_CORRUPT_OR_TRUNCATED" -> failure(
             LocalModelLoadFailureKind.FILE_INTEGRITY,
-            "GGUF 文件已损坏、格式不正确或被截断。请重新校验文件，并确认选择的是主模型而不是 mmproj。",
+            "The GGF file has been corrupted, formatted incorrectly or stopped. Please recheck the file and confirm that the main model is selected instead of mmproj.",
             detail
         )
 
         "GGUF_METADATA_OR_ARCHITECTURE_INVALID" -> failure(
             LocalModelLoadFailureKind.GGUF_METADATA_OR_ARCHITECTURE_INVALID,
-            "GGUF 元数据或模型架构无效。请重新导入完整主模型，并确认文件不是损坏的转换产物。",
+            "GGUF metadata or model structure is not valid. Please re-import the complete master model and confirm that the file is not a damaged conversion product.",
             detail
         )
 
         "GGUF_NOT_AUTOREGRESSIVE_CHAT", "NON_AUTOREGRESSIVE_CHAT" -> failure(
             LocalModelLoadFailureKind.NON_AUTOREGRESSIVE_CHAT,
-            "所选 GGUF 不是当前文本生成路径可执行的自回归聊天模型。请选择聊天主模型，而不是 embedding、encoder、diffusion 或 mmproj 文件。",
+            "The selected GGUF is not an implementable self-return chat model for the current text generation path. Select the main chat model instead of embedding, encoder, diffusion or mmproj files.",
             detail
         )
 
         "TOKENIZER_OR_TEMPLATE_INVALID", "GGUF_TOKENIZER_OR_TEMPLATE_INVALID" -> failure(
             LocalModelLoadFailureKind.TOKENIZER_OR_TEMPLATE_INVALID,
-            "模型 tokenizer 或 chat template 与当前 GGUF 不匹配。请使用同一模型导出的 tokenizer/config，并重新导入完整文件。",
+            "Models tokenizer or chattemple do not match the current GGUF. Use the same model tokenizer/config and re-import the full file.",
             detail
         )
 
         "BUILD_UNSUPPORTED_QUANTIZATION_OR_OPERATION", "UNSUPPORTED_QUANTIZATION_OR_OPERATION" -> failure(
             LocalModelLoadFailureKind.UNSUPPORTED_QUANTIZATION_OR_OPERATION,
-            "当前构建不支持该 GGUF 所需的量化或执行操作。可尝试其他量化或通用兼容配置。",
+            "The current construction does not support the quantification or execution required for this GGF. You can try other quantitative or universal compatible configurations.",
             detail
         )
 
         "CONTEXT_CREATION_FAILED" -> failure(
             LocalModelLoadFailureKind.CONTEXT_CREATION_FAILED,
-            "模型已被读取，但无法按当前上下文/KV 配置创建执行上下文。请降低上下文或批处理后重试。",
+            "The model has been read, but the context cannot be created by the current context/KV configuration. Please lower the context or try again after batch processing.",
             detail
         )
 
         "OUT_OF_MEMORY" -> failure(
             LocalModelLoadFailureKind.MEMORY_PRESSURE,
-            "设备内存不足以按当前执行配置加载模型。请关闭后台应用，降低模型上下文/批处理，或使用更小量化模型后重试。",
+            "The memory of the equipment is not sufficient to load the model with the current configuration. Please close the backstage application, lower the context/ batch processing of the model, or try again using a smaller quantitative model.",
             detail
         )
 
         "SMOKE_EXECUTION_FAILED" -> failure(
             LocalModelLoadFailureKind.SMOKE_EXECUTION_FAILED,
-            "模型加载后的实际执行校验未通过。请查看 native 诊断并按具体运行错误处理；这不是设备认证限制。",
+            "The actual execution verification did not pass after the model was loaded. See the native diagnosis and process it with a specific run error; this is not a device authentication restriction.",
             detail
         )
 
         "WORKER_TIMEOUT", "NATIVE_LOAD_TIMEOUT", "CONTEXT_CREATION_TIMEOUT", "SMOKE_EXECUTION_TIMEOUT",
         "NATIVE_WORKER_TIMEOUT", "WORKER_WATCHDOG_TIMEOUT" -> failure(
             LocalModelLoadFailureKind.WORKER_TIMEOUT,
-            "隔离 native worker 超时，未取得完整执行证据。请降低上下文/批处理后重试。",
+            "Separates a native worker from timeout without complete evidence of execution. Please lower the context/ batch and try again.",
             detail
         )
 
         "WORKER_PROCESS_CRASHED", "WORKER_PROCESS_CRASH", "NATIVE_FATAL_SIGNAL" -> failure(
             LocalModelLoadFailureKind.WORKER_PROCESS_CRASH,
-            "隔离 native worker 在返回完整证据前退出；主进程未采用该候选配置。",
+            "Segregating native worker exits before returning the full evidence; the main process does not use this candidate configuration.",
             detail
         )
 
         "BACKEND_UNAVAILABLE" -> failure(
             LocalModelLoadFailureKind.BACKEND_UNAVAILABLE,
-            "本地推理后端未就绪。请确认安装的是完整 APK，并在诊断中检查 backendReady 和已注册 backend。",
+            "Local reasoning backend is not ready. Please confirm that complete APK is installed and check backready and registered back.",
             detail
         )
 
@@ -375,13 +375,13 @@ internal object LocalModelLoadFailureClassifier {
 
         "BUNDLE_INCOMPLETE" -> failure(
             LocalModelLoadFailureKind.BUNDLE_INCOMPLETE,
-            "模型包不完整。请导入完整 ZIP/组件目录，并根据详情页列出的缺失组件补齐文件。",
+            "Model packages are incomplete. Please import a complete ZIP/component directory and complete the file according to the missing components listed on the detailed page.",
             detail
         )
 
         "GGUF_MODEL_LOAD_FAILED", "NATIVE_LOAD_EXCEPTION" -> failure(
             LocalModelLoadFailureKind.NATIVE_LOAD_FAILURE,
-            "GGUF 原生加载失败。请展开诊断查看稳定错误码和 native 详细信息。",
+            "GGUF original loading failed. Please perform a diagnostic to see the stabilization error code and the native details.",
             detail
         )
 

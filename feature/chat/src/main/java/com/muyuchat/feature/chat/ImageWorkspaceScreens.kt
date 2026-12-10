@@ -304,7 +304,7 @@ internal fun ImagesWorkspaceScreen(
         val cleanPrompt = prompt.trim()
         if (cleanPrompt.isBlank()) return
         if (taskMode !in supportedTaskModes) {
-            inputError = "当前模型不支持此生成方式"
+            inputError = "The current model does not support this method of generation"
             return
         }
         val ready = when (taskMode) {
@@ -315,7 +315,7 @@ internal fun ImagesWorkspaceScreen(
             ImageGenerationUiTaskMode.CONTROL -> controlImageUri != null
         }
         if (!ready) {
-            inputError = "请先选择当前模式需要的图片输入"
+            inputError = "Please select the photo input required for the current mode"
             return
         }
         if (selectedImageModelId == null) {
@@ -346,7 +346,7 @@ internal fun ImagesWorkspaceScreen(
             } ?: return@activate false
             if (id in selectedTextualInversionIdsForAutocomplete) return@activate true
             if (selectedTextualInversionIdsForAutocomplete.size >= 8) {
-                notify("单次最多选择 8 个 Textual Inversion")
+                notify("Single-time maximum 8")
                 return@activate false
             }
             onToggleTextualInversion(artifact.id)
@@ -580,9 +580,9 @@ internal fun ImagesWorkspaceScreen(
                                 }
                                 notify(
                                     if (failures == 0) {
-                                        "已保存 ${selected.size} 张图片"
+                                        "Saved ${selected.size} Picture"
                                     } else {
-                                        "已保存 ${selected.size - failures} 张，失败 $failures 张"
+                                        "Saved ${selected.size - failures} images. Failed to save $failures."
                                     }
                                 )
                             } finally {
@@ -630,7 +630,7 @@ internal fun ImagesWorkspaceScreen(
                             onTaskModeChange(ImageGenerationUiTaskMode.IMG2IMG)
                             onPickImageRole("input")
                         } else {
-                            notify("当前模型不支持图片输入")
+                            notify("The current model does not support image input")
                         }
                     }
                     else -> onPickImageRole("input")
@@ -639,7 +639,7 @@ internal fun ImagesWorkspaceScreen(
             // Local function references compare equal even when captured prompt/model values
             // differ. Use a lambda so Compose refreshes the send action with the current input.
             onSubmit = { submitFromImages() },
-            placeholder = "描述图像",
+            placeholder = "Description Image",
             isGenerating = isImageGenerating,
             onStop = onCancelGeneration,
             modifier = Modifier.fillMaxWidth()

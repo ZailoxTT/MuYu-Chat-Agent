@@ -34,9 +34,9 @@ internal fun formatDuration(seconds: Long): String {
     val hours = minutes / 60
     val remainMinutes = minutes % 60
     return when {
-        hours > 0 -> "${hours}小时${remainMinutes}分"
-        minutes > 0 -> "${minutes}分${remainSeconds}秒"
-        else -> "${remainSeconds}秒"
+        hours > 0 -> "${hours} Hours ${remainMinutes} min"
+        minutes > 0 -> "${minutes} min ${remainSeconds} sec"
+        else -> "${remainSeconds} sec"
     }
 }
 

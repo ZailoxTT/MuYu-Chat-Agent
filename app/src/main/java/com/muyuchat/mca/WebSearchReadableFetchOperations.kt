@@ -93,10 +93,10 @@ internal suspend fun runDirectDocumentFetch(port: WebSearchReadableFetchPort, ur
                         onFailure = { error ->
                             if (error is BlockedWebSearchUrlException) {
                                 WebSearchDocument(
-                                    title = "已阻止读取受限地址",
+                                    title = "Access to restricted addresses has been blocked",
                                     url = url,
                                     snippet = error.message.orEmpty(),
-                                    provider = "安全拦截"
+                                    provider = "Blocked for safety"
                                 )
                             } else {
                                 null

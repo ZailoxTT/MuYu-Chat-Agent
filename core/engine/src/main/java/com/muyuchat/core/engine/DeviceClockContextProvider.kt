@@ -51,15 +51,15 @@ class DeviceClockContextProvider(
     fun contextForUserText(latestUserText: String): String {
         val value = snapshot()
         return buildString {
-            append("运行时信息：当前本地日期为 ")
+            append("Device information. Local date: ")
                 .append(value.localDate)
-                .append("，时区为 ")
+                .append(", time zone: ")
                 .append(value.timeZoneId)
-                .append("。\n日期和时间以此设备运行时信息为准，不得根据训练数据猜测。")
+                .append(".\nUse this device information for the date and time. Avoid inferring them from training data.")
             if (asksForCurrentExactTime(latestUserText)) {
-                append("\n用户明确询问当前时间：设备本地时间为 ")
+                append("\nThe user explicitly asked for the current time. Local time: ")
                     .append(value.localTime)
-                    .append("，UTC 偏移为 ")
+                    .append(", UTC offset: ")
                     .append(value.utcOffset)
                     .append("。")
             }

@@ -39,15 +39,15 @@ class WebSearchProvider(
 
     private suspend fun executeSearch(plan: WebSearchPlan, config: WebSearchConfig): WebSearchResult {
         val cleanQuestion = plan.displayQuery.cleanSearchQuery()
-        require(cleanQuestion.isNotBlank()) { "搜索问题为空" }
+        require(cleanQuestion.isNotBlank()) { "_Other Organiser" }
         val providerConfigs = config.configuredSearchProviders()
         val canSearchProvider = providerConfigs.isNotEmpty() && plan.shouldRunSearchProvider(config)
         val canReadDirectUrls = config.canReadDirectUrls && plan.directUrls.isNotEmpty()
         require(providerConfigs.isNotEmpty() || canReadDirectUrls) {
             if (plan.directUrls.isNotEmpty()) {
-                "请先在系统设置 > 联网检索 启用联网后再读取网页链接"
+                "Please read the web link after the system settings > Web search is enabled"
             } else {
-                "请先在系统设置 > 联网检索 配置搜索服务"
+                "Please set up > Network Retrieval first and configure the search service"
             }
         }
         val started = clock.nowMs()
@@ -83,7 +83,7 @@ class WebSearchProvider(
             searchCollection.documents.isNotEmpty() &&
             (
                 relevanceSelection.documents.isEmpty() ||
-                    relevanceSelection.warnings.any { it.contains("唯一来源相关性较弱") }
+                    relevanceSelection.warnings.any { it.contains("The only source has weak relevance") }
                 )
         ) {
             val relevanceFallbackQueries = attemptedQueries
@@ -96,14 +96,14 @@ class WebSearchProvider(
                     providerConfigs = providerConfigs,
                     hasDirectDocuments = true,
                     stopAfterFirstWithDocuments = false,
-                    backupAttemptReason = "主搜索源相关性不足"
+                    backupAttemptReason = "Lack of relevance of main search source"
                 )
                 searchCollection = WebSearchProviderCollection(
                     documents = (searchCollection.documents + fallbackCollection.documents)
                         .distinctBy { it.url.normalizedUrlKey() },
                     warnings = (
                         searchCollection.warnings +
-                            "相关性过滤后无可用来源，已自动尝试核心检索词：${relevanceFallbackQueries.joinToString(" / ")}" +
+                            "No available source after the correlation filter, the core search word is automatically tried: ${relevanceFallbackQueries.joinToString(" / ")}" +
                             fallbackCollection.warnings
                         ).distinct(),
                     searchedQueries = (searchCollection.searchedQueries + fallbackCollection.searchedQueries).distinct(),
@@ -220,7 +220,7 @@ class WebSearchProvider(
         providerConfigs: List<WebSearchConfig>,
         hasDirectDocuments: Boolean,
         stopAfterFirstWithDocuments: Boolean = true,
-        backupAttemptReason: String = "主搜索源未获得可用来源"
+        backupAttemptReason: String = "Main search source not available"
     ): WebSearchProviderCollection =
         runProviderDocumentCollection(collectionPort, queries, providerConfigs, hasDirectDocuments, stopAfterFirstWithDocuments, backupAttemptReason)
 

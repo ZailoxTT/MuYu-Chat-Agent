@@ -147,7 +147,7 @@ internal class RemoteComfyWaiter(
                         if (afterEvent - firstAbsent >= QUEUE_ABSENT_GRACE_MS) {
                             return failed(
                                 VideoErrorCode.REMOTE_UNKNOWN,
-                                "远端队列与历史均无记录，提交结果未知，需对账",
+                                "The remote queue and history show no record. Check the submission status before retrying.",
                             )
                         }
                     }
@@ -173,13 +173,13 @@ internal class RemoteComfyWaiter(
             http.getJson(requestId, endpoint.historyRequest(promptId), POLL_TIMEOUT_MS)
         } catch (error: RemoteComfyAuthException) {
             return PollResult.Terminal(
-                failed(VideoErrorCode.REMOTE_AUTH_FAILED, "远端认证失败（HTTP ${error.statusCode}）"),
+                failed(VideoErrorCode.REMOTE_AUTH_FAILED, "Remote authentication failed (HTTP) ${error.statusCode} ）"),
             )
         } catch (error: RemoteComfyRedirectException) {
             return PollResult.Terminal(
                 failed(
                     VideoErrorCode.REMOTE_AUTH_FAILED,
-                    "远端返回重定向（HTTP ${error.statusCode}），已拒绝",
+                    "Remote Return Redirection (HTTP ${error.statusCode}), rejected",
                 ),
             )
         } catch (error: RemoteComfyLimitException) {
@@ -217,7 +217,7 @@ internal class RemoteComfyWaiter(
                         PollResult.Terminal(
                             failed(
                                 VideoErrorCode.MEDIA_VERIFY_FAILED,
-                                "远端任务完成但没有可用的 MP4 输出",
+                                "Remote task completed but not available MP4 output",
                             ),
                         )
                     } else {
@@ -245,13 +245,13 @@ internal class RemoteComfyWaiter(
             http.getJson(requestId, endpoint.queueRequest(), POLL_TIMEOUT_MS)
         } catch (error: RemoteComfyAuthException) {
             return PollResult.Terminal(
-                failed(VideoErrorCode.REMOTE_AUTH_FAILED, "远端认证失败（HTTP ${error.statusCode}）"),
+                failed(VideoErrorCode.REMOTE_AUTH_FAILED, "Remote authentication failed (HTTP) ${error.statusCode} ）"),
             )
         } catch (error: RemoteComfyRedirectException) {
             return PollResult.Terminal(
                 failed(
                     VideoErrorCode.REMOTE_AUTH_FAILED,
-                    "远端返回重定向（HTTP ${error.statusCode}），已拒绝",
+                    "Remote Return Redirection (HTTP ${error.statusCode}), rejected",
                 ),
             )
         } catch (error: RemoteComfyLimitException) {
@@ -296,7 +296,7 @@ internal class RemoteComfyWaiter(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            return failed(VideoErrorCode.PUBLISH_FAILED, "无法创建运行暂存目录")
+            return failed(VideoErrorCode.PUBLISH_FAILED, "Could not close temporary folder: %s")
         }
         val finalFile = publisher.stagedOutput(request.runId.value)
         val part = File(finalFile.absolutePath + ".part")
@@ -310,15 +310,15 @@ internal class RemoteComfyWaiter(
                 http.download(requestId, endpoint.viewRequest(output), part)
             } ?: return cancellation.timeoutOutcome(requestId, endpoint, promptId)
             if (downloaded <= 0L) {
-                return failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "远端输出为空")
+                return failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "Remote output is empty")
             }
             val prefix = withContext(Dispatchers.IO) { RemoteComfyMp4.readPrefix(part) }
             if (!RemoteComfyMp4.hasFtyp(prefix)) {
-                return failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "下载文件不是有效的 MP4（缺少 ftyp）")
+                return failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "Downloading files is not a valid MP4 (missing ftyp)")
             }
             val promoted = withContext(Dispatchers.IO) { promote(part, finalFile) }
             if (!promoted) {
-                return failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "无法写入运行暂存目录")
+                return failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "Could not write to running suspense directory")
             }
             if (isStopped(requestId)) {
                 return cancellation.stopAfterSubmit(requestId, endpoint, promptId)
@@ -329,32 +329,32 @@ internal class RemoteComfyWaiter(
         } catch (error: RemoteComfyAuthException) {
             return failed(
                 VideoErrorCode.REMOTE_AUTH_FAILED,
-                "远端认证失败（HTTP ${error.statusCode}）",
+                "Remote authentication failed (HTTP) ${error.statusCode} ）",
             )
         } catch (error: RemoteComfyRedirectException) {
             return failed(
                 VideoErrorCode.MEDIA_VERIFY_FAILED,
-                "远端输出下载返回重定向（HTTP ${error.statusCode}），已拒绝",
+                "Remote output download returned redirection (HTTP ${error.statusCode}), rejected",
             )
         } catch (error: RemoteComfyLimitException) {
-            return failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "远端输出超过 512 MiB 上限")
+            return failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "Remote output exceeding the 512 MiB limit")
         } catch (error: RemoteComfyStatusException) {
             return failed(
                 VideoErrorCode.MEDIA_VERIFY_FAILED,
-                "远端输出下载失败（HTTP ${error.statusCode}）",
+                "Remote output download failed (HTTP) ${error.statusCode} ）",
             )
         } catch (error: RemoteComfyProtocolException) {
-            return failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "远端输出为空")
+            return failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "Remote output is empty")
         } catch (error: SocketTimeoutException) {
-            return failed(VideoErrorCode.REMOTE_TIMEOUT, "远端输出下载超时")
+            return failed(VideoErrorCode.REMOTE_TIMEOUT, "Remote output download timed out")
         } catch (error: IOException) {
             if (isStopped(requestId)) {
                 return cancellation.stopAfterSubmit(requestId, endpoint, promptId)
             }
             return if (isDiskFull(error)) {
-                failed(VideoErrorCode.DISK_FULL, "本地存储空间不足")
+                failed(VideoErrorCode.DISK_FULL, "Insufficient local storage space")
             } else {
-                failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "远端输出下载失败")
+                failed(VideoErrorCode.MEDIA_VERIFY_FAILED, "Remote output download failed")
             }
         } finally {
             withContext(NonCancellable + Dispatchers.IO) {

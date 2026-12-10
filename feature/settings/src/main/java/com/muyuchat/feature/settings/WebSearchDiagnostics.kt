@@ -57,17 +57,17 @@ internal fun WebSearchTestStatusPanel(
     val message = statusMessage
         ?: latestDiagnostic?.message
         ?: if (configured) {
-            "当前配置可用于聊天页和助手默认联网检索。"
+            "The current configuration can be used for chat pages and assistant default network search."
         } else {
-            "先做网络预检；如需关键词搜索，请配置真实搜索源。"
+            "Start with a pre-screening network; if you need a keyword search, configure the real search source."
         }
     // W9-1: status-keyword scanning is mapped once per status/diagnostic value instead of on every
     // recomposition of the settings page.
     val needsAttention = remember(statusMessage, latestDiagnostic?.message, latestDiagnostic?.success, configured) {
-        message.contains("失败") ||
-            message.contains("未通过") ||
-            message.contains("需检查") ||
-            message.contains("请先") ||
+        (message.contains("失败") || message.contains("failed", ignoreCase = true)) ||
+            (message.contains("未通过") || message.contains("did not pass", ignoreCase = true)) ||
+            (message.contains("需检查") || message.contains("needs review", ignoreCase = true)) ||
+            (message.contains("请先") || message.contains("first", ignoreCase = true)) ||
             latestDiagnostic?.success == false
     }
     val accent = if (needsAttention) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
@@ -83,7 +83,7 @@ internal fun WebSearchTestStatusPanel(
                 CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                 Spacer(modifier = Modifier.size(6.dp))
             }
-            Text("当前测试结果", fontWeight = FontWeight.Bold, color = accent)
+            Text("Current Test Results", fontWeight = FontWeight.Bold, color = accent)
         }
         Text(
             message,
@@ -92,13 +92,13 @@ internal fun WebSearchTestStatusPanel(
         )
         if (latestDiagnostic != null) {
             Text(
-                "${latestDiagnostic.providerLabel} · ${if (latestDiagnostic.success) "完成" else "未完成"} · ${latestDiagnostic.sourceCount} 源 · ${latestDiagnostic.elapsedMs}ms · ${latestDiagnostic.createdAtText}",
+                "${latestDiagnostic.providerLabel} · ${if (latestDiagnostic.success) "Completed" else "Incomplete"} · ${latestDiagnostic.sourceCount} sources · ${latestDiagnostic.elapsedMs} ms · ${latestDiagnostic.createdAtText}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (latestDiagnostic.query.isNotBlank()) {
                 Text(
-                    "问题：${latestDiagnostic.query}",
+                    "Question: ${latestDiagnostic.query}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -110,13 +110,13 @@ internal fun WebSearchTestStatusPanel(
                     onClick = { context.openMcaNetworkSettings() },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("打开网络设置")
+                    Text("Open Network Settings")
                 }
                 McaButton(style = McaButtonStyle.Text,
                     onClick = { context.openMcaAppSettings() },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("应用联网权限")
+                    Text("Application of networking privileges")
                 }
             }
         }
@@ -161,7 +161,7 @@ internal fun BackupProviderEditor(
                 McaSwitch(checked = enabled, onCheckedChange = onEnabledChange, contentDescription = title)
             }
             Text(
-                if (enabled) "已加入故障接力链路" else "关闭时不会发起请求",
+                if (enabled) "We've joined the fail-safe link" else "Do not launch request on close",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -179,7 +179,7 @@ internal fun BackupProviderEditor(
             OutlinedTextField(
                 value = endpoint,
                 onValueChange = onEndpointChange,
-                label = { Text("接口地址") },
+                label = { Text("Interface Address") },
                 placeholder = { Text(endpointPlaceholder) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -187,8 +187,8 @@ internal fun BackupProviderEditor(
             OutlinedTextField(
                 value = apiKey,
                 onValueChange = onApiKeyChange,
-                label = { Text(if (needsApiKey) "API Key" else "API Key（可选）") },
-                placeholder = { Text(if (needsApiKey) "粘贴服务商 Key" else "自定义接口需要鉴权时填写") },
+                label = { Text(if (needsApiKey) "API Key" else "API Key (optional)") },
+                placeholder = { Text(if (needsApiKey) "Paste server Key" else "When Custom Interface Requires Validation") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -205,10 +205,10 @@ internal fun WebSearchDiagnosticCard(
     val scope = rememberCoroutineScope()
     // W9-1: filter/scan the diagnostic evidence once per item value. These lists are derived from
     // strings and were rebuilt on every recomposition of the settings surface.
-    val citationChecks = remember(item) { item.closedLoopChecks.filter { it.startsWith("引用审计") } }
-    val closedLoopChecks = remember(item) { item.closedLoopChecks.filterNot { it.startsWith("引用审计") } }
+    val citationChecks = remember(item) { item.closedLoopChecks.filter { (it.startsWith("引用审计") || it.startsWith("Citation audit", ignoreCase = true)) } }
+    val closedLoopChecks = remember(item) { item.closedLoopChecks.filterNot { (it.startsWith("引用审计") || it.startsWith("Citation audit", ignoreCase = true)) } }
     val troubleshootingAdvice = remember(item) { item.webSearchTroubleshootingAdvice() }
-    val citationWarning = remember(item) { item.warnings.any { it.contains("引用") } }
+    val citationWarning = remember(item) { item.warnings.any { (it.contains("引用") || it.contains("citation", ignoreCase = true)) } }
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -222,7 +222,7 @@ internal fun WebSearchDiagnosticCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(if (item.success) "检索成功" else "检索未完成", fontWeight = FontWeight.Bold)
+                    Text(if (item.success) "Retrieval success" else "Retrieval not completed", fontWeight = FontWeight.Bold)
                     Text(
                         "${item.providerLabel} · ${item.triggerModeLabel} · ${item.createdAtText}",
                         style = MaterialTheme.typography.bodySmall,
@@ -230,91 +230,91 @@ internal fun WebSearchDiagnosticCard(
                     )
                 }
                 Text(
-                    "${item.sourceCount} 源",
+                    "${item.sourceCount} Source",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
             DiagnosticMetricRow(
                 values = buildList {
-                    add("耗时 ${item.elapsedMs}ms")
-                    if (item.healthLabel.isNotBlank()) add("健康 ${item.healthLabel} ${item.healthScore}/100")
-                    if (item.qualityLabel.isNotBlank()) add("质量 ${item.qualityLabel} ${item.qualityScore}/100")
+                    add("Time-consuming ${item.elapsedMs}ms")
+                    if (item.healthLabel.isNotBlank()) add("Health ${item.healthLabel} ${item.healthScore}/100")
+                    if (item.qualityLabel.isNotBlank()) add("Quality ${item.qualityLabel} ${item.qualityScore}/100")
                     if (item.cacheStatus.isNotBlank()) add(item.cacheStatus)
                 }
             )
             DiagnosticEvidenceSection(
-                title = "问题",
-                values = listOf(item.query.ifBlank { "空问题" }, item.message)
+                title = "Problem",
+                values = listOf(item.query.ifBlank { "The issue of space" }, item.message)
             )
             DiagnosticEvidenceSection(
-                title = "触发",
+                title = "Trigger",
                 values = item.triggerReasons.take(5),
-                emptyText = "没有命中自动联网线索"
+                emptyText = "There's no automatic connection"
             )
             DiagnosticEvidenceSection(
-                title = "检索",
+                title = "Search",
                 values = buildList {
                     if (item.searchedQueries.isNotEmpty()) {
-                        add("检索词：${item.searchedQueries.joinToString(" / ")}")
+                        add("Retrieving words: ${item.searchedQueries.joinToString(" / ")}")
                     }
                     if (item.directUrls.isNotEmpty()) {
-                        add("网页：${item.directUrls.joinToString(" / ")}")
+                        add("Web site: ${item.directUrls.joinToString(" / ")}")
                     }
                     if (item.warnings.isNotEmpty()) {
-                        addAll(item.warnings.take(4).map { "警告：$it" })
+                        addAll(item.warnings.take(4).map { "Warning: $it" })
                     }
                 },
                 error = item.warnings.isNotEmpty(),
-                emptyText = "未执行关键词检索"
+                emptyText = "Keyword retrieval not executed"
             )
             DiagnosticEvidenceSection(
-                title = "检索健康",
+                title = "Retrieving health",
                 values = buildList {
                     if (item.healthLabel.isNotBlank()) add("${item.healthLabel} · ${item.healthScore}/100")
                     addAll(item.healthReasons.take(6))
                 },
-                error = item.healthLabel == "需检查" || item.healthLabel == "失败",
-                emptyText = "暂无健康评估"
+                error = item.healthLabel in setOf("Needs review", "Failed", "需检查", "失败"),
+                emptyText = "There is no health assessment"
             )
             if (troubleshootingAdvice.isNotEmpty()) {
                 DiagnosticEvidenceSection(
-                    title = "处理建议",
+                    title = "Treatment of recommendations",
                     values = troubleshootingAdvice,
-                    error = item.healthLabel == "需检查" || item.healthLabel == "失败" || item.warnings.isNotEmpty()
+                    error = item.healthLabel in setOf("Needs review", "Failed", "需检查", "失败") || item.warnings.isNotEmpty()
                 )
             }
             DiagnosticEvidenceSection(
-                title = "来源质量",
+                title = "Source quality",
                 values = buildList {
                     if (item.qualityLabel.isNotBlank()) add("${item.qualityLabel} · ${item.qualityScore}/100")
                     addAll(item.sourceTrustSummary.take(4))
                     addAll(item.qualityReasons.take(5))
                 },
-                emptyText = "没有可评估来源"
+                emptyText = "No source to assess"
             )
             DiagnosticEvidenceSection(
-                title = "研究综合",
+                title = "Research synthesis",
                 values = buildList {
                     if (item.researchConfidenceLabel.isNotBlank()) {
-                        add("置信度 ${item.researchConfidenceLabel} · ${item.researchConfidenceScore}/100")
+                        add("Confidence ${item.researchConfidenceLabel} · ${item.researchConfidenceScore}/100")
                     }
                     addAll(item.researchEvidenceGroups.take(5))
-                    addAll(item.researchConflictWarnings.take(4).map { "不确定性：$it" })
-                    addAll(item.researchSynthesisGuidance.take(3).map { "建议：$it" })
+                    addAll(item.researchConflictWarnings.take(4).map { "Uncertainty: $it" })
+                    addAll(item.researchSynthesisGuidance.take(3).map { "Recommendations: $it" })
                 },
                 error = item.researchConflictWarnings.isNotEmpty(),
-                emptyText = "暂无研究综合评估"
+                emptyText = "There is no comprehensive assessment of the study"
             )
             if (closedLoopChecks.isNotEmpty()) {
                 DiagnosticEvidenceSection(
-                    title = "闭环",
+                    title = "Closed circle",
                     values = closedLoopChecks.take(5)
                 )
             }
             if (citationChecks.isNotEmpty()) {
                 DiagnosticEvidenceSection(
-                    title = "引用审计",
+                    title = "Citation audit",
                     values = citationChecks.take(4),
                     error = citationWarning
                 )
@@ -335,7 +335,7 @@ internal fun WebSearchDiagnosticCard(
                         clipboard.setClipEntry(
                             ClipEntry(
                                 ClipData.newPlainText(
-                                    "MCA 联网检索诊断",
+                                    "MCA web search diagnostics",
                                     item.toEvidenceText()
                                 )
                             )
@@ -344,7 +344,7 @@ internal fun WebSearchDiagnosticCard(
                 }
             ) {
                 Icon(McaIcons.ContentCopy, contentDescription = null)
-                Text("复制诊断", modifier = Modifier.padding(start = 6.dp))
+                Text("Copy Diagnostics", modifier = Modifier.padding(start = 6.dp))
             }
         }
     }
@@ -401,7 +401,9 @@ private fun DiagnosticEvidenceSection(
 internal fun String.shouldShowWebSearchNetworkTroubleshootingActions(): Boolean {
     val text = trim()
     if (text.isBlank()) return false
-    if (!text.startsWith("网络预检需检查")) return false
+    if (!text.startsWith("网络预检需检查") &&
+        !text.startsWith("Network precheck needs review", ignoreCase = true)
+    ) return false
     val networkHints = listOf(
         "没有活动网络",
         "WLAN",
@@ -416,7 +418,16 @@ internal fun String.shouldShowWebSearchNetworkTroubleshootingActions(): Boolean 
         "未登录 Wi-Fi",
         "系统尚未验证",
         "安全中心",
-        "省电策略"
+        "省电策略",
+        "no active network",
+        "mobile data",
+        "internet access",
+        "private DNS",
+        "proxy",
+        "restricted network",
+        "system has not verified",
+        "security center",
+        "battery saver"
     )
     return networkHints.any { text.contains(it, ignoreCase = true) }
 }
@@ -431,41 +442,41 @@ internal fun WebSearchDiagnosticUiItem.webSearchTroubleshootingAdvice(): List<St
     }
     val lower = text.lowercase()
     return buildList {
-        if (providerLabel.contains("公开 JSON 自检源") || text.contains("不是通用搜索服务") || text.contains("公开 JSON")) {
-            add("当前是协议自检源，只能验证请求、JSON 解析、上下文注入和来源卡片；正式搜索请切换到自建 SearxNG、Brave、Tavily、Jina 或可信自定义 JSON。")
+        if ((providerLabel.contains("公开 JSON 自检源") || providerLabel.contains("public JSON self-check source", ignoreCase = true)) || (text.contains("不是通用搜索服务") || text.contains("not a general search service", ignoreCase = true)) || (text.contains("公开 JSON") || text.contains("public JSON", ignoreCase = true))) {
+            add("The protocol is currently a self-censorship source and can only verify the request, JSON resolution, context injection and source card; for official searches, switch to the self-constructed SearxNG, Brave, Tavily, Jina or a credible custom JSON.")
         }
-        if ("401" in lower || "403" in lower || "鉴权失败" in text || "鉴权或权限" in text) {
-            add("重新复制 API Key，确认账号已开通对应搜索接口和额度；Brave 使用 X-Subscription-Token，Tavily/Jina 使用 Bearer Key。")
+        if ("401" in lower || "403" in lower || ("鉴权失败" in text || "authentication failed" in lower) || ("鉴权或权限" in text || "authentication or permission" in lower)) {
+            add("Recopy API Key to confirm that account numbers have been opened for corresponding search interfaces and lines; Bravo uses X-Subscription-Token, Tavily/ Jina for Bearer Key.")
         }
-        if ("404" in lower || "路径不存在" in text || "接口路径" in text) {
+        if ("404" in lower || ("路径不存在" in text || "path not found" in lower) || ("接口路径" in text || "endpoint path" in lower)) {
             add(providerLabel.webSearchEndpointAdvice())
         }
-        if ("429" in lower || "限流" in text) {
-            add("当前搜索服务被限流，建议稍后重试、降低结果数量、配置备用搜索源，或改用自建 SearxNG / 付费 Key。")
+        if ("429" in lower || ("限流" in text || "rate limit" in lower)) {
+            add("The current search service is restricted and it is recommended that it be retried, reduced the number of results, configured the alternative search source, or replaced with a self-built SearxNG / Pay Key.")
         }
-        if ("400" in lower || "请求参数" in text) {
-            add("检查协议类型和 Base URL 是否匹配；自建网关可使用 /search?q={query}&limit={max_results} 这类 URL 模板，返回 results/items/data/hits/organic_results 等常见 JSON 结构。")
+        if ("400" in lower || ("请求参数" in text || "request parameters" in lower)) {
+            add("Checks whether the protocol type matches the Base URL; the self-built gateway can use /search?q={query}&limit={max_results} such URL templates to return common JSON structures such as results/items/data/hits/organic_results.")
         }
-        if ("500" in lower || "502" in lower || "503" in lower || "504" in lower || "服务端异常" in text) {
-            add("搜索服务端暂时异常，先切换备用源或稍后重试；自建服务请检查服务日志和反代状态。")
+        if ("500" in lower || "502" in lower || "503" in lower || "504" in lower || ("服务端异常" in text || "server error" in lower)) {
+            add("The search service end is temporarily abnormal, either by switching the backup source or by retrying it at a later stage; the self-build service is checked for logs and inverse status.")
         }
         if (
             "unknown host" in lower || "unable to resolve host" in lower || "no address associated" in lower ||
-            "无法解析" in text || "dns" in lower || "vpn" in lower || "代理" in text
+            ("无法解析" in text || "unable to resolve" in lower) || "dns" in lower || "vpn" in lower || ("代理" in text || "proxy" in lower)
         ) {
-            add("先用手机浏览器打开任意公网网页；仍失败时检查应用联网权限、Wi-Fi 登录页、私人 DNS、VPN、代理和系统安全中心。")
+            add("Open any public web page first with a mobile browser; check the application connection access, Wi-Fi login page, private DNS, VPN, proxy and system security centres when it still fails.")
         }
         if ("timeout" in lower || "timed out" in lower || "超时" in text) {
-            add("请求超时通常来自移动网络波动、公共实例拥堵或正文抓取过慢；可关闭抓取网页正文、降低结果数量或换更稳定的搜索源。")
+            add("Requests for overtime usually come from mobile network fluctuations, congestion of public cases or slow-capturing of the text; they can be closed down to capture the main text of the web page, reduce the number of results or switch to a more stable search source.")
         }
-        if ("空结果" in text || "无结果" in text || "没有可用来源" in text) {
-            add("换更明确的关键词，加入官网/文档/评测等限定词；如果公共 SearxNG 返回空结果，建议自建或切换 Brave/Tavily/Jina。")
+        if (("空结果" in text || "empty results" in lower) || ("无结果" in text || "no results" in lower) || ("没有可用来源" in text || "no usable sources" in lower)) {
+            add("Use more explicit keywords to add qualifier such as official network/document/ evaluation; if public SearxNG returns empty results, build or switch Brave/ Tavily/ Jina.")
         }
-        if ("低相关" in text || "相关性较弱" in text || "相关性过滤" in text) {
-            add("来源相关性不足时，尝试把问题改成具体产品名、版本号、接口名或错误码，必要时开启研究模式。")
+        if (("低相关" in text || "low relevance" in lower) || ("相关性较弱" in text || "weak relevance" in lower) || ("相关性过滤" in text || "relevance filter" in lower)) {
+            add("When the source is not relevant enough, try to change the issue to a specific product name, version number, interface name or wrong code, and start the research mode if necessary.")
         }
-        if ("安全拦截" in text || "受限地址" in text) {
-            add("MCA 默认不读取 localhost、局域网、链路本地和保留地址，这是防止网页读取误扫内网的安全策略。")
+        if (("安全拦截" in text || "blocked for safety" in lower) || ("受限地址" in text || "restricted address" in lower)) {
+            add("MCA defaults not to read localhost, local area network (LAN), link local and reserved addresses, which is a security policy to prevent the page from being read by mistake.")
         }
     }.distinct().take(5)
 }
@@ -473,15 +484,15 @@ internal fun WebSearchDiagnosticUiItem.webSearchTroubleshootingAdvice(): List<St
 private fun String.webSearchEndpointAdvice(): String =
     when {
         contains("Brave", ignoreCase = true) ->
-            "Brave 常规搜索推荐完整 Web Search API 路径 https://api.search.brave.com/res/v1/web/search；填写官方根地址 https://api.search.brave.com 时 MCA 会自动补全到 Web Search，AI grounding/RAG 可手动填写 /res/v1/llm/context。不要填控制台或聊天模型接口。"
+            "Brave General Search recommends full Web Search API path https://api.search.brave.com/res/v1/web/search; MCA automatically completes the webSearch, AI grounding/RAG manually fills /res/v1/llm/content when filling in the official root address https://api.search.brave.com. Do not fill in the console or chat model interface."
         contains("Tavily", ignoreCase = true) ->
-            "Tavily 推荐 https://api.tavily.com/search；填写官方根地址 https://api.tavily.com 时 MCA 会自动补全 /search，并使用 POST JSON 调用。"
+            "Tavily recommends https://api.tavily.com/search; MCA automatically completes/search when filling in the official root address https://api.tavily.com and calls with POST JSON."
         contains("Jina", ignoreCase = true) ->
-            "Jina Search 推荐填写 https://s.jina.ai；Jina Reader 只用于网页正文增强，不要把 Reader 地址填到搜索服务里。"
+            "JinaSearch recommends to fill in https://s.jina.ai; Jina Reader is used only to enhance the text of the web page and does not fill in the search service."
         contains("SearxNG", ignoreCase = true) ->
-            "SearxNG 通常填写实例根地址即可，MCA 会自动访问 /search?format=json；如果实例禁用 JSON，请换可信实例或自建。"
+            "SearxNG usually fills out the root of the example, and the MCA automatically accesses /search?format=json; if the example is disabled, replace the credible example or build itself."
         else ->
-            "检查 Base URL 和协议路径是否是搜索接口，不要把聊天模型接口、控制台页面或网页地址填到联网检索服务里。"
+            "Checks whether Base URL and protocol paths are search interfaces and does not fill out chat model interfaces, console pages or web addresses in the Networking Search Service."
     }
 
 internal data class WebSearchProviderSetupGuidance(
@@ -498,55 +509,55 @@ internal fun webSearchProviderSetupGuidance(
 ): WebSearchProviderSetupGuidance {
     if (publicCheck) {
         return WebSearchProviderSetupGuidance(
-            title = "当前服务建议",
-            primary = "公开 JSON 自检源只适合验证链路",
-            secondary = "它能证明 App 可以发起请求、解析 JSON、生成上下文和来源卡片，但覆盖范围有限，不是全网搜索服务。正式搜索请切换到自建 SearxNG、Brave、Tavily、Jina 或可信自定义 JSON。"
+            title = "Current provider advice",
+            primary = "Open JSON Self-inspection Source only for authentication links",
+            secondary = "It can prove that App can initiate requests, analyze JSON, generate context and source cards, but with limited coverage, not a web-wide search service. The official search should be switched to the self-built SearxNG, Brave, Tavily, Jina or a trusted custom JSON."
         )
     }
     val endpointText = endpoint.trim()
     val path = runCatching { URI(endpointText).path.orEmpty().trimEnd('/') }.getOrDefault("")
     val host = runCatching { URI(endpointText).host.orEmpty() }.getOrDefault("")
-    val keyHint = if (apiKey.isBlank()) "当前未填写 API Key。" else "API Key 已填写。"
+    val keyHint = if (apiKey.isBlank()) "API Key is currently not filled in." else "API Key filled in."
     return when (provider) {
         "SEARXNG" -> WebSearchProviderSetupGuidance(
-            title = "当前服务建议",
-            primary = "SearxNG 适合自建或可信实例",
-            secondary = "可填写实例根地址，MCA 会自动请求 /search?format=json。公共实例经常限流或关闭 JSON，产品化使用建议自建，必要时再配置带 Key 的备用搜索源。"
+            title = "Current provider advice",
+            primary = "SearxNG fit for self-build or credible examples",
+            secondary = "You can fill out the root of the example, and MCA will automatically request /search?format=json. Public examples are often restricted or closed to JSON, and the product will be built using recommended self-building, and, if necessary, a backup search source with Key is configured."
         )
         "BRAVE" -> WebSearchProviderSetupGuidance(
-            title = "当前服务建议",
+            title = "Current provider advice",
             primary = when {
-                path == "/res/v1/web/search" -> "Brave Web Search 路径正确"
-                path == "/res/v1/llm/context" -> "Brave LLM Context 路径正确"
+                path == "/res/v1/web/search" -> "Bravo WebSearch is on the right path"
+                path == "/res/v1/llm/context" -> "Bravo LLMContext is the correct path"
                 host.equals("api.search.brave.com", ignoreCase = true) && path.isBlank() ->
-                    "Brave 官方根地址会自动补全为完整 Web Search API 路径"
-                else -> "Brave 需要 Search API 路径"
+                    "The Brave official root address will automatically be completed as the full WebSearch API path"
+                else -> "Brave needs a Search API path"
             },
-            secondary = "常规搜索推荐：https://api.search.brave.com/res/v1/web/search；直接填写 https://api.search.brave.com 时 MCA 会自动补全到 Web Search。AI grounding/RAG 可填写：https://api.search.brave.com/res/v1/llm/context。MCA 会使用 X-Subscription-Token 发送 Key。$keyHint 如果你使用自建代理并返回兼容 JSON，也可以改用“自定义”。"
+            secondary = "General search recommendations: https://api.search.brave.com/res/v1/web/search; MCA is automatically completed at https://api.search.brave.com. AI grounding/ RAG can be filled in: https://api.search.brave.com/res/v1/llm/context. MCA will send Key using X-Subscription-Token. $keyHint If you use a self-constructing agent and return JSON compatible, you can also change to \"Customized\"."
         )
         "TAVILY" -> WebSearchProviderSetupGuidance(
-            title = "当前服务建议",
+            title = "Current provider advice",
             primary = when {
-                path.endsWith("/search") -> "Tavily Search 路径正确"
+                path.endsWith("/search") -> "TavilySearch is the correct path"
                 host.equals("api.tavily.com", ignoreCase = true) && path.isBlank() ->
-                    "Tavily 官方根地址会自动补全 /search"
-                else -> "Tavily 应填写 Search API 地址"
+                    "Tavily official root address automatically completes /search"
+                else -> "Tavily should fill out the Search API address"
             },
-            secondary = "推荐地址：https://api.tavily.com/search；直接填写 https://api.tavily.com 时 MCA 会自动补全 /search。MCA 会用 POST JSON + Authorization: Bearer Key 调用，并可通过“抓取网页正文”切换 basic/advanced 深度。$keyHint"
+            secondary = "Recommended address: https://api.tavily.com/search; MCA automatically completes/search when filling https://api.tavily.com directly. MCA calls with POST JSON + Authorization: Bearer Key and can switch to basic/advanced depth by \"capturing the web body\". $keyHint"
         )
         "JINA" -> WebSearchProviderSetupGuidance(
-            title = "当前服务建议",
+            title = "Current provider advice",
             primary = if (host.equals("s.jina.ai", ignoreCase = true)) {
-                "Jina Search 地址正确"
+                "Jina Search Address Correct"
             } else {
-                "Jina Search 推荐使用 s.jina.ai"
+                "JinaSearch recommends s.jina.ai"
             },
-            secondary = "推荐地址：https://s.jina.ai。MCA 会用 Bearer Key 请求搜索；开启正文抓取时，普通网页正文不足会尝试 Jina Reader 增强摘要。$keyHint"
+            secondary = "Recommended address: https://s.jina.ai. MCA will ask for a search using Bearer Key; when the body of the normal web page is not available, the Jina Reader enhances the summary. $keyHint"
         )
         else -> WebSearchProviderSetupGuidance(
-            title = "当前服务建议",
-            primary = "自定义 JSON 适合自建搜索网关",
-            secondary = "MCA 支持 {query}/{max_results} URL 模板，也会尝试 q/query/max_results 参数，并解析 results、items、data、hits、organic_results 等常见结构。请确保返回项包含 url/link/href 和 title/snippet，API Key 只会以 Bearer 形式发送。"
+            title = "Current provider advice",
+            primary = "Custom JSON for self-built search gateways",
+            secondary = "MCA supports the {query}/{max_results} URL template, and will also try q/query/max_results parameters, and interpret common structures such as results, posts, data, Hits, ororganic_results. Make sure that the return entry contains url/link/href and title/ snippet, APIKey will only be sent as Bearer."
         )
     }
 }
@@ -621,7 +632,7 @@ private fun DiagnosticSourceRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
-            "点击在应用内查看",
+            "Tap to view in application",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary
         )

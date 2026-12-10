@@ -30,11 +30,11 @@ class ChatGenerationMetricsUiTest {
 
     @Test fun elapsedTimeSupportsSecondsMinutesAndHours() {
         assertEquals("0秒", formatGenerationElapsed(0))
-        assertEquals("不足1秒", formatGenerationElapsed(750))
+        assertEquals("Less than a second", formatGenerationElapsed(750))
         assertEquals("59秒", formatGenerationElapsed(59_999))
-        assertEquals("1分0秒", formatGenerationElapsed(60_000))
-        assertEquals("1分12秒", formatGenerationElapsed(72_000))
-        assertEquals("1小时3分8秒", formatGenerationElapsed(3_788_000))
-        assertEquals("25小时0分0秒", formatGenerationElapsed(90_000_000))
+        assertEquals("1 min 0 sec", formatGenerationElapsed(60_000))
+        assertEquals("1 min 12 sec", formatGenerationElapsed(72_000))
+        assertEquals("1 hours 3 min 8 sec", formatGenerationElapsed(3_788_000))
+        assertEquals("25 hours 0 min 0 sec", formatGenerationElapsed(90_000_000))
     }
 }

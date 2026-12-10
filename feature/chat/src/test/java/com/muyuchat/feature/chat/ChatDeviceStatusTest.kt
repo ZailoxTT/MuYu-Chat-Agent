@@ -14,11 +14,11 @@ class ChatDeviceStatusTest {
         val rows = ChatUiState().deviceStatusItems()
 
         assertEquals(listOf("cpu", "gpu", "npu", "memory", "temperature"), rows.map { it.key })
-        assertEquals("在线", rows.first { it.key == "cpu" }.value)
-        assertEquals("待检测", rows.first { it.key == "gpu" }.value)
-        assertEquals("未使用", rows.first { it.key == "npu" }.value)
-        assertEquals("待检测", rows.first { it.key == "memory" }.value)
-        assertEquals("不可用", rows.first { it.key == "temperature" }.value)
+        assertEquals("Online", rows.first { it.key == "cpu" }.value)
+        assertEquals("Pending", rows.first { it.key == "gpu" }.value)
+        assertEquals("Unused", rows.first { it.key == "npu" }.value)
+        assertEquals("Pending", rows.first { it.key == "memory" }.value)
+        assertEquals("Unavailable", rows.first { it.key == "temperature" }.value)
         assertFalse(rows.first { it.key == "gpu" }.active)
         assertFalse(rows.first { it.key == "temperature" }.known)
     }
@@ -40,9 +40,9 @@ class ChatDeviceStatusTest {
 
         val rows = ChatUiState(stats = stats).deviceStatusItems()
 
-        assertEquals("运行中", rows.first { it.key == "gpu" }.value)
+        assertEquals("Running", rows.first { it.key == "gpu" }.value)
         assertTrue(rows.first { it.key == "gpu" }.detail.contains("18 层"))
-        assertEquals("未使用", rows.first { it.key == "npu" }.value)
+        assertEquals("Unused", rows.first { it.key == "npu" }.value)
         assertEquals("6.0 GB / 8.0 GB", rows.first { it.key == "memory" }.value)
         assertTrue(rows.first { it.key == "memory" }.detail.contains("2.0 GB"))
     }
@@ -72,9 +72,9 @@ class ChatDeviceStatusTest {
 
         val npu = state.deviceStatusItems().first { it.key == "npu" }
 
-        assertEquals("已选择", npu.value)
+        assertEquals("Selected", npu.value)
         assertFalse(npu.active)
-        assertTrue(npu.detail.contains("实际：未确认"))
+        assertTrue(npu.detail.contains("Actual: Not confirmed"))
     }
 
     @Test
@@ -99,7 +99,7 @@ class ChatDeviceStatusTest {
             )
         ).deviceStatusItems().first { it.key == "npu" }
 
-        assertEquals("运行中", npu.value)
+        assertEquals("Running", npu.value)
         assertTrue(npu.active)
         assertTrue(npu.detail.contains("原生证据"))
     }
@@ -117,11 +117,11 @@ class ChatDeviceStatusTest {
             )
         ).deviceStatusItems()
 
-        assertEquals("未使用", rows.first { it.key == "gpu" }.value)
-        assertEquals("未使用", rows.first { it.key == "npu" }.value)
+        assertEquals("Unused", rows.first { it.key == "gpu" }.value)
+        assertEquals("Unused", rows.first { it.key == "npu" }.value)
         assertFalse(rows.first { it.key == "gpu" }.active)
         assertFalse(rows.first { it.key == "npu" }.active)
-        assertTrue(rows.first { it.key == "gpu" }.detail.contains("云端"))
+        assertTrue(rows.first { it.key == "gpu" }.detail.contains("Cloud"))
     }
 
     @Test
@@ -155,7 +155,7 @@ class ChatDeviceStatusTest {
         )).first { it.key == "memory" }
 
         assertEquals("7.0 GB / 12.0 GB", current.value)
-        assertEquals("可用 5.0 GB", current.detail)
+        assertEquals("Available 5.0 GB", current.detail)
         assertEquals(0f, memoryUsedFraction(12, 20)!!, 0.001f)
         assertEquals(1f, memoryUsedFraction(12, -3)!!, 0.001f)
     }
@@ -262,7 +262,7 @@ class ChatDeviceStatusTest {
                 actualBackend = null
             )
         ).deviceStatusItems().first { it.key == "npu" }
-        assertEquals("已选择", configured.value)
+        assertEquals("Selected", configured.value)
         assertFalse(configured.active)
         // A configured delegate must not be painted like a running one.
         assertEquals(ChatDeviceStatusTone.NEUTRAL, configured.tone)
@@ -296,7 +296,7 @@ class ChatDeviceStatusTest {
         val cpu = ChatUiState(
             stats = RuntimeStats(loaded = true, backend = "mnn_cpu")
         ).deviceStatusItems().first { it.key == "cpu" }
-        assertEquals("运行中", cpu.value)
+        assertEquals("Running", cpu.value)
         assertTrue(cpu.detail.contains("实际"))
         assertEquals(ChatDeviceStatusTone.ACTIVE, cpu.tone)
     }
@@ -306,8 +306,8 @@ class ChatDeviceStatusTest {
         assertEquals(ChatDeviceStatusTone.NEUTRAL, chatTemperatureTone(41.1f))
         assertEquals(ChatDeviceStatusTone.WARN, chatTemperatureTone(54.8f))
         assertEquals(ChatDeviceStatusTone.CRITICAL, chatTemperatureTone(74.9f))
-        assertEquals("正常", chatTemperatureBandLabel(41.1f))
-        assertEquals("偏热", chatTemperatureBandLabel(54.8f))
+        assertEquals("Normal", chatTemperatureBandLabel(41.1f))
+        assertEquals("Heat", chatTemperatureBandLabel(54.8f))
         assertTrue(chatTemperatureBandLabel(74.9f).contains("降频"))
     }
 

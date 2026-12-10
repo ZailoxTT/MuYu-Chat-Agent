@@ -557,7 +557,7 @@ class AgentStartupRecovery(
             code = AgentErrorCodes.INTERNAL_UNEXPECTED,
             category = AgentErrorCategory.INTERNAL,
             retryability = AgentRetryability.NEVER,
-            safeMessage = "启动恢复未能完成一个任务，数据已保留。",
+            safeMessage = "The initiation of recovery failed to complete a task and the data were retained.",
             correlationId = runId ?: "agent-startup-recovery",
             causeRef = "$causeRef:${failure.javaClass.simpleName}",
             possibleSideEffects = false

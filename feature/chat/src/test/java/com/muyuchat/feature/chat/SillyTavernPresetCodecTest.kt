@@ -132,6 +132,6 @@ class SillyTavernPresetCodecTest {
         val raw = """{"name":"超大预设","temperature":0.7,"prompts":[{"identifier":"main","content":"$filler"}]}"""
         val error = runCatching { SillyTavernPresetCodec.parse(raw) }.exceptionOrNull()
         assertTrue(error is IllegalArgumentException)
-        assertEquals("预设文件超过 8 MiB。", error!!.message)
+        assertEquals("Presets more than 8 MiB.", error!!.message)
     }
 }

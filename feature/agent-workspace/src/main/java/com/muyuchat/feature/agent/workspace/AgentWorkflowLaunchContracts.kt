@@ -120,7 +120,7 @@ interface AgentWorkflowLaunchPort {
                 model: AgentModelBinding
             ): AgentWorkflowLaunchPreviewResult = AgentWorkflowLaunchPreviewResult.Rejected(
                 code = "WORKFLOW_LAUNCH_UNAVAILABLE",
-                safeMessage = "任务模板启动尚未接入。"
+                safeMessage = "The task template has not yet been accessed."
             )
 
             override suspend fun createManualTask(
@@ -129,7 +129,7 @@ interface AgentWorkflowLaunchPort {
                 model: AgentModelBinding
             ): AgentWorkflowLaunchOutcome = AgentWorkflowLaunchOutcome.Rejected(
                 code = "WORKFLOW_LAUNCH_UNAVAILABLE",
-                safeMessage = "任务模板启动尚未接入。"
+                safeMessage = "The task template has not yet been accessed."
             )
         }
     }

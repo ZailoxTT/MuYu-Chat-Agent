@@ -33,9 +33,9 @@ internal class CacheManagementCoordinator(
             it.copy(
                 persistentPrefixCacheEnabled = enabled,
                 statusMessage = if (enabled) {
-                    "已启用持久化前缀缓存"
+                    "Enabled Endurance Prefix Cache"
                 } else {
-                    "已关闭持久化前缀缓存，正在清理本机缓存"
+                    "Prefix cache closed and cleaning of the machine cache"
                 }
             )
         }
@@ -49,8 +49,8 @@ internal class CacheManagementCoordinator(
             markLocalConversationContextInvalid()
             return schedulePersistentPrefixCacheClear(
                 operation = operation,
-                successMessage = "已关闭持久化前缀缓存，并清空本机缓存",
-                failureMessage = "已关闭持久化前缀缓存；缓存清理未完成，可稍后重试"
+                successMessage = "Closed pre-permanence prefix cache and emptyed the machine cache",
+                failureMessage = "Cache prefix Cache closed; Cache cleanup not completed and can be repeated at a later stage"
             )
         }
     }
@@ -59,8 +59,8 @@ internal class CacheManagementCoordinator(
         val operation = persistentPrefixCacheOperationSequence.incrementAndGet()
         return schedulePersistentPrefixCacheClear(
             operation = operation,
-            successMessage = "已清空持久化前缀缓存",
-            failureMessage = "前缀缓存清理未完成，请在当前生成结束后重试"
+            successMessage = "Cleared pre-persistent prefix cache",
+            failureMessage = "Prefix cache cleanup not completed, please try again after the current generation"
         )
     }
 

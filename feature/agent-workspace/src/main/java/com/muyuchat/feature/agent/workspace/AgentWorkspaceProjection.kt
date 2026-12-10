@@ -24,8 +24,8 @@ import com.muyuchat.core.agent.contract.AgentTaskLifecycle
 
 internal const val MAX_DRAFT_CHARS = 8_000
 private const val MAX_TARGET_TITLE_CHARS = 80
-internal const val ARCHIVED_TASK_LABEL = "已归档/不可运行"
-private const val ARCHIVED_TASK_DETAIL = "已导入的归档任务；只读，不可运行。可导出任务包或删除任务。"
+internal const val ARCHIVED_TASK_LABEL = "Archived/not running"
+private const val ARCHIVED_TASK_DETAIL = "Imported archive jobs; read-only, not running. You can export a task package or delete a task."
 
 internal data class AgentWorkspaceProjectionInput(
     val selectedTaskId: String?,
@@ -103,7 +103,7 @@ internal fun projectModelOption(
     protocolLabel = protocolLabel(choice.protocolMode),
     offlineAvailable = choice.availableOffline,
     offlineLabel = if (!networkEnabled && !choice.availableOffline) {
-        "需要联网 · 当前离线"
+        "We need a network"
     } else {
         offlineLabel(choice.availableOffline)
     },
@@ -237,65 +237,65 @@ internal fun describeRunStatus(
     val run = snapshot?.run
     val approval = snapshot?.pendingApproval
     return when (status) {
-        AgentWorkspaceStatus.WAITING_RESOURCE -> "模型资源正被其他任务使用；最多等待 2 分钟。"
-        AgentWorkspaceStatus.WAITING_APPROVAL -> "有工具调用等待你的授权；授权 5 分钟内有效。"
-        AgentWorkspaceStatus.WAITING_USER -> "模型需要你的回答后才能继续。"
-        AgentWorkspaceStatus.STOPPING -> "正在停止执行并确认模型资源已释放。"
-        AgentWorkspaceStatus.PAUSING -> "正在暂停当前执行。"
+        AgentWorkspaceStatus.WAITING_RESOURCE -> "Model resources are being used by other missions; up to 2 minutes waiting."
+        AgentWorkspaceStatus.WAITING_APPROVAL -> "There are tools to call and await your authorization; authorization is valid in 5 minutes."
+        AgentWorkspaceStatus.WAITING_USER -> "The model needs your answer before it continues."
+        AgentWorkspaceStatus.STOPPING -> "Implementation is being discontinued and model resources are being confirmed."
+        AgentWorkspaceStatus.PAUSING -> "The current implementation is being suspended."
         AgentWorkspaceStatus.PAUSED -> when (run?.reason) {
             AgentPauseReason.MODEL_BINDING_CHANGED ->
-                "运行绑定已变化；继续会在同一任务中新建一次运行。"
+                "Running binding changed; will continue to run at a new time in the same task."
 
             AgentPauseReason.FOREGROUND_SERVICE_UNAVAILABLE ->
-                "应用当前不允许后台保活，任务已暂停。"
+                "Application of current back-office coverage was not allowed and the task was suspended."
 
-            AgentPauseReason.USER_REQUESTED -> "任务已暂停，可继续。"
-            AgentPauseReason.RESOURCE_BUSY -> "等待模型资源超时，任务已暂停。"
-            else -> "任务已暂停，可继续。"
+            AgentPauseReason.USER_REQUESTED -> "The task has been suspended and may continue."
+            AgentPauseReason.RESOURCE_BUSY -> "The task has been suspended pending the delay in the model resources."
+            else -> "The task has been suspended and may continue."
         }
 
         AgentWorkspaceStatus.DENIED -> when {
             run?.reason == AgentPauseReason.APPROVAL_EXPIRED ->
-                "授权已过期（5 分钟有效），可继续后重新审批。"
+                "The authorization has expired (five minutes in effect) and may be renewed after it has been renewed."
 
             run?.reason == AgentPauseReason.APPROVAL_STALE ->
-                "审批范围已变化，旧授权已失效。"
+                "The scope of approval has changed and the old mandate has lapsed."
 
             run?.reason == AgentPauseReason.PERMISSION_DENIED_LOOP ->
-                "连续拒绝工具调用，任务已暂停。"
+                "The tool was refused consecutively and the task was suspended."
 
-            approval?.status == AgentApprovalStatus.DENIED -> "该工具调用已被拒绝。"
-            approval?.status == AgentApprovalStatus.EXPIRED -> "授权已过期。"
-            else -> "工具调用被拒绝。"
+            approval?.status == AgentApprovalStatus.DENIED -> "The call for the tool has been denied."
+            approval?.status == AgentApprovalStatus.EXPIRED -> "The authorization has expired."
+            else -> "Could not close temporary folder: %s"
         }
 
         AgentWorkspaceStatus.BUDGET_LIMIT -> when {
             run?.reason == AgentPauseReason.CONTEXT_LIMIT ->
-                "上下文接近模型上限；继续时可调整目标或输入。"
+                "The context is close to the maximum of the model; the target or input can be adjusted as it continues."
 
             // A protocol-repair loop charges the run budget; saying only "budget used" hides the
             // real cause and sends the user looking for a tool/budget setting that is not at fault.
             events.any { it.type == com.muyuchat.core.agent.contract.AgentEventTypes.PROTOCOL_ERROR } ->
-                "模型连续输出非法协议（JSON），重试预算已用尽；请更换模型或重试。"
+                "The model 's successively exported illegal protocol (JSON), the re-test budget has been exhausted; please replace the model or try again."
 
             else -> {
                 val spent = run?.spentBudget
                 val budget = run?.budget
-                "本次运行预算已用尽：模型 ${spent?.modelAttempts ?: 0}/${budget?.modelAttempts ?: 0} 次，" +
-                    "工具 ${spent?.toolInvocations ?: 0}/${budget?.toolInvocations ?: 0} 次。"
+                "Run budget exhausted. Model attempts: ${spent?.modelAttempts ?: 0}/${budget?.modelAttempts ?: 0}. " +
+                    "Tools ${spent?.toolInvocations ?: 0}/${budget?.toolInvocations ?: 0} It's been a while."
             }
         }
 
         AgentWorkspaceStatus.PROTOCOL_UNSUPPORTED ->
-            "当前模型无法按 Agent 协议返回合法控制指令，任务已暂停。"
+            "The current model cannot return to the valid control command as per the Agent protocol, and the task has been suspended."
 
-        AgentWorkspaceStatus.MCP_OFFLINE -> "MCP 服务器连接已断开；本次工具调用没有执行。"
-        AgentWorkspaceStatus.SKILL_MISSING_TOOL -> "所选 Skill 声明的工具当前不可用。"
-        AgentWorkspaceStatus.RESTORED -> "上次运行因进程中断而停止；已保留记录，不会自动继续。"
-        AgentWorkspaceStatus.NEEDS_REVIEW -> "有工具副作用无法确认；继续前需要人工核对产物与工作区。"
-        AgentWorkspaceStatus.CANCELLED -> "任务已取消；已经提交的产物仍然保留。"
-        AgentWorkspaceStatus.FAILED -> "运行失败；可查看执行活动中的错误摘要后继续。"
-        AgentWorkspaceStatus.IDLE -> "任务已创建但尚未开始。"
+        AgentWorkspaceStatus.MCP_OFFLINE -> "The MCP server connection has been disconnected; this tool call is not executed."
+        AgentWorkspaceStatus.SKILL_MISSING_TOOL -> "The tool selected for the Skill declaration is currently not available."
+        AgentWorkspaceStatus.RESTORED -> "Last run stopped due to process interruption; records are kept and will not continue automatically."
+        AgentWorkspaceStatus.NEEDS_REVIEW -> "Tool side effects could not be identified; manual verification of products and work areas was required before continuation."
+        AgentWorkspaceStatus.CANCELLED -> "The mandate has been cancelled; the products that have been submitted remain."
+        AgentWorkspaceStatus.FAILED -> "Run failed; a summary of errors in the execution activity can be viewed to continue."
+        AgentWorkspaceStatus.IDLE -> "The task has been created but has not yet begun."
         else -> null
     }
 }
@@ -304,9 +304,9 @@ internal fun projectRunLabel(run: AgentRun): String {
     val spent = run.spentBudget
     val budget = run.budget
     val builder = StringBuilder()
-    builder.append("第 ").append(run.runOrdinal).append(" 次运行")
-    builder.append(" · 模型 ").append(spent.modelAttempts).append('/').append(budget.modelAttempts)
-    builder.append(" · 工具 ").append(spent.toolInvocations).append('/').append(budget.toolInvocations)
+    builder.append("I don't think so ").append(run.runOrdinal).append(" Subrun")
+    builder.append(" Models ").append(spent.modelAttempts).append('/').append(budget.modelAttempts)
+    builder.append(" • Tools ").append(spent.toolInvocations).append('/').append(budget.toolInvocations)
     if (spent.runActiveTimeMillis > 0L) {
         builder.append(" · ").append(formatDurationShort(spent.runActiveTimeMillis))
     }
@@ -327,10 +327,10 @@ internal fun projectArtifacts(artifacts: List<AgentArtifact>): List<AgentArtifac
             sha256Short = formatShortHash(artifact.sha256),
             committed = committed,
             statusText = when (artifact.commitState) {
-                AgentArtifactCommitState.COMMITTED -> "已提交"
-                AgentArtifactCommitState.PREPARING -> "写入中"
-                AgentArtifactCommitState.FAILED -> "写入失败"
-                AgentArtifactCommitState.UNKNOWN -> "状态未知"
+                AgentArtifactCommitState.COMMITTED -> "Submitted"
+                AgentArtifactCommitState.PREPARING -> "Writing"
+                AgentArtifactCommitState.FAILED -> "Writing Failed"
+                AgentArtifactCommitState.UNKNOWN -> "Unknown status"
             },
             createdText = formatClockTime(artifact.createdAtMillis)
         )

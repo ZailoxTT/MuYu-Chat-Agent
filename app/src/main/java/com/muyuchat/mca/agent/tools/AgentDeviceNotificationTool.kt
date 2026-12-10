@@ -46,7 +46,7 @@ interface DeviceNotificationSink {
                     if (android.os.Build.VERSION.SDK_INT >= 26) {
                         val channel = android.app.NotificationChannel(
                             "mca_agent_notifications",
-                            "Agent 通知",
+                            "Agent Notification",
                             android.app.NotificationManager.IMPORTANCE_DEFAULT
                         )
                         manager.createNotificationChannel(channel)
@@ -86,7 +86,7 @@ class AgentDeviceNotificationTool(
                     command,
                     descriptor,
                     "DEVICE_NOTIFICATION_PERMISSION_DENIED",
-                    "通知权限未授权；本次没有发送任何通知。"
+                    "The powers of notification are not authorized; no notification has been sent this time."
                 )
             }
             val posted = sink.post(DeviceNotification(title, body))
@@ -95,13 +95,13 @@ class AgentDeviceNotificationTool(
                     command,
                     descriptor,
                     "DEVICE_NOTIFICATION_FAILED",
-                    "系统拒绝了通知；本次没有可见效果。"
+                    "The system rejected the notification; no visible effect this time."
                 )
             }
             AgentToolResults.success(
                 command = command,
                 descriptor = descriptor,
-                summary = "已发送通知。",
+                summary = "_Other Organiser",
                 data = JSONObject().put("posted", true).put("title", title)
             )
         }

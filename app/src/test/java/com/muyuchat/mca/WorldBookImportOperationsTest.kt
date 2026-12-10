@@ -154,7 +154,7 @@ class WorldBookImportOperationsTest {
         val outcome = port.importWorldBook(request(port, ownerStillExists = false))
         val committed = outcome as WorldBookImportOutcome.Committed
         assertFalse("a missing owner must not enable the book", port.upserted!!.enabled)
-        assertTrue(committed.change.statusMessage.endsWith("；原所属对象已删除，资料已保留但未启用"))
+        assertTrue(committed.change.statusMessage.endsWith(";the object to which the object belongs has been deleted and the information has been kept but not enabled"))
     }
 
     @Test
@@ -162,7 +162,7 @@ class WorldBookImportOperationsTest {
         val port = FakePort()
         val outcome = port.importWorldBook(request(port, ownerIsCurrent = false))
         val committed = outcome as WorldBookImportOutcome.Committed
-        assertTrue(committed.change.statusMessage.contains("；已保存，当前对话未切换绑定"))
+        assertTrue(committed.change.statusMessage.contains(";saved, current dialogue does not switch binding"))
         assertFalse("a stale selection must not invalidate the live context", committed.invalidateContext)
         assertEquals(1, port.upsertCalls)
     }

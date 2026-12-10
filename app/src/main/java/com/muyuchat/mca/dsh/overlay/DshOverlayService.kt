@@ -96,7 +96,7 @@ class DshOverlayService : Service() {
         }
         val manager = windowManager
         if (manager == null) {
-            reject(DshOverlayFailure.of(DshOverlayFailureCode.INTERNAL, "悬浮窗服务缺少 WindowManager"))
+            reject(DshOverlayFailure.of(DshOverlayFailureCode.INTERNAL, "WindowManager Lack of Floating Window Services"))
             return
         }
         if (attached) {
@@ -123,9 +123,9 @@ class DshOverlayService : Service() {
             attached = true
             DshOverlayWindowBus.host?.onWindowAttached()
         } catch (_: SecurityException) {
-            reject(DshOverlayFailure.of(DshOverlayFailureCode.WINDOW_REJECTED, "系统拒绝了悬浮窗（权限）"))
+            reject(DshOverlayFailure.of(DshOverlayFailureCode.WINDOW_REJECTED, "The system rejected the suspension window (authorities)"))
         } catch (_: RuntimeException) {
-            reject(DshOverlayFailure.of(DshOverlayFailureCode.WINDOW_REJECTED, "悬浮窗添加失败（窗口令牌）"))
+            reject(DshOverlayFailure.of(DshOverlayFailureCode.WINDOW_REJECTED, "Could not close temporary folder: %s"))
         }
     }
 
@@ -153,7 +153,7 @@ class DshOverlayService : Service() {
             textSize = 20f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            contentDescription = "DeepSeek Harness 悬浮窗"
+            contentDescription = "DeepSeek Harness suspended window"
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(BRAND_COLOR)

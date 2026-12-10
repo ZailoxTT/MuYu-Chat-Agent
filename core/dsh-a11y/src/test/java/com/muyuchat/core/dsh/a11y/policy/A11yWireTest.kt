@@ -101,7 +101,7 @@ class A11yWireTest {
     fun rejectionUsesTheOfficialErrorFieldPlusTheMcaCode() {
         val json = JSONObject(A11yWire.failure(A11yRejection.notEnabled()))
         assertFalse(json.getBoolean("ok"))
-        assertTrue(json.getString("error").contains("无障碍服务"))
+        assertTrue(json.getString("error").contains("accessibility service"))
         assertEquals(DshCapabilityErrorCode.NOT_ENABLED.name, json.getString("code"))
     }
 

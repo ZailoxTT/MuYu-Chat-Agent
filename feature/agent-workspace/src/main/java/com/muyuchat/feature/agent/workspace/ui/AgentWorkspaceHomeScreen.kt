@@ -179,7 +179,7 @@ internal fun AgentWorkspaceHomeScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "正在载入任务…",
+                            text = "Loading tasks…",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -206,7 +206,7 @@ internal fun AgentWorkspaceHomeScreen(
                         if (activeTasks.isNotEmpty()) {
                             item("home.active.header") {
                                 AgentSectionHeader(
-                                    title = "进行中",
+                                    title = "In progress",
                                     trailing = activeTasks.size.toString()
                                 )
                             }
@@ -230,7 +230,7 @@ internal fun AgentWorkspaceHomeScreen(
                         if (recentTasks.isNotEmpty()) {
                             item("home.recent.header") {
                                 AgentSectionHeader(
-                                    title = "最近",
+                                    title = "Recent",
                                     trailing = recentTasks.size.toString()
                                 )
                             }
@@ -295,7 +295,7 @@ private fun AgentHomeTopBar(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 McaIconButton(
-                    contentDescription = "打开任务与工具抽屉",
+                    contentDescription = "Open Tasks and Tools drawers",
                     onClick = onOpenDrawer,
                     glyphSize = McaIconSize.L,
                     tint = LocalContentColor.current
@@ -355,7 +355,7 @@ private fun AgentHomeBanners(
         )
         if (models.selected != null && !models.protocolSupported) {
             AgentInlineBanner(
-                message = "当前模型不支持 Agent 工具协议，无法开始任务。",
+                message = "The current model does not support the Agent tool protocol and cannot start the task.",
                 isError = true
             )
         }
@@ -368,7 +368,7 @@ private fun AgentHomeBanners(
         }
         if (models.selected != null && !models.offlineCompatible) {
             AgentInlineBanner(
-                message = "当前为离线模式，所选模型需要联网。开启“允许联网”或选择离线模型。"
+                message = "Currently, the selected model needs to be networked in the offline mode."
             )
         }
         models.errorMessage?.let { message ->
@@ -403,7 +403,7 @@ private fun AgentHomeTaskFeedError(
             },
             modifier = Modifier.heightIn(min = 48.dp)
         ) {
-            Text("重试")
+            Text("Retry")
         }
     }
 }
@@ -426,7 +426,7 @@ private fun AgentHomeEmptyState() {
         )
         Spacer(Modifier.height(14.dp))
         Text(
-            text = "开始一个 Agent 任务",
+            text = "Start an Agent job",
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -434,7 +434,7 @@ private fun AgentHomeEmptyState() {
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            text = "描述目标，Agent 会规划步骤并在本机执行。",
+            text = "Describe the target, Agent will plan the steps and execute them on this plane.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -464,7 +464,7 @@ private fun AgentHomeTaskRow(
                 .clickable(
                     interactionSource = interactionSource,
                     indication = LocalIndication.current,
-                    onClickLabel = "打开任务",
+                    onClickLabel = "Open Task",
                     onClick = {
                         haptics.tick()
                         onOpen()

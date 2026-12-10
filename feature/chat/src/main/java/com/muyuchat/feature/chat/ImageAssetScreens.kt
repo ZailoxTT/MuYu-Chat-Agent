@@ -113,7 +113,7 @@ internal fun ImageAssetTile(
                     tint = if (darkTheme) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF9AA0A6),
                     modifier = Modifier.size(26.dp)
                 )
-                McaButton(style = McaButtonStyle.Text,onClick = { retryKey += 1 }) { Text("重试") }
+                McaButton(style = McaButtonStyle.Text,onClick = { retryKey += 1 }) { Text("Retry") }
             }
         }
         if (image.favorite && !selectionMode) {
@@ -135,7 +135,7 @@ internal fun ImageAssetTile(
                     shape = CircleShape
                 ) {}
                 McaIconButton(
-                    contentDescription = "取消收藏",
+                    contentDescription = "Cancel Collection",
                     onClick = onToggleFavorite,
                     modifier = Modifier.fillMaxSize(),
                     interactionSource = favoriteInteraction,
@@ -167,7 +167,7 @@ internal fun ImageAssetTile(
             ) {
                 Icon(
                     if (selected) McaIcons.Check else McaIcons.Add,
-                    contentDescription = if (selected) "已选择" else "选择图片",
+                    contentDescription = if (selected) "Selected" else "Select Picture",
                     modifier = Modifier.padding(6.dp).size(McaIconSize.Xs),
                     tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                 )

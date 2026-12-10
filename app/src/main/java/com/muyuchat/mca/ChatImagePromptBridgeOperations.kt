@@ -115,7 +115,7 @@ internal fun runChatImagePromptBridge(
     val original = prompt.trim()
     val bridgeContextState = port.currentState()
     if (!port.canWriteToActiveAssistantSession(bridgeContextState)) {
-        port.showStatus("此会话仅供查看，请先创建角色分支。")
+        port.showStatus("This session is available for viewing only. Please create a role branch first.")
         return
     }
     val initialImageOptions = runCatching {
@@ -133,7 +133,7 @@ internal fun runChatImagePromptBridge(
     val bridgeGeneration = port.incrementBridgeGeneration()
     port.cancelBridgeJob()
     port.updateUiState {
-        it.copy(statusMessage = "正在准备图片描述…")
+        it.copy(statusMessage = "Preparing picture description...")
     }
     val bridgeBackend = bridgeContextState.selectedChatBackend
     val bridgeCloudConfig = if (bridgeBackend == ChatBackend.CLOUD) {
@@ -195,7 +195,7 @@ internal fun runChatImagePromptBridge(
                     id = actionId,
                     sourceText = visibleUserText,
                     kind = com.muyuchat.feature.chat.ChatImageActionKind.CLOUD_TRANSLATION,
-                    reason = "离线翻译未完成。使用当前云端聊天模型整理描述会发送原文到云端。"
+                    reason = "Offline translation is not complete. The description will be sent to the cloud using the current cloud chat model."
                 ),
                 statusMessage = null
             ) }
@@ -229,7 +229,7 @@ internal fun runChatImagePromptBridge(
             if (preparationStillOwned()) {
                 port.updateUiState { it.copy(
                     input = visibleUserText,
-                    statusMessage = "图片上下文检索失败，未启动生图：${error.message ?: "请重试"}"
+                    statusMessage = "Image context search failed, no raw map started: ${error.message?: "Please try again."}"
                 ) }
             }
             return@launch
@@ -290,7 +290,7 @@ internal fun runChatImagePromptBridge(
                                 cloudConsentRequired = true
                                 return ChatImagePromptBridge.Result.Failed(
                                     ChatImagePromptBridge.Code.MODEL_ERROR,
-                                    "离线翻译不可用，等待确认是否使用云端整理。"
+                                    "Offline translation is not available, pending confirmation that the cloud is being used to sort it out."
                                 )
                             }
                         }
@@ -302,14 +302,14 @@ internal fun runChatImagePromptBridge(
                     cloudConsentRequired = true
                     return ChatImagePromptBridge.Result.Failed(
                         ChatImagePromptBridge.Code.MODEL_ERROR,
-                        "离线翻译输入无效，等待确认是否使用云端整理。"
+                        "Offline translation input is invalid, pending confirmation that the cloud is being used to organize."
                     )
                 }
             }
             val firstStream = bridgeStreamFor(value, ChatImagePromptBridge.SYSTEM_PROMPT)
                 ?: return ChatImagePromptBridge.Result.Failed(
                     ChatImagePromptBridge.Code.MODEL_ERROR,
-                    "当前聊天模型不可用，无法整理图片描述。"
+                    "The current chat model is not available, so it is not possible to organize a picture description."
                 )
             var translated = ChatImagePromptBridge.translateChatImagePrompt(
                 value,
@@ -338,7 +338,7 @@ internal fun runChatImagePromptBridge(
                 translated = if (repairStream == null) {
                     ChatImagePromptBridge.Result.Failed(
                         ChatImagePromptBridge.Code.DETAIL_LOSS,
-                        "聊天模型把复杂图片描述压缩成了过短摘要，无法取得完整修复结果。"
+                        "The chat model compresses the complex picture description into a short summary and does not allow for full restoration."
                     )
                 } else {
                     val repaired = ChatImagePromptBridge.translateChatImagePrompt(
@@ -353,7 +353,7 @@ internal fun runChatImagePromptBridge(
                         repaired is ChatImagePromptBridge.Result.Failed -> repaired
                         else -> ChatImagePromptBridge.Result.Failed(
                             ChatImagePromptBridge.Code.DETAIL_LOSS,
-                            "聊天模型仍未保留复杂图片描述的主体、动作或构图细节。"
+                            "The chat model still does not retain the details of the subject, action or structure described in the complex picture."
                         )
                     }
                 }
@@ -406,7 +406,7 @@ internal fun runChatImagePromptBridge(
                 currentCoroutineContext().ensureActive()
                 if (!preparationStillOwned()) return@launch
                 if (port.currentState().isGenerating) {
-                    port.showStatus("当前对话已开始生成，图片请求未发送。")
+                    port.showStatus("The current dialogue has begun to generate and the photo request has not been sent.")
                 } else {
                     val translatedNegative = if (originalNegativePrompt.isNullOrBlank()) {
                         null
@@ -429,7 +429,7 @@ internal fun runChatImagePromptBridge(
                                     port.updateUiState {
                                         it.copy(
                                             input = visibleUserText,
-                                            statusMessage = "聊天模型未返回可用的英文负面图片描述，未启动生图。请重试。"
+                                            statusMessage = "The chat model does not return the available negative image description in English, and no living drawings are started. Try again."
                                         )
                                     }
                                     return@launch
@@ -441,7 +441,7 @@ internal fun runChatImagePromptBridge(
                                 else port.updateUiState {
                                     it.copy(
                                         input = visibleUserText,
-                                        statusMessage = "聊天模型未能整理负面图片描述，未启动生图。请重试。原因：${negativeResult.message}"
+                                        statusMessage = "The chat model failed to organize negative picture descriptions, and no raw maps were started. Try again. Reason: ${negativeResult.message}"
                                     )
                                 }
                                 return@launch
@@ -459,7 +459,7 @@ internal fun runChatImagePromptBridge(
                         allowNegativePrompt = port.negativePromptSupported(bridgeContextState)
                     ) }.getOrElse { error ->
                         port.updateUiState {
-                            it.copy(input = visibleUserText, statusMessage = error.message ?: "图片描述无效，草稿已保留。")
+                            it.copy(input = visibleUserText, statusMessage = error.message ?: "The picture description is invalid and the draft is retained.")
                         }
                         return@launch
                     }
@@ -481,12 +481,12 @@ internal fun runChatImagePromptBridge(
                                 proposedPositive = handoff.prompt,
                                 proposedNegative = handoff.options.negativePrompt,
                                 sourceLabel = if (originalRecoveryOffered) {
-                                    "原始描述（整理失败，请确认后继续）"
+                                    "Original description (failure to organize, continue after confirmation)"
                                 } else {
-                                    "离线模型或当前聊天模型整理的英文草稿"
+                                    "Draft English version of the offline model or current chat model"
                                 }
                             ),
-                            statusMessage = "译文草稿已准备，确认后生成。"
+                            statusMessage = "A draft translation is ready for validation and generation."
                         ) }
                         return@launch
                     }
@@ -499,7 +499,7 @@ internal fun runChatImagePromptBridge(
                     )
                     if (result.translated) {
                         port.updateUiState {
-                            it.copy(statusMessage = "已由当前聊天模型整理英文图片描述，开始生成。")
+                            it.copy(statusMessage = "The English image description has been collated from the current chat model and started to be generated.")
                         }
                     }
                 }
@@ -509,7 +509,7 @@ internal fun runChatImagePromptBridge(
                 else port.updateUiState {
                     it.copy(
                         input = visibleUserText,
-                        statusMessage = "聊天模型未能整理出可执行的图片描述，未启动生图。请重试。原因：${result.message}"
+                        statusMessage = "The chat model failed to organize an enforceable picture description, without starting the raw map. Try again. Reason: ${result.message}"
                     )
                 }
             }

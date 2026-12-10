@@ -94,8 +94,8 @@ internal suspend fun ChatGenerationExecutionPort.runWebSearchTurnFor(
         success = false,
         promptContext = "",
         sourceReferences = emptyList(),
-        webSearchStatusMessage = "联网检索已取消",
-        statusMessage = "联网检索已取消，本轮继续聊天。"
+        webSearchStatusMessage = "Online search canceled",
+        statusMessage = "The online search has been cancelled and the current round continues to chat."
     ) else rawWebSearchTurn
     browserSearchTaskId?.let { taskId ->
         generationUiPublisher.publishBrowserSearchResults(

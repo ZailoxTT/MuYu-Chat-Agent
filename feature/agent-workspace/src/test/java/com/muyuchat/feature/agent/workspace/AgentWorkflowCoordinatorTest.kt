@@ -78,7 +78,7 @@ class AgentWorkflowCoordinatorTest {
         assertTrue(state.visible)
         assertFalse(state.loading)
         assertEquals(listOf("周报", "日报"), state.recipes.map { it.name })
-        assertEquals("手动", state.recipes.first().manualLabel)
+        assertEquals("Manual", state.recipes.first().manualLabel)
         assertFalse(state.empty)
         assertNull(state.createDraft)
     }
@@ -92,7 +92,7 @@ class AgentWorkflowCoordinatorTest {
 
         harness.coordinator.submitCreate()
         assertEquals(
-            "请输入配方名称。",
+            "Please enter the name of the formulation.",
             harness.coordinator.state.value.createDraft?.validationMessage
         )
         assertTrue(harness.port.createCalls.isEmpty())
@@ -100,7 +100,7 @@ class AgentWorkflowCoordinatorTest {
         harness.coordinator.updateName("周报")
         harness.coordinator.submitCreate()
         assertEquals(
-            "请输入任务目标。",
+            "Please enter the task target.",
             harness.coordinator.state.value.createDraft?.validationMessage
         )
         assertTrue(harness.port.createCalls.isEmpty())
